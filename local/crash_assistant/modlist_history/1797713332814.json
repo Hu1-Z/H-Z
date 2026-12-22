@@ -1,0 +1,2620 @@
+{
+  "schemaVersion": 2,
+  "timestamp": 1797713332814,
+  "modsCount": 112,
+  "status": "CLOSED_WITHOUT_CRASH_AFTER_TITLE_SCREEN",
+  "mods": [
+    {
+      "jarName": "neoforge-21.1.268 (modloader)",
+      "modId": "neoforge",
+      "name": "neoforge",
+      "version": "neoforge-21.1.268",
+      "mixinConfigs": [],
+      "jarJarMods": []
+    },
+    {
+      "jarName": "[1.21.1] SecurityCraft v1.10.2.1.jar",
+      "modId": "securitycraft",
+      "name": "SecurityCraft",
+      "version": "1.10.2.1",
+      "mixinConfigs": [
+        "securitycraft.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1249644552,
+      "modrinthHash": "8760079e80039f982f1a92d3ee9d60a2bcab3251"
+    },
+    {
+      "jarName": "AmbientSounds_NEOFORGE_v6.3.11_mc1.21.1.jar",
+      "modId": "ambientsounds",
+      "name": "AmbientSounds",
+      "version": "6.3.11",
+      "mixinConfigs": [
+        "ambientsounds.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3058053499,
+      "modrinthHash": "9762244f9c116c85a6af3469da686650ed455bb1"
+    },
+    {
+      "jarName": "architectury-13.0.12-neoforge.jar",
+      "modId": "architectury",
+      "name": "Architectury",
+      "version": "13.0.12",
+      "mixinConfigs": [
+        "architectury.mixins.json",
+        "architectury-common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 447962542,
+      "modrinthHash": "646dace27624ac08ad8d229fe15f6601a8b7fbb2"
+    },
+    {
+      "jarName": "Axiom-6.1.5-for-MC1.21.1.jar",
+      "modId": "axiom",
+      "name": "Axiom",
+      "version": "6.1.5",
+      "isLoadedByConnector": true,
+      "mixinConfigs": [
+        "axiom.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "axiomclientapi.jar",
+          "modId": "com_moulberry_axiomclientapi",
+          "name": "axiomclientapi",
+          "version": "1.0.72",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "lattice-1.3.0.jar",
+          "modId": "lattice",
+          "name": "Lattice",
+          "version": "1.3.0",
+          "mixinConfigs": [
+            "lattice1201.mixins.json",
+            "lattice12111.mixins.json",
+            "lattice1219.mixins.json",
+            "lattice1204.mixins.json",
+            "lattice1216.mixins.json",
+            "lattice1202.mixins.json",
+            "lattice1206.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "mixinconstraints-1.0.9.jar",
+          "modId": "com_moulberry_mixinconstraints",
+          "name": "mixinconstraints",
+          "version": "1.0.9",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 2811081548,
+      "modrinthHash": "450919d97afac784962376364ebb19f13fa90343"
+    },
+    {
+      "jarName": "balm-neoforge-1.21.1-21.0.67.jar",
+      "modId": "balm",
+      "name": "Balm",
+      "version": "21.0.67",
+      "mixinConfigs": [
+        "balm.mixins.json",
+        "balm.neoforge.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "kuma-api-neoforge-21.0.8+1.21.jar",
+          "modId": "kuma_api",
+          "name": "KumaAPI",
+          "version": "21.0.8",
+          "mixinConfigs": [
+            "kuma_api.neoforge.mixins.json",
+            "kuma_api.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 3155297782,
+      "modrinthHash": "68c95ca8a6a87d26199d43ff6978bc94949329e3"
+    },
+    {
+      "jarName": "betterbloodoverlay-neoforge-1.21.1-3.0.1.jar",
+      "modId": "betterbloodoverlay_1_20_1",
+      "name": "BetterBloodOverlay",
+      "version": "3.0.1",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 1646616765,
+      "modrinthHash": "716d802b460724a2aede5f477ba31c38a0abcffb"
+    },
+    {
+      "jarName": "bettercombat-neoforge-2.4.0+1.21.1.jar",
+      "modId": "bettercombat",
+      "name": "Better Combat",
+      "version": "2.4.0+1.21.1",
+      "mixinConfigs": [
+        "bettercombat.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "tiny-config-3.1.0-neoforge.jar",
+          "modId": "tiny_config",
+          "name": "Tiny Config",
+          "version": "3.1.0",
+          "mixinConfigs": [
+            "tiny_config.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 77274129,
+      "modrinthHash": "bacbc8c86671663e9998b141c5732250c1f4d4fb"
+    },
+    {
+      "jarName": "BiomesOPlenty-neoforge-1.21.1-21.1.0.14.jar",
+      "modId": "biomesoplenty",
+      "name": "Biomes O\u0027 Plenty",
+      "version": "21.1.0.14",
+      "mixinConfigs": [
+        "biomesoplenty.mixins.json",
+        "biomesoplenty.neoforge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 584635746,
+      "modrinthHash": "6a12e1a249d074fb18f07d1f141b80ca2885e2be"
+    },
+    {
+      "jarName": "cadeditor-1.21.1-0.1.0-neoforge.jar",
+      "modId": "cadeditor",
+      "name": "CAD Editor",
+      "version": "0.1.0",
+      "mixinConfigs": [
+        "cadeditor-common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 170881228,
+      "modrinthHash": "29bd5eb4dbc2d395117ef6d29cd45b93c005e821"
+    },
+    {
+      "jarName": "chovys_apocalypse_mod-1.9-neoforge-1.21.1.jar",
+      "modId": "chovys_apocalypse_mod",
+      "name": "Chovy\u0027s Apocalypse Mod",
+      "version": "1.9",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 1517699420,
+      "modrinthHash": "18d2ca1eb66d8a21a7c2aa9538b9ea47bdd904cd"
+    },
+    {
+      "jarName": "cleanswing-1.10-1.21.jar",
+      "modId": "cleanswing",
+      "name": "Clean Swing",
+      "version": "1.10",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 3972385713,
+      "modrinthHash": "1df3892b57ad00a75c5bb4a6f6b2749aa126e548"
+    },
+    {
+      "jarName": "cloth-config-15.0.140-neoforge.jar",
+      "modId": "cloth_config",
+      "name": "Cloth Config v15 API",
+      "version": "15.0.140",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 1440957232,
+      "modrinthHash": "c3e5733ba4503b102589a026000fd5ce0212f6f2"
+    },
+    {
+      "jarName": "CNPC-BetterCombat-V1.7.0-1.21.1NeoForge.jar",
+      "modId": "cnpccombat",
+      "name": "CNPC BetterCombat",
+      "version": "1.7.0",
+      "mixinConfigs": [
+        "cnpccombat.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1051672844,
+      "modrinthHash": "e8d4f6d0ee2349d6a22e4a29e37782c1bd45a862"
+    },
+    {
+      "jarName": "CNPC-Gecko-Addon-NeoForge-1.21.1-1.0.1.jar",
+      "modId": "cnpcgeckoaddon",
+      "name": "CNPC-Gecko-Addon",
+      "version": "1.21.1.20251029",
+      "mixinConfigs": [
+        "mixins.cnpcgeckoaddon.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4095314649,
+      "modrinthHash": "3c28ab59f29c5de3371f31866ce940924d3f200f"
+    },
+    {
+      "jarName": "CNPC-Gun-for-1.21.1-V1.3.0.jar",
+      "modId": "cnpcgun",
+      "name": "CNPC-Gun for 1.21.1 V1.3.0",
+      "version": "1.3.0",
+      "mixinConfigs": [
+        "mixins.cnpcgun.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 311954662,
+      "modrinthHash": "ac0ea17afb12a3a540a727bd2ca4bfff25a94cd5"
+    },
+    {
+      "jarName": "cnpcplus-4.2.0-1.21.1Neo.jar",
+      "modId": "cnpcplus",
+      "name": "CNPCPlus",
+      "version": "4.2.0",
+      "mixinConfigs": [
+        "cnpcplus-port.mixins.json",
+        "cnpcplus.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2713400134,
+      "modrinthHash": "9e6768e08c8f35c56c55e9465c3108ef4589b17e"
+    },
+    {
+      "jarName": "concord_deco-2.4.0.jar",
+      "modId": "concord_deco",
+      "name": "Concord\u0027s deco (military deco and blocks)",
+      "version": "2.4.0",
+      "mixinConfigs": [
+        "concord_deco.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 303292638,
+      "modrinthHash": "04fb244da2765e8137b3857715d38ffa15bf39c9"
+    },
+    {
+      "jarName": "connector-2.0.0-beta.17+1.21.1-full.jar",
+      "mixinConfigs": [],
+      "jarJarMods": [
+        {
+          "jarName": "org.sinytra.connector-2.0.0-beta.17+1.21.1-mod.jar",
+          "modId": "connector",
+          "name": "Sinytra Connector",
+          "version": "2.0.0-beta.17+1.21.1",
+          "mixinConfigs": [
+            "connector.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "runtime-1.0.0+1.21.1.jar",
+          "mixinConfigs": [
+            "adapter.init.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 3401352050,
+      "modrinthHash": "ba08b534af7982d0bd25a25b45cb654c09ffec8f"
+    },
+    {
+      "jarName": "copycats-3.0.11-mc.1.21.1-neoforge.jar",
+      "modId": "copycats",
+      "name": "Create: Copycats+",
+      "version": "3.0.11+mc.1.21.1-neoforge",
+      "mixinConfigs": [
+        "copycats-common.mixins.json",
+        "copycats-neoforge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2667116431,
+      "modrinthHash": "020a921b43794bb2172d48a5e6ec4a4f56a681b9"
+    },
+    {
+      "jarName": "coroutil-neoforge-1.21.0-1.3.9.jar",
+      "modId": "coroutil",
+      "name": "CoroUtil",
+      "version": "1.21.0-1.3.9",
+      "mixinConfigs": [
+        "coroutil.mixins.json",
+        "coroutil_fabric.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2308153348,
+      "modrinthHash": "0f5a6309ce8394721b97740e6f3e45665f13b8de"
+    },
+    {
+      "jarName": "CozyHome-NeoForge-1.21.1-v1.1.1.jar",
+      "modId": "cozyhome",
+      "name": "Lucky\u0027s Cozy Home: Refurnished",
+      "version": "1.1.1",
+      "mixinConfigs": [
+        "cozyhome.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 466825987,
+      "modrinthHash": "9cdc416c999589c462e559e1d8b5f487f15877a9"
+    },
+    {
+      "jarName": "craftedcore-5.8.3.jar",
+      "modId": "craftedcore",
+      "name": "CraftedCore",
+      "version": "5.8.3",
+      "mixinConfigs": [
+        "craftedcore.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3267251674,
+      "modrinthHash": "8cd3ef73cb6deb6f80de436c59d15a640befcba8"
+    },
+    {
+      "jarName": "CrashAssistant-neoforge-1.20.6-1.21.4-1.11.12.jar",
+      "modId": "crash_assistant",
+      "name": "Crash Assistant",
+      "version": "1.11.12",
+      "mixinConfigs": [
+        "crash_assistant.mixins.json",
+        "crash_assistant.neoforge.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "app.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "crash_assistant-neoforge.jar",
+          "modId": "crash_assistant",
+          "name": "Crash Assistant",
+          "version": "1.11.12",
+          "mixinConfigs": [
+            "crash_assistant.mixins.json",
+            "crash_assistant.neoforge.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 815653576,
+      "modrinthHash": "ec9e35065ce3a49ecec6bd6ff7fec6992476f7bb"
+    },
+    {
+      "jarName": "create-1.21.1-6.0.10.jar",
+      "modId": "create",
+      "name": "Create",
+      "version": "6.0.10",
+      "mixinConfigs": [
+        "create.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "flywheel-neoforge-1.21.1-1.0.6.jar",
+          "modId": "flywheel",
+          "name": "Flywheel",
+          "version": "1.0.6",
+          "mixinConfigs": [
+            "flywheel.impl.mixins.json",
+            "flywheel.impl.neoforge.mixins.json",
+            "flywheel.backend.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "ponder-neoforge-1.0.82+mc1.21.1.jar",
+          "modId": "ponder",
+          "name": "Ponder",
+          "version": "1.0.82+mc1.21.1",
+          "mixinConfigs": [
+            "ponder-common.mixins.json",
+            "ponder.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "Registrate-MC1.21-1.3.0+67.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 522093599,
+      "modrinthHash": "0e97e49837bed766e6f28a4c95b04885d6acc353"
+    },
+    {
+      "jarName": "create-stuff-additions1.21.1_v2.1.4b.jar",
+      "modId": "create_sa",
+      "name": "Create Stuff \u0027N Additions",
+      "version": "2.1.4.",
+      "isMCreator": true,
+      "mixinConfigs": [
+        "mixins.create_sa.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4066777902,
+      "modrinthHash": "246915560f74b92e0186c22da26be8995380c443"
+    },
+    {
+      "jarName": "createaddition-1.7.2.jar",
+      "modId": "createaddition",
+      "name": "Create Crafts \u0026 Additions",
+      "version": "1.7.2",
+      "mixinConfigs": [
+        "createaddition.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "sable-companion-common-1.21.1-1.6.0.jar",
+          "modId": "sablecompanion",
+          "name": "Sable Companion",
+          "version": "1.6.0",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 519369048,
+      "modrinthHash": "8e7158d3144b1ee97e58092fe006675b0e09f6d8"
+    },
+    {
+      "jarName": "createdeco-2.1.3.jar",
+      "modId": "createdeco",
+      "name": "Create Deco",
+      "version": "2.1.3",
+      "mixinConfigs": [
+        "createdeco-common.mixins.json",
+        "createdeco.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2186625105,
+      "modrinthHash": "93d9eff58b46c6953e907d071e6be4e3ce07be38"
+    },
+    {
+      "jarName": "CreativeCore_NEOFORGE_v2.13.56_mc1.21.1.jar",
+      "modId": "creativecore",
+      "name": "CreativeCore",
+      "version": "2.13.56",
+      "mixinConfigs": [
+        "creativecore.mixins.json",
+        "creativecore.forge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3762588482,
+      "modrinthHash": "820f9d39efac80b25feb72639dc35e21c748fe71"
+    },
+    {
+      "jarName": "curios-neoforge-9.6.1-1.21.1.jar",
+      "modId": "curios",
+      "name": "Curios API",
+      "version": "9.6.1+1.21.1",
+      "mixinConfigs": [
+        "curios.neoforge.mixins.json",
+        "curios.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1656158227,
+      "modrinthHash": "0655348ff267e114dff016332ea7ed4527b43284"
+    },
+    {
+      "jarName": "CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar",
+      "modId": "customnpcs",
+      "name": "Custom NPCs",
+      "version": "1.21.1.20251230",
+      "mixinConfigs": [
+        "customnpcs.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4140467714,
+      "modrinthHash": "e2f3b58ceb5aac4021d7bfd130e320925581471b"
+    },
+    {
+      "jarName": "daffasarsenal-3.8.0.2_neoforge.jar",
+      "modId": "daffasarsenal",
+      "name": "Daffa\u0027s Arsenal",
+      "version": "3.8.0.2_neoforge",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 3530904120,
+      "modrinthHash": "178e1cef56061c6ecad5cf5c6fdf322c5c4dd337"
+    },
+    {
+      "jarName": "DnDesires-1.21.1-2.3a-BETA.jar",
+      "modId": "dndesires",
+      "name": "Create: Dreams n\u0027 Desires",
+      "version": "2.3a-BETA",
+      "mixinConfigs": [
+        "dndesires.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3194201287,
+      "modrinthHash": "72635119b4bcc49b050c50d6cbb1abb02bb3982a"
+    },
+    {
+      "jarName": "doomsday_decoration-neoforge-1.21.1-1.2.2.jar",
+      "modId": "doomsday_decoration",
+      "name": "Doomsday Decoration RE",
+      "version": "1.2.2",
+      "mixinConfigs": [
+        "doomsday_decoration.common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3872328018,
+      "modrinthHash": "baddc969bfb064328a1c484e8b9386d50729acdf"
+    },
+    {
+      "jarName": "entity_model_features-3.3.15-1.21-neoforge.jar",
+      "modId": "entity_model_features",
+      "name": "Entity Model Features",
+      "version": "3.3.15",
+      "mixinConfigs": [
+        "entity_model_features.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2201939201,
+      "modrinthHash": "dc47ec09964e971e1125a2d2d3d47df7d800cb8a"
+    },
+    {
+      "jarName": "entity_texture_features-7.2.8-1.21-neoforge.jar",
+      "modId": "entity_texture_features",
+      "name": "Entity Texture Features",
+      "version": "7.2.8",
+      "mixinConfigs": [
+        "entity_texture_features.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3851158270,
+      "modrinthHash": "f783bb7fee47232bf71c1e47537b3918cb8ee65d"
+    },
+    {
+      "jarName": "EuphoriaPatcher-1.11.2-r5.10-neoforge.jar",
+      "modId": "euphoria_patcher",
+      "name": "Euphoria Patcher",
+      "version": "1.11.2-r5.10-neoforge",
+      "mixinConfigs": [
+        "euphoria_patcher.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 742787460,
+      "modrinthHash": "7503e6443074a72438d7d1b049dae3838ae3f202"
+    },
+    {
+      "jarName": "explosionoverhaul-0.2.3.0-neoforge.jar",
+      "modId": "explosionoverhaul",
+      "name": "Explosion Overhaul: A new level of destruction",
+      "version": "0.2.3.0-neoforge",
+      "mixinConfigs": [
+        "explosionoverhaul.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2456077070,
+      "modrinthHash": "26c0313b1cb937e6a730144f3d74df941c6cea0f"
+    },
+    {
+      "jarName": "fcp-2.0.0-neoforge.jar",
+      "modId": "fcp",
+      "name": "Frontline Combat Pack",
+      "version": "2.0.0-neoforge",
+      "mixinConfigs": [
+        "fcp.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4208508730,
+      "modrinthHash": "6fd4c4326b4dcb42c12df305183f0623929d0f2b"
+    },
+    {
+      "jarName": "ferritecore-7.0.3-neoforge.jar",
+      "modId": "ferritecore",
+      "name": "Ferrite Core",
+      "version": "7.0.3",
+      "mixinConfigs": [
+        "ferritecore.modelsides.mixin.json",
+        "ferritecore.mrl.mixin.json",
+        "ferritecore.dedupbakedquad.mixin.json",
+        "ferritecore.threaddetec.mixin.json",
+        "ferritecore.datacomponents.mixin.json",
+        "ferritecore.blockstatecache.mixin.json",
+        "ferritecore.dedupmultipart.mixin.json",
+        "ferritecore.accessors.mixin.json",
+        "ferritecore.fastmap.mixin.json",
+        "ferritecore.predicates.mixin.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2808038058,
+      "modrinthHash": "9563692efb708b6b568df27a01ec52f6311928ef"
+    },
+    {
+      "jarName": "field-medicine-1.7.1.jar",
+      "modId": "fieldmed",
+      "name": "Field Medicine",
+      "version": "1.7.1",
+      "mixinConfigs": [
+        "fieldmed.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3554838219,
+      "modrinthHash": "ce574b1a322d53e8c353299d050371b1ad890632"
+    },
+    {
+      "jarName": "field-roulette-1.0.0.jar",
+      "modId": "fieldroulette",
+      "name": "Field Medicine: Рулетка",
+      "version": "1.0.0",
+      "mixinConfigs": [
+        "fieldroulette.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 737481968,
+      "modrinthHash": "41feaca055f106dc175035e44284fb00eb14f41a"
+    },
+    {
+      "jarName": "Fog-neoforge-1.11.0-1.21.1.jar",
+      "modId": "fog",
+      "name": "Fog",
+      "version": "1.11.0-1.21.1",
+      "mixinConfigs": [
+        "mixin/fog_1.21.2_to_1.21.5.mixins.json",
+        "mixin/fog_1.21.6_and_up.mixins.json",
+        "mixin/fog_1.21.1_and_below.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 531743195,
+      "modrinthHash": "106460aa8b09e8ce6051b332d104c787c208d28a"
+    },
+    {
+      "jarName": "forgematica-0.4.3+mc1.21.1.jar",
+      "modId": "forgematica",
+      "name": "Forgematica",
+      "version": "0.4.3+mc1.21.1",
+      "mixinConfigs": [
+        "mixins.litematica.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1759483971,
+      "modrinthHash": "d27eec1a3b72520ec096a2c0e35adce65031d36e"
+    },
+    {
+      "jarName": "forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar",
+      "modId": "fabric_api",
+      "name": "Forgified Fabric API",
+      "version": "0.116.15+2.3.6+1.21.1",
+      "mixinConfigs": [],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+d1308ded19.jar",
+          "modId": "fabric_api_base",
+          "name": "Forgified Fabric API Base",
+          "version": "0.4.42+d1308ded19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-api-lookup-api-v1-1.6.72+6244b11119.jar",
+          "modId": "fabric_api_lookup_api_v1",
+          "name": "Forgified Fabric API Lookup API (v1)",
+          "version": "1.6.72+6244b11119",
+          "mixinConfigs": [
+            "fabric-api-lookup-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-biome-api-v1-13.0.31+1e62d33c19.jar",
+          "modId": "fabric_biome_api_v1",
+          "name": "Forgified Fabric Biome API (v1)",
+          "version": "13.0.31+1e62d33c19",
+          "mixinConfigs": [
+            "fabric-biome-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-block-api-v1-1.1.0+b0c22bb819.jar",
+          "modId": "fabric_block_api_v1",
+          "name": "Forgified Fabric Block API (v1)",
+          "version": "1.1.0+b0c22bb819",
+          "mixinConfigs": [
+            "fabric-block-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-block-view-api-v2-1.0.11+e9036fd419.jar",
+          "modId": "fabric_block_view_api_v2",
+          "name": "Forgified Fabric BlockView API (v2)",
+          "version": "1.0.11+e9036fd419",
+          "mixinConfigs": [
+            "fabric-block-view-api-v2.client.mixins.json",
+            "fabric-block-view-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-blockrenderlayer-v1-1.1.52+c290471319.jar",
+          "modId": "fabric_blockrenderlayer_v1",
+          "name": "Forgified Fabric BlockRenderLayer Registration (v1)",
+          "version": "1.1.52+c290471319",
+          "mixinConfigs": [
+            "fabric-blockrenderlayer-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-client-tags-api-v1-1.2.0+5adff2d719.jar",
+          "modId": "fabric_client_tags_api_v1",
+          "name": "Forgified Fabric Client Tags",
+          "version": "1.2.0+5adff2d719",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-command-api-v2-2.2.28+36d727be19.jar",
+          "modId": "fabric_command_api_v2",
+          "name": "Forgified Fabric Command API (v2)",
+          "version": "2.2.28+36d727be19",
+          "mixinConfigs": [
+            "fabric-command-api-v2.mixins.json",
+            "fabric-command-api-v2.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-content-registries-v0-8.0.19+5e0d320019.jar",
+          "modId": "fabric_content_registries_v0",
+          "name": "Forgified Fabric Content Registries (v0)",
+          "version": "8.0.19+5e0d320019",
+          "mixinConfigs": [
+            "fabric-content-registries-v0.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-convention-tags-v1-2.1.7+7f945d5b19.jar",
+          "modId": "fabric_convention_tags_v1",
+          "name": "Forgified Fabric Convention Tags",
+          "version": "2.1.7+7f945d5b19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-convention-tags-v2-2.12.0+75d3639619.jar",
+          "modId": "fabric_convention_tags_v2",
+          "name": "Forgified Fabric Convention Tags (v2)",
+          "version": "2.12.0+75d3639619",
+          "mixinConfigs": [
+            "fabric-convention-tags-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-data-attachment-api-v1-1.4.7+26d408aa19.jar",
+          "modId": "fabric_data_attachment_api_v1",
+          "name": "Forgified Fabric Data Attachment API (v1)",
+          "version": "1.4.7+26d408aa19",
+          "mixinConfigs": [
+            "fabric-data-attachment-api-v1.mixins.json",
+            "fabric-data-attachment-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-data-generation-api-v1-20.3.0+3e2bcb4b19.jar",
+          "modId": "fabric_data_generation_api_v1",
+          "name": "Forgified Fabric Data Generation API (v1)",
+          "version": "20.3.0+3e2bcb4b19",
+          "mixinConfigs": [
+            "fabric-data-generation-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-entity-events-v1-1.8.0+e46a02ca19.jar",
+          "modId": "fabric_entity_events_v1",
+          "name": "Forgified Fabric Entity Events (v1)",
+          "version": "1.8.0+e46a02ca19",
+          "mixinConfigs": [
+            "fabric-entity-events-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-events-interaction-v0-0.7.14+057f5afd19.jar",
+          "modId": "fabric_events_interaction_v0",
+          "name": "Forgified Fabric Events Interaction (v0)",
+          "version": "0.7.14+057f5afd19",
+          "mixinConfigs": [
+            "fabric-events-interaction-v0.mixins.json",
+            "fabric-events-interaction-v0.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-game-rule-api-v1-1.0.53+36d727be19.jar",
+          "modId": "fabric_game_rule_api_v1",
+          "name": "Forgified Fabric Game Rule API (v1)",
+          "version": "1.0.53+36d727be19",
+          "mixinConfigs": [
+            "fabric-game-rule-api-v1.mixins.json",
+            "fabric-game-rule-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-gametest-api-v1-2.0.5+29f188ce19.jar",
+          "modId": "fabric_gametest_api_v1",
+          "name": "Forgified Fabric Game Test API (v1)",
+          "version": "2.0.5+29f188ce19",
+          "mixinConfigs": [
+            "fabric-gametest-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-item-api-v1-11.3.0+b24c12f719.jar",
+          "modId": "fabric_item_api_v1",
+          "name": "Forgified Fabric Item API (v1)",
+          "version": "11.3.0+b24c12f719",
+          "mixinConfigs": [
+            "fabric-item-api-v1.client.mixins.json",
+            "fabric-item-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-item-group-api-v1-4.1.7+e324903319.jar",
+          "modId": "fabric_item_group_api_v1",
+          "name": "Forgified Fabric Item Group API (v1)",
+          "version": "4.1.7+e324903319",
+          "mixinConfigs": [
+            "fabric-item-group-api-v1.client.mixins.json",
+            "fabric-item-group-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-key-binding-api-v1-1.0.47+62cc7ce119.jar",
+          "modId": "fabric_key_binding_api_v1",
+          "name": "Forgified Fabric Key Binding API (v1)",
+          "version": "1.0.47+62cc7ce119",
+          "mixinConfigs": [
+            "fabric-key-binding-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-lifecycle-events-v1-2.6.0+e40d8add19.jar",
+          "modId": "fabric_lifecycle_events_v1",
+          "name": "Forgified Fabric Lifecycle Events (v1)",
+          "version": "2.6.0+e40d8add19",
+          "mixinConfigs": [
+            "fabric-lifecycle-events-v1.client.mixins.json",
+            "fabric-lifecycle-events-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-loot-api-v2-3.0.15+a3ee712d19.jar",
+          "modId": "fabric_loot_api_v2",
+          "name": "Forgified Fabric Loot API (v2)",
+          "version": "3.0.15+a3ee712d19",
+          "mixinConfigs": [
+            "fabric-loot-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-loot-api-v3-1.0.3+333dfad919.jar",
+          "modId": "fabric_loot_api_v3",
+          "name": "Forgified Fabric Loot API (v3)",
+          "version": "1.0.3+333dfad919",
+          "mixinConfigs": [
+            "fabric-loot-api-v3.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-message-api-v1-6.0.14+6a754fce19.jar",
+          "modId": "fabric_message_api_v1",
+          "name": "Forgified Fabric Message API (v1)",
+          "version": "6.0.14+6a754fce19",
+          "mixinConfigs": [
+            "fabric-message-api-v1.client.mixins.json",
+            "fabric-message-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-model-loading-api-v1-2.1.0+6e8f52c719.jar",
+          "modId": "fabric_model_loading_api_v1",
+          "name": "Forgified Fabric Model Loading API (v1)",
+          "version": "2.1.0+6e8f52c719",
+          "mixinConfigs": [
+            "fabric-model-loading-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-networking-api-v1-4.3.1+204211bf19.jar",
+          "modId": "fabric_networking_api_v1",
+          "name": "Forgified Fabric Networking API (v1)",
+          "version": "4.3.1+204211bf19",
+          "mixinConfigs": [
+            "fabric-networking-api-v1.mixins.json",
+            "fabric-networking-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-object-builder-api-v1-15.2.1+cc242efd19.jar",
+          "modId": "fabric_object_builder_api_v1",
+          "name": "Forgified Fabric Object Builder API (v1)",
+          "version": "15.2.1+cc242efd19",
+          "mixinConfigs": [
+            "fabric-object-builder-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-particles-v1-4.0.2+824f924c19.jar",
+          "modId": "fabric_particles_v1",
+          "name": "Forgified Fabric Particles (v1)",
+          "version": "4.0.2+824f924c19",
+          "mixinConfigs": [
+            "fabric-particles-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-recipe-api-v1-5.0.16+59440bcc19.jar",
+          "modId": "fabric_recipe_api_v1",
+          "name": "Forgified Fabric Recipe API (v1)",
+          "version": "5.0.16+59440bcc19",
+          "mixinConfigs": [
+            "fabric-recipe-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-registry-sync-v0-5.3.2+f9aace1619.jar",
+          "modId": "fabric_registry_sync_v0",
+          "name": "Forgified Fabric Registry Sync (v0)",
+          "version": "5.3.2+f9aace1619",
+          "mixinConfigs": [
+            "fabric-registry-sync-v0.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-renderer-api-v1-3.4.1+9125b6dc19.jar",
+          "modId": "fabric_renderer_api_v1",
+          "name": "Forgified Fabric Renderer API (v1)",
+          "version": "3.4.1+9125b6dc19",
+          "mixinConfigs": [
+            "fabric-renderer-api-v1.debughud.mixins.json",
+            "fabric-renderer-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-renderer-indigo-1.7.1+9125b6dc19.jar",
+          "modId": "fabric_renderer_indigo",
+          "name": "Forgified Fabric Renderer - Indigo",
+          "version": "1.7.1+9125b6dc19",
+          "mixinConfigs": [
+            "fabric-renderer-indigo.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-renderer-registries-v1-3.2.69+df3654b319.jar",
+          "modId": "fabric_renderer_registries_v1",
+          "name": "Forgified Fabric Renderer Registries (v1)",
+          "version": "3.2.69+df3654b319",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-rendering-data-attachment-v1-0.3.49+73761d2e19.jar",
+          "modId": "fabric_rendering_data_attachment_v1",
+          "name": "Forgified Fabric Rendering Data Attachment (v1)",
+          "version": "0.3.49+73761d2e19",
+          "mixinConfigs": [
+            "fabric-rendering-data-attachment-v1.client.mixins.json",
+            "fabric-rendering-data-attachment-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-rendering-fluids-v1-3.1.6+ddc51b4719.jar",
+          "modId": "fabric_rendering_fluids_v1",
+          "name": "Forgified Fabric Rendering Fluids (v1)",
+          "version": "3.1.6+ddc51b4719",
+          "mixinConfigs": [
+            "fabric-rendering-fluids-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-rendering-v1-5.1.0+1a09bd5a19.jar",
+          "modId": "fabric_rendering_v1",
+          "name": "Forgified Fabric Rendering (v1)",
+          "version": "5.1.0+1a09bd5a19",
+          "mixinConfigs": [
+            "fabric-rendering-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-resource-conditions-api-v1-4.3.0+5bdd099819.jar",
+          "modId": "fabric_resource_conditions_api_v1",
+          "name": "Forgified Fabric Resource Conditions API (v1)",
+          "version": "4.3.0+5bdd099819",
+          "mixinConfigs": [
+            "fabric-resource-conditions-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-resource-loader-v0-1.3.1+4ea8954419.jar",
+          "modId": "fabric_resource_loader_v0",
+          "name": "Forgified Fabric Resource Loader (v0)",
+          "version": "1.3.1+4ea8954419",
+          "mixinConfigs": [
+            "fabric-resource-loader-v0.mixins.json",
+            "fabric-resource-loader-v0.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-screen-api-v1-2.0.26+9991ca2f19.jar",
+          "modId": "fabric_screen_api_v1",
+          "name": "Forgified Fabric Screen API (v1)",
+          "version": "2.0.26+9991ca2f19",
+          "mixinConfigs": [
+            "fabric-screen-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-screen-handler-api-v1-1.3.91+8dbc56dd19.jar",
+          "modId": "fabric_screen_handler_api_v1",
+          "name": "Forgified Fabric Screen Handler API (v1)",
+          "version": "1.3.91+8dbc56dd19",
+          "mixinConfigs": [
+            "fabric-screen-handler-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-sound-api-v1-1.0.23+10b84f8419.jar",
+          "modId": "fabric_sound_api_v1",
+          "name": "Forgified Fabric Sound API (v1)",
+          "version": "1.0.23+10b84f8419",
+          "mixinConfigs": [
+            "fabric-sound-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-tag-api-v1-1.3.0+3e2bcb4b19.jar",
+          "modId": "fabric_tag_api_v1",
+          "name": "Forgified Fabric Tag API (v1)",
+          "version": "1.3.0+3e2bcb4b19",
+          "mixinConfigs": [
+            "fabric-tag-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-transfer-api-v1-5.4.4+6244b11119.jar",
+          "modId": "fabric_transfer_api_v1",
+          "name": "Forgified Fabric Transfer API (v1)",
+          "version": "5.4.4+6244b11119",
+          "mixinConfigs": [
+            "fabric-transfer-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-transitive-access-wideners-v1-6.2.0+6c854b6f19.jar",
+          "modId": "fabric_transitive_access_wideners_v1",
+          "name": "Forgified Fabric Transitive Access Wideners (v1)",
+          "version": "6.2.0+6c854b6f19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "forgified-fabric-loader-2.5.68+0.18.4+1.21.1-full.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 3429921013,
+      "modrinthHash": "a6f0e7b7c277fab7174bca4943fba7bdf3f74ed7"
+    },
+    {
+      "jarName": "fracturepoint-neoforge-1.21.1-4.0.0.jar",
+      "modId": "fracturepoint",
+      "name": "Fracture Point",
+      "version": "4.0.0",
+      "mixinConfigs": [
+        "fracturepoint.mixins.json",
+        "fracturepoint.compat.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1556024348,
+      "modrinthHash": "a8442d34852db6490f1d2414c2c01fb2d51aa29f"
+    },
+    {
+      "jarName": "framework-neoforge-1.21.1-0.13.11.jar",
+      "modId": "framework",
+      "name": "Framework",
+      "version": "0.13.11",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 1313912180,
+      "modrinthHash": "e46eb138fbb13a12f37154fb4ec407d64b326475"
+    },
+    {
+      "jarName": "frontline-1.21.1-0.6.3-multiloader.jar",
+      "modId": "frontline",
+      "name": "Frontline Furnishings",
+      "version": "0.6.3",
+      "mixinConfigs": [
+        "frontline.mixins.json",
+        "frontline-forge.mixins.json",
+        "frontline-neoforge.mixins.json",
+        "frontline.mixins_forge.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1786670863,
+      "modrinthHash": "5eea1b06808da92c921c6c23ff34a335782bc9f9"
+    },
+    {
+      "jarName": "fwa-1.21.1-neoforge-1.3.10.jar",
+      "modId": "fwa",
+      "name": "Fancy World Animations",
+      "version": "1.3.10",
+      "mixinConfigs": [
+        "fwa.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2502346192,
+      "modrinthHash": "cce4dcc01733228ca300aa0a4243caee8e1ee15a"
+    },
+    {
+      "jarName": "geckolib-neoforge-1.21.1-4.9.5.jar",
+      "modId": "geckolib",
+      "name": "GeckoLib 4",
+      "version": "4.9.5",
+      "mixinConfigs": [
+        "geckolib.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2561611298,
+      "modrinthHash": "2fb214ad87ef129d260232f6786716b85e438d58"
+    },
+    {
+      "jarName": "GlitchCore-neoforge-1.21.1-2.1.0.2.jar",
+      "modId": "glitchcore",
+      "name": "GlitchCore",
+      "version": "2.1.0.2",
+      "mixinConfigs": [
+        "glitchcore.mixins.json",
+        "glitchcore.neoforge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1418461883,
+      "modrinthHash": "a31c3f36330f19aa538add3d727782a62c9c30ad"
+    },
+    {
+      "jarName": "hiddennames-1.21.0-1.0.6.jar",
+      "modId": "hiddennames",
+      "name": "Hidden Names",
+      "version": "1.21.0-1.0.6",
+      "mixinConfigs": [
+        "hiddennames.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3671880166,
+      "modrinthHash": "1c3af6f4b2cc73fa1bcaf4fc8e6544b5536cfe70"
+    },
+    {
+      "jarName": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+      "modId": "immediatelyfast",
+      "name": "ImmediatelyFast",
+      "version": "1.6.15+1.21.1",
+      "mixinConfigs": [
+        "immediatelyfast-common.mixins.json",
+        "immediatelyfast-neoforge.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "Reflect-1.6.2.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 348531941,
+      "modrinthHash": "f991166f7c82b493481c876e3c83c9fac4159671"
+    },
+    {
+      "jarName": "Immersive-weathering-V1.0.4-neoforge-beta.jar",
+      "modId": "immersive_weathering",
+      "name": "Immersive Weathering",
+      "version": "1.0.4",
+      "mixinConfigs": [
+        "immersive_weathering-common.mixins.json",
+        "immersive_weathering.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3808884760,
+      "modrinthHash": "011571c9eca3613ca2f4275da922eb3ec12061e1"
+    },
+    {
+      "jarName": "immersive_furniture-neoforge-0.5.0-1.21.1.jar",
+      "modId": "immersive_furniture",
+      "name": "Immersive Furniture",
+      "version": "0.5.0+1.21.1",
+      "mixinConfigs": [
+        "immersive_furniture.mixins.json",
+        "immersive_furniture.neoforge.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "sable-companion-common-1.21.1-1.5.0.jar",
+          "modId": "sablecompanion",
+          "name": "Sable Companion",
+          "version": "1.5.0",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 518626139,
+      "modrinthHash": "c9daf4c065d53bd3555e82297b84cd415c6d7456"
+    },
+    {
+      "jarName": "iris-neoforge-1.8.14-beta.1+mc1.21.1.jar",
+      "modId": "iris",
+      "name": "Iris",
+      "version": "1.8.14-beta.1+mc1.21.1",
+      "mixinConfigs": [
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.forge.json",
+        "iris-batched-entity-rendering.mixins.json",
+        "mixins.iris.devenvironment.json",
+        "mixins.iris.fixes.maxfpscrash.json",
+        "mixins.iris.json",
+        "mixins.iris.fantastic.json",
+        "mixins.iris.integrationtest.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.dh.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+d1308ded19.jar",
+          "modId": "fabric_api_base",
+          "name": "Forgified Fabric API Base",
+          "version": "0.4.42+d1308ded19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+          "modId": "fabric_block_view_api_v2",
+          "name": "Forgified Fabric BlockView API (v2)",
+          "version": "1.0.10+9afaaf8c19",
+          "mixinConfigs": [
+            "fabric-block-view-api-v2.client.mixins.json",
+            "fabric-block-view-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-renderer-api-v1-3.4.0+acb05a3919.jar",
+          "modId": "fabric_renderer_api_v1",
+          "name": "Forgified Fabric Renderer API (v1)",
+          "version": "3.4.0+acb05a3919",
+          "mixinConfigs": [
+            "fabric-renderer-api-v1.debughud.mixins.json",
+            "fabric-renderer-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+          "modId": "fabric_rendering_data_attachment_v1",
+          "name": "Forgified Fabric Rendering Data Attachment (v1)",
+          "version": "0.3.48+73761d2e19",
+          "mixinConfigs": [
+            "fabric-rendering-data-attachment-v1.client.mixins.json",
+            "fabric-rendering-data-attachment-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "glsl-transformer-3.0.0-pre3.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "jcpp-1.4.14.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 1155826160,
+      "modrinthHash": "1bd129cf7bce65d6b1c0543045f0620c98a0f885"
+    },
+    {
+      "jarName": "Kiwi-1.21.1-NeoForge-15.8.7.jar",
+      "modId": "kiwi",
+      "name": "Kiwi Library",
+      "version": "15.8.7+neoforge",
+      "mixinConfigs": [
+        "kiwi.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+d1308ded19.jar",
+          "modId": "fabric_api_base",
+          "name": "Forgified Fabric API Base",
+          "version": "0.4.42+d1308ded19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 4262264867,
+      "modrinthHash": "d5c1d9f814bf146459f6e5e169c744c3e5bc184e"
+    },
+    {
+      "jarName": "kotlinforforge-5.13.0-all.jar",
+      "mixinConfigs": [],
+      "jarJarMods": [
+        {
+          "jarName": "thedarkcolour.kffmod-5.13.0.jar",
+          "modId": "kotlinforforge",
+          "name": "Kotlin For Forge",
+          "version": "5.13.0",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "thedarkcolour.kfflang-5.13.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlin-stdlib-2.4.21.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlinx-serialization-json-jvm-1.13.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlin-reflect-2.4.21.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlin-stdlib-jdk7-2.4.21.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlinx-serialization-core-jvm-1.13.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlinx-coroutines-jdk8-1.11.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlinx-coroutines-core-jvm-1.11.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "kotlin-stdlib-jdk8-2.4.21.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "thedarkcolour.kfflib-5.13.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 2163251858,
+      "modrinthHash": "b1d5563f4e3db9ec4a4a2b371560aa171d6de237"
+    },
+    {
+      "jarName": "LivingWind-NeoForge-1.21.1-v1.4.1.jar",
+      "modId": "livingwind",
+      "name": "Living Wind",
+      "version": "1.4.1",
+      "mixinConfigs": [
+        "livingwind.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1391715393,
+      "modrinthHash": "47b0d17a2c15c68b891559702f5622c0d92de745"
+    },
+    {
+      "jarName": "lootchest-admin-1.3.0.jar",
+      "modId": "lootchestadmin",
+      "name": "Loot Chest Admin + Soundpad",
+      "version": "1.3.0",
+      "mixinConfigs": [],
+      "jarJarMods": [
+        {
+          "jarName": "jlayer-1.0.1.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 1846095985,
+      "modrinthHash": "8fbf0681d5989ed0f0206738c510c3eeac5c4098"
+    },
+    {
+      "jarName": "lrtactical-neoforge-1.21.1-0.4.4.jar",
+      "modId": "lrtactical",
+      "name": "LesRaisins Tactical Equipments",
+      "version": "0.4.4",
+      "mixinConfigs": [
+        "lrtactical.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 78197620,
+      "modrinthHash": "3131b5a815e02cc1c7eaaa4322797ff49e7b913e"
+    },
+    {
+      "jarName": "mafglib-0.4.3+mc1.21.1.jar",
+      "modId": "mafglib",
+      "name": "MaFgLib",
+      "version": "0.4.3+mc1.21.1",
+      "mixinConfigs": [
+        "mixins.malilib.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+d1308ded19.jar",
+          "modId": "fabric_api_base",
+          "name": "Forgified Fabric API Base(ThinkingStudio)",
+          "version": "0.4.42+d1308ded19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-networking-api-v1-4.3.0+6db6dff919.jar",
+          "modId": "fabric_networking_api_v1",
+          "name": "Forgified Fabric Networking API (v1)(ThinkingStudio)",
+          "version": "4.3.0+6db6dff919",
+          "mixinConfigs": [
+            "fabric-networking-api-v1.mixins.json",
+            "fabric-networking-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 3731601635,
+      "modrinthHash": "9f62df832b1d5c9fe1aead873bd65cb8defacac7"
+    },
+    {
+      "jarName": "mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar",
+      "modId": "mc2_interactivefoliage",
+      "name": "MC2 - Interactive Foliage",
+      "version": "2.2.1",
+      "mixinConfigs": [
+        "mc2_interactivefoliage.snowrealmagic_neoforge.mixins.json",
+        "mc2_interactivefoliage.gpu.mixins.json",
+        "mc2_interactivefoliage.polytone.mixins.json",
+        "mc2_interactivefoliage.iris.mixins.json",
+        "mc2_interactivefoliage.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2892139538,
+      "modrinthHash": "1e70903ffe380bf864a9811a5e4d4acd76994759"
+    },
+    {
+      "jarName": "mcw-doors-1.1.5-mc1.21.1neoforge.jar",
+      "modId": "mcwdoors",
+      "name": "Macaw\u0027s Doors",
+      "version": "1.1.5",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 2522789708,
+      "modrinthHash": "c127904f23db1a641dd9e065ec51c5c177cb4cd7"
+    },
+    {
+      "jarName": "mcw-mcwfences-1.2.1-mc1.21.1neoforge.jar",
+      "modId": "mcwfences",
+      "name": "Macaw\u0027s Fences and Walls",
+      "version": "1.2.1",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 3094948735,
+      "modrinthHash": "b5580c3fc521ed8bf4db3e407bd590efc317f74d"
+    },
+    {
+      "jarName": "mcw-roofs-2.3.2-mc1.21.1neoforge.jar",
+      "modId": "mcwroofs",
+      "name": "Macaw\u0027s Roofs",
+      "version": "2.3.2",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 3869101516,
+      "modrinthHash": "05806ff152fab56f7c1b4b215d772ea73611283d"
+    },
+    {
+      "jarName": "mcwifipnp-1.9.0-1.21-neoforge.jar",
+      "modId": "mcwifipnp",
+      "name": "LAN World Plug-n-Play",
+      "version": "1.9.0",
+      "mixinConfigs": [
+        "mcwifipnp.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1585489948,
+      "modrinthHash": "d03f342db41c738252cb9fa932c77616ac1d5ebc"
+    },
+    {
+      "jarName": "mdm-3.1-neoforge-1.21.1.jar",
+      "modId": "mdm",
+      "name": "ModernDecorMod",
+      "version": "3.1",
+      "mixinConfigs": [
+        "mdm.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3343717956,
+      "modrinthHash": "d0245e8d1b6e748adc491952ac451fc594b5e077"
+    },
+    {
+      "jarName": "mob-scene-admin-1.1.0.jar",
+      "modId": "mobsceneadmin",
+      "name": "Mob Scene Admin",
+      "version": "1.1.0",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 783178563,
+      "modrinthHash": "4408a83717f25536528aebec97160c39b89ad26f"
+    },
+    {
+      "jarName": "mobsunscreen-4.0.0-NeoForge.jar",
+      "modId": "mobsunscreen",
+      "name": "Mob Sunscreen",
+      "version": "4.0.0-NeoForge",
+      "mixinConfigs": [
+        "mobsunscreen.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2186290401,
+      "modrinthHash": "d16a89ffe1a9bd249505f295c850e8a84ba953da"
+    },
+    {
+      "jarName": "moonlight-1.21.1-3.8.5-neoforge.jar",
+      "modId": "moonlight",
+      "name": "Moonlight Lib",
+      "version": "1.21.1-3.8.5",
+      "mixinConfigs": [
+        "moonlight.mixins.json",
+        "moonlight-common.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "codecui-neoforge-1.21.1-1.4.10.jar",
+          "modId": "codecui",
+          "name": "CodecUI",
+          "version": "1.21.1-1.4.10",
+          "mixinConfigs": [
+            "codecui.mixins.json",
+            "codecui-codec.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 849154694,
+      "modrinthHash": "81ba27c2eb618870937ecb6b344e16931617914b"
+    },
+    {
+      "jarName": "mru-1.0.41+1.21.1-neoforge.jar",
+      "modId": "mru",
+      "name": "MRU",
+      "version": "1.0.41+1.21.1",
+      "mixinConfigs": [
+        "mru.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 233878296,
+      "modrinthHash": "c06ebac32fb438a1efc705a9d367c425cc86fa18"
+    },
+    {
+      "jarName": "MutantsZombies-1.3.1-NeoForge-mc1.21.jar",
+      "modId": "mutantszombies",
+      "name": "Mutants and Zombies",
+      "version": "1.3.1-NeoForge-mc1.21",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 1713427643,
+      "modrinthHash": "acc226d536376253ed9504519d1368a33e600ee3"
+    },
+    {
+      "jarName": "notenoughanimations-neoforge-1.12.7-mc1.21.1.jar",
+      "modId": "notenoughanimations",
+      "name": "NotEnoughAnimations",
+      "version": "1.12.7",
+      "mixinConfigs": [
+        "notenoughanimations.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "TRansition-1.0.28-1.21.1-neoforge-SNAPSHOT.jar",
+          "modId": "transition",
+          "name": "TRansition",
+          "version": "1.0.28",
+          "mixinConfigs": [
+            "transition.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "TRender-1.0.17-1.21.1-neoforge-SNAPSHOT.jar",
+          "modId": "trender",
+          "name": "TRender",
+          "version": "1.0.17",
+          "mixinConfigs": [
+            "trender.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 3002635506,
+      "modrinthHash": "137a878ed276a3dfab2715df1864d14f60bd3237"
+    },
+    {
+      "jarName": "npcpathfindinglegacy-1.21.1Neo-2.0.7.jar",
+      "modId": "npcpathfindinglegacy",
+      "name": "NPC Pathfinding Legacy",
+      "version": "2.0.7",
+      "mixinConfigs": [
+        "mixins.npcpathfindinglegacy.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 375387567,
+      "modrinthHash": "c0b1dd85b9fed143b4804b7b681a1a61064325c5"
+    },
+    {
+      "jarName": "packengine-neoforge-1.21.1-1.3.0.jar",
+      "modId": "packengine",
+      "name": "PackEngine",
+      "version": "1.3.0",
+      "mixinConfigs": [
+        "packengine.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2288373759,
+      "modrinthHash": "0178d1acd8a47bee04ce5f9dc6a9748b4789457d"
+    },
+    {
+      "jarName": "particlerain-4.0.4-1.21.1-neoforge.jar",
+      "modId": "particlerain",
+      "name": "Particle Rain",
+      "version": "4.0.4",
+      "mixinConfigs": [
+        "particlerain.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1754881972,
+      "modrinthHash": "0a8c52eea34e3bf9edcc7b2b03d1f8a100cb71be"
+    },
+    {
+      "jarName": "passable-leaves-datapack-1.0.0.jar",
+      "modId": "mr_passable_leavesdatapack",
+      "name": "Passable Leaves",
+      "version": "1.0.0",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 2907952781,
+      "modrinthHash": "c980e0627018c3284f68c3cff170a0e02ad8c075"
+    },
+    {
+      "jarName": "player-animation-lib-forge-2.0.4+1.21.1.jar",
+      "modId": "playeranimator",
+      "name": "Player Animator",
+      "version": "2.0.4+1.21.1",
+      "mixinConfigs": [
+        "playerAnimator-common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 533269171,
+      "modrinthHash": "05be8ddcc78532b9a5520c718edc6c971cd0057c"
+    },
+    {
+      "jarName": "PlayerAnimationLibNeoforge-1.1.6+mc.1.21.1.jar",
+      "modId": "player_animation_library",
+      "name": "Player Animation Library",
+      "version": "1.1.6+mc.1.21.1",
+      "mixinConfigs": [
+        "player_animation_library.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "javassist-3.30.2-GA.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "mochafloats-4.1.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 4094205314,
+      "modrinthHash": "856b2e281b405dab7ca1584a7e9d053e76cc268b"
+    },
+    {
+      "jarName": "PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar",
+      "modId": "presencefootsteps",
+      "name": "Presence Footsteps (NeoForge)",
+      "version": "1.21.1-1.12.0-beta.1",
+      "mixinConfigs": [
+        "presencefootsteps.mixin.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2136896080,
+      "modrinthHash": "71bd6de2b01441d92be1e109879b76b7750bd787"
+    },
+    {
+      "jarName": "primalwinter-neoforge-1.21.1-6.0.2.jar",
+      "modId": "primalwinter",
+      "name": "Primal Winter",
+      "version": "6.0.2",
+      "mixinConfigs": [
+        "primalwinter.neoforge.mixins.json",
+        "primalwinter.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 965282123,
+      "modrinthHash": "1199f8092d09c0fe8e5d5154618590f63463b2d1"
+    },
+    {
+      "jarName": "quantified api-omni-2.2.4.jar",
+      "modId": "quantified",
+      "name": "Quantified API",
+      "version": "2.2.4",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 2674999898,
+      "modrinthHash": "b0da726a7b5d6729102d26c219b2187945df0d4c"
+    },
+    {
+      "jarName": "railways-0.3.0-beta.2+neoforge-mc1.21.1.jar",
+      "modId": "railways",
+      "name": "Create: Steam \u0027n\u0027 Rails 1.21.1",
+      "version": "0.3.0-beta.2+neoforge-mc1.21.1",
+      "mixinConfigs": [
+        "railways.mixins.json",
+        "railways-common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3526984518,
+      "modrinthHash": "82a28ce51fdbc583477d7ae7c4c94cc6d23ec2b4"
+    },
+    {
+      "jarName": "realmrpg_skeletons-1.1.0-neoforge-1.21.1.jar",
+      "modId": "realmrpg_skeletons",
+      "name": "Realm RPG: Fallen Adventurers",
+      "version": "1.1.0",
+      "isMCreator": true,
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 823289659,
+      "modrinthHash": "769deb829b0299356d02b3c44c2bb91b3b524de7"
+    },
+    {
+      "jarName": "refurbished_furniture-neoforge-1.21.1-1.0.22.jar",
+      "modId": "refurbished_furniture",
+      "name": "MrCrayfish\u0027s Furniture Mod: Refurbished",
+      "version": "1.0.22",
+      "mixinConfigs": [
+        "refurbished_furniture.common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2252929595,
+      "modrinthHash": "6c209e6b755ff26218efd55aedf2dea49183d29b"
+    },
+    {
+      "jarName": "SereneSeasons-neoforge-1.21.1-10.1.0.3.jar",
+      "modId": "sereneseasons",
+      "name": "Serene Seasons",
+      "version": "10.1.0.3",
+      "mixinConfigs": [
+        "sereneseasons.neoforge.mixins.json",
+        "sereneseasons.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 341671071,
+      "modrinthHash": "8b9034d4c43f880b1f1ebdd3943219de0b0bc4c5"
+    },
+    {
+      "jarName": "SignPlates-NeoForge-1.21.1-v1.2.1.jar",
+      "modId": "sign_plates",
+      "name": "Sign Plates",
+      "version": "1.2.1",
+      "mixinConfigs": [
+        "sign_plates.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3070065460,
+      "modrinthHash": "9d8818b669a5810bde3028aef5efe4bb78214507"
+    },
+    {
+      "jarName": "skinrestorer-2.11.1+1.21-neoforge.jar",
+      "modId": "skinrestorer",
+      "name": "SkinRestorer",
+      "version": "2.11.1+1.21-neoforge",
+      "mixinConfigs": [
+        "skinrestorer.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "java-client-3.4.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 2768880627,
+      "modrinthHash": "1926e526d84143daab4afcc3bb109caa385261ae"
+    },
+    {
+      "jarName": "SnowRealMagic-1.21.1-NeoForge-12.2.8.jar",
+      "modId": "snowrealmagic",
+      "name": "Snow! Real Magic!",
+      "version": "12.2.8+neoforge",
+      "mixinConfigs": [
+        "snowrealmagic.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+          "modId": "fabric_block_view_api_v2",
+          "name": "Forgified Fabric BlockView API (v2)",
+          "version": "1.0.10+9afaaf8c19",
+          "mixinConfigs": [
+            "fabric-block-view-api-v2.client.mixins.json",
+            "fabric-block-view-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-game-rule-api-v1-1.0.53+36d727be19.jar",
+          "modId": "fabric_game_rule_api_v1",
+          "name": "Forgified Fabric Game Rule API (v1)",
+          "version": "1.0.53+36d727be19",
+          "mixinConfigs": [
+            "fabric-game-rule-api-v1.mixins.json",
+            "fabric-game-rule-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-model-loading-api-v1-2.0.0+986ae77219.jar",
+          "modId": "fabric_model_loading_api_v1",
+          "name": "Forgified Fabric Model Loading API (v1)",
+          "version": "2.0.0+986ae77219",
+          "mixinConfigs": [
+            "fabric-model-loading-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-renderer-api-v1-3.4.0+9c40919e19.jar",
+          "modId": "fabric_renderer_api_v1",
+          "name": "Forgified Fabric Renderer API (v1)",
+          "version": "3.4.0+9c40919e19",
+          "mixinConfigs": [
+            "fabric-renderer-api-v1.debughud.mixins.json",
+            "fabric-renderer-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-renderer-indigo-1.7.0+acb05a3919.jar",
+          "modId": "fabric_renderer_indigo",
+          "name": "Forgified Fabric Renderer - Indigo",
+          "version": "1.7.0+acb05a3919",
+          "mixinConfigs": [
+            "fabric-renderer-indigo.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "forgified-fabric-loader-2.5.29+0.16.0+1.21-full.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 2240413607,
+      "modrinthHash": "665b4e8130f906f66fbd95c9bc715ab69fc92b76"
+    },
+    {
+      "jarName": "snowundertrees-1.21.1-1.7.jar",
+      "modId": "snowundertrees",
+      "name": "Snow Under Trees",
+      "version": "1.7",
+      "mixinConfigs": [
+        "snowundertrees.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3042409732,
+      "modrinthHash": "6efae152672029a2347943e7d38850b07aa0e27e"
+    },
+    {
+      "jarName": "sodium-neoforge-0.8.13+mc1.21.1.jar",
+      "modId": "sodium",
+      "name": "Sodium",
+      "version": "0.8.13+mc1.21.1",
+      "mixinConfigs": [
+        "sodium-neoforge.mixins.json",
+        "sodium-common.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+d1308ded19.jar",
+          "modId": "fabric_api_base",
+          "name": "Forgified Fabric API Base",
+          "version": "0.4.42+d1308ded19",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+          "modId": "fabric_block_view_api_v2",
+          "name": "Forgified Fabric BlockView API (v2)",
+          "version": "1.0.10+9afaaf8c19",
+          "mixinConfigs": [
+            "fabric-block-view-api-v2.client.mixins.json",
+            "fabric-block-view-api-v2.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-renderer-api-v1-3.4.1+9125b6dc19.jar",
+          "modId": "fabric_renderer_api_v1",
+          "name": "Forgified Fabric Renderer API (v1)",
+          "version": "3.4.1+9125b6dc19",
+          "mixinConfigs": [
+            "fabric-renderer-api-v1.debughud.mixins.json",
+            "fabric-renderer-api-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+          "modId": "fabric_rendering_data_attachment_v1",
+          "name": "Forgified Fabric Rendering Data Attachment (v1)",
+          "version": "0.3.48+73761d2e19",
+          "mixinConfigs": [
+            "fabric-rendering-data-attachment-v1.client.mixins.json",
+            "fabric-rendering-data-attachment-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod.jar",
+          "modId": "sodium",
+          "name": "Sodium",
+          "version": "0.8.13+mc1.21.1",
+          "mixinConfigs": [
+            "sodium-neoforge.mixins.json",
+            "sodium-common.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 1375682531,
+      "modrinthHash": "1757289be21ed18db5b0d90703fa3db1b2de5693"
+    },
+    {
+      "jarName": "sped_up_mobs-neoforge-1.0.0-1.21.1.jar",
+      "modId": "sped_up_mobs",
+      "name": "Sped Up Mobs",
+      "version": "1.0.0",
+      "mixinConfigs": [
+        "sped_up_mobs.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 481201718,
+      "modrinthHash": "beb040b09855914fccd0692703244045b64c5de4"
+    },
+    {
+      "jarName": "superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar",
+      "modId": "superbwarfare",
+      "name": "Superb Warfare",
+      "version": "0.8.9.2",
+      "mixinConfigs": [
+        "mixins.superbwarfare.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "cloth-config-neoforge-15.0.140-neoforge.jar",
+          "modId": "cloth_config",
+          "name": "Cloth Config v15 API",
+          "version": "15.0.140",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "curios-neoforge-9.2.0+1.21.1.jar",
+          "modId": "curios",
+          "name": "Curios API",
+          "version": "9.2.0+1.21.1",
+          "mixinConfigs": [
+            "curios.neoforge.mixins.json",
+            "curios.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "flywheel-neoforge-1.21.1-1.0.6.jar",
+          "modId": "flywheel",
+          "name": "Flywheel",
+          "version": "1.0.6",
+          "mixinConfigs": [
+            "flywheel.impl.mixins.json",
+            "flywheel.impl.neoforge.mixins.json",
+            "flywheel.backend.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "geckolib-neoforge-1.21.1-4.7.5.jar",
+          "modId": "geckolib",
+          "name": "GeckoLib 4",
+          "version": "4.7.5",
+          "mixinConfigs": [
+            "geckolib.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "ponder-neoforge-1.0.87+mc1.21.1.jar",
+          "modId": "ponder",
+          "name": "Ponder",
+          "version": "1.0.87+mc1.21.1",
+          "mixinConfigs": [
+            "ponder-common.mixins.json",
+            "ponder.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "rhino-1.8.1-SNAPSHOT.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "simplebedrockmodel-2.5.1.1-neoforge-mc1.21.1.jar",
+          "modId": "simplebedrockmodel",
+          "name": "SimpleBedrockModel",
+          "version": "2.5.1.1-neoforge-mc1.21.1",
+          "mixinConfigs": [
+            "simplebedrockmodel.mixins.json"
+          ],
+          "jarJarMods": [
+            {
+              "jarName": "mae-1.1.4.jar",
+              "mixinConfigs": [],
+              "jarJarMods": [],
+              "pathFromJarJar": "/META-INF/jarjar/"
+            }
+          ],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 679951788,
+      "modrinthHash": "e62188c36582bf17c968593061bec7de2e3a9649"
+    },
+    {
+      "jarName": "supplementaries-1.21.1-4.1.4-neoforge.jar",
+      "modId": "supplementaries",
+      "name": "Supplementaries",
+      "version": "1.21.1-4.1.4",
+      "mixinConfigs": [
+        "supplementaries-common.mixins.json",
+        "supplementaries.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "sable-companion-common-1.21.1-1.6.0.jar",
+          "modId": "sablecompanion",
+          "name": "Sable Companion",
+          "version": "1.6.0",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 1674906966,
+      "modrinthHash": "61932662ec2d95634a7685543a58b2cc99125e11"
+    },
+    {
+      "jarName": "sway-2.4.5-neoforge+1.21.1.jar",
+      "modId": "sway",
+      "name": "SWAY",
+      "version": "2.4.5",
+      "mixinConfigs": [
+        "sway.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4072596688,
+      "modrinthHash": "6c1664020f8f0e0bd3771fbebdc4707993527a18"
+    },
+    {
+      "jarName": "swinginglanterns-neoforge-1.21.1-2.1.1.jar",
+      "modId": "swinginglanterns",
+      "name": "Swinging Lanterns",
+      "version": "1.21.1-2.1.1",
+      "mixinConfigs": [
+        "swinginglanterns.sodium.mixins.json",
+        "swinginglanterns.neoforge.mixins.json",
+        "swinginglanterns.mixins.json",
+        "swinginglanterns.client.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1180104685,
+      "modrinthHash": "dbb6e12103a2b0a0b77b21abe61e0055eabd1995"
+    },
+    {
+      "jarName": "swingingsigns-neoforge-1.0.1-mc1.21.1.jar",
+      "modId": "swingingsigns",
+      "name": "Swinging Hanging Signs",
+      "version": "1.0.1+mc1.21.1",
+      "mixinConfigs": [
+        "swingingsigns.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1671854434,
+      "modrinthHash": "c554104a4145d0ac2687101940257dcb9db7b15e"
+    },
+    {
+      "jarName": "tacz-neoforge-1.21.1-1.2.0-hotfix.jar",
+      "modId": "tacz",
+      "name": "Timeless \u0026 Classics Guns: Zero",
+      "version": "1.2.0-hotfix",
+      "mixinConfigs": [
+        "tacz.compat.acceleratedrendering.mixins.json",
+        "tacz.compat.iris.mixins.json",
+        "tacz.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "bcel-6.6.1.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "commons-math3-3.6.1.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "luaj-core-3.0.8-figura.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "luaj-jse-3.0.8-figura.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "simplebedrockmodel-2.6.3-neoforge-mc1.21.1.jar",
+          "modId": "simplebedrockmodel",
+          "name": "SimpleBedrockModel",
+          "version": "2.6.3-neoforge-mc1.21.1",
+          "mixinConfigs": [
+            "simplebedrockmodel.mixins.json"
+          ],
+          "jarJarMods": [
+            {
+              "jarName": "mae-1.1.4.jar",
+              "mixinConfigs": [],
+              "jarJarMods": [],
+              "pathFromJarJar": "/META-INF/jarjar/"
+            }
+          ],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 3462496275,
+      "modrinthHash": "760cfbbd52783213567d4d7b167caafd1654854b"
+    },
+    {
+      "jarName": "tacz_x_guns_lights_addon-neoforge-1.21.1-2.8.2.jar",
+      "modId": "tacz_x_guns_lights_addon",
+      "name": "TaCZ x Guns Lights Addon",
+      "version": "2.8.2",
+      "mixinConfigs": [
+        "tacz_x_guns_lights_addon.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2859793557,
+      "modrinthHash": "1afde176d9c9c3df9f681322583dcec7b9516ad8"
+    },
+    {
+      "jarName": "taczaccel-omni-1.3.6.jar",
+      "modId": "taczaccelerated",
+      "name": "TaCZ:Accel",
+      "version": "1.3.6",
+      "mixinConfigs": [
+        "taczt.fabric.mixins.json",
+        "taczt.mixins.json",
+        "taczt.neoforge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 196065961,
+      "modrinthHash": "c02815ae5ed6d73b6228d7d0a57b8d44ba1e46cb"
+    },
+    {
+      "jarName": "TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+      "modId": "terrablender",
+      "name": "TerraBlender",
+      "version": "4.1.0.8",
+      "mixinConfigs": [
+        "terrablender_neoforge.mixins.json",
+        "terrablender.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 4290330137,
+      "modrinthHash": "2016eed89eac0eb0510d2190c3b0b80bf4346191"
+    },
+    {
+      "jarName": "trydeas_meleez-1.5.1-neoforge-1.21.1.jar",
+      "modId": "trydeas_meleez",
+      "name": "Trydeas: Meleez!",
+      "version": "1.5.1",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 2537536293,
+      "modrinthHash": "7344d89580fcb6c274fc68194f31aa181faee638"
+    },
+    {
+      "jarName": "vesture-1.4.2+data_api.jar",
+      "modId": "mr_vesture",
+      "name": "Vesture",
+      "version": "1.4.2+data_api",
+      "mixinConfigs": [],
+      "jarJarMods": [],
+      "curseForgeHash": 2607518134,
+      "modrinthHash": "5777c5d3f266b8a12d717011d67e9170d1256dab"
+    },
+    {
+      "jarName": "weatherglass-0.6.2-1.21.1-neoforge.jar",
+      "modId": "weatherglass",
+      "name": "Weather Glass",
+      "version": "0.6.2+1.21.1-neoforge",
+      "mixinConfigs": [
+        "weatherglass.neoforge.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3880932407,
+      "modrinthHash": "3d62931b46a993bfdb58f99e3de1f11530dc5bc4"
+    },
+    {
+      "jarName": "worldedit-mod-7.3.8.jar",
+      "modId": "worldedit",
+      "name": "WorldEdit",
+      "version": "7.3.8+6939-7d32b45",
+      "mixinConfigs": [
+        "worldedit-neoforge.mixins.json",
+        "worldedit-fabric.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "fabric-api-base-0.4.42+6573ed8cd1.jar",
+          "modId": "fabric-api-base",
+          "name": "Fabric API Base",
+          "version": "0.4.42+6573ed8cd1",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-command-api-v2-2.2.27+6a6dfa19d1.jar",
+          "modId": "fabric-command-api-v2",
+          "name": "Fabric Command API (v2)",
+          "version": "2.2.27+6a6dfa19d1",
+          "mixinConfigs": [
+            "fabric-command-api-v2.mixins.json",
+            "fabric-command-api-v2.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-events-interaction-v0-0.7.10+e633f883d1.jar",
+          "modId": "fabric-events-interaction-v0",
+          "name": "Fabric Events Interaction (v0)",
+          "version": "0.7.10+e633f883d1",
+          "mixinConfigs": [
+            "fabric-events-interaction-v0.client.mixins.json",
+            "fabric-events-interaction-v0.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-lifecycle-events-v1-2.3.11+8f3583aed1.jar",
+          "modId": "fabric-lifecycle-events-v1",
+          "name": "Fabric Lifecycle Events (v1)",
+          "version": "2.3.11+8f3583aed1",
+          "mixinConfigs": [
+            "fabric-lifecycle-events-v1.client.mixins.json",
+            "fabric-lifecycle-events-v1.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        },
+        {
+          "jarName": "fabric-networking-api-v1-4.2.0+ab7edbacd1.jar",
+          "modId": "fabric-networking-api-v1",
+          "name": "Fabric Networking API (v1)",
+          "version": "4.2.0+ab7edbacd1",
+          "mixinConfigs": [
+            "fabric-networking-api-v1.mixins.json",
+            "fabric-networking-api-v1.client.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jars/"
+        }
+      ],
+      "curseForgeHash": 683807693,
+      "modrinthHash": "924fe181a29bd66be6783f6d589968ab0ee02250"
+    },
+    {
+      "jarName": "WRB-Armor-NeoForge-1.21.1-0.6.1.jar",
+      "modId": "warbornrenewed",
+      "name": "WarBorn Renewed",
+      "version": "0.6.1",
+      "mixinConfigs": [
+        "warbornrenewed.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 2892024805,
+      "modrinthHash": "967ba8e7aac09783b9dc53bd7bac2f72ebc31e59"
+    },
+    {
+      "jarName": "xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
+      "modId": "xaeroworldmap",
+      "name": "Xaero\u0027s World Map",
+      "version": "1.47.0",
+      "mixinConfigs": [
+        "xaeroworldmap.mixins.json",
+        "xaeroworldmap.neoforge.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "xaerolib-neoforge-1.21.1-1.7.3.jar",
+          "modId": "xaerolib",
+          "name": "XaeroLib",
+          "version": "1.7.3",
+          "mixinConfigs": [
+            "xaerolib.neoforge.mixins.json",
+            "xaerolib.mixins.json"
+          ],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 3642320361,
+      "modrinthHash": "2936c9cb9dfbdab145fe6f1e8ae2c68915246a5f"
+    },
+    {
+      "jarName": "XeKr\u0027s Decoration-1.21.1-NeoForge-1.1.10.jar",
+      "modId": "xkdeco",
+      "name": "XeKr\u0027s Decoration",
+      "version": "1.1.10+neoforge",
+      "mixinConfigs": [
+        "xkdeco.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 1952226146,
+      "modrinthHash": "6b978aa21c8a94204082204aa8bf899ef1262887"
+    },
+    {
+      "jarName": "yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+      "modId": "yet_another_config_lib_v3",
+      "name": "YetAnotherConfigLib",
+      "version": "3.8.2+1.21.1-neoforge",
+      "mixinConfigs": [
+        "yacl.mixins.json",
+        "yacl-fabric.mixins.json"
+      ],
+      "jarJarMods": [
+        {
+          "jarName": "common-image-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "common-io-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "common-lang-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "gson-0.2.1.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "imageio-core-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "imageio-metadata-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "imageio-webp-3.12.0.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        },
+        {
+          "jarName": "json-0.2.1.jar",
+          "mixinConfigs": [],
+          "jarJarMods": [],
+          "pathFromJarJar": "/META-INF/jarjar/"
+        }
+      ],
+      "curseForgeHash": 1474701975,
+      "modrinthHash": "fe270c9f6e0a8142cf316944087f5109cef08bbb"
+    },
+    {
+      "jarName": "yuushya-1.21.0-neoforge-2.3.0.jar",
+      "modId": "yuushya",
+      "name": "Yuushya",
+      "version": "2.3.0",
+      "mixinConfigs": [
+        "yuushya-common.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3841665315,
+      "modrinthHash": "060f0961b08031d8054bebcf5328ce03797babb5"
+    },
+    {
+      "jarName": "zombieawareness-neoforge-1.21.0-1.13.2.jar",
+      "modId": "zombieawareness",
+      "name": "Zombie Awareness",
+      "version": "1.21.0-1.13.2",
+      "mixinConfigs": [
+        "zombieawareness.mixins_fabric.json",
+        "zombieawareness.mixins.json"
+      ],
+      "jarJarMods": [],
+      "curseForgeHash": 3109676635,
+      "modrinthHash": "266a95f6fcdb7a629ed6e95d7b3d2b35724dc6a7"
+    }
+  ]
+}
