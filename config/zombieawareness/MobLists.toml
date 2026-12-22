@@ -1,0 +1,6 @@
+#General mod settings
+[general]
+	#Mobs enhanced by zombie awareness
+	enhancedMobs = ["minecraft:zombie", "minecraft:husk", "minecraft:creeper", "minecraft:skeleton", "minecraft:stray", "minecraft:witch", "minecraft:zombie_villager"]
+	#This is a list to use as a reference for your modpack for mobs you might want to enhance, if these mobs also walk on the ground, they will probably work if you add them to enhancedMobs
+	enhanceableMobs = ["minecraft:husk", "minecraft:cave_spider", "minecraft:hoglin", "minecraft:piglin", "minecraft:blaze", "minecraft:ender_dragon", "minecraft:piglin_brute", "minecraft:giant", "minecraft:phantom", "minecraft:endermite", "minecraft:pillager", "minecraft:elder_guardian", "minecraft:enderman", "minecraft:guardian", "minecraft:skeleton", "minecraft:wither", "minecraft:evoker", "minecraft:ghast", "minecraft:warden", "minecraft:witch", "minecraft:magma_cube", "minecraft:wither_skeleton", "minecraft:zoglin", "minecraft:stray", "minecraft:spider", "minecraft:ravager", "minecraft:vex", "minecraft:breeze", "minecraft:drowned", "minecraft:illusioner", "minecraft:zombie", "minecraft:bogged", "minecraft:silverfish", "minecraft:zombie_villager", "minecraft:creeper", "minecraft:zombified_piglin", "minecraft:slime", "minecraft:vindicator", "minecraft:shulker"]
