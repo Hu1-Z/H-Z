@@ -37,6 +37,7 @@ public final class Undead {
         final Map<UUID,Long> despawnAttempts=new HashMap<>();
         final Map<Long,Long> combat=new HashMap<>();
         final Map<PopulationData.Key,Long> nextCandidateCheck=new HashMap<>();
+        final Set<UUID> retainedDespawnRecorded=new HashSet<>();
     }
     private final Map<ServerLevel,Runtime> runtime=new IdentityHashMap<>();
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
@@ -77,8 +78,8 @@ public final class Undead {
         if((time<12000 || time>=23000) && level.random.nextInt(5)!=0){deny(e);return;}
         if(blocked(level,pos,now)){deny(e);return;}
         PopulationData data=PopulationData.get(level);
+        if(throttleCandidate(level,profile,now) || !data.canSpawn(profile,now,weight(mob))){deny(e);return;}
         data.observeCandidate(level,profile,now);
-        if(!data.canSpawn(profile,now,weight(mob)) || throttleCandidate(level,profile,now)){deny(e);return;}
         for(ServerPlayer p:level.players()){
             if(!p.isAlive() || p.isSpectator() || p.isCreative())continue;
             if(p.distanceToSqr(mob)<32.0*32.0 || visible(level,p,mob)){deny(e);return;}
@@ -121,7 +122,7 @@ public final class Undead {
             if(blocked(l,mob.blockPosition(),now) || !data.admit(mob.getUUID(),profile,now,weight(mob))){e.setCanceled(true);return;}
             natural=true;nbt.putBoolean(MANAGED,true);nbt.putBoolean(TRACKED,true);
         }else if(wasTracked || natural){
-            data.reconcile(mob.getUUID(),profile,now,weight(mob),natural);
+            data.reconcile(l,mob.getUUID(),profile,now,weight(mob),natural);
             nbt.putBoolean(TRACKED,true);
         }else{
             // Spawner, egg, command and mod-created infected entities count toward
@@ -142,7 +143,7 @@ public final class Undead {
                 entity->entity instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && !p.isCreative());
             if(nearby!=null){
                 e.setResult(MobDespawnEvent.Result.DENY);
-                data.noteDespawnPrevented(mob.getUUID());
+                if(rt(l).retainedDespawnRecorded.add(mob.getUUID()))data.noteDespawnPrevented(mob.getUUID());
                 return;
             }
         }
@@ -175,7 +176,7 @@ public final class Undead {
         for(var it=r.pending.entrySet().iterator();it.hasNext();){
             var entry=it.next();if(now<=entry.getValue().tick())continue;
             if(l.getEntity(entry.getKey())!=entry.getValue().mob()){
-                data.rejectJoin(entry.getKey(),now);r.loaded.remove(entry.getKey());
+                data.rejectJoin(l,entry.getKey(),now);r.loaded.remove(entry.getKey());
             }
             it.remove();
         }
@@ -187,7 +188,7 @@ public final class Undead {
         for(var it=r.loaded.entrySet().iterator();it.hasNext();){
             var entry=it.next();Mob m=entry.getValue();
             if(m.isRemoved()){it.remove();continue;}
-            if(m.isAlive())data.move(m.getUUID(),PopulationData.profile(l,m.blockPosition()),now);
+            if(m.isAlive())data.move(l,m.getUUID(),PopulationData.profile(l,m.blockPosition()),now);
         }
     }
 }
