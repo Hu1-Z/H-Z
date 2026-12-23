@@ -9,8 +9,7 @@ import org.slf4j.LoggerFactory;
 public final class MapTiming {
     private static final Logger LOG = LoggerFactory.getLogger("H-Z Map Timing");
     private static final int SIZE = 256;
-    private static final ThreadEngine WORKERS = new ThreadEngine(
-        Math.max(1, Math.min(4, Integer.getInteger("hz.workers", 2))), 8);
+    private static final ThreadEngine WORKERS = ThreadEngine.shared();
     private static final ThreadLocal<Batch> BATCH = ThreadLocal.withInitial(Batch::new);
     private MapTiming() {}
     private static final class Batch {

@@ -18,6 +18,7 @@ abstract class ParticleCollisionMixin {
     private void hz$skipUnusedRaycast(CallbackInfo ci) {
         if (CollisionGate.skipRaycast(hz$skipFinishedCollision,
                 ((WeatherParticleAccessor) (Object) this).hz$isCollisionAnimating())) {
+            hz.performance.Metrics.PARTICLE_SKIP.inc();
             ci.cancel();
         }
     }

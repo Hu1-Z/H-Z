@@ -27,6 +27,23 @@ class SectionLightingCacheTest {
         assertThrows(IllegalStateException.class, () -> SectionLightingCache.during(() -> { throw new IllegalStateException(); }));
         assertNull(SectionLightingCache.current());
     }
+    @Test void nestedRebuildAndExceptionalExit() {
+        Object world = new Object(), state = new Object();
+        SectionLightingCache.during(() -> {
+            var cache = SectionLightingCache.current();
+            assertEquals(5,cache.light(world,state,0,()->5));
+            SectionLightingCache.during(() -> {
+                assertNull(SectionLightingCache.current());
+                SectionLightingCache.during(() -> assertNull(SectionLightingCache.current()));
+            });
+            assertEquals(5,cache.light(world,state,0,()->6));
+        });
+        assertThrows(IllegalStateException.class, () -> SectionLightingCache.during(() -> {
+            assertEquals(7,SectionLightingCache.current().light(world,state,0,()->7));
+            throw new IllegalStateException();
+        }));
+        SectionLightingCache.during(() -> assertEquals(9,SectionLightingCache.current().light(world,state,0,()->9)));
+    }
     @Test void boundedCacheFallsBack() {
         Object w = new Object(), s = new Object();
         SectionLightingCache.during(() -> {

@@ -1,53 +1,90 @@
 package hz.performance.foliage;
 
-import java.util.HashMap;
-import java.util.Map;
+import hz.performance.Metrics;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-/** Only valid during one synchronous foliage section rebuild. No world data survives it. */
+/** A single synchronous section scope. Reuse storage, release every borrowed reference. */
 public final class SectionLightingCache {
     private static final int LIMIT = 4096;
     private static final ThreadLocal<SectionLightingCache> ACTIVE = new ThreadLocal<>();
+    private static final ThreadLocal<SectionLightingCache> STORAGE =
+        ThreadLocal.withInitial(SectionLightingCache::new);
     public static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("hz.foliage.lightCache", "true"));
-    private final Map<Key,Integer> lights = new HashMap<>();
-    private final Map<Key,Float> shades = new HashMap<>();
 
-    private record Key(Object level, Object state, long pos) {
-        @Override public boolean equals(Object other) {
-            return other instanceof Key k && level == k.level && state == k.state && pos == k.pos;
+    // Half-full at capacity. No deletion until scope end, so lookup stops at the first gap.
+    private static final class Table {
+        private static final int MASK = 2 * LIMIT - 1;
+        private final Object[] worlds = new Object[MASK+1], states = new Object[MASK+1];
+        private final long[] positions = new long[MASK+1];
+        private final int[] data = new int[MASK+1], touched = new int[LIMIT];
+        private int size;
+
+        int locate(Object world, Object state, long pos) {
+            long mixed = (pos ^ (long)System.identityHashCode(state)) * 0x9E3779B97F4A7C15L;
+            int slot = (int)(mixed >>> 51);
+            while (worlds[slot] != null) {
+                if (positions[slot] == pos && states[slot] == state && worlds[slot] == world) return slot;
+                slot = (slot+1) & MASK;
+            }
+            return ~slot;
         }
-        @Override public int hashCode() {
-            return 31 * (31 * System.identityHashCode(level) + System.identityHashCode(state)) + Long.hashCode(pos);
+        void insert(Object world, Object state, long pos, int value) {
+            if (size >= LIMIT || world == null) return;
+            // Callback may have re-entered the cache. Resolve the free slot again.
+            int slot = locate(world,state,pos);
+            if (slot >= 0) return;
+            slot = ~slot;
+            touched[size++] = slot;
+            worlds[slot] = world;
+            states[slot] = state;
+            positions[slot] = pos;
+            data[slot] = value;
+        }
+        void clear() {
+            while (size > 0) {
+                int slot = touched[--size];
+                worlds[slot] = states[slot] = null;
+            }
         }
     }
 
+    private int nested;
+    private final Table lights = new Table(), shades = new Table();
     public static void during(Runnable work) {
-        if (!ENABLED || ACTIVE.get() != null) {
-            work.run();
+        if (!ENABLED) { work.run(); return; }
+        SectionLightingCache outer = ACTIVE.get();
+        if (outer != null) {
+            outer.nested++;
+            try { work.run(); } finally { outer.nested--; }
             return;
         }
-        ACTIVE.set(new SectionLightingCache());
-        try { work.run(); } finally { ACTIVE.remove(); }
+        SectionLightingCache cache = STORAGE.get();
+        ACTIVE.set(cache);
+        try { work.run(); } finally {
+            ACTIVE.remove();
+            cache.lights.clear();
+            cache.shades.clear();
+        }
     }
-
-    public static SectionLightingCache current() { return ACTIVE.get(); }
-
+    public static SectionLightingCache current() {
+        SectionLightingCache c = ACTIVE.get();
+        return c == null || c.nested != 0 ? null : c;
+    }
     public int light(Object level, Object state, long pos, IntSupplier original) {
-        Key key = new Key(level,state,pos);
-        Integer result = lights.get(key);
-        if (result != null) return result;
+        int slot = lights.locate(level,state,pos);
+        if (slot >= 0) { Metrics.LIGHT_HIT.inc(); return lights.data[slot]; }
+        Metrics.LIGHT_MISS.inc();
         int value = original.getAsInt();
-        if (lights.size() < LIMIT) lights.put(key,value);
+        lights.insert(level,state,pos,value);
         return value;
     }
-
     public float shade(Object level, Object state, long pos, Supplier<Float> original) {
-        Key key = new Key(level,state,pos);
-        Float result = shades.get(key);
-        if (result != null) return result;
+        int slot = shades.locate(level,state,pos);
+        if (slot >= 0) { Metrics.SHADE_HIT.inc(); return Float.intBitsToFloat(shades.data[slot]); }
+        Metrics.SHADE_MISS.inc();
         float value = original.get();
-        if (shades.size() < LIMIT) shades.put(key,value);
+        shades.insert(level,state,pos,Float.floatToRawIntBits(value));
         return value;
     }
 }

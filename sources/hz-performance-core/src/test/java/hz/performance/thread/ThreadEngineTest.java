@@ -30,6 +30,25 @@ final class ThreadEngineTest {
         engine.close();
         assertFalse(engine.submit(() -> { throw new AssertionError(); }));
     }
+    @Test void discardsOnlyOldGeneration() throws Exception {
+        try (ThreadEngine engine = new ThreadEngine(1,4)) {
+            CountDownLatch started = new CountDownLatch(1), release = new CountDownLatch(1);
+            CountDownLatch fresh = new CountDownLatch(1);
+            Object old = new Object();
+            try {
+                assertTrue(engine.submit(() -> {
+                    started.countDown();
+                    try { release.await(); } catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+                }));
+                assertTrue(started.await(5,TimeUnit.SECONDS));
+                assertTrue(engine.submit(old, () -> fail("stale")));
+                assertTrue(engine.submit(new Object(),fresh::countDown));
+                engine.discard(old);
+                assertEquals(1,engine.queued());
+            } finally { release.countDown(); }
+            assertTrue(fresh.await(5,TimeUnit.SECONDS));
+        }
+    }
     @Test void ownedTimingSnapshot() {
         TimingSummary s = TimingSummary.calculate(new long[]{4000, 1000, 3000, 2000});
         assertEquals(2.5, s.meanMicros());

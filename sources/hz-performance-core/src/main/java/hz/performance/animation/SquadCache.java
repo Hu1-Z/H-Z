@@ -22,6 +22,7 @@ public final class SquadCache {
         if (limit < 1) throw new IllegalArgumentException();
         this.limit = limit;
     }
+    public boolean contains(Key key) { return values.containsKey(key); }
     public float[] get(Key key) {
         float[] result = values.get(key);
         return result == null ? null : result.clone();

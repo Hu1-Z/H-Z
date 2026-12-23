@@ -36,6 +36,7 @@ abstract class FoliageNearestMixin {
                 NearestCandidateGate.canSkipVisibility(rawDistance, distances[15])) {
             // Even the unpenalized distance cannot enter the top 16. The original
             // loop will discard it. Returning true avoids an unnecessary visibility test.
+            hz.performance.Metrics.VISIBILITY_SKIP.inc();
             return true;
         }
         return original.call(key, frustum, sodium);

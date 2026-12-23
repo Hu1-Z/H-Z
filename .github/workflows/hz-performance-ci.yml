@@ -1,7 +1,7 @@
 name: H-Z Performance Core CI
 on:
   push:
-    branches: ['dev/hz-performance-foliage']
+    branches: ['dev/hz-performance-foliage', 'dev/hz-performance-0.2.0']
     paths:
       - 'sources/hz-performance-core/**'
       - '.github/workflows/hz-performance-ci.yml'
@@ -20,15 +20,25 @@ jobs:
         with:
           sparse-checkout: |
             sources/hz-performance-core
+            modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar
+            modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar
+            modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar
             modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
+            modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar
           sparse-checkout-cone-mode: false
           lfs: false
-      - name: Fetch pinned TaCZ compile-only dependency
+      - name: Verify pinned mod inputs
         working-directory: .
         run: |
           git lfs install --local
-          git lfs pull --include="modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar" --exclude=""
-          python3 -c "import zipfile; assert zipfile.is_zipfile('modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')"
+          git lfs pull --include="modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar,modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar,modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar" --exclude=""
+          sha256sum -c <<'END'
+          f885a0c23a8ce1a0bf28d74784e283fe5d481295bf137fc1711beb492861d4bf  modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar
+          a14df1ac5a47ebad501b3f2b8e8d008317de220b6b209d56ac8f445970851421  modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar
+          f1003f5e6b9d8a6c5e27592aa33df9b88c87b71ff3b5e623f4224222ae140535  modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar
+          f07dc9cab8c3baa27bbbb740e38c30512cae38972d5d4792a3c0d21bc82ad601  modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
+          6a42b6f01bd96b496e5fcc07d4541bad1a699d9ec8ad58ad40d5dcfe23a7d4c7  modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar
+          END
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -36,11 +46,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - name: Verify mod bytecode targets
+        run: python3 check-targets.py
       - name: Compile and run tests
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: hz-performance-core-alpha
+          name: hz-performance-core-0.2.0
           path: sources/hz-performance-core/build/libs/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

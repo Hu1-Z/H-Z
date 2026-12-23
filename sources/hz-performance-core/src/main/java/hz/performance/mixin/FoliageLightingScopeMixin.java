@@ -14,6 +14,14 @@ abstract class FoliageLightingScopeMixin {
         at = @At(value = "INVOKE", target = "Lnet/karto/mc2/mc2_interactivefoliage/gpu/GpuFoliageRenderer;meshSection(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/ClientLevel;J)V", remap = false),
         require = 1, remap = false)
     private static void hz$cacheSectionLighting(Minecraft minecraft, ClientLevel level, long key, Operation<Void> original) {
-        SectionLightingCache.during(() -> original.call(minecraft,level,key));
+        long start = hz.performance.Metrics.ON ? System.nanoTime() : 0;
+        try {
+            SectionLightingCache.during(() -> original.call(minecraft,level,key));
+        } finally {
+            if (hz.performance.Metrics.ON) {
+                hz.performance.Metrics.SECTIONS.inc();
+                hz.performance.Metrics.SECTION_NS.add(System.nanoTime() - start);
+            }
+        }
     }
 }
