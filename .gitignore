@@ -1,0 +1,19 @@
+# Generated files and local data
+.gradle/
+**/build/
+**/run/
+**/logs/
+**/crash-reports/
+**/.cache/
+**/cache/
+**/.idea/
+**/.vscode/
+**/local/crash_assistant/
+**/screenshots/
+**/usercache.json
+**/servers.dat*
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/*.class
