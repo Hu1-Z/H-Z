@@ -1,0 +1,21 @@
+# H-Z Undead Rework 0.2.0-alpha.1 — Respawn & Migration
+
+Alpha 0.1.0-alpha.1 accepted by operator in chat: «Всё работает отлично, можем переходить к альфе 0.2». New version requires independent testing.
+
+- Preserves 0.1 region data and commands. Manual X/Z rectangles remain; forest fallback. Natural Overworld allowlist remains.
+- Population budgets use 128x128 bookkeeping cells inside each named region (separate forest cells). A cell starts with target-weight credits; natural spawns consume credits, confirmed by entity join. Existing vanilla local caps remain; elite weight 3. No new spawner or forced chunk loads.
+- Server gameTime (24000 ticks/game day), not dayTime: sleep, time commands and offline wall clock cannot accelerate recovery. Observed cells (within 96 horizontal blocks of an active survival/adventure player) stop earning new credits. Previously earned credits may be used on return. Unseen waits: forest 72h, village/city 48h, military 36h, outbreak 24h; recovery cycles 10/15/15/20/25% of uncredited deficit, fixed-point hundredths with minimum 0.01. First population can fill only existing finite reserve; 5s between accepted spawns per cell. Existing mobs never spawned just by noise.
+- SavedData records managed UUIDs, weights, cells and credits; normal chunk unload retains population. Death/despawn/dimension departure removes from population without immediate replenishment. Loaded managed mobs update cell on movement once/sec and before unloading. Immigration can exceed target, never creates free credits. No virtual offscreen movement. Old/unmarked mobs from 0.1, eggs, commands and other bypasses count toward local cap but not persistent census. Ordinary despawn is depletion; no entity persistence forced.
+- 60s local cooldown after managed death; detected player-vs-player damage pauses natural spawning for 60s in nearby grid cells. Actual shot-only events from TACZ/Superb Warfare are not yet integrated; a missed shot does not start this cooldown. Cooldowns in combat cache are runtime-only; cell death cooldown persists.
+- Denies new spawns in a conservative forward view cone with unobstructed VISUAL clip up to 128 blocks and within 32 blocks of all active players. Does not raycast across unloaded chunks. Not a complete visibility guarantee (client camera, glass/modded shapes, third person).
+- /hzundead region population shows local cell ledger. Existing admin commands: pos1/pos2, create <id> <safe|forest|village|city|military|outbreak>, list, info [id], preset, density, delete.
+- Safe zone still blocks natural spawn only. NPC ingress/targeting, graphical editor, Hearth, special mutants, night AI are not part of this build.
+- Cell cap is 100000 per dimension, max 256 manual regions; no global scan of map. Population metadata and entity chunk files are separate, so abrupt crash can leave stale UUID records; use test backup. Region deletion/recreation can retain old ledger by ID; edits do not reset population. Density for tiny rectangles is not area-prorated. Conversion and non-NATURAL spawn mods require dedicated compatibility tests.
+
+## Test plan
+1. Keep a backup of the 0.1 world; replace only old hzundead JAR. Verify previous regions and commands.
+2. Create city region, wait for finite initial stock, kill naturally spawned infected; inspect /hzundead region population. Verify no instant replacement. Kill command-spawned mobs separately: local count should change, ledger should not.
+3. Leave cell and observation radius (including other players) for full interval; verify credits grow only after delay; return and check gradual spawning. /time set and sleep should not advance gameTime recovery. Forest requires 60 real minutes at 20 TPS, city 40.
+4. Save/restart and unload/reload chunks containing managed mobs: counts should not duplicate; allow movement across a boundary and inspect source/destination.
+5. Check spawn visibility from multiple players, overlapping observed areas, PvP damage pause, no spontaneous generation from firing, safe regions and vanilla mob cap.
+6. Profile same scene with spark before/after; measure MSPT, active infected and memory; verify no extra loaded chunks. Test hard crash recovery separately, not guaranteed atomic.
