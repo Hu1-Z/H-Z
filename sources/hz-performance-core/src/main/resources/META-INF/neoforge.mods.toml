@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+license="All Rights Reserved"
+[[mods]]
+modId="hz_performance"
+version="0.1.0-alpha.1"
+displayName="H-Z Performance Core (Experimental)"
+authors="H-Z"
+description="Experimental client performance compatibility patches; first target: MC2 Interactive Foliage."
+[[mixins]]
+config="hz_performance.mixins.json"
+[[dependencies.hz_performance]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hz_performance]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hz_performance]]
+modId="mc2_interactivefoliage"
+type="required"
+versionRange="[2.2.1]"
+ordering="AFTER"
+side="CLIENT"
