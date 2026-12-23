@@ -20,7 +20,7 @@ final class PopulationData extends SavedData {
     static final class Cell {
         final Key key;
         int credits,population;
-        int naturalSpawns,externalSpawns,kills,externalKills,naturalDespawns,externalDespawns;
+        int naturalSpawns,externalSpawns,externalAdopted,kills,externalKills,naturalDespawns,externalDespawns;
         int recoveredCycles,reconciled,migrationIn,migrationOut,despawnPrevented;
         long lastSeen,lastRecovery,blockedUntil,nextSpawn;
         Cell(Key key,int cap,long now){this.key=key;credits=cap*SCALE;lastSeen=now;lastRecovery=now;}
@@ -75,11 +75,10 @@ final class PopulationData extends SavedData {
         Cell c=cells.get(p.key);c.credits-=weight*SCALE;c.population+=weight;c.nextSpawn=now+100;c.naturalSpawns++;
         residents.put(id,new Resident(p.key,weight,true));setDirty();return true;
     }
-    void adoptExternal(UUID id,Profile p,long now,int weight){
+    void adoptExternal(UUID id,Profile p,long now,int weight,boolean newlySpawned){
         if(residents.containsKey(id))return;
         Cell c=getCell(p,now);if(c==null)return;
-        c.population+=weight;c.externalSpawns++;
-        c.credits=Math.min(c.credits,Math.max(0,p.cap-c.population)*SCALE);
+        c.population+=weight;if(newlySpawned)c.externalSpawns++;else c.externalAdopted++;
         residents.put(id,new Resident(p.key,weight,false));setDirty();
     }
     void reconcile(ServerLevel level,UUID id,Profile p,long now,int weight,boolean natural){
@@ -191,11 +190,11 @@ final class PopulationData extends SavedData {
         long nextSpawn=Math.max(0,Math.max(c.blockedUntil,c.nextSpawn)-now);
         long entities=residents.values().stream().filter(r->r.key.equals(p.key)).count();
         return String.format(Locale.ROOT,
-            "Ячейка %d,%d | Регион: %s | Пресет: %s%nУчтено существ: %d (вес %d / цель %d)%nРезерв: %.2f / %.2f | Дефицит: %.2f%nНе наблюдалась: %.1f игровых ч. | Следующее восстановление: %s%nЗадержка спавна: %d сек.%nЗа время работы: появилось %d (естеств.), %d (внешн.), убито %d, естественно исчезло %d, внешне удалено %d, циклов %d, миграций +%d/-%d, предотвращено despawn %d, рассинхронизаций %d",
+            "Ячейка %d,%d | Регион: %s | Пресет: %s%nУчтено существ: %d (вес %d / цель %d)%nРезерв: %.2f / %.2f | Дефицит: %.2f%nНе наблюдалась: %.1f игровых ч. | Следующее восстановление: %s%nЗадержка спавна: %d сек.%nЗа время работы: появилось %d (естеств.), %d (внешн.), найдено при загрузке %d, убито %d, естественно исчезло %d, внешне удалено %d, циклов %d, миграций +%d/-%d, предотвращено despawn %d, рассинхронизаций %d",
             p.key.x,p.key.z,p.key.region.isEmpty()?"по умолчанию":p.key.region,p.preset.name(),
             entities,c.population,p.cap,c.credits/100.0,max/100.0,Math.max(0,max-c.credits)/100.0,
             unseen/1000.0,nextRecovery<0?"не требуется":String.format(Locale.ROOT,"через %.1f игровых ч.",nextRecovery/1000.0),
-            nextSpawn/20,c.naturalSpawns,c.externalSpawns,c.kills+c.externalKills,c.naturalDespawns,c.externalDespawns,
+            nextSpawn/20,c.naturalSpawns,c.externalSpawns,c.externalAdopted,c.kills+c.externalKills,c.naturalDespawns,c.externalDespawns,
             c.recoveredCycles,c.migrationIn,c.migrationOut,c.despawnPrevented,c.reconciled);
     }
     private static Key readKey(CompoundTag t){return new Key(t.getInt("x"),t.getInt("z"),t.getString("region"));}
@@ -207,7 +206,7 @@ final class PopulationData extends SavedData {
             c.credits=Math.clamp(t.getInt("credits"),0,3200);c.lastRecovery=t.getLong("recovery");
             c.blockedUntil=t.getLong("blocked");c.nextSpawn=t.getLong("next");
             c.naturalSpawns=t.getInt("spawned");c.externalSpawns=t.getInt("externalSpawned");
-            c.kills=t.getInt("kills");c.externalKills=t.getInt("externalKills");
+            c.externalAdopted=t.getInt("externalAdopted");c.kills=t.getInt("kills");c.externalKills=t.getInt("externalKills");
             c.naturalDespawns=t.getInt("despawned");c.externalDespawns=t.getInt("externalDespawned");
             c.recoveredCycles=t.getInt("cycles");c.reconciled=t.getInt("reconciled");
             c.migrationIn=t.getInt("migrationIn");c.migrationOut=t.getInt("migrationOut");c.despawnPrevented=t.getInt("despawnPrevented");
@@ -227,7 +226,7 @@ final class PopulationData extends SavedData {
         for(Cell c:cells.values()){
             CompoundTag t=new CompoundTag();writeKey(t,c.key);t.putInt("credits",c.credits);t.putLong("seen",c.lastSeen);
             t.putLong("recovery",c.lastRecovery);t.putLong("blocked",c.blockedUntil);t.putLong("next",c.nextSpawn);
-            t.putInt("spawned",c.naturalSpawns);t.putInt("externalSpawned",c.externalSpawns);
+            t.putInt("spawned",c.naturalSpawns);t.putInt("externalSpawned",c.externalSpawns);t.putInt("externalAdopted",c.externalAdopted);
             t.putInt("kills",c.kills);t.putInt("externalKills",c.externalKills);
             t.putInt("despawned",c.naturalDespawns);t.putInt("externalDespawned",c.externalDespawns);
             t.putInt("cycles",c.recoveredCycles);t.putInt("reconciled",c.reconciled);
