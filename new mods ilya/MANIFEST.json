@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.2.0-alpha.1.jar",
-      "sha256": "3a673402a628eade6df8d8ad74d149d94acb4b551419ddb5ec228a8e720809d6",
-      "run_id": 51419354618,
-      "head_sha": "e899c8ae404fbb7a615c0145ab0d27c1ee0040ec",
+      "file": "hz-undead-rework-0.2.1-alpha.1.jar",
+      "sha256": "ba1774fd9bd938ab89b669ab8b84b76076a86961dd34b58f029575f27ba497cb",
+      "run_id": 51426898755,
+      "head_sha": "dee538cd8c8ef578e79add15d78e0f4df38be2b4",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.2.0-alpha.1; CI compilation passed; Minecraft runtime tests pending"
+      "status": "0.2.1-alpha.1; pending CI and in-game tests"
     }
   ]
 }
