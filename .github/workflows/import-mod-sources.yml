@@ -1,0 +1,49 @@
+name: Import approved mod sources
+on:
+  workflow_dispatch:
+    inputs:
+      jars:
+        description: "Exact JAR filenames, comma separated; ALL only if rights verified for every mod"
+        required: true
+        type: string
+      rights_confirmed:
+        description: "I have verified permission to decompile and share the selected code and resources"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: ${{ inputs.rights_confirmed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch Vineflower
+        run: curl --fail --location --retry 3 --output "$RUNNER_TEMP/vineflower.jar" https://repo.maven.apache.org/maven2/org/vineflower/vineflower/1.12.0/vineflower-1.12.0.jar
+      - name: Extract and decompile
+        env:
+          APPROVED_JARS: ${{ inputs.jars }}
+        run: python3 tools/import_mod_sources.py --vineflower "$RUNNER_TEMP/vineflower.jar" --jars "$APPROVED_JARS" --rights-confirmed
+      - name: Push review branch (not main)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources
+          git diff --cached --quiet && exit 0
+          git commit -m "Import approved mod sources (review required)"
+          git push origin "HEAD:refs/heads/import/sources-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Show summary and flag failures
+        if: always()
+        run: |
+          test -f sources/IMPORT_REPORT.json || exit 1
+          python3 -c 'import json; r=json.load(open("sources/IMPORT_REPORT.json")); print("Completed:",len(r["completed"]),"Failed:",len(r["failed"])); print(*r["failed"],sep="\n"); exit(bool(r["failed"]))'
