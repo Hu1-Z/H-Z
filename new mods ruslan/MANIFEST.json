@@ -2,12 +2,12 @@
   "owner": "ruslan",
   "files": [
     {
-      "file": "hz-performance-core-0.1.0-alpha.4.jar",
-      "sha256": "d5b2dbf98c2cf730a43c5a4c71b2de219d58fc56fb9da749b053a385107d78fc",
-      "run_id": 51409252407,
-      "head_sha": "c9706e702af118a260b581a7e38d2a5f50568ce6",
+      "file": "hz-performance-core-0.1.0-alpha.5.jar",
+      "sha256": "aacb9f27778e3cd8febfc3fb5901e8940a4a05ca433bbe239cb958f9fc2fd8cb",
+      "run_id": 51424873096,
+      "head_sha": "cb99b33b399ad98067ffcca81658de443f01d024",
       "artifact": "hz-performance-core-alpha",
-      "status": "alpha.4; Minecraft runtime not tested; successful CI required by publisher"
+      "status": "alpha.5; CI success; Minecraft runtime not tested"
     }
   ]
 }
