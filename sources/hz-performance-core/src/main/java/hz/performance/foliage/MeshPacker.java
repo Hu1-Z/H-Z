@@ -15,7 +15,7 @@ import java.util.concurrent.FutureTask;
 public final class MeshPacker {
     private static final boolean PARALLEL = Boolean.parseBoolean(System.getProperty("hz.foliage.parallel", "true"));
     private static final int LIMIT = Math.clamp(Integer.getInteger("hz.foliage.cacheMiB",16),0,128) << 20;
-    private static final int THRESHOLD = Math.clamp(Integer.getInteger("hz.foliage.minVertices",8192),512,65536);
+    private static final int THRESHOLD = Math.clamp(Integer.getInteger("hz.foliage.minVertices",32768),512,65536);
     private static final ThreadLocal<MeshPacker> LOCAL =
         ThreadLocal.withInitial(() -> new MeshPacker(LIMIT, THRESHOLD, ThreadEngine.shared()));
     public static MeshPacker current() { return LOCAL.get(); }
@@ -31,6 +31,21 @@ public final class MeshPacker {
     private final LinkedHashMap<Long,Entry> cache = new LinkedHashMap<>(64,.75f,true);
     private final int limit, threshold;
     private final ThreadEngine pool;
+    // A cold flight over many distinct sections must not allocate a mesh per miss.
+    // These samples control admission only. A hit always compares all bytes above.
+    private final long[] keys = new long[2048], samples = new long[2048];
+    private final int[] sizes = new int[2048];
+    private boolean repeated(long key, int size, ByteBuffer v, ByteBuffer w) {
+        long mixed = key * 0x9E3779B97F4A7C15L;
+        int i = (int)((mixed ^ (mixed >>> 32)) & 2047);
+        long sample = w.getLong(0) ^ Long.rotateLeft(w.getLong(w.limit()-8),19);
+        if (v.remaining() >= 8) sample ^= v.getLong(v.position()) ^ Long.rotateLeft(v.getLong(v.limit()-8),11);
+        boolean repeat = sizes[i] == size && keys[i] == key && samples[i] == sample;
+        keys[i] = key;
+        samples[i] = sample;
+        sizes[i] = repeat ? 0 : size;
+        return repeat;
+    }
     private int used;
     public MeshPacker(int limit, int threshold, ThreadEngine pool) {
         this.limit = limit;
@@ -57,6 +72,9 @@ public final class MeshPacker {
                 }
                 Metrics.MESH_MISS.inc();
                 if (old != null) { used -= old.bytes(); cache.remove(key); }
+                eligible = repeated(key,size,vertices,weights);
+            }
+            if (eligible) {
                 while (used + 2 * size > limit || cache.size() >= 512) {
                     used -= cache.pollFirstEntry().getValue().bytes();
                     Metrics.EVICTIONS.inc();
@@ -107,6 +125,21 @@ public final class MeshPacker {
     }
     private static void copy(ByteBuffer d, ByteBuffer v, ByteBuffer a, int width, int from, int to) {
         int stride = width + 8;
+        // Preserve byte order even when the vertex stream and LWJGL allocation disagree.
+        // Set the order on private views, never on a game-owned buffer.
+        if (width % 4 == 0) {
+            ByteBuffer verts = v.duplicate().order(java.nio.ByteOrder.nativeOrder());
+            ByteBuffer attrs = a.duplicate().order(java.nio.ByteOrder.nativeOrder());
+            ByteBuffer dest = d.duplicate().order(java.nio.ByteOrder.nativeOrder());
+            int aligned = width & ~7;
+            for (int i=from; i<to; i++) {
+                int src = v.position() + i*width, off = i*stride;
+                for (int k=0; k<aligned; k+=8) dest.putLong(off+k, verts.getLong(src+k));
+                if (aligned != width) dest.putInt(off+aligned,verts.getInt(src+aligned));
+                dest.putLong(off+width,attrs.getLong(i*8));
+            }
+            return;
+        }
         for (int i=from; i<to; i++) {
             d.put(i*stride,v,v.position()+i*width,width);
             d.put(i*stride+width,a,i*8,8);

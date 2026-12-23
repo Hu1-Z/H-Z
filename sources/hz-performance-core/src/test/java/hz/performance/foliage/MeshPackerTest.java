@@ -12,7 +12,7 @@ final class MeshPackerTest {
             MeshPacker p = new MeshPacker(1<<20,2,pool);
             Random rng = new Random(4800);
             for (int i=0;i<200;i++) {
-                int n=1+rng.nextInt(2048), w= new int[]{32,40,48,52,56,60,64}[i%7];
+                int n=1+rng.nextInt(2048), w= new int[]{32,40,48,52,56,61,64}[i%7];
                 ByteBuffer v=ByteBuffer.allocateDirect(n*w+5), a=ByteBuffer.allocateDirect(n*8);
                 byte[] data=new byte[v.capacity()];
                 rng.nextBytes(data);
@@ -21,9 +21,9 @@ final class MeshPackerTest {
                 rng.nextBytes(weights);
                 a.put(0,weights);
                 ByteBuffer dest=ByteBuffer.allocateDirect(n*(w+8));
-                for (int pass=0;pass<4;pass++) {
-                    if(pass==2) v.put(5,(byte)(v.get(5)^1));
-                    if(pass==3) a.put(a.limit()-1,(byte)(a.get(a.limit()-1)^1));
+                for (int pass=0;pass<5;pass++) {
+                    if(pass==3) v.put(5,(byte)(v.get(5)^1));
+                    if(pass==4) a.put(a.limit()-1,(byte)(a.get(a.limit()-1)^1));
                     ByteBuffer ref=ByteBuffer.allocate(dest.capacity());
                     for(int j=0;j<n;j++){
                         ref.put(j*(w+8),v,5+j*w,w);

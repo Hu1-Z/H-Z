@@ -40,6 +40,16 @@ public final class ThreadEngine implements AutoCloseable {
             return false;
         }
     }
+    private record Owned(Object generation, Runnable work) implements Runnable {
+        public void run() { work.run(); }
+    }
+    public boolean submit(Object generation, Runnable work) {
+        return submit(new Owned(Objects.requireNonNull(generation), Objects.requireNonNull(work)));
+    }
+    /** Remove queued snapshots of this generation only. Running jobs check their own epoch. */
+    public void discard(Object generation) {
+        executor.getQueue().removeIf(t -> t instanceof Owned job && job.generation == generation);
+    }
     public int queued() { return executor.getQueue().size(); }
     @Override public void close() { executor.shutdownNow(); }
 }
