@@ -7,7 +7,10 @@
     "FoliageNearestMixin",
     "WeatherParticleAccessor",
     "ParticleCollisionMixin",
-    "MapWriterBudgetMixin"
+    "MapWriterBudgetMixin",
+    "TaczIntermediateInvoker",
+    "TaczSquadMixin",
+    "TaczReloadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

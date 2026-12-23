@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'hz.performance'
-version = '0.1.0-alpha.3'
+version = '0.1.0-alpha.4'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 base.archivesName = 'hz-performance-core'
 repositories { mavenCentral() }
@@ -14,6 +14,7 @@ neoForge {
     }
 }
 dependencies {
+    compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

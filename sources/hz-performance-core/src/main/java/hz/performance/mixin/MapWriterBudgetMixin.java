@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MapWriterBudgetMixin {
     @Unique
     private static final int hz$budgetMicros = Math.max(0,
-        Math.min(4348, Integer.getInteger("hz.map.budgetMicros", 2000)));
+        Math.min(4348, Integer.getInteger("hz.map.budgetMicros", 0)));
     @Unique
     private static final boolean hz$timing = Boolean.getBoolean("hz.map.timing");
     @Unique

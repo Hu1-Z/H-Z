@@ -13,3 +13,6 @@ User reported alpha.1: normal 50–70 FPS, shooting 40–60, chunk generation 50
 
 ## Alpha.3
 User reports small, non-substantial alpha.2 improvements; no quantified A/B. Inspected Xaero MapWriter and MapProcessor: live world, mutable scratch state, locks and GL make whole-method offloading unsafe. Cap ordinary gameplay map writer soft budget at ~1.91 ms, retain forced-fast and UI semantics. Tradeoff: map may fill more slowly; test map after travel. Add bounded thread engine and opt-in asynchronous numeric telemetry. No parallelization of actual game mechanics yet, no Rust. Tests added; build/runtime not yet verified at commit. Source changes are in dev; modpack unchanged until explicit approval.
+
+## Alpha.4
+User reported alpha.3 almost no effect; default map budget restored. Reviewed TaCZ and accelerator 1.3.6: existing GPU/CPU paths, pose pooling, caching, render-thread state. Avoid moving live renderer off-thread. Implement actual asynchronous precomputation of TaCZ SQUAD quaternion control points on owned keyframe snapshots plus exact bounded cache and synchronous fallback. No claimed FPS gains; requires runtime validation and hit-rate/profile. Other team's Field Arena delivery currently in new mods; don't overwrite it without coordination. Separate CI artifact for this branch.
