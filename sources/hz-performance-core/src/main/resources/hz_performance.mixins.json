@@ -6,7 +6,8 @@
   "client": [
     "FoliageNearestMixin",
     "WeatherParticleAccessor",
-    "ParticleCollisionMixin"
+    "ParticleCollisionMixin",
+    "MapWriterBudgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

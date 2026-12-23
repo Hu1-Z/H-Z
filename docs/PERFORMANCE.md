@@ -10,3 +10,6 @@ Next targets: inspect per-frame allocations and queue budgets; profile again; in
 
 ## Alpha.2
 User reported alpha.1: normal 50–70 FPS, shooting 40–60, chunk generation 50–70, chunks may lag behind fast flight. No controlled A/B attribution yet. Alpha.1 CI succeeded. Alpha.2 retains foliage optimization and adds a Particle Rain 4.0.4 early exit when collision animation is already active. No new threads, Rust, weather density changes, or map/weapon optimizations. Unit tests cover the predicate and callback equivalence for stable state; actual Mixin application and FPS require client tests. Original mod files unchanged. Do not approve the canonical modpack before user testing.
+
+## Alpha.3
+User reports small, non-substantial alpha.2 improvements; no quantified A/B. Inspected Xaero MapWriter and MapProcessor: live world, mutable scratch state, locks and GL make whole-method offloading unsafe. Cap ordinary gameplay map writer soft budget at ~1.91 ms, retain forced-fast and UI semantics. Tradeoff: map may fill more slowly; test map after travel. Add bounded thread engine and opt-in asynchronous numeric telemetry. No parallelization of actual game mechanics yet, no Rust. Tests added; build/runtime not yet verified at commit. Source changes are in dev; modpack unchanged until explicit approval.
