@@ -30,5 +30,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-0.2.1-alpha.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-0.2.2-alpha.1.jar
           if-no-files-found: error
