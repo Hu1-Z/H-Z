@@ -25,3 +25,11 @@ Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, за
 - Hearth is implemented in hzundead as hzundead:hearth, using exact FieldMedicine 1.8.0 temperature mixin rather than rebuilding the original medical mod. One placed hearth per owner; 9 fuel slots; standard furnace burn time; 30-second proximity capture, interrupted by damage, departure or logout; trust cleared on capture. Geometry is rectangular +/-32 X/Z and +/-16 Y. Fuel burns on loaded ticking block entity; no forced chunk loading. Temperature step 600 units/s, toward 216000. Current-cell infection indicator implements the approved formula.
 - Operator accepted 0.3.0-alpha.1; reported only two non-blocking issues: visual texture flicker on the Hearth and FieldMedicine stove, and missing fuel timer UI. Both are explicitly assigned to the single combined 0.4.0 release.
 - See sources/hzundead/README.md for the 0.3 test plan and limitations.
+
+
+## Alpha 0.4.0 implementation notes
+- Operator started the unified 0.4.0 milestone: Hearth Polish and Night Threat are explicitly one JAR and one delivery.
+- Hearth GUI uses a custom menu/screen with server-synced remaining burn ticks, current fuel duration, total queued fuel and progress bar. Legacy 0.3 saves migrate by using remaining ticks as duration if the old duration field is absent.
+- FieldMedicine stove and Hearth model flicker fix uses H-Z resource overrides that remove hidden coplanar internal faces; FieldMedicine source JAR is unchanged. Actual resource-pack priority must be checked in game.
+- Night Threat processes loaded infected in four staggered UUID buckets (one update per mob per 20 ticks), with time-of-day perception, crouch/sprint/invisibility modifiers, LOS, last-known-position search, local group alerts, and firearm entity-join hooks. Zombie Awareness remains responsible for general sound/scent. TACZ uses the known EntityKineticBullet class; Superb Warfare integration is a guarded class-name heuristic pending runtime confirmation.
+- No CI or runtime result should be claimed until the 0.4.0 workflow finishes and game tests pass.

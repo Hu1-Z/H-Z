@@ -39,9 +39,6 @@ public final class Undead {
         final Map<Long,Long> combat=new HashMap<>();
         final Map<PopulationData.Key,Long> nextCandidateCheck=new HashMap<>();
         final Set<UUID> retainedDespawnRecorded=new HashSet<>();
-        final List<Set<UUID>> threatBuckets=List.of(new HashSet<>(),new HashSet<>(),new HashSet<>(),new HashSet<>());
-        final Map<UUID,Long> gunshotCooldown=new HashMap<>();
-        final Map<Long,Long> areaNoiseCooldown=new HashMap<>();
     }
     private final Map<ServerLevel,Runtime> runtime=new IdentityHashMap<>();
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
@@ -120,10 +117,8 @@ public final class Undead {
         }
     }
     private void join(EntityJoinLevelEvent e){
-        if(e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !managedLevel(l))return;
-        Runtime runtime=rt(l);
-        NightThreat.onEntityAdded(l,e.getEntity(),l.getGameTime(),runtime.gunshotCooldown,runtime.areaNoiseCooldown);
-        if(!(e.getEntity() instanceof Mob mob) || !mob.getType().is(INFECTED))return;
+        if(e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
+        if(!mob.getType().is(INFECTED))return;
         var nbt=mob.getPersistentData();
         boolean candidate=nbt.getBoolean(CANDIDATE);nbt.remove(CANDIDATE);
         boolean natural=nbt.getBoolean(MANAGED);
@@ -142,7 +137,6 @@ public final class Undead {
             nbt.putBoolean(TRACKED,true);
         }
         rt(l).loaded.put(mob.getUUID(),mob);
-        rt(l).threatBuckets.get(mob.getUUID().hashCode()&3).add(mob.getUUID());
         if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now));
     }
     private void despawnAttempt(MobDespawnEvent e){
@@ -166,7 +160,6 @@ public final class Undead {
         Runtime r=runtime.get(l);Long despawnTick=null;
         if(r!=null){
             r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());r.retainedDespawnRecorded.remove(mob.getUUID());
-            r.threatBuckets.get(mob.getUUID().hashCode()&3).remove(mob.getUUID());
             despawnTick=r.despawnAttempts.remove(mob.getUUID());
         }
         if(!mob.getPersistentData().getBoolean(TRACKED))return;
@@ -194,18 +187,6 @@ public final class Undead {
             it.remove();
         }
         r.despawnAttempts.entrySet().removeIf(entry->entry.getValue()<now);
-        if(now%5==0){
-            int bucket=(int)((now/5)&3L);
-            for(var it=r.threatBuckets.get(bucket).iterator();it.hasNext();){
-                UUID id=it.next();Mob mob=r.loaded.get(id);
-                if(mob==null||mob.isRemoved()){it.remove();continue;}
-                if(mob.isAlive())NightThreat.tick(l,mob,now);
-            }
-        }
-        if(now%100==0){
-            r.gunshotCooldown.values().removeIf(t->t<=now);
-            r.areaNoiseCooldown.values().removeIf(t->t<=now);
-        }
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);
         r.nextCandidateCheck.values().removeIf(t->t<=now);
