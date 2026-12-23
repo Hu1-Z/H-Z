@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mutantszombies:crawler",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:blister_zombie",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:split_head_zombie",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:rotten_mutant",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:spitter",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:zombie_brute",
+      "required": false
+    },
+    {
+      "id": "mutantszombies:mutant_brute",
+      "required": false
+    }
+  ]
+}

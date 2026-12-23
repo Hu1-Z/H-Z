@@ -1,0 +1,193 @@
+package dev.hz.undead;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+final class PopulationData extends SavedData {
+    static final int SIZE=128, DAY=24000, SCALE=100, MAX_CELLS=100000;
+    private static final Factory<PopulationData> FACTORY=new Factory<>(PopulationData::new,PopulationData::load,null);
+    record Key(int x,int z,String region) {}
+    record Profile(Key key,Preset preset,int cap) {}
+    record Resident(Key key,int weight) {}
+    enum Removal { KILLED, NATURAL_DESPAWN, DIMENSION_CHANGE, OTHER_DISCARD }
+    static final class Cell {
+        final Key key;
+        int credits, population;
+        int naturalSpawns, kills, naturalDespawns, recoveredCycles, reconciled;
+        long lastSeen,lastRecovery,blockedUntil,nextSpawn;
+        Cell(Key key,int cap,long now) { this.key=key; credits=cap*SCALE; lastSeen=now; lastRecovery=now; }
+    }
+    private final Map<Key,Cell> cells=new HashMap<>();
+    private final Map<Long,Set<Key>> index=new HashMap<>();
+    private final Map<UUID,Resident> residents=new HashMap<>();
+    static PopulationData get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY,"hzundead_population"); }
+    static long grid(int x,int z){return ((long)x<<32)^(z&0xffffffffL);}
+    static Profile profile(ServerLevel level,BlockPos pos){
+        var r=RegionData.get(level).at(pos);
+        return new Profile(new Key(Math.floorDiv(pos.getX(),SIZE),Math.floorDiv(pos.getZ(),SIZE),r==null?"":r.id()),
+            r==null?Preset.FOREST:r.preset(),r==null?Preset.FOREST.density:r.density());
+    }
+    private void index(Key k){index.computeIfAbsent(grid(k.x,k.z),unused->new HashSet<>()).add(k);}
+    Cell getCell(Profile p,long now){
+        Cell c=cells.get(p.key);
+        if(c==null){if(cells.size()>=MAX_CELLS)return null;c=new Cell(p.key,p.cap,now);cells.put(p.key,c);index(p.key);setDirty();}
+        return c;
+    }
+    private Profile current(ServerLevel level,Key k){
+        if(k.region.isEmpty())return new Profile(k,Preset.FOREST,Preset.FOREST.density);
+        var r=RegionData.get(level).byId(k.region);
+        return r==null?new Profile(k,Preset.SAFE,0):new Profile(k,r.preset(),r.density());
+    }
+    void advance(Cell c,Profile p,long now){
+        int max=Math.max(0,p.cap-c.population)*SCALE, before=c.credits;
+        c.credits=Math.clamp(c.credits,0,max);
+        if(p.preset.recoveryPercent>0 && max>c.credits){
+            long first=Math.max(c.lastSeen+p.preset.unseenHours*1000L,c.lastRecovery+DAY);
+            if(now>=first){
+                long cycles=1+(now-first)/DAY;
+                int count=(int)Math.min(128,cycles);
+                for(int i=0;i<count && c.credits<max;i++){
+                    int missing=max-c.credits;
+                    int grant=Math.max(1,(missing*p.preset.recoveryPercent+99)/100);
+                    c.credits+=Math.min(missing,grant);
+                }
+                c.recoveredCycles=(int)Math.min(Integer.MAX_VALUE,(long)c.recoveredCycles+cycles);
+                c.lastRecovery=first+(cycles-1)*DAY;
+                setDirty();
+            }
+        }
+        if(c.credits!=before)setDirty();
+    }
+    boolean canSpawn(Profile p,long now,int weight){
+        Cell c=getCell(p,now);if(c==null)return false;advance(c,p,now);
+        return now>=c.blockedUntil && now>=c.nextSpawn && c.population+weight<=p.cap && c.credits>=weight*SCALE;
+    }
+    boolean admit(UUID id,Profile p,long now,int weight){
+        if(residents.containsKey(id))return true;if(!canSpawn(p,now,weight))return false;
+        Cell c=cells.get(p.key);c.credits-=weight*SCALE;c.population+=weight;c.nextSpawn=now+100;c.naturalSpawns++;
+        residents.put(id,new Resident(p.key,weight));setDirty();return true;
+    }
+    boolean tracked(UUID id){return residents.containsKey(id);}
+    void reconcile(UUID id,Profile p,long now,int weight){
+        if(residents.containsKey(id)){move(id,p,now);return;}
+        Cell c=getCell(p,now);if(c==null)return;
+        c.population+=weight;c.credits=Math.max(0,c.credits-weight*SCALE);c.reconciled++;
+        residents.put(id,new Resident(p.key,weight));setDirty();
+    }
+    void move(UUID id,Profile p,long now){
+        Resident old=residents.get(id);if(old==null || old.key.equals(p.key))return;
+        Cell dest=getCell(p,now);if(dest==null)return;
+        Cell src=cells.get(old.key);if(src!=null)src.population=Math.max(0,src.population-old.weight);
+        dest.population+=old.weight;dest.credits=Math.min(dest.credits,Math.max(0,p.cap-dest.population)*SCALE);
+        residents.put(id,new Resident(p.key,old.weight));setDirty();
+    }
+    void remove(ServerLevel level,UUID id,long now,Removal removal){
+        Resident r=residents.remove(id);if(r==null)return;
+        Cell c=cells.get(r.key);if(c!=null){
+            c.population=Math.max(0,c.population-r.weight);
+            switch(removal){
+                case KILLED -> {c.kills++;c.blockedUntil=Math.max(c.blockedUntil,now+1200);}
+                case NATURAL_DESPAWN -> {
+                    c.naturalDespawns++;int cap=current(level,r.key).cap;
+                    c.credits=Math.min(Math.max(0,cap-c.population)*SCALE,c.credits+r.weight*SCALE);
+                }
+                case DIMENSION_CHANGE -> {
+                    int cap=current(level,r.key).cap;
+                    c.credits=Math.min(Math.max(0,cap-c.population)*SCALE,c.credits+r.weight*SCALE);
+                }
+                case OTHER_DISCARD -> {}
+            }
+        }
+        setDirty();
+    }
+    void refundRejected(UUID id,long now){
+        Resident r=residents.remove(id);if(r==null)return;
+        Cell c=cells.get(r.key);if(c!=null){c.population=Math.max(0,c.population-r.weight);c.credits+=r.weight*SCALE;}
+        setDirty();
+    }
+    private static double distanceToCellSqr(double x,double z,int cx,int cz){
+        double minX=(double)cx*SIZE,minZ=(double)cz*SIZE;
+        double dx=Math.max(0,Math.max(minX-x,x-(minX+SIZE)));
+        double dz=Math.max(0,Math.max(minZ-z,z-(minZ+SIZE)));
+        return dx*dx+dz*dz;
+    }
+    void observe(ServerLevel level,double x,double z,long now){
+        int minX=Math.floorDiv((int)Math.floor(x-96),SIZE),maxX=Math.floorDiv((int)Math.floor(x+96),SIZE);
+        int minZ=Math.floorDiv((int)Math.floor(z-96),SIZE),maxZ=Math.floorDiv((int)Math.floor(z+96),SIZE);
+        for(int a=minX;a<=maxX;a++)for(int b=minZ;b<=maxZ;b++){
+            if(distanceToCellSqr(x,z,a,b)>96*96)continue;
+            for(Key k:index.getOrDefault(grid(a,b),Collections.emptySet())){
+                Cell c=cells.get(k);advance(c,current(level,k),now);
+                if(c.lastSeen!=now){c.lastSeen=now;setDirty();}
+            }
+        }
+    }
+    void observeCandidate(ServerLevel level,Profile p,long now){
+        Cell c=getCell(p,now);if(c==null)return;
+        for(var player:level.players()){
+            if(!player.isAlive() || player.isSpectator() || player.isCreative())continue;
+            if(distanceToCellSqr(player.getX(),player.getZ(),p.key.x,p.key.z)<=96*96){
+                advance(c,p,now);if(c.lastSeen!=now){c.lastSeen=now;setDirty();}return;
+            }
+        }
+    }
+    String info(ServerLevel level,BlockPos pos,ServerPlayer viewer){
+        Profile p=profile(level,pos);long now=level.getGameTime();Cell c=getCell(p,now);
+        if(c==null)return "Не удалось создать запись ячейки: достигнут лимит "+MAX_CELLS+".";
+        advance(c,p,now);
+        boolean observes=viewer!=null && viewer.isAlive() && !viewer.isSpectator() && !viewer.isCreative();
+        if(observes && c.lastSeen!=now){c.lastSeen=now;setDirty();}
+        long unseen=Math.max(0,now-c.lastSeen);
+        int max=Math.max(0,p.cap-c.population)*SCALE;
+        long first=Math.max(c.lastSeen+p.preset.unseenHours*1000L,c.lastRecovery+DAY);
+        long nextRecovery=(p.preset.recoveryPercent<=0 || c.credits>=max)?-1:Math.max(0,first-now);
+        long nextSpawn=Math.max(0,Math.max(c.blockedUntil,c.nextSpawn)-now);
+        long entities=residents.values().stream().filter(r->r.key.equals(p.key)).count();
+        return String.format(Locale.ROOT,
+            "Ячейка %d,%d | Регион: %s | Пресет: %s%nУчтено существ: %d (вес %d / цель %d)%nРезерв: %.2f / %.2f | Дефицит: %.2f%nНе наблюдалась: %.1f игровых ч. | Следующее восстановление: %s%nЗадержка спавна: %d сек.%nЗа время работы: появилось %d, убито %d, естественно исчезло %d, циклов восстановления %d, восстановлено после рассинхронизации %d",
+            p.key.x,p.key.z,p.key.region.isEmpty()?"по умолчанию":p.key.region,p.preset.name(),
+            entities,c.population,p.cap,c.credits/100.0,max/100.0,Math.max(0,max-c.credits)/100.0,
+            unseen/1000.0,nextRecovery<0?"не требуется":String.format(Locale.ROOT,"через %.1f игровых ч.",nextRecovery/1000.0),
+            nextSpawn/20,c.naturalSpawns,c.kills,c.naturalDespawns,c.recoveredCycles,c.reconciled);
+    }
+    private static Key readKey(CompoundTag t){return new Key(t.getInt("x"),t.getInt("z"),t.getString("region"));}
+    private static void writeKey(CompoundTag t,Key k){t.putInt("x",k.x);t.putInt("z",k.z);t.putString("region",k.region);}
+    static PopulationData load(CompoundTag tag,HolderLookup.Provider lookup){
+        PopulationData d=new PopulationData();ListTag list=tag.getList("cells",Tag.TAG_COMPOUND);
+        for(int i=0;i<list.size() && d.cells.size()<MAX_CELLS;i++){
+            CompoundTag t=list.getCompound(i);Key k=readKey(t);Cell c=new Cell(k,0,t.getLong("seen"));
+            c.credits=Math.clamp(t.getInt("credits"),0,3200);c.lastRecovery=t.getLong("recovery");
+            c.blockedUntil=t.getLong("blocked");c.nextSpawn=t.getLong("next");
+            c.naturalSpawns=t.getInt("spawned");c.kills=t.getInt("kills");c.naturalDespawns=t.getInt("despawned");
+            c.recoveredCycles=t.getInt("cycles");c.reconciled=t.getInt("reconciled");
+            d.cells.put(k,c);d.index(k);
+        }
+        ListTag rs=tag.getList("residents",Tag.TAG_COMPOUND);
+        for(int i=0;i<rs.size();i++){
+            CompoundTag t=rs.getCompound(i);if(!t.hasUUID("id"))continue;
+            Key k=readKey(t);Cell c=d.cells.get(k);int w=t.getInt("weight");UUID id=t.getUUID("id");
+            if(c!=null && (w==1||w==3) && d.residents.putIfAbsent(id,new Resident(k,w))==null)c.population+=w;
+        }
+        return d;
+    }
+    @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup){
+        ListTag list=new ListTag(),rs=new ListTag();
+        for(Cell c:cells.values()){
+            CompoundTag t=new CompoundTag();writeKey(t,c.key);t.putInt("credits",c.credits);t.putLong("seen",c.lastSeen);
+            t.putLong("recovery",c.lastRecovery);t.putLong("blocked",c.blockedUntil);t.putLong("next",c.nextSpawn);
+            t.putInt("spawned",c.naturalSpawns);t.putInt("kills",c.kills);t.putInt("despawned",c.naturalDespawns);
+            t.putInt("cycles",c.recoveredCycles);t.putInt("reconciled",c.reconciled);list.add(t);
+        }
+        for(var e:residents.entrySet()){
+            CompoundTag t=new CompoundTag();writeKey(t,e.getValue().key);t.putUUID("id",e.getKey());t.putInt("weight",e.getValue().weight);rs.add(t);
+        }
+        tag.putInt("schema",2);tag.put("cells",list);tag.put("residents",rs);return tag;
+    }
+}
