@@ -30,7 +30,7 @@ public final class Undead {
     private static final String MANAGED="hzundead_managed";
     private static final String TRACKED="hzundead_tracked";
     private static final String CANDIDATE="hzundead_candidate";
-    private record Pending(Mob mob,long tick,boolean natural) {}
+    private record Pending(Mob mob,long tick) {}
     private static final class Runtime {
         final Map<UUID,Mob> loaded=new HashMap<>();
         final Map<UUID,Pending> pending=new HashMap<>();
@@ -78,8 +78,9 @@ public final class Undead {
         if((time<12000 || time>=23000) && level.random.nextInt(5)!=0){deny(e);return;}
         if(blocked(level,pos,now)){deny(e);return;}
         PopulationData data=PopulationData.get(level);
-        if(throttleCandidate(level,profile,now) || !data.canSpawn(profile,now,weight(mob))){deny(e);return;}
+        if(throttleCandidate(level,profile,now)){deny(e);return;}
         data.observeCandidate(level,profile,now);
+        if(!data.canSpawn(profile,now,weight(mob))){deny(e);return;}
         for(ServerPlayer p:level.players()){
             if(!p.isAlive() || p.isSpectator() || p.isCreative())continue;
             if(p.distanceToSqr(mob)<32.0*32.0 || visible(level,p,mob)){deny(e);return;}
@@ -127,11 +128,11 @@ public final class Undead {
         }else{
             // Spawner, egg, command and mod-created infected entities count toward
             // the local budget, but do not consume natural-spawn credits.
-            data.adoptExternal(mob.getUUID(),profile,now,weight(mob));
+            data.adoptExternal(mob.getUUID(),profile,now,weight(mob),!e.loadedFromDisk());
             nbt.putBoolean(TRACKED,true);
         }
         rt(l).loaded.put(mob.getUUID(),mob);
-        if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now,natural));
+        if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now));
     }
     private void despawnAttempt(MobDespawnEvent e){
         if(e.getResult()!=MobDespawnEvent.Result.DEFAULT || !(e.getEntity() instanceof Mob mob) ||
@@ -153,7 +154,7 @@ public final class Undead {
         if(!(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
         Runtime r=runtime.get(l);Long despawnTick=null;
         if(r!=null){
-            r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());
+            r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());r.retainedDespawnRecorded.remove(mob.getUUID());
             despawnTick=r.despawnAttempts.remove(mob.getUUID());
         }
         if(!mob.getPersistentData().getBoolean(TRACKED))return;
