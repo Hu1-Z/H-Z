@@ -1,12 +1,12 @@
 {
   "files": [
     {
-      "file": "hz-performance-core-0.1.0-alpha.2.jar",
-      "sha256": "a544f74c5fb81b952526fdc397ebf598a8f094e955ac47378f5eb132bd3cd6d3",
-      "run_id": 51298842238,
-      "head_sha": "79ba49df1b57073c56819a3558bb54ebd55a8e64",
+      "file": "hz-performance-core-0.1.0-alpha.3.jar",
+      "sha256": "718b8511ca3b42182035e83b7ef280e314f98e9929ee714d078c4ef23f88fa85",
+      "run_id": 51301999501,
+      "head_sha": "8445083900cf0ae832a29880de682b2640c787b4",
       "artifact": "hz-performance-core-alpha",
-      "status": "alpha; Minecraft runtime not tested; successful CI required by publisher"
+      "status": "alpha.3; Minecraft runtime not tested; successful CI required by publisher"
     }
   ]
 }
