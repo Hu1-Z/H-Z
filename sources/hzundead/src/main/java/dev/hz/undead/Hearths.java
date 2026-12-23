@@ -11,6 +11,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +27,7 @@ public final class Hearths {
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks("hzundead");
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("hzundead");
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES=DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,"hzundead");
+    private static final DeferredRegister<MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,"hzundead");
     static final Supplier<HearthBlock> BLOCK=BLOCKS.register("hearth",()->new HearthBlock(
         BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(5.0F,6.0F).noOcclusion().lightLevel(s->s.getValue(HearthBlock.LIT)?13:0)));
     static final Supplier<BlockItem> ITEM=ITEMS.register("hearth",()->new BlockItem(BLOCK.get(),new Item.Properties()){
@@ -41,10 +44,11 @@ public final class Hearths {
         }
     });
     static final Supplier<BlockEntityType<HearthEntity>> ENTITY=ENTITIES.register("hearth",()->BlockEntityType.Builder.of(HearthEntity::new,BLOCK.get()).build(null));
+    static final Supplier<MenuType<HearthMenu>> MENU=MENUS.register("hearth",()->new MenuType<>(HearthMenu::new,FeatureFlags.VANILLA_SET));
     private static final Map<UUID,HearthEntity> CAPTURES=new HashMap<>();
     private Hearths(){}
     static void register(IEventBus bus){
-        BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);
+        BLOCKS.register(bus);ITEMS.register(bus);ENTITIES.register(bus);MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e)->{if(e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS))e.accept(ITEM.get());});
     }
     static boolean overworld(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
