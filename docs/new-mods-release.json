@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51301999501,
-      "head_sha": "8445083900cf0ae832a29880de682b2640c787b4",
-      "artifact": "hz-performance-core-alpha",
-      "status": "alpha.3; Minecraft runtime not tested; successful CI required by publisher"
+      "run_id": 51379973281,
+      "head_sha": "4be640cad5c5dac195e8b6d8759d67fa1496a100",
+      "artifact": "field-arena-1.2.0-alpha.1",
+      "status": "alpha.1; CI compilation passed; Minecraft runtime and inventory recovery not tested"
     }
   ]
 }
