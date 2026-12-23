@@ -1,0 +1,62 @@
+name: Approve new mods into modpack
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/approve_new_mods.py'
+      - 'tools/test_approve_new_mods.py'
+      - '.github/workflows/approve-new-mods.yml'
+  workflow_dispatch:
+    inputs:
+      delivery_commit:
+        description: "Commit SHA of reviewed delivery in new mods (7-40 hex digits)"
+        required: true
+        type: string
+      tested:
+        description: "I tested this delivery in Minecraft and approve installation into modpack/mods"
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          lfs: false
+      - run: python3 -m unittest discover -s tools -p 'test_approve_new_mods.py' -v
+  approve:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.tested
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: hz-new-mods-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          lfs: false
+      - name: Fetch real JAR data (Git LFS)
+        run: |
+          git lfs install --local
+          git lfs pull --include="new mods/**,modpack/mods/**" --exclude=""
+      - name: Validate approved delivery and replace by mod ID
+        env:
+          DELIVERY_COMMIT: ${{ inputs.delivery_commit }}
+          TESTED_CONFIRMED: ${{ inputs.tested }}
+        run: python3 tools/approve_new_mods.py
+      - name: Commit approved modpack only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- modpack/mods docs/mod-approvals
+          git diff --cached --stat
+          git commit -m "Approve tested mod delivery (run $GITHUB_RUN_ID)"
+          git push origin HEAD:main

@@ -15,3 +15,5 @@ Minecraft 1.21.1 / NeoForge / Java 21.
 Резервная ветка: `backup/before-workspace-reset-2026-12-23`. Ветка импорта: `import/sources-51221557962-1`.
 
 - [`new mods/`](new%20mods/) — только последняя поставка новых/измененных JAR для Руслана и Максима; при успешной новой публикации предыдущая поставка заменяется. Оригинальные моды и история сохраняются. См. `AGENTS.md`.
+
+[Подтвердить протестированные моды в основную сборку](https://github.com/Hu1-Z/H-Z/actions/workflows/approve-new-mods.yml) — ручная операция; инструкция: [docs/APPROVAL.md](docs/APPROVAL.md).
