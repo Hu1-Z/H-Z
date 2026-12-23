@@ -12,24 +12,25 @@ import org.slf4j.LoggerFactory;
 /** Worker inputs are owned snapshots, never animation listeners, models, world or GL. */
 public final class SquadPrecompute {
     public static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("hz.tacz.squadCache", "true"));
+    private static final boolean PREWARM = Boolean.parseBoolean(System.getProperty("hz.tacz.prewarm", "true"));
     private static final boolean LOG_STATS = Boolean.getBoolean("hz.tacz.squadStats");
     private static final Logger LOG = LoggerFactory.getLogger("H-Z TaCZ");
-    private static final ThreadEngine POOL = new ThreadEngine(
-        Math.max(1, Math.min(4, Integer.getInteger("hz.workers", 2))), 32);
+    private static final ThreadEngine POOL = ThreadEngine.shared();
     private static volatile SquadCache cache = new SquadCache(8192);
     private static final LongAdder hits = new LongAdder(), misses = new LongAdder(),
         queued = new LongAdder(), completed = new LongAdder(), rejected = new LongAdder();
     private SquadPrecompute() {}
     public static SquadCache current() { return cache; }
-    public static void hit() { if (LOG_STATS) hits.increment(); }
-    public static void miss() { if (LOG_STATS) misses.increment(); }
+    public static void hit() { hz.performance.Metrics.SQUAD_HIT.inc(); if (LOG_STATS) hits.increment(); }
+    public static void miss() { hz.performance.Metrics.SQUAD_MISS.inc(); if (LOG_STATS) misses.increment(); }
     public static void reset() {
         if (LOG_STATS) LOG.info("SQUAD cache: entries={}, hits={}, misses={}, queued={}, completed={}, rejected={}",
             cache.size(), hits.sum(), misses.sum(), queued.sum(), completed.sum(), rejected.sum());
         cache = new SquadCache(8192);
     }
     public static void schedule(AnimationChannelContent content) {
-        if (!ENABLED || content == null || content.values == null || content.lerpModes == null) return;
+        if (!ENABLED || !PREWARM || content == null || content.values == null || content.lerpModes == null) return;
+        SquadCache target = cache;
         int n = content.values.length;
         if (n < 2 || n > 256 || content.lerpModes.length != n) return;
         boolean any = false;
@@ -43,7 +44,7 @@ public final class SquadPrecompute {
             owned[i] = row.clone();
         }
         var modes = content.lerpModes.clone();
-        SquadCache target = cache;
+        if (target != cache) return;
         if (POOL.submit(() -> {
             try {
                 for (int i = 0; i < n && target == cache && !Thread.currentThread().isInterrupted(); i++) {
@@ -57,7 +58,8 @@ public final class SquadPrecompute {
                     warm(target,a,b,c);
                     warm(target,b,c,d);
                 }
-                if (LOG_STATS) completed.increment();
+                if (target != cache) hz.performance.Metrics.STALE.inc();
+                else if (LOG_STATS) completed.increment();
             } catch (RuntimeException | LinkageError e) {
                 LOG.debug("SQUAD precompute skipped; synchronous fallback remains", e);
             }
@@ -72,7 +74,7 @@ public final class SquadPrecompute {
     }
     private static void warm(SquadCache target, Quaternionf a, Quaternionf b, Quaternionf c) {
         SquadCache.Key key = SquadCache.Key.of(a,b,c);
-        if (target.get(key) == null)
+        if (!target.contains(key))
             target.put(key,TaczIntermediateInvoker.hz$intermediate(new Quaternionf(a),new Quaternionf(b),new Quaternionf(c)));
     }
 }

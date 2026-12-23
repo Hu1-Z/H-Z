@@ -10,6 +10,12 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Submit only self-contained CPU tasks that own their inputs; never live world or GL objects.
  */
 public final class ThreadEngine implements AutoCloseable {
+    private static final class Holder {
+        static final ThreadEngine INSTANCE = new ThreadEngine(
+            Math.clamp(Integer.getInteger("hz.workers", 2), 1, 8), 32);
+    }
+    public static ThreadEngine shared() { return Holder.INSTANCE; }
+    public boolean busy() { return !executor.getQueue().isEmpty(); }
     private final ThreadPoolExecutor executor;
     public ThreadEngine(int workers, int queueSize) {
         if (workers < 1 || workers > 8 || queueSize < 1 || queueSize > 256)
@@ -30,6 +36,7 @@ public final class ThreadEngine implements AutoCloseable {
             executor.execute(ownedWork);
             return true;
         } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            hz.performance.Metrics.REJECTED.inc();
             return false;
         }
     }

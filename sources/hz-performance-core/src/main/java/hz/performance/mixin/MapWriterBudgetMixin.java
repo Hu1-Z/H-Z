@@ -34,6 +34,7 @@ abstract class MapWriterBudgetMixin {
     }
     @Inject(method = "onRender", at = @At("RETURN"), require = 1, remap = false)
     private void hz$endTiming(CallbackInfo ci) {
+        if (hz.performance.Metrics.ON) hz.performance.Metrics.report();
         if (hz$timing) MapTiming.record(System.nanoTime() - hz$start);
     }
 }

@@ -12,7 +12,16 @@
     "TaczSquadMixin",
     "TaczReloadMixin",
     "FoliageLightingScopeMixin",
-    "FoliageLightingCacheMixin"
+    "FoliageLightingCacheMixin",
+    "DroneLayerMixin",
+    "FoliageCurveMixin",
+    "FoliageMeshMixin",
+    "FoliageSpriteMixin",
+    "MapHeightMixin",
+    "ParticleFlipMixin",
+    "ParticleStateMixin",
+    "SnowGuardMixin",
+    "SuperbBoneMixin"
   ],
   "injectors": {
     "defaultRequire": 1

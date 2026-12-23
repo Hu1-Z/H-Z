@@ -3,10 +3,10 @@ loaderVersion="[2,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hz_performance"
-version="0.1.0-alpha.5"
-displayName="H-Z Performance Core (Experimental)"
+version="0.2.0"
+displayName="H-Z Performance Core (0.2 series)"
 authors="H-Z"
-description="Experimental client performance compatibility patches; MC2 Interactive Foliage, Particle Rain and Xaero's World Map."
+description="Client performance patches for H-Z. See README for module switches and validation."
 [[mixins]]
 config="hz_performance.mixins.json"
 [[dependencies.hz_performance]]
