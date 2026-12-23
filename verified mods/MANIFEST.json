@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "file": "field-arena-1.2.0-alpha.1.jar",
+      "sha256": "0c7d27d7e2fd6f038a9a17e30b01dbd08924c1a2589212e3a148bc75c55bf591",
+      "run_id": 51379973281,
+      "head_sha": "4be640cad5c5dac195e8b6d8759d67fa1496a100",
+      "artifact": "field-arena-1.2.0-alpha.1",
+      "status": "Accepted by project operator in chat: «Всё работает отлично, спасибо!»; independent runtime and crash recovery tests not performed",
+      "delivery_commit": "431480a52106a33a27fe72a6740be6790799e021",
+      "source": "https://github.com/Hu1-Z/H-Z/actions/runs/51379973281"
+    }
+  ]
+}
