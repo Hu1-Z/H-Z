@@ -16,3 +16,5 @@ User reports small, non-substantial alpha.2 improvements; no quantified A/B. Ins
 
 ## Alpha.4
 User reported alpha.3 almost no effect; default map budget restored. Reviewed TaCZ and accelerator 1.3.6: existing GPU/CPU paths, pose pooling, caching, render-thread state. Avoid moving live renderer off-thread. Implement actual asynchronous precomputation of TaCZ SQUAD quaternion control points on owned keyframe snapshots plus exact bounded cache and synchronous fallback. No claimed FPS gains; requires runtime validation and hit-rate/profile. Other team's Field Arena delivery currently in new mods; don't overwrite it without coordination. Separate CI artifact for this branch.
+
+Alpha.4 CI run 51408283214: main Java compilation succeeded; compileTestJava failed because JOML was absent from the unit-test classpath. Added explicit test-only JOML dependency, no runtime/JAR behavior change. Rebuild required.

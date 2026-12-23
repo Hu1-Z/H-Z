@@ -16,6 +16,8 @@ neoForge {
 dependencies {
     compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    // ModDev exposes game libraries to main, not this plain unit-test source set.
+    testImplementation 'org.joml:joml:1.10.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 tasks.withType(JavaCompile).configureEach {
