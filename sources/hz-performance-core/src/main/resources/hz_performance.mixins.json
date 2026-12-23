@@ -10,7 +10,9 @@
     "MapWriterBudgetMixin",
     "TaczIntermediateInvoker",
     "TaczSquadMixin",
-    "TaczReloadMixin"
+    "TaczReloadMixin",
+    "FoliageLightingScopeMixin",
+    "FoliageLightingCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

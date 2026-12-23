@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'hz.performance'
-version = '0.1.0-alpha.4'
+version = '0.1.0-alpha.5'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 base.archivesName = 'hz-performance-core'
 repositories { mavenCentral() }
