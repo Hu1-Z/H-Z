@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51409252407,
-      "head_sha": "c9706e702af118a260b581a7e38d2a5f50568ce6",
+      "run_id": 51424873096,
+      "head_sha": "cb99b33b399ad98067ffcca81658de443f01d024",
       "artifact": "hz-performance-core-alpha",
-      "status": "alpha.4; Minecraft runtime not tested; successful CI required by publisher"
+      "status": "alpha.5; CI success; Minecraft runtime not tested"
     }
   ]
 }
