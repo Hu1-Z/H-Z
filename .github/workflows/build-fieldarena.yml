@@ -1,0 +1,40 @@
+name: Build FieldArena
+on:
+  push:
+    branches:
+      - fieldarena/solo-inventory-spawn-markers
+    paths:
+      - 'sources/field-arena-1.1.0/**'
+      - '.github/workflows/build-fieldarena.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            sources/field-arena-1.1.0
+            modpack/mods
+          lfs: false
+      - name: Fetch only compile dependencies
+        run: |
+          git lfs pull --include="modpack/mods/curios-neoforge-9.6.1-1.21.1.jar,modpack/mods/LivingWind-NeoForge-1.21.1-v1.4.1.jar" --exclude=""
+          jar tf modpack/mods/curios-neoforge-9.6.1-1.21.1.jar > /dev/null
+          jar tf modpack/mods/LivingWind-NeoForge-1.21.1-v1.4.1.jar > /dev/null
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - name: Compile
+        run: gradle -p sources/field-arena-1.1.0 build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field-arena-1.2.0-alpha.1
+          path: sources/field-arena-1.1.0/build/libs/field-arena-1.2.0-alpha.1.jar
+          if-no-files-found: error
