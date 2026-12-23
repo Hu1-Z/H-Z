@@ -33,3 +33,9 @@ Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, за
 - FieldMedicine stove and Hearth model flicker fix uses H-Z resource overrides that remove hidden coplanar internal faces; FieldMedicine source JAR is unchanged. Actual resource-pack priority must be checked in game.
 - Night Threat processes loaded infected in four staggered UUID buckets (one update per mob per 20 ticks), with time-of-day perception, crouch/sprint/invisibility modifiers, LOS, last-known-position search, local group alerts, and firearm entity-join hooks. Zombie Awareness remains responsible for general sound/scent. TACZ uses the known EntityKineticBullet class; Superb Warfare integration is a guarded class-name heuristic pending runtime confirmation.
 - No CI or runtime result should be claimed until the 0.4.0 workflow finishes and game tests pass.
+
+## Alpha 0.4.1 — Night Threat Fix & Balance
+- 0.4.0 rejected after runtime feedback. Exact published 5e3d520 had no NightThreat calls in Undead; independent class compiled but was inert. Added explicit join/leave/tick/target/damage/projectile/detonation/command/stop hooks and a compiled-bytecode CI gate.
+- Operator confirmed Axiom 6.2.1 works; no compatibility addon or third-party jar changes.
+- Revised search goal, distinct angular waypoints and bounded path budget; target acquisition filter adds crouch/vegetation/stillness while leaving ordinary light/scent movement to Zombie Awareness when not actively searching; no invisible live coordinate refresh. Night speed +35% and attribute damage +15%, local search budget 15–40 s, radii 8–16. Actual detonation alert uses NeoForge event, TACZ imported source invokes it. Parameters provisional pending in-game tests.
+- See sources/hzundead/README.md for exact limits, commands and test gate.

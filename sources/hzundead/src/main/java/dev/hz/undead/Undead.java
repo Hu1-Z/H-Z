@@ -41,6 +41,7 @@ public final class Undead {
         final Set<UUID> retainedDespawnRecorded=new HashSet<>();
     }
     private final Map<ServerLevel,Runtime> runtime=new IdentityHashMap<>();
+    private final NightThreat threat=new NightThreat();
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
     private static boolean managedLevel(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
     private static int weight(Mob mob){return mob.getType().is(ELITE)?3:1;}
@@ -54,7 +55,10 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::damage);
         NeoForge.EVENT_BUS.addListener(RegionCommands::register);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();});
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
+        NeoForge.EVENT_BUS.addListener(threat::explosion);
+        NeoForge.EVENT_BUS.addListener(threat::commands);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();threat.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -111,14 +115,16 @@ public final class Undead {
     }
     private void damage(LivingDamageEvent.Post e){
         Hearths.damage(e);
+        threat.damage(e);
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
         if(e.getSource().getEntity() instanceof ServerPlayer attacker && attacker!=p){
             pause(l,p.blockPosition(),l.getGameTime());if(attacker.level()==l)pause(l,attacker.blockPosition(),l.getGameTime());
         }
     }
     private void join(EntityJoinLevelEvent e){
-        if(e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
-        if(!mob.getType().is(INFECTED))return;
+        if(e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !managedLevel(l))return;
+        if(!e.loadedFromDisk())threat.projectile(l,e.getEntity());
+        if(!(e.getEntity() instanceof Mob mob) || !mob.getType().is(INFECTED))return;
         var nbt=mob.getPersistentData();
         boolean candidate=nbt.getBoolean(CANDIDATE);nbt.remove(CANDIDATE);
         boolean natural=nbt.getBoolean(MANAGED);
@@ -137,6 +143,7 @@ public final class Undead {
             nbt.putBoolean(TRACKED,true);
         }
         rt(l).loaded.put(mob.getUUID(),mob);
+        threat.join(l,mob);
         if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now));
     }
     private void despawnAttempt(MobDespawnEvent e){
@@ -157,6 +164,7 @@ public final class Undead {
     }
     private void leave(EntityLeaveLevelEvent e){
         if(!(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
+        threat.leave(l,mob);
         Runtime r=runtime.get(l);Long despawnTick=null;
         if(r!=null){
             r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());r.retainedDespawnRecorded.remove(mob.getUUID());
@@ -183,10 +191,12 @@ public final class Undead {
             var entry=it.next();if(now<=entry.getValue().tick())continue;
             if(l.getEntity(entry.getKey())!=entry.getValue().mob()){
                 data.rejectJoin(l,entry.getKey(),now);r.loaded.remove(entry.getKey());
+                threat.leave(l,entry.getValue().mob());
             }
             it.remove();
         }
         r.despawnAttempts.entrySet().removeIf(entry->entry.getValue()<now);
+        threat.tick(l,now);
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);
         r.nextCandidateCheck.values().removeIf(t->t<=now);

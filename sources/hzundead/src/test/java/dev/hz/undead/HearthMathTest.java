@@ -22,6 +22,14 @@ public final class HearthMathTest {
         check(NightThreatMath.detectionRange(1,false,false,true)<16.0,"invisibility reduces visibility");
         check(NightThreatMath.memoryTicks(1)>NightThreatMath.memoryTicks(0),"night memory lasts longer");
         check(NightThreatMath.alertRadius(1)>NightThreatMath.alertRadius(0),"night group alert radius");
+        check(NightThreatMath.detectionRange(1,true,false,false,true,true)==6.75,"combined cover and stealth");
+        check(NightThreatMath.detectionRange(0,true,false,false,true,true)==3.0,"day cover and stealth");
+        check(NightThreatMath.speedBonus(noon)==0&&NightThreatMath.speedBonus(midnight)==0.35,"night movement modifier");
+        check(NightThreatMath.damageBonus(noon)==0&&NightThreatMath.damageBonus(midnight)==0.15,"night attack modifier");
+        check(NightThreatMath.memoryTicks(noon)==300&&NightThreatMath.memoryTicks(midnight)==800,"search duration");
+        check(NightThreatMath.searchRadius(noon)==8&&NightThreatMath.searchRadius(midnight)==16,"search radius");
+        check(NightThreatMath.explosionRange(2)==112&&NightThreatMath.explosionRange(4)==128&&NightThreatMath.explosionRange(8)==144,"detonation alert radius");
+        check(NightThreatMath.explosionRange(Float.NaN)==0&&NightThreatMath.explosionRange(0)==0,"invalid detonation");
         System.out.println("Hearth and NightThreat math tests passed");
     }
 }

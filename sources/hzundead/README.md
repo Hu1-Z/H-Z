@@ -1,44 +1,20 @@
-# H-Z Undead Rework 0.4.0-alpha.1 — Hearth Polish + Night Threat
+# H-Z Undead Rework 0.4.1-alpha.1 — Night Threat Fix & Balance
 
-One combined release, as explicitly requested by the operator. Hearth visual/UI polish and Night Threat are shipped together in a single JAR; no separate Hearth-only 0.4 release.
+Replaces 0.4.0-alpha.1. Operator confirmed Axiom 6.2.1 resolved the previous client crash; no Axiom/Create/FieldMedicine modifications. 0.4.0 is not accepted: audit of exact published commit 5e3d520 proved NightThreat was not connected to Undead. This patch explicitly wires events and ledger hooks and adds a CI bytecode call-site check, plus math tests. Successful CI is not evidence of in-game behavior.
 
-Minecraft 1.21.1 / NeoForge 21.1 / Java 21. Builds against the exact FieldMedicine 1.8.0 JAR (SHA-256 pinned in CI). FieldMedicine itself is not rebuilt or replaced.
+## Changes
+- Track each accepted loaded infected by UUID in its server-level context; attach MOVE/LOOK search goal with priority 1, active only without combat target and with valid investigation memory. Remove on leave/rejected join; ephemeral AI state resets on unload/restart. No change to natural spawn, population ledger, Hearth or other mods.
+- Rotating perception queue: up to 32 entries checked per tick; nominal per-infected update interval 20 ticks, may increase at high load. Up to 8 new search path budget reservations per tick across this level and one queued local alert per tick; max 96 candidate recipients per alert, max 32 queued alerts. No explicit chunk loading. Search checks already-loaded corridor; vanilla navigation and other mods still require profiling.
+- Remember last visible position; do not refresh it with an unseen player's live coordinates. Lose target after up to 4 s of last sight at normal update frequency; respect recent retaliation. Search last location or vicinity if unreachable, then individual angular search waypoints (8–16 block search radius, up to 8 attempts); 15–40 s local search budget after arrival, up to 60 s approach. Noise memories search 20/30 s. Actual pathability and third-party goal conflicts need runtime tests.
+- New target event checks player line of sight, facing cone, crouching (50%), sprint (125%), invisibility (40%), nearby vegetation (50%) and stillness (75%). Base visual range noon/midnight 16/36 blocks, minimum 2.5 blocks. Cover is a data tag of common vanilla vegetation plus leaves; modded plants can be added in a datapack. Gate affects vanilla and third-party direct player target acquisition; light/scent navigation remains delegated to Zombie Awareness when not actively investigating. Recent retaliation exempt. ZA omniscient targeting is deliberately not allowed to bypass this gate; existing non-player targets untouched.
+- Night bonuses smoothly vary from 0 to +35% movement speed and +15% attack damage using named transient attribute modifiers, not replacing base stats or other mods' modifiers. Special attacks using fixed damage values may not inherit the damage bonus.
+- Gunfire: known TACZ bullet class and guarded Superb Warfare projectile class heuristic queue an 80-block alert; no shooter required. Raw bullet hook does not distinguish silencers. Explosions: NeoForge ExplosionEvent.Detonate at the detonation center, 112/128/144 block range selected by actual explosion radius, no source-player targeting through walls. TACZ ProjectileExplosion invokes EventHooks.onExplosionDetonate in the imported 1.2.0-hotfix code. Mod explosions not firing this event remain unverified. Separate per-cell cooldown for group/shot/explosion; no additional mobs created.
+- OP commands: /hzundead ai stats, /hzundead ai info @e[type=minecraft:zombie,sort=nearest,limit=1]. Stats are runtime counters for accepted queued alerts, recipient updates, path-budget reservations, denied target events and processed perception; not persistent and not proof of effective behavior.
 
-## Part A — Hearth and FieldMedicine stove polish
-
-- Adds a custom Hearth screen with a burn progress bar, remaining time for the current fuel item, and total queued fuel time. Values are synchronized from server ContainerData; burn durations remain vanilla furnace fuel durations. The screen refreshes through normal menu data synchronization.
-- Persists current burn duration alongside remaining ticks. Legacy 0.3 saves with remaining ticks but no duration load safely with duration=remaining.
-- Adds resource overrides for fieldmed:block/stove and fieldmed:block/stove_on, removing hidden coplanar internal faces from the original model geometry (body/decorative back faces, body/legs, cooktop/flue joints, door/window and drawer joints). Hearth inherits the corrected FieldMedicine stove model and copper material overrides. The FieldMedicine JAR is untouched.
-- Resource override precedence must be checked in the actual modpack. If another resource pack wins the same fieldmed model path, enable the H-Z model resource pack above it or adjust pack priority.
-
-## Part B — Night Threat
-
-- Applies only to infected entities already tracked by the population system. No new mob types or free reinforcements are created.
-- Smooth day/night perception curve: nominal sight range 16 blocks at noon to 36 blocks at midnight. Crouching reduces visual range by 25%, sprinting increases it by 15%, invisibility reduces it by 60%. Detection requires the mob's forward view cone and unobstructed line of sight.
-- When line of sight is lost, the mob holds the last known player position for 4 seconds before dropping its target, then investigates the remembered position and up to four nearby search points. Memory lasts longer at night (6–15 seconds depending on time).
-- Visual acquisition and gunfire create local group alerts. Nearby loaded infected remember the source location; infected that can see the player may acquire the target directly, others investigate.
-- TACZ gunfire is detected from the EntityKineticBullet class in com.tacz.guns.entity. Superb Warfare projectile classes are detected using a guarded class-name heuristic for bullet/projectile/rocket/grenade/missile entities, avoiding a compile dependency. Shooter noise is throttled to one alert per 8 ticks; missing shooter metadata falls back to a local 16x16 area cooldown. Heavy projectiles use a larger alert radius.
-- Zombie Awareness remains responsible for generic sound and scent sensing; H-Z does not implement a second generic sound/scent system. H-Z only adds gunfire-specific group alerts.
-- Expensive AI work is staggered across four UUID buckets; each loaded tracked infected receives one perception/investigation update per 20 game ticks (once per second). Group alerts query only already-loaded entities in a bounded AABB and cap processing at 96 infected. Sight ray checks verify intersected chunks are already loaded. No forced chunk loads or global entity scans.
-- AI uses existing vanilla/mod navigation and target APIs; no damage, health, attack speed, mob cap, population budget or spawn rates are changed.
-
-## Test plan
-
-1. Back up the 0.3 world. Replace only H-Z Undead Rework; keep FieldMedicine 1.8.0, Zombie Awareness, TACZ, Superb Warfare and MutantsZombies unchanged. Verify client and dedicated server start with no Mixin/menu registration errors and 0.3 region, population, Hearth and fuel data load.
-2. Open Hearth GUI: insert coal and verify current burn time starts at 80 seconds, progress bar decreases smoothly, total fuel increases with each stack and decreases as fuel burns. Remove/insert fuel while open; let it extinguish; close/reopen; save/restart and verify timer consistency.
-3. Check stove and Hearth model from all four sides, top and oblique angles with shaders/resource packs used by the pack. Confirm the FieldMedicine stove and Hearth no longer flicker. Verify item model and lit model.
-4. Day/night perception: at noon, test detection around 16 blocks; at midnight, test up to 36. Test crouching, sprinting, invisibility, behind/in front, opaque walls and unloaded chunk boundaries.
-5. Break line of sight after acquisition. Verify zombie keeps pursuing briefly, then moves toward last known position and searches nearby. Verify memory expires and ordinary idle behavior resumes.
-6. Group alert: place several infected within 20–36 blocks. Let one see a player or fire a TACZ weapon. Verify others remember the location and those with sight acquire the player. Verify no mob is spawned by an alert.
-7. Test Superb Warfare bullets, rockets and grenades. The class-name heuristic is provisional; record exact runtime entity class names if a weapon is not detected. Verify Zombie Awareness continues ambient sound/scent without duplicated repeated alerts.
-8. Test two or more players and multiple infected. Verify no alert leaks across dimensions, no chunk loads, and population ledger/cell budgets remain correct.
-9. Record three 5-minute Spark profiles (static, travel, combat) and compare to 0.2.2 baseline: 5.35 / 6.32 / 6.57 MSPT averages from the prior one-player profiles. These are comparison references, not hard guarantees.
-10. CI compiles and runs pure math tests; only in-game tests prove rendering, menu synchronization, Mixin application, gunfire event coverage, AI feel and server performance.
-
-## Known limitations
-
-- The FieldMedicine resource model override depends on mod resource-pack ordering; verify it in the actual pack.
-- Superb Warfare projectile integration is heuristic until tested against actual weapon entity class names.
-- General environmental sound and scent remain delegated to Zombie Awareness.
-- No safehouse NPC ingress AI, graphical region editor, elite rebalance or Night Stalker are included; those remain later milestones.
-- This is an alpha. Do not install into the primary modpack until CI succeeds and the operator has completed runtime tests.
+## Test gate
+1. Backup the world. Replace only hzundead. Confirm startup and old hearths/regions/population. Run ai stats twice with infected loaded: mobs > 0 and updates must increase. Verify 0.4.0 GUI and models remain as before.
+2. On clear flat ground test a normal zombie in survival at noon and midnight, then crouch, stand still, use tall grass, opaque walls. Use ai info on the same infected to compare CHASE / INVESTIGATE / SEARCH / IDLE, speed/damage bonuses. Keep light/scent/noise as controlled as possible; noisy hiding can still attract ZA. Test close range and direct retaliation.
+3. Break sight around a corner, then hide behind cover. Watch movement toward last known location, then different search points for a group. Verify unseen live player coordinates are not repeatedly copied. Check return to idle and reaction to ZA light/sound when no search is active.
+4. Fire ordinary TACZ shots and explosive ammo, throw grenades, test RPG and Superb Warfare. Compare ai stats shots and explosions before/after; explosions must increment when an event is fired and nearby infected should investigate the actual detonation location. Test no nearby player, no shooter, repeated blasts; report any specific weapon failing to emit an event.
+5. Multiplayer and MutantsZombies: check no unintended targeting, no fixed special-attack stat claims, no forced spawns. Spark profiles at static/travel/combat and multi-infected search/explosion. Check MSPT and goal conflicts with Zombie Awareness and Sped Up Mobs.
+6. CI verifies pure formulas and compiled hook call sites; actual goal scheduling, rendering, detection, modifiers, event coverage and performance require game tests. No production installation until accepted.

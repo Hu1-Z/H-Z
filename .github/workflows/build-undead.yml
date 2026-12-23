@@ -34,8 +34,16 @@ jobs:
       - name: Build
         working-directory: sources/hzundead
         run: gradle --no-daemon clean build
+      - name: Verify compiled Night Threat integration
+        working-directory: sources/hzundead
+        run: |
+          javap -p -c -v -classpath build/classes/java/main dev.hz.undead.Undead > /tmp/undead-bytecode.txt
+          for method in join leave tick projectile damage target explosion commands clear; do
+            grep -F "dev/hz/undead/NightThreat.$method:" /tmp/undead-bytecode.txt >/dev/null
+          done
+          echo "Night Threat integration call sites found in compiled Undead class"
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-0.4.0-alpha.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-0.4.1-alpha.1.jar
           if-no-files-found: error
