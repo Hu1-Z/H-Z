@@ -47,6 +47,9 @@ final class RegionCommands {
             var r=RegionData.get(c.getSource().getLevel()).byId(StringArgumentType.getString(c,"id"));
             return r==null?fail(c.getSource(),"Unknown region."):ok(c.getSource(),describe(r));
         })));
+        region.then(Commands.literal("population").executes(c->{
+            var s=c.getSource();return ok(s,PopulationData.get(s.getLevel()).info(s.getLevel(),BlockPos.containing(s.getPosition())));
+        }));
         region.then(Commands.literal("list").executes(c->{
             var all=RegionData.get(c.getSource().getLevel()).all();
             return ok(c.getSource(),all.size()+" regions: "+String.join(", ",all.stream().map(RegionData.Region::id).toList()));
