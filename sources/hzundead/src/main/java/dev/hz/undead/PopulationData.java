@@ -103,7 +103,7 @@ final class PopulationData extends SavedData {
             src.migrationOut++;
         }
         dest.population+=old.weight;
-        dest.credits=Math.min(dest.credits,Math.max(0,p.cap-dest.population)*SCALE);
+        dest.credits=old.natural?Math.min(Math.max(0,p.cap-dest.population)*SCALE,Math.max(0,dest.credits-old.weight*SCALE)):Math.min(dest.credits,Math.max(0,p.cap-dest.population)*SCALE);
         dest.migrationIn++;
         residents.put(id,new Resident(p.key,old.weight,old.natural));setDirty();
     }
