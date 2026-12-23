@@ -1,0 +1,36 @@
+name: Publish latest new mods
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/new-mods-release.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: hz-new-mods-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          lfs: false
+      - name: Download and validate approved build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/publish_new_mods.py
+      - name: Commit only the new mods delivery folder
+        run: |
+          git lfs install --local
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- "new mods"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish latest mod delivery"
+          git push origin HEAD:main
