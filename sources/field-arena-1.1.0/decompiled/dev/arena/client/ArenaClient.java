@@ -23,11 +23,11 @@ public final class ArenaClient {
    private static CompoundTag hud;
 
    public ArenaClient(IEventBus var1) {
-      var1.addListener(var0 -> var0.registerBlockEntityRenderer(FieldArena.FLAG_ENTITY.get(), FlagRenderer::new));
+      var1.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers var0) -> var0.registerBlockEntityRenderer(FieldArena.FLAG_ENTITY.get(), FlagRenderer::new));
       ArenaPackets.clientReceiver = ArenaClient::receive;
       NeoForge.EVENT_BUS.addListener(ArenaClient::draw);
       NeoForge.EVENT_BUS.addListener(ArenaClient::wall);
-      NeoForge.EVENT_BUS.addListener(var0 -> hud = null);
+      NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut var0) -> hud = null);
    }
 
    private static void receive(CompoundTag var0) {

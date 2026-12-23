@@ -1,4 +1,6 @@
 {
   "block.fieldarena.controller": "PvP Controller",
-  "block.fieldarena.flag": "Control Flag"
+  "block.fieldarena.flag": "Control Flag",
+  "block.fieldarena.red_spawn": "Red spawn marker",
+  "block.fieldarena.blue_spawn": "Blue spawn marker"
 }

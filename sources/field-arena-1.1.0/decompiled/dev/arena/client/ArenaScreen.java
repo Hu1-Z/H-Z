@@ -36,7 +36,7 @@ final class ArenaScreen extends Screen {
    }
 
    private void flush() {
-      if (this.dirty && this.fields.size() == 10 && this.minecraft.getConnection() != null) {
+      if (this.dirty && this.fields.size() == 4 && this.minecraft.getConnection() != null) {
          CompoundTag var1 = new CompoundTag();
          var1.putString("action", "draft");
          var1.putString("dimension", this.config.getString("dimension"));
@@ -118,13 +118,13 @@ final class ArenaScreen extends Screen {
          this.config.putBoolean("cp", this.cp);
          this.config.putInt("radius", this.integer(0));
          this.config.putInt("seconds", this.integer(1));
-         this.config.putLong("redSpawn", this.position(2));
-         this.config.putLong("blueSpawn", this.position(5));
-         this.config.putInt("points", this.integer(8));
-         this.config.putInt("reward", this.cp ? this.integer(9) : 5);
+         this.config.remove("redSpawn");
+         this.config.remove("blueSpawn");
+         this.config.putInt("points", this.integer(2));
+         this.config.putInt("reward", this.cp ? this.integer(3) : 5);
          this.send("save");
       } catch (NumberFormatException var2) {
-         this.warning = "Проверьте числа и координаты";
+         this.warning = "Проверьте числа";
       }
    }
 
@@ -176,10 +176,8 @@ final class ArenaScreen extends Screen {
          this.button(159, 29, 139, "Control Point", () -> this.switchMode(true));
          this.number(86, 55, 55, var3 ? this.config.getInt("radius") : 64);
          this.number(235, 55, 63, var3 ? this.config.getInt("seconds") : 600);
-         this.coordinates(var3 ? BlockPos.of(this.config.getLong("redSpawn")) : var2.west(8), 90);
-         this.coordinates(var3 ? BlockPos.of(this.config.getLong("blueSpawn")) : var2.east(8), 113);
-         this.number(211, 136, 87, var3 ? this.config.getInt("points") : 0);
-         this.number(211, 159, 87, var3 ? this.config.getInt("reward") : 5);
+         this.number(211, 90, 87, var3 ? this.config.getInt("points") : 0);
+         this.number(211, 113, 87, var3 ? this.config.getInt("reward") : 5);
          ListTag var4 = this.config.getList("fields", 8);
 
          for (int var5 = 0; var5 < this.fields.size(); var5++) {
@@ -193,7 +191,7 @@ final class ArenaScreen extends Screen {
             var6.setResponder(var1x -> this.changed());
          }
 
-         this.fields.get(9).visible = this.cp;
+         this.fields.get(3).visible = this.cp;
          this.button(12, 198, 139, var3 ? "К управлению" : "Закрыть", () -> {
             this.flush();
             if (var3) {
@@ -206,8 +204,8 @@ final class ArenaScreen extends Screen {
       } else {
          String var7 = this.config.getString("stage");
          if (var7.equals("FLAGS")) {
-            this.button(12, 82, 286, "Подтвердить флаги", () -> this.send("confirm"));
-            this.button(12, 107, 286, "К расстановке", this::onClose);
+            this.button(12, 82, 286, "Подтвердить расстановку", () -> this.send("confirm"));
+            this.button(12, 107, 286, "К расстановке", () -> this.send("placement"));
          } else if (var7.equals("READY") || var7.equals("CHOOSING")) {
             this.button(12, 82, 139, "Раздать случайно", () -> this.send("random"));
             this.button(159, 82, 139, "Выбор стороны", () -> this.send("choose"));
@@ -239,9 +237,9 @@ final class ArenaScreen extends Screen {
    private void switchMode(boolean var1) {
       this.cp = var1;
       this.changed();
-      this.fields.get(9).visible = this.cp;
-      if (this.cp && this.fields.get(8).getValue().equals("0")) {
-         this.fields.get(8).setValue("500");
+      this.fields.get(3).visible = this.cp;
+      if (this.cp && this.fields.get(2).getValue().equals("0")) {
+         this.fields.get(2).setValue("500");
       }
    }
 
@@ -267,18 +265,9 @@ final class ArenaScreen extends Screen {
             var1.fill(var16, this.y + 49, var16 + 139, this.y + 51, -10164543);
             this.label(var1, 12, 60, "Радиус", var7);
             this.label(var1, 153, 60, "Время, сек.", var7);
-            this.label(var1, 12, 78, "Спавн", var8);
-
-            for (int var17 = 0; var17 < 3; var17++) {
-               this.label(var1, 120 + 71 * var17, 78, "XYZ".substring(var17, var17 + 1), var8);
-            }
-
-            this.label(var1, 12, 95, "Красные", -36495);
-            this.label(var1, 12, 118, "Синие", -8934657);
-            this.label(var1, 12, 141, this.cp ? "Очков до победы" : "Стартовые очки команд", var7);
-            if (this.cp) {
-               this.label(var1, 12, 164, "За точку каждые 5 сек.", var7);
-            }
+            this.label(var1, 12, 95, this.cp ? "Очков до победы" : "Стартовые очки команд", var7);
+            if (this.cp) this.label(var1, 12, 118, "За точку каждые 5 сек.", var7);
+            this.label(var1, 12, 148, "Спавны задаются красной и синей плитами.", var8);
          } else {
             String var9 = this.config.getString("stage");
             int var10 = this.config.getList("flags", 10).size();
@@ -306,7 +295,7 @@ final class ArenaScreen extends Screen {
             this.label(var1, 12, 48, "§cКрасные " + var11 + "   §9Синие " + var12 + (this.cp ? "   §fТочек " + var10 + "/10" : ""), var8);
 
             this.label(var1, 12, 64, switch (var9) {
-               case "FLAGS" -> "Поставьте от 1 до 10 флагов в зоне";
+               case "FLAGS" -> (this.cp ? "Поставьте плиты и 1–10 флагов" : "Поставьте две плиты спавна");
                case "RUNNING" -> "Идёт бой";
                case "ENDED" -> "Бой завершён";
                case "CHOOSING" -> "Игроки выбирают команды";

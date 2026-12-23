@@ -4,6 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
@@ -19,9 +24,10 @@ final class ArenaData extends SavedData {
    final Map<BlockPos, Arena> matches = new LinkedHashMap<>();
    private final CompoundTag drafts = new CompoundTag();
    private final Map<UUID, BlockPos> returns = new LinkedHashMap<>();
+   private final Map<UUID, CompoundTag> inventories = new LinkedHashMap<>();
 
    static ArenaData get(ServerLevel var0) {
-      return (ArenaData)var0.getDataStorage().computeIfAbsent(new Factory(ArenaData::new, ArenaData::load), "fieldarena");
+      return (ArenaData)var0.getDataStorage().computeIfAbsent(new Factory<>(ArenaData::new, ArenaData::load), "fieldarena");
    }
 
    private static ArenaData load(CompoundTag var0, Provider var1) {
@@ -39,6 +45,10 @@ final class ArenaData extends SavedData {
          var2.returns.put(var8.getUUID("player"), BlockPos.of(var8.getLong("base")));
       }
 
+      for (Tag tag : var0.getList("inventories", 10)) {
+         CompoundTag entry = (CompoundTag)tag;
+         var2.inventories.put(entry.getUUID("player"), entry.getCompound("backup"));
+      }
       return var2;
    }
 
@@ -55,6 +65,14 @@ final class ArenaData extends SavedData {
          var4.add(var3x);
       });
       var1.put("returns", var4);
+      ListTag saved = new ListTag();
+      inventories.forEach((id, backup) -> {
+         CompoundTag entry = new CompoundTag();
+         entry.putUUID("player", id);
+         entry.put("backup", backup.copy());
+         saved.add(entry);
+      });
+      var1.put("inventories", saved);
       return var1;
    }
 
@@ -64,7 +82,7 @@ final class ArenaData extends SavedData {
 
    void storeDraft(BlockPos var1, ServerPlayer var2, CompoundTag var3) {
       ListTag var4 = var3.getList("fields", 8);
-      if (var4.size() == 10) {
+      if (var4.size() == 4) {
          for (int var5 = 0; var5 < var4.size(); var5++) {
             if (!var4.getString(var5).matches("-?[0-9]{0,9}|[0-9]{10}")) {
                return;
@@ -99,40 +117,138 @@ final class ArenaData extends SavedData {
       this.setDirty();
    }
 
-   void returnTeam(ServerLevel var1, Arena var2) {
-      var2.players.forEach((var3, var4) -> {
-         int var5 = var4.getInt("team");
-         if (var5 != 0) {
-            this.returns.put(var3, var5 == 1 ? var2.redSpawn : var2.blueSpawn);
-            ServerPlayer var6 = var1.getServer().getPlayerList().getPlayer(var3);
-            if (var6 != null) {
-               this.returnPending(var1, var6);
-            }
-         }
-      });
-      this.setDirty();
+   private static ICuriosItemHandler curios(ServerPlayer player) {
+      return CuriosApi.getCuriosInventory(player).orElseThrow(() -> new IllegalStateException("Curios inventory unavailable"));
    }
 
-   boolean returnPending(ServerLevel var1, ServerPlayer var2) {
-      if (!var2.isAlive()) {
-         return false;
+   boolean reserveInventories(ServerLevel level, List<ServerPlayer> participants) {
+      Map<UUID, CompoundTag> prepared = new LinkedHashMap<>();
+      // Refuse to overwrite any existing archive, including one in another dimension.
+      for (ServerPlayer player : participants) {
+         for (ServerLevel world : level.getServer().getAllLevels()) {
+            ArenaData data = get(world);
+            if (data.inventories.containsKey(player.getUUID()) || data.returns.containsKey(player.getUUID())
+               || data.matches.values().stream().anyMatch(match -> match.stage == Arena.Stage.RUNNING && match.players.containsKey(player.getUUID()))) return false;
+         }
+         if (CuriosApi.getCuriosInventory(player).isEmpty()) return false;
       }
-
-      BlockPos var3 = this.returns.get(var2.getUUID());
-      if (var3 == null) {
-         return false;
+      for (ServerPlayer player : participants) {
+         player.closeContainer();
+         curios(player).handleInvalidStacks();
+         CompoundTag backup = new CompoundTag();
+         backup.put("inventory", player.getInventory().save(new ListTag()));
+         backup.putInt("selected", player.getInventory().selected);
+         backup.put("curios", curios(player).saveInventory(false));
+         prepared.put(player.getUUID(), backup);
       }
-
-      var2.stopRiding();
-      var2.teleportTo(var1, var3.getX() + 0.5, var3.getY(), var3.getZ() + 0.5, var2.getYRot(), 0.0F);
-      var2.fallDistance = 0.0F;
-      this.returns.remove(var2.getUUID());
-      this.setDirty();
+      inventories.putAll(prepared);
+      setDirty();
+      // Persist the snapshots BEFORE any item is removed.
+      level.getDataStorage().save();
+      for (ServerPlayer player : participants) {
+         clearInventory(player);
+      }
+      level.getServer().getPlayerList().saveAll();
       return true;
    }
 
+   private static void clearInventory(ServerPlayer player) {
+      player.closeContainer();
+      ICuriosItemHandler handler = curios(player);
+      handler.saveInventory(true);
+      // Flush any queued invalid stacks before clearing vanilla slots.
+      handler.handleInvalidStacks();
+      player.getInventory().clearContent();
+      player.inventoryMenu.setCarried(ItemStack.EMPTY);
+      player.inventoryMenu.broadcastChanges();
+      player.getInventory().setChanged();
+   }
+
+   void returnTeam(ServerLevel level, Arena arena) {
+      arena.players.forEach((id, entry) -> {
+         int team = entry.getInt("team");
+         if (team != 0) {
+            BlockPos pos = team == 1 ? arena.redSpawn : arena.blueSpawn;
+            returns.put(id, pos == null ? arena.center.above() : pos);
+         }
+      });
+      // Restore only from a later player tick/respawn, not inside LivingDeathEvent.
+      setDirty();
+   }
+
+   boolean returnPending(ServerLevel level, ServerPlayer player) {
+      if (!player.isAlive() || player.getHealth() <= 0) return false;
+      UUID id = player.getUUID();
+      BlockPos pos = returns.get(id);
+      CompoundTag backup = inventories.get(id);
+      if (pos == null) {
+         // Recovery for a saved archive whose match no longer exists (e.g. interrupted start).
+         if (backup == null || matches.values().stream().anyMatch(a -> a.stage == Arena.Stage.RUNNING && a.players.containsKey(id))) return false;
+      }
+      if (backup != null) {
+         if (CuriosApi.getCuriosInventory(player).isEmpty()) return false;
+         ICuriosItemHandler handler = curios(player);
+         // Decode the entire archive before touching the current inventory.
+         ListTag savedCurios = backup.getList("curios", 10);
+         for (Tag tag : savedCurios) {
+            CompoundTag entry = (CompoundTag)tag;
+            decodeStacks(player, entry.getCompound("Stacks"));
+            decodeStacks(player, entry.getCompound("Cosmetics"));
+         }
+         clearInventory(player);
+         player.getInventory().load(backup.getList("inventory", 10));
+         player.getInventory().selected = backup.getInt("selected");
+         for (Tag tag : savedCurios) {
+            CompoundTag entry = (CompoundTag)tag;
+            var slots = handler.getStacksHandler(entry.getString("Identifier")).orElse(null);
+            restoreStacks(player, decodeStacks(player, entry.getCompound("Stacks")), slots == null ? null : slots.getStacks());
+            restoreStacks(player, decodeStacks(player, entry.getCompound("Cosmetics")), slots == null ? null : slots.getCosmeticStacks());
+         }
+         player.getInventory().setChanged();
+         player.inventoryMenu.broadcastChanges();
+      }
+      if (pos != null) {
+         player.stopRiding();
+         player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0.0F);
+         player.fallDistance = 0.0F;
+      }
+      level.getServer().getPlayerList().saveAll();
+      returns.remove(id);
+      inventories.remove(id);
+      setDirty();
+      level.getDataStorage().save();
+      return true;
+   }
+
+   private static ItemStackHandler decodeStacks(ServerPlayer player, CompoundTag data) {
+      ItemStackHandler decoded = new ItemStackHandler();
+      if (!data.isEmpty()) decoded.deserializeNBT(player.registryAccess(), data);
+      return decoded;
+   }
+
+   private static void restoreStacks(ServerPlayer player, ItemStackHandler saved, IItemHandlerModifiable target) {
+      for (int i = 0; i < saved.getSlots(); i++) {
+         ItemStack item = saved.getStackInSlot(i).copy();
+         if (item.isEmpty()) continue;
+         if (target != null && i < target.getSlots() && target.getStackInSlot(i).isEmpty()) {
+            target.setStackInSlot(i, item);
+         } else if (!player.addItem(item)) {
+            // Preserve originals if a Curios slot is no longer available.
+            player.drop(item, false);
+         }
+      }
+   }
+
+   void clearMarkers(ServerLevel level, Arena arena) {
+      BlockPos red = arena.redSpawn, blue = arena.blueSpawn;
+      arena.redSpawn = arena.blueSpawn = null;
+      if (red != null && level.getBlockState(red).is(FieldArena.RED_SPAWN.get())) level.removeBlock(red, false);
+      if (blue != null && level.getBlockState(blue).is(FieldArena.BLUE_SPAWN.get())) level.removeBlock(blue, false);
+      setDirty();
+   }
+
    void clearFlags(ServerLevel var1, Arena var2) {
-      List var3 = List.copyOf(var2.flags.keySet());
+      List<BlockPos> var3 = List.copyOf(var2.flags.keySet());
       var2.flags.clear();
 
       for (BlockPos var5 : var3) {
@@ -148,6 +264,7 @@ final class ArenaData extends SavedData {
       this.matches.remove(var2.center);
       var2.finish(var1);
       this.clearFlags(var1, var2);
+      this.clearMarkers(var1, var2);
       this.clearDrafts(var2.center);
    }
 }
