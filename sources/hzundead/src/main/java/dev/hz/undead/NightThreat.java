@@ -144,9 +144,10 @@ final class NightThreat {
 
     private static void clearMemory(Mob mob){
         var data=mob.getPersistentData();
+        boolean hadMemory=data.contains(MX)||data.contains(MU);
         data.remove(MX);data.remove(MY);data.remove(MZ);data.remove(MT);data.remove(MU);
         data.remove(NEXT);data.remove(ATTEMPTS);data.remove("hzundead_memory_player");
-        if(mob.getTarget()==null)mob.getNavigation().stop();
+        if(hadMemory&&mob.getTarget()==null)mob.getNavigation().stop();
     }
 
     static void onEntityAdded(ServerLevel level,Entity entity,long now,Map<UUID,Long> playerCooldown,Map<Long,Long> areaCooldown){
@@ -158,15 +159,15 @@ final class NightThreat {
         if(shooter!=null){
             long next=playerCooldown.getOrDefault(shooter.getUUID(),0L);
             if(now<next)return;
-            playerCooldown.put(shooter.getUUID(),now+4);
+            playerCooldown.put(shooter.getUUID(),now+8);
         }else{
             long key=PopulationData.grid(Math.floorDiv((int)Math.floor(entity.getX()),16),Math.floorDiv((int)Math.floor(entity.getZ()),16));
             long next=areaCooldown.getOrDefault(key,0L);
             if(now<next)return;
-            areaCooldown.put(key,now+4);
+            areaCooldown.put(key,now+8);
         }
         boolean heavy=superb&&(name.contains("rocket")||name.contains("grenade")||name.contains("missile"));
-        alertAt(level,entity.position(),heavy?112:80,heavy?40:28,eligible(shooter)?shooter:null,now,heavy?300:240,null);
+        alertAt(level,entity.position(),heavy?112:80,heavy?40:28,shooter!=null&&eligible(shooter)?shooter:null,now,heavy?300:240,null);
     }
 
     private static ServerPlayer shooter(Entity entity){
