@@ -10,54 +10,112 @@ on:
     branches: ['undead/**']
     types: [completed]
 permissions:
-  contents: write
+  contents: read
   actions: read
-concurrency:
-  group: hz-new-mods-publish
-  cancel-in-progress: false
 jobs:
-  publish:
+  readiness:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+      plan_sha: ${{ steps.check.outputs.plan_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           lfs: false
-      - name: Check whether explicitly selected CI runs succeeded
-        id: readiness
+      - name: Wait for explicitly selected build runs (any mod)
+        id: check
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess
+          import hashlib, json, os, subprocess, time
           from pathlib import Path
-          builds=json.loads(Path("docs/new-mods-ilya-release.json").read_text())["builds"]
-          event_id=os.environ.get("EVENT_RUN_ID","")
-          ready=bool(builds)
-          if event_id and not any(str(b["run_id"])==event_id for b in builds):
-              ready=False
+          path = Path("docs/new-mods-ilya-release.json")
+          raw = path.read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          builds = json.loads(raw)["builds"]
+          event_id = os.environ.get("EVENT_RUN_ID", "")
+          ready = bool(builds) and (not event_id or any(str(b["run_id"]) == event_id for b in builds))
+          def api(endpoint):
+              return json.loads(subprocess.check_output(["gh","api",endpoint],text=True))
+          repo = os.environ["GITHUB_REPOSITORY"]
+          # No shared delivery lock while CI is running.
           if ready:
-              for b in builds:
-                  r=json.loads(subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{b['run_id']}"],text=True))
-                  if r["head_sha"]!=b["head_sha"]:
-                      raise ValueError("Selected CI SHA mismatch")
-                  if r["status"]!="completed" or r["conclusion"]!="success":
+              for attempt in range(160):
+                  # Stop if a newer delivery plan superseded this selection.
+                  current = api(f"repos/{repo}/contents/docs/new-mods-ilya-release.json?ref=main")
+                  import base64
+                  if hashlib.sha256(base64.b64decode(current["content"])).hexdigest() != digest:
+                      ready = False
+                      break
+                  runs = [api(f"repos/{repo}/actions/runs/{b['run_id']}") for b in builds]
+                  for b,r in zip(builds,runs):
+                      if r["head_sha"] != b["head_sha"]:
+                          raise ValueError("Selected CI SHA mismatch")
+                  if any(r["status"]=="completed" and r["conclusion"]!="success" for r in runs):
                       ready=False
+                      break
+                  if all(r["status"]=="completed" and r["conclusion"]=="success" for r in runs):
+                      break
+                  if attempt==159:
+                      ready=False
+                      print("CI still pending; previous delivery retained. Re-run publication after CI completes.")
+                      break
+                  time.sleep(30)
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("ready="+str(ready).lower(),file=out)
-          print("Publication ready:",ready)
+              print("plan_sha="+digest,file=out)
+          PY
+  publish:
+    needs: readiness
+    if: needs.readiness.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: hz-new-mods-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          lfs: false
+      - name: Verify plan is still current and not already delivered
+        id: current
+        env:
+          EXPECTED_PLAN_SHA: ${{ needs.readiness.outputs.plan_sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          raw=Path("docs/new-mods-ilya-release.json").read_bytes()
+          ready=hashlib.sha256(raw).hexdigest()==os.environ["EXPECTED_PLAN_SHA"]
+          manifest=Path("new mods ilya/MANIFEST.json")
+          if ready and manifest.exists():
+              builds=json.loads(raw)["builds"]
+              files=json.loads(manifest.read_text()).get("files",[])
+              keys=("run_id","head_sha","artifact","status")
+              selected={tuple(b[k] for k in keys) for b in builds}
+              delivered={tuple(f[k] for k in keys) for f in files}
+              if selected==delivered and all((manifest.parent/f["file"]).is_file() for f in files):
+                  ready=False
+                  print("Selected delivery already published.")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("ready="+str(ready).lower(),file=out)
           PY
       - name: Download and validate approved build artifacts
-        if: steps.readiness.outputs.ready == 'true'
+        if: steps.current.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DELIVERY_OWNER: ilya
-        run: |
-          python3 tools/publish_new_mods.py
+        run: python3 tools/publish_new_mods.py
       - name: Commit only the new mods delivery folder
-        if: steps.readiness.outputs.ready == 'true'
+        if: steps.current.outputs.ready == 'true'
         run: |
           git lfs install --local
           git config user.name "github-actions[bot]"
