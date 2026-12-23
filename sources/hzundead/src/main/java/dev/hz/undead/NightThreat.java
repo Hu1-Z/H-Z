@@ -29,22 +29,24 @@ final class NightThreat {
         if(!mob.isAlive()||mob.isNoAi()||!mob.getType().is(Undead.INFECTED))return;
         double night=NightThreatMath.nightFactor(level.getDayTime());
         var data=mob.getPersistentData();
-        if(mob.getTarget() instanceof ServerPlayer target){
-            if(!eligible(target)){mob.setTarget(null);}
-            else {
-            if(canSee(mob,target,night)){
-                remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
-                if(now>=data.getLong(BROADCAST)){
-                    data.putLong(BROADCAST,now+60);
-                    alertGroup(level,mob,target,now,night);
+        var current=mob.getTarget();
+        if(current instanceof ServerPlayer target){
+            if(!eligible(target)){
+                mob.setTarget(null);
+            }else{
+                if(canSee(mob,target,night)){
+                    remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
+                    if(now>=data.getLong(BROADCAST)){
+                        data.putLong(BROADCAST,now+60);
+                        alertGroup(level,mob,target,now,night);
+                    }
+                    return;
                 }
-                return;
+                if(data.getLong(MT)==0L)remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
+                if(now-data.getLong(MT)<=80L)return;
+                mob.setTarget(null);
             }
-            }
-            if(data.getLong(MT)==0L)remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
-            if(now-data.getLong(MT)<=80L)return;
-            mob.setTarget(null);
-        }else if(mob.getTarget()!=null){
+        }else if(current!=null){
             return;
         }
 
