@@ -168,7 +168,7 @@ public final class Undead {
         }else if(reason==Entity.RemovalReason.CHANGED_DIMENSION){
             data.remove(l,mob.getUUID(),now,PopulationData.Removal.DIMENSION_CHANGE);
         }else{
-            data.move(mob.getUUID(),PopulationData.profile(l,mob.blockPosition()),now);
+            data.move(l,mob.getUUID(),PopulationData.profile(l,mob.blockPosition()),now);
         }
     }
     private void tick(LevelTickEvent.Post e){
