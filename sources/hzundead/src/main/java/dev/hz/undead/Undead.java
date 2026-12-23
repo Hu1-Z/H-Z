@@ -18,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -33,6 +34,7 @@ public final class Undead {
     private static final class Runtime {
         final Map<UUID,Mob> loaded=new HashMap<>();
         final Map<UUID,Pending> pending=new HashMap<>();
+        final Map<UUID,Long> despawnAttempts=new HashMap<>();
         final Map<Long,Long> combat=new HashMap<>();
     }
     private final Map<ServerLevel,Runtime> runtime=new IdentityHashMap<>();
@@ -42,6 +44,7 @@ public final class Undead {
     public Undead() {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::spawn);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::join);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::despawnAttempt);
         NeoForge.EVENT_BUS.addListener(this::leave);
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::damage);
@@ -80,15 +83,13 @@ public final class Undead {
         if(weighted+weight(mob)>cap){deny(e);return;}
         mob.getPersistentData().putBoolean(CANDIDATE,true);
     }
-    // Conservative view cone. Never raycast across an unloaded chunk.
     private static boolean visible(ServerLevel l,ServerPlayer p,Mob mob){
         Vec3 eye=p.getEyePosition(),to=mob.getEyePosition(),delta=to.subtract(eye);
         if(delta.lengthSqr()>128*128 || delta.lengthSqr()<0.01)return false;
         if(p.getViewVector(1.0F).dot(delta.normalize())<0.25)return false;
         int minX=Math.floorDiv((int)Math.floor(Math.min(eye.x,to.x)),16),maxX=Math.floorDiv((int)Math.floor(Math.max(eye.x,to.x)),16);
         int minZ=Math.floorDiv((int)Math.floor(Math.min(eye.z,to.z)),16),maxZ=Math.floorDiv((int)Math.floor(Math.max(eye.z,to.z)),16);
-        for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)
-            if(!l.hasChunk(x,z))return true;
+        for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)if(!l.hasChunk(x,z))return true;
         return l.clip(new ClipContext(eye,to,ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS;
     }
     private boolean blocked(ServerLevel l,BlockPos p,long now){
@@ -96,8 +97,7 @@ public final class Undead {
     }
     private void pause(ServerLevel l,BlockPos p,long now){
         var map=rt(l).combat;int x=Math.floorDiv(p.getX(),128),z=Math.floorDiv(p.getZ(),128);
-        for(int a=x-1;a<=x+1;a++)for(int b=z-1;b<=z+1;b++)
-            map.merge(PopulationData.grid(a,b),now+1200,Math::max);
+        for(int a=x-1;a<=x+1;a++)for(int b=z-1;b<=z+1;b++)map.merge(PopulationData.grid(a,b),now+1200,Math::max);
     }
     private void damage(LivingDamageEvent.Post e){
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
@@ -117,19 +117,27 @@ public final class Undead {
         }else d.reconcile(mob.getUUID(),p,now,weight(mob));
         rt(l).loaded.put(mob.getUUID(),mob);
     }
+    private void despawnAttempt(MobDespawnEvent e){
+        if(!(e.getEntity() instanceof Mob mob) || !(e.getLevel().getLevel() instanceof ServerLevel l) || !managedLevel(l))return;
+        if(!mob.getPersistentData().getBoolean(MANAGED) || e.getResult()==MobDespawnEvent.Result.DENY)return;
+        rt(l).despawnAttempts.put(mob.getUUID(),l.getGameTime());
+    }
     private void leave(EntityLeaveLevelEvent e){
         if(!(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
-        Runtime r=runtime.get(l);if(r!=null){r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());}
+        Runtime r=runtime.get(l);Long despawnTick=null;
+        if(r!=null){r.loaded.remove(mob.getUUID());r.pending.remove(mob.getUUID());despawnTick=r.despawnAttempts.remove(mob.getUUID());}
         if(!mob.getPersistentData().getBoolean(MANAGED))return;
-        var reason=mob.getRemovalReason();
-        if(reason==null)return;
-        var d=PopulationData.get(l);
-        if(reason==Entity.RemovalReason.KILLED || reason==Entity.RemovalReason.DISCARDED || reason==Entity.RemovalReason.CHANGED_DIMENSION){
-            d.remove(mob.getUUID(),l.getGameTime(),reason!=Entity.RemovalReason.CHANGED_DIMENSION);
-            if(reason==Entity.RemovalReason.KILLED)pause(l,mob.blockPosition(),l.getGameTime());
-        } else {
-            // Persist the last location even if the entity crossed a cell just before unloading.
-            d.move(mob.getUUID(),PopulationData.profile(l,mob.blockPosition()),l.getGameTime());
+        var reason=mob.getRemovalReason();if(reason==null)return;
+        var d=PopulationData.get(l);long now=l.getGameTime();
+        if(reason==Entity.RemovalReason.KILLED){
+            d.remove(l,mob.getUUID(),now,PopulationData.Removal.KILLED);pause(l,mob.blockPosition(),now);
+        }else if(reason==Entity.RemovalReason.DISCARDED){
+            boolean natural=despawnTick!=null && despawnTick==now;
+            d.remove(l,mob.getUUID(),now,natural?PopulationData.Removal.NATURAL_DESPAWN:PopulationData.Removal.OTHER_DISCARD);
+        }else if(reason==Entity.RemovalReason.CHANGED_DIMENSION){
+            d.remove(l,mob.getUUID(),now,PopulationData.Removal.DIMENSION_CHANGE);
+        }else{
+            d.move(mob.getUUID(),PopulationData.profile(l,mob.blockPosition()),now);
         }
     }
     private void tick(LevelTickEvent.Post e){
@@ -137,11 +145,10 @@ public final class Undead {
         long now=l.getGameTime();Runtime r=rt(l);PopulationData d=PopulationData.get(l);
         for(var it=r.pending.entrySet().iterator();it.hasNext();){
             var entry=it.next();if(now<=entry.getValue().tick())continue;
-            if(l.getEntity(entry.getKey())!=entry.getValue().mob()){
-                d.refundRejected(entry.getKey(),now);r.loaded.remove(entry.getKey());
-            }
+            if(l.getEntity(entry.getKey())!=entry.getValue().mob()){d.refundRejected(entry.getKey(),now);r.loaded.remove(entry.getKey());}
             it.remove();
         }
+        r.despawnAttempts.entrySet().removeIf(entry->entry.getValue()<now);
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);
         for(ServerPlayer p:l.players())if(p.isAlive() && !p.isCreative() && !p.isSpectator())d.observe(l,p.getX(),p.getZ(),now);

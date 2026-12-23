@@ -8,6 +8,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -48,7 +49,8 @@ final class RegionCommands {
             return r==null?fail(c.getSource(),"Unknown region."):ok(c.getSource(),describe(r));
         })));
         region.then(Commands.literal("population").executes(c->{
-            var s=c.getSource();return ok(s,PopulationData.get(s.getLevel()).info(s.getLevel(),BlockPos.containing(s.getPosition())));
+            var s=c.getSource();ServerPlayer player=s.getEntity() instanceof ServerPlayer p?p:null;
+            return ok(s,PopulationData.get(s.getLevel()).info(s.getLevel(),BlockPos.containing(s.getPosition()),player));
         }));
         region.then(Commands.literal("list").executes(c->{
             var all=RegionData.get(c.getSource().getLevel()).all();

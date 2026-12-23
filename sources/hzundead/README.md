@@ -1,21 +1,22 @@
-# H-Z Undead Rework 0.2.0-alpha.1 — Respawn & Migration
+# H-Z Undead Rework 0.2.1-alpha.1 — Population Ledger Fix
 
-Alpha 0.1.0-alpha.1 accepted by operator in chat: «Всё работает отлично, можем переходить к альфе 0.2». New version requires independent testing.
+Compatibility update for the Alpha 0.2 SavedData schema. Existing cells, credits, recovery timestamps and resident UUIDs are retained; new diagnostic counters default to zero.
 
-- Preserves 0.1 region data and commands. Manual X/Z rectangles remain; forest fallback. Natural Overworld allowlist remains.
-- Population budgets use 128x128 bookkeeping cells inside each named region (separate forest cells). A cell starts with target-weight credits; natural spawns consume credits, confirmed by entity join. Existing vanilla local caps remain; elite weight 3. No new spawner or forced chunk loads.
-- Server gameTime (24000 ticks/game day), not dayTime: sleep, time commands and offline wall clock cannot accelerate recovery. Observed cells (within 96 horizontal blocks of an active survival/adventure player) stop earning new credits. Previously earned credits may be used on return. Unseen waits: forest 72h, village/city 48h, military 36h, outbreak 24h; recovery cycles 10/15/15/20/25% of uncredited deficit, fixed-point hundredths with minimum 0.01. First population can fill only existing finite reserve; 5s between accepted spawns per cell. Existing mobs never spawned just by noise.
-- SavedData records managed UUIDs, weights, cells and credits; normal chunk unload retains population. Death/despawn/dimension departure removes from population without immediate replenishment. Loaded managed mobs update cell on movement once/sec and before unloading. Immigration can exceed target, never creates free credits. No virtual offscreen movement. Old/unmarked mobs from 0.1, eggs, commands and other bypasses count toward local cap but not persistent census. Ordinary despawn is depletion; no entity persistence forced.
-- 60s local cooldown after managed death; detected player-vs-player damage pauses natural spawning for 60s in nearby grid cells. Actual shot-only events from TACZ/Superb Warfare are not yet integrated; a missed shot does not start this cooldown. Cooldowns in combat cache are runtime-only; cell death cooldown persists.
-- Denies new spawns in a conservative forward view cone with unobstructed VISUAL clip up to 128 blocks and within 32 blocks of all active players. Does not raycast across unloaded chunks. Not a complete visibility guarantee (client camera, glass/modded shapes, third person).
-- /hzundead region population shows local cell ledger. Existing admin commands: pos1/pos2, create <id> <safe|forest|village|city|military|outbreak>, list, info [id], preset, density, delete.
-- Safe zone still blocks natural spawn only. NPC ingress/targeting, graphical editor, Hearth, special mutants, night AI are not part of this build.
-- Cell cap is 100000 per dimension, max 256 manual regions; no global scan of map. Population metadata and entity chunk files are separate, so abrupt crash can leave stale UUID records; use test backup. Region deletion/recreation can retain old ledger by ID; edits do not reset population. Density for tiny rectangles is not area-prorated. Conversion and non-NATURAL spawn mods require dedicated compatibility tests.
+## Fixes
+- Correlates NeoForge 21.1 MobDespawnEvent with same-tick EntityLeaveLevelEvent(DIScarded). Only confirmed natural despawns refund the entity's population weight to cell credits (capped by current regional deficit). Kills do not refund. Dimension transfers release/refund their old-cell budget. Explicit discards do not refund.
+- Clears despawn attempt markers when no same-tick removal follows, avoiding stale markers.
+- Population command calls advance() before displaying, so accumulated recovery is visible immediately when queried after a long unseen interval. A survival/adventure command caller is marked as observing only after the recovery calculation; creative/spectator/console does not reset unseen.
+- Shows registered entity count, weighted population, target, credits/max reserve, deficit, unseen duration, time to next recovery, spawn cooldown, natural spawn count, kills, natural despawns, recovery cycles and reconciliation count.
+- Recovery handles long tick-sprints without truncating elapsed cycles after 256; supported cell budgets converge within 128 iterations.
+- All existing spawn constraints remain; no forced chunk loads, custom spawner or Mob Cap changes.
 
-## Test plan
-1. Keep a backup of the 0.1 world; replace only old hzundead JAR. Verify previous regions and commands.
-2. Create city region, wait for finite initial stock, kill naturally spawned infected; inspect /hzundead region population. Verify no instant replacement. Kill command-spawned mobs separately: local count should change, ledger should not.
-3. Leave cell and observation radius (including other players) for full interval; verify credits grow only after delay; return and check gradual spawning. /time set and sleep should not advance gameTime recovery. Forest requires 60 real minutes at 20 TPS, city 40.
-4. Save/restart and unload/reload chunks containing managed mobs: counts should not duplicate; allow movement across a boundary and inspect source/destination.
-5. Check spawn visibility from multiple players, overlapping observed areas, PvP damage pause, no spontaneous generation from firing, safe regions and vanilla mob cap.
-6. Profile same scene with spark before/after; measure MSPT, active infected and memory; verify no extra loaded chunks. Test hard crash recovery separately, not guaranteed atomic.
+## Required tests
+1. Upgrade a backup of an Alpha 0.2 test world; confirm region/cell data and resident records persist.
+2. Allow a managed natural zombie to despawn naturally (unobserved and beyond vanilla despawn distance). Confirm natural despawns +1, tracked weight -1, credits +1.00 (weight 1) and no kill cooldown.
+3. Kill a managed zombie. Confirm kills +1, tracked weight -1, credits unchanged and local cooldown applied.
+4. Force-discard a managed zombie by command/script. Confirm no natural-despawn refund.
+5. Run /tick sprint 48000 while cell is unseen, then query population in creative: recovery credits should be recalculated while unseen remains unchanged. Query in survival: earned credits are applied first, then unseen resets to zero.
+6. Verify long sprint, server restart, chunk unload/reload and entity migration. Profile MSPT. Check no duplicate resident records.
+7. Test all cases with vanilla infected and MutantsZombies elite entities. MobDespawnEvent may be fired by other mods; confirm ordering and removal reasons.
+
+No build or runtime test has been claimed until CI and in-game validation finish.

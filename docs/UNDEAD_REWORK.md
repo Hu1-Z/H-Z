@@ -13,6 +13,3 @@ Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, за
 
 ## Инварианты
 Не менять Fresh Animations/TZP; не дублировать слух/запах; не увеличивать ванильный Mob Cap, не принудительно загружать чанки, не подменять игровых тестов компиляцией. Особые зараженные редки. Не копировать ресурсы Dying Light. Поставка только после успешного CI в актуальную папку соответствующего оператора. Числа предварительны и конфигурируемы по мере реализации.
-
-## Development log
-- 0.1.0-alpha.1 CI 51415491729 succeeded, operator confirmed in chat. 0.2.0-alpha.1 implements cell ledger, credits, observation, loaded movement and provisional combat/visibility checks. GUI, NPC ingress, weapon shot hooks and crash reconciliation remain open. See sources/hzundead/README.md for limits and tests.
