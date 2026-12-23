@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'hz.performance'
-version = '0.2.0'
+version = '0.2.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 base.archivesName = 'hz-performance-core'
 repositories { mavenCentral() }
@@ -13,7 +13,27 @@ neoForge {
         hz_performance { sourceSet sourceSets.main }
     }
 }
+def sodiumWrapper = file("../../modpack/mods/sodium-neoforge-0.8.13+mc1.21.1.jar")
+def sodiumApi = layout.buildDirectory.file("hz-deps/sodium-mod.jar")
+def extractSodium = tasks.register("extractSodium") {
+    inputs.file(sodiumWrapper)
+    outputs.file(sodiumApi)
+    doLast {
+        def output = sodiumApi.get().asFile
+        output.parentFile.mkdirs()
+        new java.util.zip.ZipFile(sodiumWrapper).withCloseable { zip ->
+            def entry = zip.getEntry("META-INF/jarjar/net.caffeinemc.sodium-neoforge-0.8.13+mc1.21.1-mod.jar")
+            if (entry == null) throw new GradleException("Pinned Sodium nested mod jar is missing")
+            zip.getInputStream(entry).withCloseable { input ->
+                output.withOutputStream { out -> out << input }
+            }
+        }
+    }
+}
+tasks.named("compileJava") { dependsOn(extractSodium) }
 dependencies {
+    compileOnly files(sodiumApi)
+    compileOnly files("../../modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar")
     compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     // ModDev exposes game libraries to main, not this plain unit-test source set.

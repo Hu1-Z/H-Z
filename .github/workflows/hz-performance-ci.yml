@@ -1,7 +1,7 @@
 name: H-Z Performance Core CI
 on:
   push:
-    branches: ['dev/hz-performance-foliage', 'dev/hz-performance-0.2.0']
+    branches: ['dev/hz-performance-foliage', 'dev/hz-performance-0.2.0', 'dev/hz-performance-0.2.1']
     paths:
       - 'sources/hz-performance-core/**'
       - '.github/workflows/hz-performance-ci.yml'
@@ -20,8 +20,11 @@ jobs:
         with:
           sparse-checkout: |
             sources/hz-performance-core
+            modpack/mods/LivingWind-NeoForge-1.21.1-v1.4.1.jar
             modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar
             modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar
+            modpack/mods/primalwinter-neoforge-1.21.1-6.0.2.jar
+            modpack/mods/sodium-neoforge-0.8.13+mc1.21.1.jar
             modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar
             modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
             modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar
@@ -31,10 +34,13 @@ jobs:
         working-directory: .
         run: |
           git lfs install --local
-          git lfs pull --include="modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar,modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar,modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar" --exclude=""
+          git lfs pull --include="modpack/mods/LivingWind-NeoForge-1.21.1-v1.4.1.jar,modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar,modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar,modpack/mods/primalwinter-neoforge-1.21.1-6.0.2.jar,modpack/mods/sodium-neoforge-0.8.13+mc1.21.1.jar,modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar" --exclude=""
           sha256sum -c <<'END'
+          146b8a5fbfe3eee6740a15d94f730b9c184af3207d1b670403b9ac6f3fa956cc  modpack/mods/LivingWind-NeoForge-1.21.1-v1.4.1.jar
           f885a0c23a8ce1a0bf28d74784e283fe5d481295bf137fc1711beb492861d4bf  modpack/mods/mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar
           a14df1ac5a47ebad501b3f2b8e8d008317de220b6b209d56ac8f445970851421  modpack/mods/particlerain-4.0.4-1.21.1-neoforge.jar
+          4c2810296deace971407c472a702ec91dcbb201822b1ad83076580d69dfd8b2d  modpack/mods/primalwinter-neoforge-1.21.1-6.0.2.jar
+          575d187b15328d7bddd8a9b1bee64333c22c14735f5780ec49eac0cd5503c08d  modpack/mods/sodium-neoforge-0.8.13+mc1.21.1.jar
           f1003f5e6b9d8a6c5e27592aa33df9b88c87b71ff3b5e623f4224222ae140535  modpack/mods/superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar
           f07dc9cab8c3baa27bbbb740e38c30512cae38972d5d4792a3c0d21bc82ad601  modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
           6a42b6f01bd96b496e5fcc07d4541bad1a699d9ec8ad58ad40d5dcfe23a7d4c7  modpack/mods/xaeroworldmap-neoforge-1.21.1-1.47.0.jar
@@ -48,11 +54,13 @@ jobs:
           gradle-version: '9.2.1'
       - name: Verify mod bytecode targets
         run: python3 check-targets.py
+      - name: Check Sodium API and environment targets
+        run: python3 check-profiles.py
       - name: Compile and run tests
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: hz-performance-core-0.2.0
+          name: hz-performance-core-0.2.1
           path: sources/hz-performance-core/build/libs/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

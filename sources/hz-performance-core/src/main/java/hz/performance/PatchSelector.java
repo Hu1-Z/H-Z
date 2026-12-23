@@ -29,6 +29,8 @@ public final class PatchSelector implements IMixinConfigPlugin {
             case "TaczIntermediateInvoker","TaczReloadMixin","TaczSquadMixin" -> on("tacz.squadCache");
             case "SuperbBoneMixin" -> on("superb.bones");
             case "DroneLayerMixin" -> Boolean.getBoolean("hz.superb.drone");
+            case "ParticleProfileSpawnerMixin","ParticleProfileSpawnMixin","ParticleProfileRadiusMixin",
+                 "WindLeafProfileMixin","WindLeafParticleProfileMixin","WindStreakProfileMixin","PrimalSnowProfileMixin" -> on("visualProfiles");
             case "SnowGuardMixin" -> on("snow.guard");
             default -> true;
         };

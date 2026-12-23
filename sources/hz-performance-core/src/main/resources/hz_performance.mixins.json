@@ -22,7 +22,14 @@
     "ParticleFlipMixin",
     "ParticleStateMixin",
     "SnowGuardMixin",
-    "SuperbBoneMixin"
+    "SuperbBoneMixin",
+    "ParticleProfileSpawnerMixin",
+    "ParticleProfileSpawnMixin",
+    "ParticleProfileRadiusMixin",
+    "WindLeafProfileMixin",
+    "WindLeafParticleProfileMixin",
+    "WindStreakProfileMixin",
+    "PrimalSnowProfileMixin"
   ],
   "injectors": {
     "defaultRequire": 1

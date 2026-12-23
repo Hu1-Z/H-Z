@@ -1,0 +1,9 @@
+{
+  "hz_performance.options.page": "Графика H-Z",
+  "hz_performance.options.group": "Погодные эффекты",
+  "hz_performance.options.profile": "Профиль H-Z",
+  "hz_performance.options.profile.quality": "Качество",
+  "hz_performance.options.profile.balanced": "Баланс",
+  "hz_performance.options.profile.performance": "Производительность",
+  "hz_performance.options.profile.tooltip": "Качество — исходные настройки. Баланс — до 750 частиц погоды, радиус до 12 блоков, без летящих листьев и с меньшим количеством дополнительного снега. Производительность — до 250 частиц, радиус до 8 блоков, без декоративных листьев, линий ветра и дополнительного снега. Боевые частицы не изменяются. Изменения вступают в силу после Apply; существующие погодные частицы исчезают постепенно."
+}
