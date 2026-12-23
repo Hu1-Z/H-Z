@@ -1,0 +1,58 @@
+package top.npcpathfindinglegacy.mixin;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import noppes.npcs.entity.EntityNPCInterface;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import top.npcpathfindinglegacy.tactics.ITacticsEntity;
+import top.npcpathfindinglegacy.tactics.TacticsRuntime;
+import top.npcpathfindinglegacy.tactics.TacticsState;
+
+@Mixin(value = EntityNPCInterface.class, remap = false)
+public abstract class MixinTacticalVariants implements ITacticsEntity {
+   @Unique
+   private final TacticsState npcpathfindinglegacy$tactics = new TacticsState();
+
+   @Override
+   public TacticsState npcpathfindinglegacy$tacticsState() {
+      return this.npcpathfindinglegacy$tactics;
+   }
+
+   @Inject(method = "setResponse", at = @At("HEAD"), remap = false)
+   private void npcpathfindinglegacy$removeOldVariants(CallbackInfo ci) {
+      this.npcpathfindinglegacy$tactics.reset();
+   }
+
+   @Inject(method = "doHurtTarget", at = @At("HEAD"), cancellable = true, remap = false)
+   private void npcpathfindinglegacy$holdMelee(Entity target, CallbackInfoReturnable<Boolean> cir) {
+      EntityNPCInterface npc = (EntityNPCInterface)this;
+      if (TacticsRuntime.active(npc) && !this.npcpathfindinglegacy$tactics.allowAttack) {
+         cir.setReturnValue(false);
+      }
+   }
+
+   @Inject(method = "doHurtTarget", at = @At("RETURN"), remap = false)
+   private void npcpathfindinglegacy$meleeContact(Entity target, CallbackInfoReturnable<Boolean> cir) {
+      if (cir.getReturnValueZ()) {
+         TacticsRuntime.attacked((EntityNPCInterface)this);
+      }
+   }
+
+   @Inject(method = "performRangedAttack", at = @At("HEAD"), cancellable = true, remap = false)
+   private void npcpathfindinglegacy$holdRanged(LivingEntity target, float power, CallbackInfo ci) {
+      EntityNPCInterface npc = (EntityNPCInterface)this;
+      if (TacticsRuntime.active(npc) && !this.npcpathfindinglegacy$tactics.allowAttack) {
+         ci.cancel();
+      }
+   }
+
+   @Inject(method = "performRangedAttack", at = @At("TAIL"), remap = false)
+   private void npcpathfindinglegacy$rangedContact(LivingEntity target, float power, CallbackInfo ci) {
+      TacticsRuntime.attacked((EntityNPCInterface)this);
+   }
+}

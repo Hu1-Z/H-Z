@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:f_type_wrench",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 2
+    }
+  ]
+}

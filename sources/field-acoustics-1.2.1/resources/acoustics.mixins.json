@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.acoustics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ShotMixin", "TracerMixin", "RocketMixin", "PlateMixin", "ExplosionMixin", "FlightMixin", "CoverMixin"],
+  "client": ["MonoMixin", "ConcussionMixin"],
+  "injectors": {"defaultRequire": 1}
+}

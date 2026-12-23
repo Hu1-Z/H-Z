@@ -1,0 +1,34 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"functions": [
+						{
+							"components": {
+								"minecraft:custom_data": {
+									"drop": {
+										"convert_item": {
+											"nbt": "items[{id: \"arm_guard\"}].item",
+											"storage": "vesture:store"
+										},
+										"entity_data": {
+											"PickupDelay": "0s"
+										}
+									},
+									"drops_from_inventory": true
+								},
+								"minecraft:custom_model_data": 7110193,
+								"minecraft:item_name": "{\"translate\": \"item.vesture.arm_guard\"}"
+							},
+							"function": "minecraft:set_components"
+						}
+					],
+					"name": "minecraft:poisonous_potato",
+					"type": "minecraft:item"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

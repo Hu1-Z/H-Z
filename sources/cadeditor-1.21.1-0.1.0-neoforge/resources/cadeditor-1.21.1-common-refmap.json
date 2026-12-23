@@ -1,0 +1,106 @@
+{
+  "mappings": {
+    "com/github/rinorsi/cadeditor/mixin/CreativeModeInventoryScreenMixin": {
+      "selectedTab": "field_2896:Lnet/minecraft/class_1761;"
+    },
+    "com/github/rinorsi/cadeditor/mixin/EditBoxMixin": {
+      "focusedTime": "field_45352:J",
+      "canLoseFocus": "field_2096:Z",
+      "suggestion": "field_2106:Ljava/lang/String;",
+      "bordered": "field_2095:Z",
+      "cursorPos": "field_2102:I",
+      "textColor": "field_2100:I",
+      "displayPos": "field_2103:I",
+      "formatter": "field_2099:Ljava/util/function/BiFunction;",
+      "highlightPos": "field_2101:I",
+      "renderHighlight": "method_1886(Lnet/minecraft/class_332;IIII)V",
+      "isEditable": "field_2094:Z",
+      "getMaxLength": "method_1861()I",
+      "textColorUneditable": "field_2098:I",
+      "value": "field_2092:Ljava/lang/String;"
+    },
+    "com/github/rinorsi/cadeditor/mixin/FoodDataAccessor": {
+      "exhaustionLevel": "field_7752:F"
+    },
+    "com/github/rinorsi/cadeditor/mixin/MultiLineEditBoxMixin": {
+      "textField": "field_39509:Lnet/minecraft/class_7530;",
+      "seekCursorScreen": "method_44404(DD)V"
+    },
+    "com/github/rinorsi/cadeditor/mixin/AbstractContainerScreenMixin": {
+      "hoveredSlot": "field_2787:Lnet/minecraft/class_1735;"
+    },
+    "com/github/rinorsi/cadeditor/mixin/MultilineTextFieldStringViewAccessor": {
+      "net.minecraft.client.gui.components.MultilineTextField$StringView": "net/minecraft/class_7530$class_7531",
+      "endIndex": "endIndex()int",
+      "beginIndex": "beginIndex()int"
+    },
+    "com/github/rinorsi/cadeditor/mixin/AbstractWidgetMixin": {
+      "height": "field_22759:I"
+    },
+    "com/github/rinorsi/cadeditor/mixin/CompoundTagMixin": {
+      "entrySet": "method_59874()Ljava/util/Set;"
+    },
+    "com/github/rinorsi/cadeditor/mixin/AbstractSelectionListMixin": {
+      "getEntryAtPosition": "Lnet/minecraft/class_350;method_25308(DD)Lnet/minecraft/class_350$class_351;"
+    },
+    "com/github/rinorsi/cadeditor/mixin/MultilineTextFieldMixin": {
+      "reflowDisplayLines": "method_44441()V",
+      "selectCursor": "field_39517:I",
+      "width": "field_39520:I",
+      "value": "field_39515:Ljava/lang/String;"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/github/rinorsi/cadeditor/mixin/CreativeModeInventoryScreenMixin": {
+        "selectedTab": "field_2896:Lnet/minecraft/class_1761;"
+      },
+      "com/github/rinorsi/cadeditor/mixin/EditBoxMixin": {
+        "focusedTime": "field_45352:J",
+        "canLoseFocus": "field_2096:Z",
+        "suggestion": "field_2106:Ljava/lang/String;",
+        "bordered": "field_2095:Z",
+        "cursorPos": "field_2102:I",
+        "textColor": "field_2100:I",
+        "displayPos": "field_2103:I",
+        "formatter": "field_2099:Ljava/util/function/BiFunction;",
+        "highlightPos": "field_2101:I",
+        "renderHighlight": "method_1886(Lnet/minecraft/class_332;IIII)V",
+        "isEditable": "field_2094:Z",
+        "getMaxLength": "method_1861()I",
+        "textColorUneditable": "field_2098:I",
+        "value": "field_2092:Ljava/lang/String;"
+      },
+      "com/github/rinorsi/cadeditor/mixin/FoodDataAccessor": {
+        "exhaustionLevel": "field_7752:F"
+      },
+      "com/github/rinorsi/cadeditor/mixin/MultiLineEditBoxMixin": {
+        "textField": "field_39509:Lnet/minecraft/class_7530;",
+        "seekCursorScreen": "method_44404(DD)V"
+      },
+      "com/github/rinorsi/cadeditor/mixin/AbstractContainerScreenMixin": {
+        "hoveredSlot": "field_2787:Lnet/minecraft/class_1735;"
+      },
+      "com/github/rinorsi/cadeditor/mixin/MultilineTextFieldStringViewAccessor": {
+        "net.minecraft.client.gui.components.MultilineTextField$StringView": "net/minecraft/class_7530$class_7531",
+        "endIndex": "endIndex()int",
+        "beginIndex": "beginIndex()int"
+      },
+      "com/github/rinorsi/cadeditor/mixin/AbstractWidgetMixin": {
+        "height": "field_22759:I"
+      },
+      "com/github/rinorsi/cadeditor/mixin/CompoundTagMixin": {
+        "entrySet": "method_59874()Ljava/util/Set;"
+      },
+      "com/github/rinorsi/cadeditor/mixin/AbstractSelectionListMixin": {
+        "getEntryAtPosition": "Lnet/minecraft/class_350;method_25308(DD)Lnet/minecraft/class_350$class_351;"
+      },
+      "com/github/rinorsi/cadeditor/mixin/MultilineTextFieldMixin": {
+        "reflowDisplayLines": "method_44441()V",
+        "selectCursor": "field_39517:I",
+        "width": "field_39520:I",
+        "value": "field_39515:Ljava/lang/String;"
+      }
+    }
+  }
+}

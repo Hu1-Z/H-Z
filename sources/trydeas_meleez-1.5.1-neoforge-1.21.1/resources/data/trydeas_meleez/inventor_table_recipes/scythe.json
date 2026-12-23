@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:scythe",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 5
+    }
+  ]
+}

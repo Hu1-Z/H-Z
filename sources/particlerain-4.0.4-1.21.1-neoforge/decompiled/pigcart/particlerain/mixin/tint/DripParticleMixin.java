@@ -1,0 +1,37 @@
+package pigcart.particlerain.mixin.tint;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.DripParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import pigcart.particlerain.TextureUtil;
+import pigcart.particlerain.config.ConfigManager;
+
+@Mixin(DripParticle.class)
+public abstract class DripParticleMixin {
+   @Inject(
+      method = {"createWaterHangParticle", "createWaterFallParticle", "createDripstoneWaterHangParticle", "createDripstoneWaterFallParticle"},
+      at = @At("TAIL")
+   )
+   private static void tintWaterParticle(
+      SimpleParticleType simpleParticleType,
+      ClientLevel clientLevel,
+      double d,
+      double e,
+      double f,
+      double g,
+      double h,
+      double i,
+      CallbackInfoReturnable<TextureSheetParticle> cir
+   ) {
+      if (ConfigManager.getConfig().compat.waterTint) {
+         TextureUtil.copyRainTint((SingleQuadParticle)cir.getReturnValue(), clientLevel, BlockPos.containing(d, e, f));
+      }
+   }
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "explosionoverhaul-0.2.3.0-neoforge.jar",
+  "sha256": "f6f8040cf1a177cc771c2d5f32677323b4bb87b41db210877de0192489ed8af1",
+  "classes": 177,
+  "source_files": 106,
+  "resource_files": 467,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

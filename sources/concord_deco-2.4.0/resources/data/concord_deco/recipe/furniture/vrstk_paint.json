@@ -1,0 +1,29 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "RYB",
+        "PCP",
+        "P P"
+    ],
+    "key": {
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "Y": {
+            "item": "minecraft:yellow_dye"
+        },
+        "B": {
+            "item": "minecraft:blue_dye"
+        },
+        "C": {
+            "item": "minecraft:crafting_table"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:vrstk_paint"
+    }
+}

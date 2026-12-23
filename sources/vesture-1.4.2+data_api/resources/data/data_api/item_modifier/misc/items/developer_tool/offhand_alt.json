@@ -1,0 +1,30 @@
+[
+  {
+    "function": "minecraft:set_item",
+    "item": "minecraft:netherite_hoe",
+    "conditions": [
+      {"condition": "minecraft:entity_properties","entity": "this","predicate": {"equipment": {"offhand": {"items": "minecraft:netherite_axe"}}}}
+    ]
+  },
+  {
+    "function": "minecraft:set_item",
+    "item": "minecraft:netherite_shovel",
+    "conditions": [
+      {"condition": "minecraft:entity_properties","entity": "this","predicate": {"equipment": {"offhand": {"items": "minecraft:netherite_hoe"}}}}
+    ]
+  },
+  {
+    "function": "minecraft:set_item",
+    "item": "minecraft:netherite_pickaxe",
+    "conditions": [
+      {"condition": "minecraft:entity_properties","entity": "this","predicate": {"equipment": {"offhand": {"items": "minecraft:netherite_shovel"}}}}
+    ]
+  },
+  {
+    "function": "minecraft:set_item",
+    "item": "minecraft:netherite_axe",
+    "conditions": [
+      {"condition": "minecraft:entity_properties","entity": "this","predicate": {"equipment": {"offhand": {"items": "minecraft:netherite_pickaxe"}}}}
+    ]
+  }
+]

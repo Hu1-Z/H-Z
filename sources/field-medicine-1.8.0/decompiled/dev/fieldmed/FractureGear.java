@@ -1,0 +1,90 @@
+package dev.fieldmed;
+
+import com.raiiiden.fracturepoint.gear.GearMenu;
+import com.raiiiden.fracturepoint.gear.GearMenus;
+import com.raiiiden.fracturepoint.gear.GearStorage;
+import com.raiiiden.fracturepoint.init.FPComponents;
+import com.raiiiden.fracturepoint.pack.ArmorDefinition;
+import com.raiiiden.fracturepoint.pack.Gear;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+
+final class FractureGear {
+   static int group(ItemStack var0) {
+      ArmorDefinition var1 = Gear.of(var0);
+      if (var1 == null) {
+         return -1;
+      }
+
+      return switch (var1.category()) {
+         case CHESTPLATE, VEST -> 2;
+         case UNIFORM -> 1;
+         case LEGGINGS -> 0;
+         default -> -1;
+         case BACKPACK -> 3;
+      };
+   }
+
+   static List<ItemStack> worn(Player var0) {
+      return GearMenus.worn(var0);
+   }
+
+   static void preview(ItemStack var0, List<ItemStack> var1) {
+      ItemContainerContents var2 = (ItemContainerContents)var0.get((DataComponentType)FPComponents.STORAGE.get());
+      if (var2 != null) {
+         var2.nonEmptyItemsCopy().forEach(var1::add);
+      }
+   }
+
+   static void migrate(ServerPlayer var0, ItemStack var1) {
+      ItemContainerContents var2 = (ItemContainerContents)var1.get((DataComponentType)FPComponents.STORAGE.get());
+      if (var2 != null) {
+         NonNullList var3 = Pockets.contents(var1);
+         ArrayList var4 = new ArrayList();
+
+         for (ItemStack var5 : var2.nonEmptyItemsCopy()) {
+            if (Pockets.accepts(var5)) {
+               Pockets.insert(var3, var5);
+            }
+
+            if (!var5.isEmpty()) {
+               var4.add(var5);
+            }
+         }
+
+         Pockets.store(var1, var3);
+         var1.remove((DataComponentType)FPComponents.STORAGE.get());
+
+         for (ItemStack var7 : var4) {
+            var0.getInventory().placeItemBackInInventory(var7);
+         }
+      }
+   }
+
+   static void pack(Player var0, ItemStack var1, ItemStack var2) {
+      if (!(var0.containerMenu instanceof GearMenu)) {
+         GearStorage.of(var1).ifPresent(var1x -> {
+            for (int var2x = 0; var2x < var1x.unlockedSlots() && !var2.isEmpty(); var2x++) {
+               ItemStack var3 = var1x.insertItem(var2x, var2.copy(), false);
+               var2.setCount(var3.getCount());
+            }
+         });
+      }
+   }
+
+   static void open(ServerPlayer var0) {
+      ItemStack var1 = Pockets.worn(var0)[3];
+      if (!var1.isEmpty()) {
+         GearMenus.open(var0, var1);
+      } else {
+         var0.displayClientMessage(Component.literal("Наденьте рюкзак Fracture Point"), true);
+      }
+   }
+}

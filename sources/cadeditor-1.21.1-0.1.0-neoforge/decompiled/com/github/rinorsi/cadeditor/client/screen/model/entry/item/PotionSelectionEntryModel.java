@@ -1,0 +1,70 @@
+package com.github.rinorsi.cadeditor.client.screen.model.entry.item;
+
+import com.github.franckyi.databindings.api.IntegerProperty;
+import com.github.rinorsi.cadeditor.client.ClientCache;
+import com.github.rinorsi.cadeditor.client.screen.model.category.CategoryModel;
+import com.github.rinorsi.cadeditor.client.screen.model.entry.EntryModel;
+import com.github.rinorsi.cadeditor.client.screen.model.entry.SelectionEntryModel;
+import com.github.rinorsi.cadeditor.client.screen.model.selection.element.ListSelectionElementModel;
+import com.github.rinorsi.cadeditor.common.ModTexts;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.network.chat.MutableComponent;
+
+public class PotionSelectionEntryModel extends SelectionEntryModel {
+   private int defaultCustomColor;
+   private final IntegerProperty customColorProperty;
+   private final Consumer<Integer> customColorAction;
+
+   public PotionSelectionEntryModel(
+      CategoryModel category, MutableComponent label, String potionName, int customColor, Consumer<String> action, Consumer<Integer> customColorAction
+   ) {
+      super(category, label, potionName, action);
+      this.defaultCustomColor = customColor;
+      this.customColorProperty = IntegerProperty.create(customColor);
+      this.customColorAction = customColorAction;
+   }
+
+   @Override
+   public void apply() {
+      super.apply();
+      this.customColorAction.accept(this.getCustomColor());
+      this.defaultCustomColor = this.getCustomColor();
+   }
+
+   public int getCustomColor() {
+      return this.customColorProperty().getValue();
+   }
+
+   public IntegerProperty customColorProperty() {
+      return this.customColorProperty;
+   }
+
+   public void setCustomColor(int value) {
+      this.customColorProperty().setValue(value);
+   }
+
+   public void resetCustomColor() {
+      this.setCustomColor(this.defaultCustomColor);
+   }
+
+   @Override
+   public EntryModel.Type getType() {
+      return EntryModel.Type.SELECTION_POTION;
+   }
+
+   @Override
+   public List<String> getSuggestions() {
+      return ClientCache.getPotionSuggestions();
+   }
+
+   @Override
+   public MutableComponent getSelectionScreenTitle() {
+      return ModTexts.POTION;
+   }
+
+   @Override
+   public List<? extends ListSelectionElementModel> getSelectionItems() {
+      return ClientCache.getPotionSelectionItems();
+   }
+}

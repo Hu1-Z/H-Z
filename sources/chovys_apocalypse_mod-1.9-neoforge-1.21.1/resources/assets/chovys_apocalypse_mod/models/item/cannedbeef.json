@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/cooked_beef",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/can_beef",
+    "particle": "chovys_apocalypse_mod:item/cooked_beef"
+  }
+}

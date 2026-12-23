@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+	  	"layer0": "vesture:item/sea_lantern_hair_clip",
+		"layer1": "vesture:item/sea_lantern_hair_clip"
+	}
+}

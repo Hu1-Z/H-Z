@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:lumberjack_axe",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:logs"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 3
+    }
+  ]
+}

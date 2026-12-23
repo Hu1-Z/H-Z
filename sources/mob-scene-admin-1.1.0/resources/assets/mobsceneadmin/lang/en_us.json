@@ -1,0 +1,18 @@
+{
+  "mobsceneadmin.key.open": "Open scene panel",
+  "mobsceneadmin.key.category": "Mob scenes",
+  "mobsceneadmin.panel.title": "Mob scenes",
+  "mobsceneadmin.panel.item": "Admin item: %s",
+  "mobsceneadmin.panel.none": "unassigned",
+  "mobsceneadmin.panel.set": "Use held item",
+  "mobsceneadmin.panel.clear": "Clear assignment",
+  "mobsceneadmin.panel.close": "Close",
+  "mobsceneadmin.panel.hint": "Right-click a mob with the item to start or stop a scene.",
+  "mobsceneadmin.status.op": "Mob scenes require operator level 2.",
+  "mobsceneadmin.status.hand_empty": "Hold an item in your main hand.",
+  "mobsceneadmin.status.near": "Get closer to the mob on level ground.",
+  "mobsceneadmin.status.busy": "This mob is already in a scene.",
+  "mobsceneadmin.status.started": "Scene started. Right-click again or move to stop.",
+  "mobsceneadmin.status.stopped": "Scene stopped.",
+  "mobsceneadmin.status.blocked": "Approach canceled. Clear the path to the mob."
+}

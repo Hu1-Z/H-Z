@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IOI",
+        " S ",
+        " S "
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "O": {
+            "item": "minecraft:bone"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:minen_snak"
+    }
+}

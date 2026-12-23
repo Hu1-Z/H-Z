@@ -1,0 +1,10 @@
+{
+  "jar": "mcwifipnp-1.9.0-1.21-neoforge.jar",
+  "sha256": "e726f0ca3c76db428fcbfa46c6830451886a9cff6539318a38d723ec9460bcc3",
+  "classes": 36,
+  "source_files": 25,
+  "resource_files": 12,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

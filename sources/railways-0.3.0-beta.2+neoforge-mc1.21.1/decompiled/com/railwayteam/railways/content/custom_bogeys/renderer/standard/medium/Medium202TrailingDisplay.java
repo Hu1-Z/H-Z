@@ -1,0 +1,34 @@
+package com.railwayteam.railways.content.custom_bogeys.renderer.standard.medium;
+
+import com.railwayteam.railways.content.custom_bogeys.renderer.unified.BogeyDisplay;
+import com.railwayteam.railways.content.custom_bogeys.renderer.unified.ElementProvider;
+import com.railwayteam.railways.registry.CRBlockPartials;
+import com.simibubi.create.AllPartialModels;
+import dev.engine_room.flywheel.lib.transform.Affine;
+import net.createmod.catnip.data.Iterate;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+
+public class Medium202TrailingDisplay implements BogeyDisplay {
+   private final Affine<?> frame;
+   private final Affine<?> wheels;
+   private final Affine<?>[] secondaryShafts;
+
+   public Medium202TrailingDisplay(ElementProvider<?> prov) {
+      this.frame = prov.create(CRBlockPartials.MEDIUM_2_0_2_TRAILING_FRAME);
+      this.wheels = prov.create(CRBlockPartials.MEDIUM_SHARED_WHEELS);
+      this.secondaryShafts = prov.create(AllPartialModels.SHAFT, 2);
+   }
+
+   @Override
+   public void update(CompoundTag bogeyData, float wheelAngle) {
+      for (int i : Iterate.zeroAndOne) {
+         ((Affine)((Affine)((Affine)((Affine)this.secondaryShafts[i].translate(-0.5F, 0.25F, i * -1)).center()).rotateTo(Direction.UP, Direction.SOUTH))
+               .rotateYDegrees(wheelAngle))
+            .uncenter();
+      }
+
+      this.frame.self();
+      ((Affine)((Affine)this.wheels.translate(0.0F, 0.8125F, 0.0F)).rotateXDegrees(wheelAngle)).translate(0.0F, -0.8125F, 0.0F);
+   }
+}

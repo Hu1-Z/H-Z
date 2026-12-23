@@ -1,0 +1,23 @@
+package com.github.rinorsi.cadeditor.client.screen.model.selection.element;
+
+import com.github.franckyi.databindings.api.BooleanProperty;
+import java.util.function.Supplier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+public class SelectableItemListSelectionElementModel extends ItemListSelectionElementModel implements SelectableListSelectionElementModel {
+   private final BooleanProperty selectedProperty = BooleanProperty.create(false);
+
+   public SelectableItemListSelectionElementModel(String name, ResourceLocation id, ItemStack itemStack) {
+      super(name, id, itemStack);
+   }
+
+   public SelectableItemListSelectionElementModel(String name, ResourceLocation id, Supplier<ItemStack> itemSupplier) {
+      super(name, id, itemSupplier);
+   }
+
+   @Override
+   public BooleanProperty selectedProperty() {
+      return this.selectedProperty;
+   }
+}

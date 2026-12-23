@@ -1,0 +1,48 @@
+{
+	"pack.data_api.name": "API para paquetes de datos",
+	"Data API": "API para paquetes de datos",
+	"morecreativetabs.data_api": "API para paquetes de datos",
+
+	"block.data_api.crafting_station.cost_fail": "Necesitas %s en tu inventario para fabricar esto",
+	"You need %s in your inventory to craft this": "Necesitas %s en tu inventario para fabricar esto",
+	"block.data_api.crafting_station.distance_fail": "El fabricador está demasiado lejos",
+	"Crafting station is too far away": "El fabricador está demasiado lejos",
+	"block.data_api.crafting_station.recipe_broken": "Esta receta esta rota",
+	"This recipe is broken": "Esta receta esta rota",
+	"block.data_api.crafting_station.recipe_disabled": "Esta receta está desactivada",
+	"This recipe is disabled": "Esta receta está desactivada",
+	"block.data_api.crafting_station.recipe_fail": "Esta receta no es válida",
+	"This recipe is invalid": "Esta receta no es válida",
+	"block.data_api.crafting_station.recipe_success": "Ha fabricado: %s",
+	"Crafted: %s": "Ha fabricado: %s",
+	"block.data_api.block_entity.item_recovery": "Recuperación de objetos",
+	"Item Recovery": "Recuperación de objetos",
+	"block.data_api.gui.edit_text": "Editando...",
+	"Editing...": "Editando...",
+
+	"gui.data_api.available_recipes": "Recetas disponibles:",
+	"Available Recipes:": "Recetas disponibles:",
+
+	"item.data_api.developer_tool": "Herramienta de desarrollador",
+	"Developer Tool": "Herramienta de desarrollador",
+	"item.data_api.developer_food": "Comida de desarrollador",
+	"Developer Food": "Comida de desarrollador",
+
+	"feedback.data_api.block_place_fail": "Esto no se puede colocar aquí",
+	"This cannot be placed here": "Esto no se puede colocar aquí",
+	"feedback.data_api.entities_list_fail": "No hay entidades",
+	"No entities were found": "No hay entidades",
+	"feedback.data_api.gui_toggle": "Página %s: %s cambió a %s",
+	"Page %s: %s is now set to %s": "Página %s cambió a %s",
+	"feedback.data_api.item_cooldown": "No puedes usar este objeto ahora",
+	"This item is on cooldown": "No puedes usar este objeto ahora",
+	"feedback.data_api.item_use_fail": "Este objeto ha sido deshabilitado",
+	"This item has been disabled": "Este objeto ha sido deshabilitado",
+	"feedback.data_api.toggle_fail": "Este evento no se puede alternar",
+	"This event cannot be toggled": "Este evento no se puede alternar",
+	"feedback.data_api.use_dismount": "No puedes montar esta entidad mientras sostienes ese objeto",
+	"You cannot ride this entity while holding that item": "No puedes montar esta entidad mientras sostienes ese objeto",
+
+	"title.data_api.entities_list": "Lista de entidades",
+	"Entities List": "Lista de entidades"
+}

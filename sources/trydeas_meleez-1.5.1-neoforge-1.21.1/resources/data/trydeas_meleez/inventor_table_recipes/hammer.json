@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:hammer",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:stick"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+	{
+	  	"function": "minecraft:set_components",
+	  	"components": {
+			"minecraft:custom_data": {
+				"consume": {
+				  "run_command":"effect clear @s minecraft:poison"
+			  	}
+		  	},
+			"minecraft:food": {
+		  	"nutrition": 6,
+		  	"saturation": 1.2
+			}
+	  	}
+	}
+]

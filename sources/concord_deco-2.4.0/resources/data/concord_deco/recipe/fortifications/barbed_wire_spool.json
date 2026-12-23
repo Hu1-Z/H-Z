@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+            "type": "concord_deco:whole",
+            "item": "concord_deco:barbed_wire"
+        },
+        {
+            "type": "concord_deco:whole",
+            "item": "concord_deco:barbed_wire"
+        },
+        {
+            "type": "concord_deco:whole",
+            "item": "concord_deco:barbed_wire"
+        },
+        {
+            "type": "concord_deco:whole",
+            "item": "concord_deco:barbed_wire"
+        }
+    ],
+    "result": {
+        "id": "concord_deco:barbed_wire_spool"
+    }
+}

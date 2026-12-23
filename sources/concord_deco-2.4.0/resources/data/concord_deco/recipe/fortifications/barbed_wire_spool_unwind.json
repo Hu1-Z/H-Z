@@ -1,0 +1,13 @@
+{
+    "type": "concord_deco:unwind",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "concord_deco:barbed_wire_spool"
+        }
+    ],
+    "result": {
+        "count": 4,
+        "id": "concord_deco:barbed_wire"
+    }
+}

@@ -1,0 +1,24 @@
+[
+	{
+		"condition": "minecraft:entity_properties",
+		"entity": "this",
+		"predicate": {
+		  "slots": {
+			"contents": {
+			  "predicates": {
+				"minecraft:custom_data": "{custom_entity_data:{animations:[{model:\"crouching\"}]}}"
+			  }
+			}
+		  }
+		}
+	},
+	{
+		"condition": "minecraft:entity_properties",
+		"entity": "this",
+		"predicate": {
+		  "vehicle": {
+			"nbt": "{Crouching:true}"
+		  }
+		}
+	}
+]

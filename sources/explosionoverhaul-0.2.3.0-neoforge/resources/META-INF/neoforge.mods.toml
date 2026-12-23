@@ -1,0 +1,41 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="Custom License for Explosion Overhaul Mod  "
+
+[[mixins]]
+config="explosionoverhaul.mixins.json"
+
+[[mods]]
+modId="explosionoverhaul"
+version="0.2.3.0-neoforge"
+displayName="Explosion Overhaul: A new level of destruction"
+authors="Vinlanx"
+description='''This mod completely rethinks explosions in Minecraft, making them incredibly realistic and dynamic. Enjoy unique explosion sounds that change depending on the distance and environment, tangible shockwaves and concussions, as well as realistic visual effects, including plasma sparks and fire clouds. Experience the true destructive power of explosions like never before'''
+
+[[dependencies.explosionoverhaul]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.explosionoverhaul]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.explosionoverhaul]]
+modId="geckolib"
+type="required"
+versionRange="[4.9.1,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.explosionoverhaul]]
+modId="cloth_config"
+type="required"
+versionRange="[15.0.130,)"
+ordering="AFTER"
+side="BOTH"

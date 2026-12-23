@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:spike_baseball_bat",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:baseball_bat"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 5
+    }
+  ]
+}

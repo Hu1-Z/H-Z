@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: CreativeCore
+Specification-Vendor: CreativeMD
+Specification-Version: 2.13.56
+Implementation-Title: CreativeCore
+Implementation-Version: 2.13.56
+Implementation-Vendor: CreativeMD
+Implementation-Timestamp: 2026-11-24T10:43:37+0100
+

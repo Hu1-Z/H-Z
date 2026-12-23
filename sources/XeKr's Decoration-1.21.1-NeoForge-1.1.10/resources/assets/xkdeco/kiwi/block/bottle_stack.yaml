@@ -1,0 +1,9 @@
+render_type: cutout
+material: xkdeco:wood
+components:
+- water_loggable
+- horizontal
+- amount: 3
+  type: cycle_variants
+shape: xkdeco:bottle_stack
+no_occlusion: true

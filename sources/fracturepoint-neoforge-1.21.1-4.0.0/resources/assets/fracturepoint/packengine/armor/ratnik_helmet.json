@@ -1,0 +1,75 @@
+{
+  "id": "ratnik_helmet",
+  "display_name": "Ratnik Helmet",
+  "creative_tab": "warborn_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/ratnik.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik.png",
+  "animation": "fracturepoint:animations/item/armor/ratnik.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Glasses_6b34"
+          ]
+        }
+      },
+      {
+        "id": "eyes_cover",
+        "mount_bone": "Head",
+        "requires": "eyes",
+        "accepts": {
+          "glasses_cover": []
+        }
+      },
+      {
+        "id": "ears",
+        "accepts": {
+          "headset": [
+            "GCSHA-01_6M2"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "mount_bone": "armorHead",
+      "offset": [
+        0.0,
+        7.4113,
+        -5.906
+      ]
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:gray_dye"
+        },
+        {
+          "item": "minecraft:green_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"bonus_rolls":0.0,"conditions":[{"block":"xkdeco:refreshments2","condition":"minecraft:block_state_property","properties":{"uses":"7"}}],"entries":[{"type":"minecraft:item","name":"xkdeco:refreshments2"}],"rolls":1.0}]}

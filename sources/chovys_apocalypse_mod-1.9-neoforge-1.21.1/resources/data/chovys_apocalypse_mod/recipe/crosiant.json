@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ab",
+    "cd"
+  ],
+  "key": {
+    "a": {
+      "item": "chovys_apocalypse_mod:milkbottle"
+    },
+    "b": {
+      "item": "minecraft:egg"
+    },
+    "c": {
+      "item": "chovys_apocalypse_mod:flour"
+    },
+    "d": {
+      "item": "chovys_apocalypse_mod:chocolate"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:croissan",
+    "count": 2
+  }
+}

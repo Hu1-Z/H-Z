@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "diagonal=false,facing=east": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 90
+    },
+    "diagonal=false,facing=north": {
+      "model": "concord_deco:block/fortifications/bruno_spiral"
+    },
+    "diagonal=false,facing=south": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 180
+    },
+    "diagonal=false,facing=west": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 270
+    },
+    "diagonal=true,facing=east": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 90
+    },
+    "diagonal=true,facing=north": {
+      "model": "concord_deco:block/fortifications/bruno_spiral"
+    },
+    "diagonal=true,facing=south": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 180
+    },
+    "diagonal=true,facing=west": {
+      "model": "concord_deco:block/fortifications/bruno_spiral",
+      "y": 270
+    }
+  }
+}

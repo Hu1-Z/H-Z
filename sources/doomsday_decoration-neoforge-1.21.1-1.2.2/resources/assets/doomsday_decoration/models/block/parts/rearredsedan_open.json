@@ -1,0 +1,11 @@
+{
+  "parent": "doomsday_decoration:custom/parts/white_car2_open",
+  "textures": {
+    "all": "doomsday_decoration:block/red_car2",
+    "particle": "doomsday_decoration:block/red_car2",
+    "1": "doomsday_decoration:block/red_car2",
+    "0": "doomsday_decoration:block/red_car2"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

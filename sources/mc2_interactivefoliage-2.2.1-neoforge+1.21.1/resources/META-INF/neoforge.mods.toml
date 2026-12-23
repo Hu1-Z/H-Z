@@ -1,0 +1,57 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "CC-BY-NC-SA-4.0"
+issueTrackerURL = "https://github.com/Kart0/mc2-interactivefoliage/tree/main/issues"
+
+[dependencies]
+
+[[dependencies.mc2_interactivefoliage]]
+modId = "minecraft"
+side = "BOTH"
+versionRange = "1.21.1"
+mandatory = true
+type = "required"
+ordering = "NONE"
+
+[[dependencies.mc2_interactivefoliage]]
+modId = "neoforge"
+side = "BOTH"
+versionRange = "[1,)"
+mandatory = true
+type = "required"
+ordering = "NONE"
+
+[[dependencies.mc2_interactivefoliage]]
+modId = "sway"
+side = "BOTH"
+versionRange = "[1,)"
+mandatory = true
+type = "required"
+ordering = "AFTER"
+
+[[mods]]
+modId = "mc2_interactivefoliage"
+displayName = "MC2 - Interactive Foliage"
+version = "2.2.1"
+displayURL = "https://github.com/Kart0/mc2-interactivefoliage/tree/main"
+modUrl = "https://github.com/Kart0/mc2-interactivefoliage/tree/main"
+logoFile = "assets/mc2_interactivefoliage/icon.png"
+authors = "KartO"
+logoBlur = false
+credits = "KartO Contributors: RazorPlay01"
+description = "Physics-based visual interaction between entities and foliage blocks."
+
+[[mixins]]
+config = "mc2_interactivefoliage.mixins.json"
+
+[[mixins]]
+config = "mc2_interactivefoliage.gpu.mixins.json"
+
+[[mixins]]
+config = "mc2_interactivefoliage.iris.mixins.json"
+
+[[mixins]]
+config = "mc2_interactivefoliage.polytone.mixins.json"
+
+[[mixins]]
+config = "mc2_interactivefoliage.snowrealmagic_neoforge.mixins.json"

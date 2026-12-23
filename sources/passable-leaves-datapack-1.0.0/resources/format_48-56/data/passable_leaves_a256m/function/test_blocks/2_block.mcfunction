@@ -1,0 +1,3 @@
+attribute @s minecraft:generic.gravity modifier add passable_leaves_a256m:gravity -0.25 add_multiplied_total
+execute unless predicate passable_leaves_a256m:sneaking run return run attribute @s minecraft:generic.movement_speed modifier add passable_leaves_a256m:movement_speed -0.4 add_multiplied_total
+attribute @s minecraft:generic.movement_speed modifier add passable_leaves_a256m:movement_speed -0.8 add_multiplied_total

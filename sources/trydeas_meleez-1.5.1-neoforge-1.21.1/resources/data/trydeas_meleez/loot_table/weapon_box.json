@@ -1,0 +1,140 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:alloy_steel_bat",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:baseball_bat",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:butcher_knife",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:crowbar",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:firefighter_axe",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:first_blood",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:first_blood_2",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:golf_club",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:handsaw",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:heavy_shovel",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:hockey_stick",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:hooligan_tool",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:ka-bar",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:katana",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:knife",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:kukri",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:lumberjack_axe",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:machete",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:macuahuitl",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:scythe",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:short_axe",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:sledge_hammer",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:tactical_kama",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:tactical_shovel",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:tomahawk",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:wrench",
+          "weight": 15
+        }
+      ]
+    }
+  ]
+}

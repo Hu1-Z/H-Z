@@ -1,0 +1,64 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="cnpccombat"
+version="1.7.0"
+displayName="CNPC BetterCombat"
+authors="Bin"
+description='''
+Makes CustomNPCs entities use Better Combat attack and weapon pose animations like players.
+'''
+
+[[mixins]]
+config="cnpccombat.mixins.json"
+
+[[dependencies.cnpccombat]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.235,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="bettercombat"
+    type="required"
+    versionRange="[2.3.2,2.5)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="playeranimator"
+    type="required"
+    versionRange="[2.0.4,3)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="customnpcs"
+    type="required"
+    versionRange="[1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="cnpcplus"
+    type="required"
+    versionRange="[4.0.5,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccombat]]
+    modId="cnpcgeckoaddon"
+    type="optional"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"

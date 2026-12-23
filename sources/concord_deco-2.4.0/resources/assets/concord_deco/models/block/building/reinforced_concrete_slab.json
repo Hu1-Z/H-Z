@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "concord_deco:block/building/reinforced_concrete_bottom",
+    "side": "concord_deco:block/building/reinforced_concrete_side",
+    "top": "concord_deco:block/building/reinforced_concrete_top"
+  }
+}

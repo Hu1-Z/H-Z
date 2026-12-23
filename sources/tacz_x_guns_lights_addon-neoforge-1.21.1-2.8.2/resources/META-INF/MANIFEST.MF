@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: tacz_x_guns_lights_addon
+Specification-Vendor: Starlight, Armatyrich
+Specification-Version: 1
+Implementation-Title: tacz-x-guns-lights-addon-neoforge
+Implementation-Version: 2.8.2
+Implementation-Vendor: Starlight, Armatyrich
+

@@ -1,0 +1,40 @@
+{
+  "id": "nvg_goggles",
+  "display_name": "NVG Goggles",
+  "creative_tab": "warborn_tab",
+  "vision": "nvg",
+  "model": "fracturepoint:geo/item/goggles/nato_nvg.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/nato_nvg.png",
+  "mount_bone": "bone2",
+  "tube_glow": { "lenses": [[-1.19, 27.5, -9.33], [1.19, 27.5, -9.33], [-3.54, 27.5, -8.87], [3.54, 27.5, -8.87]], "size": 1.25 },
+  "icon": "fracturepoint:textures/item/icon/nvg_goggles.png",
+  "battery_drain": 2,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:glass",
+        "count": 2
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 2
+      },
+      {
+        "item": "minecraft:copper_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:redstone",
+        "count": 2
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 3
+      },
+      {
+        "item": "fracturepoint:resin"
+      }
+    ],
+    "processTime": 200
+  }
+}

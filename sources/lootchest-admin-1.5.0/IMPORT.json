@@ -1,0 +1,10 @@
+{
+  "jar": "lootchest-admin-1.5.0.jar",
+  "sha256": "7b0bcb49adf8fbea8525155918bc8a3e92f774b4c50737afe4297aa00039d9ba",
+  "classes": 45,
+  "source_files": 23,
+  "resource_files": 10,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

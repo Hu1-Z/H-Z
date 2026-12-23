@@ -1,0 +1,246 @@
+package com.railwayteam.railways.mixin;
+
+import com.railwayteam.railways.config.CRConfigs;
+import com.railwayteam.railways.content.conductor.ConductorEntity;
+import com.railwayteam.railways.mixin_interfaces.ICarriageConductors;
+import com.railwayteam.railways.registry.CRBlocks;
+import com.railwayteam.railways.registry.CREntities;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.schedule.Schedule;
+import com.simibubi.create.content.trains.schedule.ScheduleEntry;
+import com.simibubi.create.content.trains.schedule.condition.ScheduledDelay;
+import com.simibubi.create.content.trains.schedule.destination.DestinationInstruction;
+import com.simibubi.create.content.trains.station.GlobalStation;
+import com.simibubi.create.content.trains.station.StationBlock;
+import com.simibubi.create.content.trains.station.StationBlockEntity;
+import com.simibubi.create.content.trains.station.TrainEditPacket.TrainEditReturnPacket;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.createmod.catnip.platform.CatnipServices;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.NameTagItem;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(value = StationBlock.class, remap = false)
+public abstract class MixinStationBlock {
+   @Inject(method = "use", at = @At("HEAD"), cancellable = true, remap = true)
+   private void autoWhistle(
+      BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit, CallbackInfoReturnable<InteractionResult> cir
+   ) {
+      ItemStack itemInHand = pPlayer.getItemInHand(pHand);
+      if (!pLevel.isClientSide
+         && pPlayer instanceof DeployerFakePlayer
+         && pLevel.getBlockEntity(pPos) instanceof StationBlockEntity stationBe
+         && itemInHand.getItem() instanceof NameTagItem) {
+         cir.setReturnValue(this.deployersNameTag(itemInHand, stationBe));
+      } else {
+         if (CRBlocks.CONDUCTOR_WHISTLE_FLAG.asStack().getItem().equals(itemInHand.getItem())) {
+            if (!pLevel.isClientSide && pPlayer instanceof DeployerFakePlayer && pLevel.getBlockEntity(pPos) instanceof StationBlockEntity stationBe) {
+               cir.setReturnValue(InteractionResult.CONSUME);
+               GlobalStation station = stationBe.getStation();
+               if (station != null && station.getPresentTrain() == null) {
+                  CustomData custom = (CustomData)itemInHand.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+                  CompoundTag stackTag = custom.copyTag();
+                  if (stackTag == null || !stackTag.hasUUID("SelectedTrain") || !stackTag.hasUUID("SelectedConductor")) {
+                     cir.setReturnValue(InteractionResult.FAIL);
+                     return;
+                  }
+
+                  BlockPos pos = stationBe.edgePoint.getPos();
+                  Level level = pPlayer.level();
+                  UUID trainId = stackTag.getUUID("SelectedTrain");
+                  UUID conductorId = stackTag.getUUID("SelectedConductor");
+                  Train train = (Train)Create.RAILWAYS.trains.get(trainId);
+                  if (!Create.RAILWAYS.trains.containsKey(trainId)) {
+                     return;
+                  }
+
+                  boolean foundConductor = false;
+                  Carriage conductorCarriage = null;
+                  if (train == null) {
+                     return;
+                  }
+
+                  for (Carriage carriage : train.carriages) {
+                     if (((ICarriageConductors)carriage).railways$getControllingConductors().contains(conductorId)) {
+                        foundConductor = true;
+                        conductorCarriage = carriage;
+                        break;
+                     }
+                  }
+
+                  if (!foundConductor) {
+                     return;
+                  }
+
+                  stackTag.put("SelectedPos", NbtUtils.writeBlockPos(pos));
+                  stackTag.remove("Bezier");
+                  itemInHand.set(DataComponents.CUSTOM_DATA, CustomData.of(stackTag));
+                  if ((Boolean)CRConfigs.server().conductors.whistleRequiresOwning.get()
+                     && train.runtime.getSchedule() != null
+                     && !train.runtime.completed
+                     && !train.runtime.isAutoSchedule
+                     && train.getOwner(level) != pPlayer) {
+                     stackTag.remove("SelectedPos");
+                     itemInHand.set(DataComponents.CUSTOM_DATA, CustomData.of(stackTag));
+                     return;
+                  }
+
+                  if (train.runtime.getSchedule() != null && !train.runtime.isAutoSchedule) {
+                     ItemStack scheduleStack = train.runtime.returnSchedule(pLevel.registryAccess());
+                     if (!scheduleStack.isEmpty()) {
+                        for (CompoundTag passengerTag : ((AccessorCarriage)conductorCarriage).getSerialisedPassengers().values()) {
+                           if (!passengerTag.contains("PlayerPassenger")
+                              && passengerTag.contains("id")
+                              && CREntities.CONDUCTOR.getId().equals(ResourceLocation.parse(passengerTag.getString("id")))
+                              && passengerTag.hasUUID("UUID")
+                              && passengerTag.getUUID("UUID").equals(conductorId)) {
+                              ListTag schedulesList;
+                              if (!passengerTag.contains("heldSchedules")) {
+                                 schedulesList = new ListTag();
+                                 passengerTag.put("heldSchedules", schedulesList);
+                              } else {
+                                 schedulesList = passengerTag.getList("heldSchedules", 10);
+                              }
+
+                              schedulesList.add(scheduleStack.save(pLevel.registryAccess()));
+                              scheduleStack.setCount(0);
+                              break;
+                           }
+                        }
+
+                        if (!scheduleStack.isEmpty()) {
+                           conductorCarriage.forEachPresentEntity(cce -> {
+                              if (!scheduleStack.isEmpty()) {
+                                 for (Entity passenger : cce.getPassengers()) {
+                                    if (passenger instanceof ConductorEntity conductorEntity && passenger.getUUID().equals(conductorId)) {
+                                       conductorEntity.addSchedule(scheduleStack);
+                                       scheduleStack.setCount(0);
+                                       break;
+                                    }
+                                 }
+                              }
+                           });
+                        }
+
+                        if (!scheduleStack.isEmpty() && !pPlayer.addItem(scheduleStack)) {
+                           pPlayer.drop(scheduleStack, false);
+                        }
+                     }
+                  }
+
+                  Schedule schedule = new Schedule();
+                  ScheduleEntry entry = new ScheduleEntry();
+                  DestinationInstruction instruction = new DestinationInstruction();
+                  ScheduledDelay condition = new ScheduledDelay();
+                  condition.getData().putInt("Value", 0);
+                  instruction.getData().putString("Text", station.name);
+                  entry.instruction = instruction;
+                  if (entry.conditions.isEmpty()) {
+                     entry.conditions.add(new ArrayList());
+                  }
+
+                  ((List)entry.conditions.get(0)).add(condition);
+                  schedule.entries.add(entry);
+                  schedule.cyclic = false;
+                  train.runtime.setSchedule(schedule, true);
+                  ((AccessorScheduleRuntime)train.runtime).setCooldown(10);
+                  cir.setReturnValue(InteractionResult.SUCCESS);
+               } else if (station != null && station.getPresentTrain() != null) {
+                  UUID trainId = station.getPresentTrain().id;
+                  Train train = (Train)Create.RAILWAYS.trains.get(trainId);
+                  if (train == null) {
+                     return;
+                  }
+
+                  AtomicBoolean found = new AtomicBoolean(false);
+
+                  for (Carriage carriage : train.carriages) {
+                     carriage.forEachPresentEntity(e -> e.getIndirectPassengers().forEach(p -> {
+                        if (p instanceof ConductorEntity conductor && !found.get()) {
+                           CompoundTag stackTag = new CompoundTag();
+                           stackTag.putUUID("SelectedTrain", train.id);
+                           stackTag.putUUID("SelectedConductor", conductor.getUUID());
+                           stackTag.putByte("SelectedColor", (Byte)conductor.getEntityData().get(ConductorEntity.COLOR));
+                           itemInHand.set(DataComponents.CUSTOM_DATA, CustomData.of(stackTag));
+                           pPlayer.setItemInHand(pHand, itemInHand);
+                           cir.setReturnValue(InteractionResult.SUCCESS);
+                           found.set(true);
+                        }
+                     }));
+                  }
+               }
+            }
+
+            if (CRBlocks.CONDUCTOR_WHISTLE_FLAG.isIn(itemInHand)) {
+               cir.setReturnValue(InteractionResult.PASS);
+            }
+         }
+      }
+   }
+
+   @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true, remap = true)
+   private void deployersNameTagItemOn(
+      ItemStack stack,
+      BlockState pState,
+      Level pLevel,
+      BlockPos pPos,
+      Player pPlayer,
+      InteractionHand pHand,
+      BlockHitResult pHit,
+      CallbackInfoReturnable<ItemInteractionResult> cir
+   ) {
+      if (!pLevel.isClientSide
+         && pPlayer instanceof DeployerFakePlayer
+         && pLevel.getBlockEntity(pPos) instanceof StationBlockEntity stationBe
+         && stack.getItem() instanceof NameTagItem
+         && this.deployersNameTag(stack, stationBe).consumesAction()) {
+         cir.setReturnValue(ItemInteractionResult.sidedSuccess(pLevel.isClientSide));
+      }
+   }
+
+   private InteractionResult deployersNameTag(ItemStack itemInHand, StationBlockEntity stationBe) {
+      GlobalStation station = stationBe.getStation();
+      if (station != null && station.getPresentTrain() != null) {
+         Train train = station.getPresentTrain();
+         Component customName = (Component)itemInHand.getOrDefault(DataComponents.CUSTOM_NAME, null);
+         if (customName != null) {
+            String newName = customName.getString();
+            if (!train.name.getString().equals(newName)) {
+               train.name = Component.literal(newName);
+               CatnipServices.NETWORK.sendToAllClients(new TrainEditReturnPacket(train.id, newName, train.icon.getId(), train.mapColorIndex));
+            }
+         } else {
+            itemInHand.set(DataComponents.CUSTOM_NAME, Component.literal(train.name.getString()));
+         }
+
+         return InteractionResult.CONSUME;
+      } else {
+         return InteractionResult.PASS;
+      }
+   }
+}

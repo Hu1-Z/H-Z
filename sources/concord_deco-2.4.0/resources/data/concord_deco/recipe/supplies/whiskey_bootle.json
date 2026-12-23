@@ -1,0 +1,19 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "Q",
+        "B"
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:glass_bottle"
+        },
+        "Q": {
+            "item": "minecraft:wheat"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:whiskey_bootle"
+    }
+}

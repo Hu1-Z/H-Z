@@ -1,0 +1,10 @@
+package com.euphoriapatches.shadow.com.google.common.collect;
+
+import com.euphoriapatches.shadow.com.google.common.annotations.GwtIncompatible;
+import java.util.SortedSet;
+
+@ElementTypesAreNonnullByDefault
+@GwtIncompatible
+interface SortedMultisetBridge<E> extends Multiset<E> {
+   SortedSet<E> elementSet();
+}

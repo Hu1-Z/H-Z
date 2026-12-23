@@ -1,0 +1,40 @@
+modLoader="javafml" #mandatory
+loaderVersion="[1,)" #mandatory
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/talrey/CreateDeco/" #optional
+[[mods]] #mandatory
+# The modid of the mod
+modId="createdeco" #mandatory
+# The version number of the mod
+version="2.1.3" #mandatory
+displayName="Create Deco" #mandatory
+logoFile="icon.png" #optional
+authors="Kayla, Talrey, Ordana, Cassian" #optional
+description='''Decorative options for your Create factory'''
+
+[[dependencies.createdeco]] #optional
+modId="neoforge" #mandatory
+type="required" #mandatory
+versionRange="[21.1.209,)" #mandatory
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.createdeco]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.createdeco]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.7,6.1.0)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "createdeco.mixins.json"
+
+[[mixins]]
+config = "createdeco-common.mixins.json"

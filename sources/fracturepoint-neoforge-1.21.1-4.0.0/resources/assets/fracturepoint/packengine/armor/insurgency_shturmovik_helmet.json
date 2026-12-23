@@ -1,0 +1,68 @@
+{
+  "id": "insurgency_shturmovik_helmet",
+  "display_name": "Insurgency Shturmovik Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/insurgency_shturmovik.geo.json",
+  "texture": "fracturepoint:textures/item/armor/insurgency_shturmovik.png",
+  "animation": "fracturepoint:animations/item/armor/insurgency_shturmovik.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Ochki"
+          ]
+        }
+      },
+      {
+        "id": "light",
+        "accepts": {
+          "flashlight": [
+            "fleshlight"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "tube_glow": { "lenses": [[-1.31, 27.5, -10.34]], "size": 1.25 },
+      "show_bones": [
+        "anpvs14"
+      ],
+      "mount_bone": "goggle_socket",
+      "offset": [
+        -0.7745,
+        -0.1208,
+        -1.9711
+      ]
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:black_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

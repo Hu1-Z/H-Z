@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/wrench",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/wrench",
+    "particle": "chovys_apocalypse_mod:item/wrenchitem"
+  }
+}

@@ -1,0 +1,8 @@
+stonecutter_from: sea_lantern
+stonecutter_from_multiplier: 4
+stonecutter_exchange: true
+switch: {}
+blocks:
+- xkdeco:tech_lamp_block
+- xkdeco:tech_lamp_slab
+- xkdeco:tech_lamp_stairs

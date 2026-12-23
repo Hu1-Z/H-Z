@@ -1,0 +1,17 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "yuushya:lime__concrete"
+    },
+    {
+      "item": "yuushya:steel_structure"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "yuushya:reinforced_concrete"
+    }
+  ]
+}

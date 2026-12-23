@@ -1,0 +1,10 @@
+{
+  "jar": "mcw-mcwfences-1.2.1-mc1.21.1neoforge.jar",
+  "sha256": "e4b0e5a5b67decc2285e71f017fb4f60284796fa0838de3edeaf6b7cb0395735",
+  "classes": 19,
+  "source_files": 14,
+  "resource_files": 1563,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

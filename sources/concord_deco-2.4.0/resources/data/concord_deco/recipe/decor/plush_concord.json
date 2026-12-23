@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " g ",
+        "gLg",
+        "gZg"
+    ],
+    "key": {
+        "L": {
+            "item": "minecraft:light_blue_dye"
+        },
+        "Z": {
+            "item": "minecraft:string"
+        },
+        "g": {
+            "item": "minecraft:green_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:plush_concord"
+    }
+}

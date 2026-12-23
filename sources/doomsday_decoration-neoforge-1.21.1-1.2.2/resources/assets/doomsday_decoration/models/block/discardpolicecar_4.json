@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "parent": "doomsday_decoration:custom/police_car4",
+  "textures": {
+    "all": "doomsday_decoration:block/discard_police_car4",
+    "particle": "doomsday_decoration:block/discard_police_car4",
+    "0": "doomsday_decoration:block/discard_police_car4",
+    "1": "doomsday_decoration:block/discard_police_car4"
+  },
+  "render_type": "cutout_mipped"
+}

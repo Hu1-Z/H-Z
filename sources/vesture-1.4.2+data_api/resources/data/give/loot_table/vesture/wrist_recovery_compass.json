@@ -1,0 +1,34 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"functions": [
+						{
+							"components": {
+								"minecraft:custom_data": {
+									"drop": {
+										"convert_item": {
+											"nbt": "items[{id: \"wrist_recovery_compass\"}].item",
+											"storage": "vesture:store"
+										},
+										"entity_data": {
+											"PickupDelay": "0s"
+										}
+									},
+									"drops_from_inventory": true
+								},
+								"minecraft:custom_model_data": 7110244,
+								"minecraft:item_name": "{\"translate\": \"item.vesture.wrist_recovery_compass\"}"
+							},
+							"function": "minecraft:set_components"
+						}
+					],
+					"name": "minecraft:recovery_compass",
+					"type": "minecraft:item"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

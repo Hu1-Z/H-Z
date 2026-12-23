@@ -1,0 +1,29 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "bbb",
+        "rYr",
+        "ySy"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "Y": {
+            "item": "minecraft:yellow_dye"
+        },
+        "b": {
+            "item": "minecraft:black_wool"
+        },
+        "r": {
+            "item": "minecraft:red_wool"
+        },
+        "y": {
+            "item": "minecraft:yellow_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:gdr_flag"
+    }
+}

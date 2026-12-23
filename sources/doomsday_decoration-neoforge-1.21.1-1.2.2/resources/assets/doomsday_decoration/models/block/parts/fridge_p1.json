@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/fridge_p1",
+  "textures": {
+    "all": "doomsday_decoration:block/fridge",
+    "particle": "doomsday_decoration:block/fridge",
+    "0": "doomsday_decoration:block/fridge"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

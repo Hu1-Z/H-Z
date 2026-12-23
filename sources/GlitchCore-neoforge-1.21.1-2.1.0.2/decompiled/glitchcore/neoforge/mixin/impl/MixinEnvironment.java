@@ -1,0 +1,27 @@
+package glitchcore.neoforge.mixin.impl;
+
+import glitchcore.util.Environment;
+import java.nio.file.Path;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
+
+@Mixin(value = Environment.class, remap = false)
+public abstract class MixinEnvironment {
+   @Overwrite
+   public static boolean isClient() {
+      return FMLEnvironment.dist.isClient();
+   }
+
+   @Overwrite
+   public static Path getConfigPath() {
+      return FMLPaths.CONFIGDIR.get();
+   }
+
+   @Overwrite
+   public static boolean isModLoaded(String id) {
+      return ModList.get().isLoaded(id);
+   }
+}

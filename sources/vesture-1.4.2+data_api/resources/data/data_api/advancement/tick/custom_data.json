@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "custom_hat_data": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {"condition": "minecraft:reference","name": "data_api:misc/items/tags/custom_hat_data/cursor"}
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "custom_hat_data"
+    ]
+  ],
+  "rewards": {
+    "function": "data_api:advancement/tick/custom_data"
+  }
+}

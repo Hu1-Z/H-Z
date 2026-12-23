@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "LPL",
+        "PSP",
+        "LWL"
+    ],
+    "key": {
+        "L": {
+            "tag": "minecraft:logs"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "S": {
+            "item": "minecraft:wooden_shovel"
+        },
+        "W": {
+            "item": "minecraft:green_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:dugout_tool"
+    }
+}

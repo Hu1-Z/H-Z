@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "Rbb",
+        "Rww",
+        "RSb"
+    ],
+    "key": {
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "b": {
+            "item": "minecraft:blue_wool"
+        },
+        "w": {
+            "item": "minecraft:white_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:cuba_flag"
+    }
+}

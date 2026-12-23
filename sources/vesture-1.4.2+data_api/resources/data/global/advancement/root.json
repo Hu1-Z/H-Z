@@ -1,0 +1,17 @@
+{
+	"display": {
+		"title": {"translate":"Installed Datapacks"},
+		"description": "",
+		"icon": {
+			"id": "minecraft:knowledge_book"
+		},
+		"background": "minecraft:textures/block/gray_shulker_box.png",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"criteria": {
+		"trigger": {
+			"trigger": "minecraft:tick"
+		}
+	}
+}

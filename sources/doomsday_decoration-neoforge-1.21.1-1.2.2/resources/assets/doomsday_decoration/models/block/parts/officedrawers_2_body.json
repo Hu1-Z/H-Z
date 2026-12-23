@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/office_drawers2_body",
+  "textures": {
+    "all": "doomsday_decoration:block/office_drawers1",
+    "particle": "doomsday_decoration:block/office_drawers1",
+    "0": "doomsday_decoration:block/office_drawers1"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

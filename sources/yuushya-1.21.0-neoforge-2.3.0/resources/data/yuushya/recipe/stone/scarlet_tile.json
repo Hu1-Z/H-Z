@@ -1,0 +1,14 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "AAA",
+     "AAA",
+     "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:nether_brick"
+      }
+    },
+    "result":{ "id": "yuushya:scarlet_tile","count":4}
+  }

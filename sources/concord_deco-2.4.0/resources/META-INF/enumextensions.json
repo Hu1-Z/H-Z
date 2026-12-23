@@ -1,0 +1,16 @@
+{
+    "entries": [
+        {
+            "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+            "name": "CONCORD_DECO_SIGN",
+            "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+            "parameters": { "class": "com/concorddeco/client/handheld/HandheldPose", "field": "SIGN_PROXY" }
+        },
+        {
+            "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+            "name": "CONCORD_DECO_FLAG",
+            "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+            "parameters": { "class": "com/concorddeco/client/handheld/HandheldPose", "field": "FLAG_PROXY" }
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="sign_plates"
+version="1.2.1"
+displayName="Sign Plates"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/sign-plates-letters-symbols"
+logoFile="logo.png"
+authors="MacatMovie"
+description="This is your sign to sign bigger!"
+
+[[dependencies.sign_plates]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.176,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.sign_plates]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[mixins]]
+config="sign_plates.mixins.json"

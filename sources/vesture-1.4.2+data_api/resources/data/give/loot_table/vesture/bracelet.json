@@ -1,0 +1,35 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"functions": [
+						{
+							"components": {
+								"minecraft:custom_data": {
+									"drop": {
+										"convert_item": {
+											"nbt": "items[{id: \"bracelet\"}].item",
+											"storage": "vesture:store"
+										},
+										"entity_data": {
+											"PickupDelay": "0s"
+										}
+									},
+									"drops_from_inventory": true
+								},
+								"minecraft:custom_model_data": 7110185,
+								"minecraft:item_name": "{\"translate\": \"item.vesture.bracelet\"}",
+								"minecraft:max_stack_size": 1
+							},
+							"function": "minecraft:set_components"
+						}
+					],
+					"name": "minecraft:poisonous_potato",
+					"type": "minecraft:item"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"functions": [
+						{
+							"components": {
+								"minecraft:custom_data": {
+									"drop": {
+										"convert_item": {
+											"nbt": "items[{id: \"umbrella_hat\"}].item",
+											"storage": "vesture:store"
+										},
+										"entity_data": {
+											"PickupDelay": "0s"
+										}
+									},
+									"drops_from_inventory": true
+								},
+								"minecraft:custom_model_data": 7110268,
+								"minecraft:item_name": "{\"translate\": \"item.vesture.umbrella_hat\"}"
+							},
+							"function": "minecraft:set_components"
+						}
+					],
+					"name": "minecraft:leather_helmet",
+					"type": "minecraft:item"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

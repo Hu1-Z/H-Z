@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "I I",
+        " I ",
+        "R R"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:wire_cutters"
+    }
+}

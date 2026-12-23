@@ -1,0 +1,16 @@
+[
+	{
+	  	"function": "minecraft:set_components",
+	  	"components": {
+			"minecraft:custom_data": {
+		  		"consume": {
+					"run_command":"effect clear @s"
+				}
+			},
+			"minecraft:food": {
+				"nutrition": 0,
+				"saturation": 0
+			}
+	  	}
+	}
+]

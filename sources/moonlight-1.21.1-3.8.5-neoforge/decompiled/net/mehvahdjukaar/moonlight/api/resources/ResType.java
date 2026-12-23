@@ -1,0 +1,84 @@
+package net.mehvahdjukaar.moonlight.api.resources;
+
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.tags.TagKey;
+
+public enum ResType {
+   GENERIC("%s"),
+   TAGS("tags/%s.json"),
+   LOOT_TABLES("loot_table/%s.json"),
+   BLOCK_LOOT_TABLES("loot_table/blocks/%s.json"),
+   RECIPES("recipe/%s.json"),
+   ENCHANTMENTS("enchantment/%s.json"),
+   ADVANCEMENTS("advancement/%s.json"),
+   CONFIGURED_FEATURES("worldgen/configured_feature/%s.json"),
+   STRUCTURE("worldgen/structure/%s.json"),
+   STRUCTURE_SET("worldgen/structure_set/%s.json"),
+   TEMPLATE_POOL("worldgen/template_pool/%s.json"),
+   LANG("lang/%s.json"),
+   TEXTURES("textures/%s.png"),
+   BLOCK_TEXTURES("textures/block/%s.png"),
+   ITEM_TEXTURES("textures/item/%s.png"),
+   ENTITY_TEXTURES("textures/entity/%s.png"),
+   PARTICLE_TEXTURES("textures/particle/%s.png"),
+   MCMETA("textures/%s.png.mcmeta"),
+   BLOCK_MCMETA("textures/block/%s.png.mcmeta"),
+   ITEM_MCMETA("textures/item/%s.png.mcmeta"),
+   MODELS("models/%s.json"),
+   BLOCK_MODELS("models/block/%s.json"),
+   ITEM_MODELS("models/item/%s.json"),
+   BLOCKSTATES("blockstates/%s.json"),
+   PARTICLES("particles/%s.json"),
+   MOB_EFFECT_TEXTURES("mob_effect/%s.json"),
+   JSON("%s.json"),
+   PNG("%s.png");
+
+   private final String loc;
+   private final String prefix;
+   private final String suffix;
+
+   ResType(String loc) {
+      this.loc = loc;
+      int split = loc.indexOf("%s");
+      this.prefix = loc.substring(0, split);
+      this.suffix = loc.substring(split + 2);
+   }
+
+   public ResourceLocation getPath(ResourceLocation relativeLocation) {
+      return relativeLocation.withPath(String.format(this.loc, relativeLocation.getPath()));
+   }
+
+   public ResourceLocation getPath(String relativeLocation) {
+      return this.getPath(ResourceLocation.parse(relativeLocation));
+   }
+
+   public ResourceLocation relativize(ResourceLocation fullPath) {
+      String path = fullPath.getPath();
+      boolean matches = path.length() >= this.prefix.length() + this.suffix.length() && path.startsWith(this.prefix) && path.endsWith(this.suffix);
+      if (!matches) {
+         throw new IllegalArgumentException(fullPath + " is not a " + this + " location");
+      } else {
+         return fullPath.withPath(path.substring(this.prefix.length(), path.length() - this.suffix.length()));
+      }
+   }
+
+   public List<ResourceLocation> listRelative(ResourceManager manager, String folder, boolean recursive) {
+      String root = this.prefix + folder;
+      if (root.endsWith("/")) {
+         root = root.substring(0, root.length() - 1);
+      }
+
+      int firstChildStart = root.length() + 1;
+      return manager.listResources(root, id -> id.getPath().endsWith(this.suffix) && (recursive || id.getPath().indexOf(47, firstChildStart) == -1))
+         .keySet()
+         .stream()
+         .map(this::relativize)
+         .toList();
+   }
+
+   public static ResourceLocation getTagPath(TagKey<?> tag) {
+      return TAGS.getPath(tag.location().withPrefix(tag.registry().location().getPath() + "/"));
+   }
+}

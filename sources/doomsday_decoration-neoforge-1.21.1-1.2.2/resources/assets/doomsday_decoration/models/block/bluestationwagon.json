@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "parent": "doomsday_decoration:custom/white_station_wagon",
+  "textures": {
+    "all": "doomsday_decoration:block/blue_station_wagon",
+    "particle": "doomsday_decoration:block/blue_station_wagon",
+    "0": "doomsday_decoration:block/blue_station_wagon",
+    "1": "doomsday_decoration:block/blue_station_wagon"
+  },
+  "render_type": "cutout_mipped"
+}

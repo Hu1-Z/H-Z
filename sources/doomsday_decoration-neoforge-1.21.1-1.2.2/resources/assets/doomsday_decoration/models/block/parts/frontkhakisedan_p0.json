@@ -1,0 +1,11 @@
+{
+  "parent": "doomsday_decoration:custom/parts/white_car1_p0",
+  "textures": {
+    "all": "doomsday_decoration:block/khaki_car1",
+    "particle": "doomsday_decoration:block/khaki_car1",
+    "1": "doomsday_decoration:block/khaki_car1",
+    "0": "doomsday_decoration:block/khaki_car1"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

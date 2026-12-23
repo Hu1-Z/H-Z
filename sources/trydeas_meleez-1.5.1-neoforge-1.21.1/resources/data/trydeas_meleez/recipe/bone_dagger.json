@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    " W ",
+    " A "
+  ],
+  "key": {
+    "W": { "item": "minecraft:bone" },
+    "A": { "item": "minecraft:string" }
+  },
+  "result": {
+    "id": "trydeas_meleez:bone_dagger",
+    "count": 1
+  }
+}

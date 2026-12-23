@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PPP",
+        "XRX",
+        "PPP"
+    ],
+    "key": {
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "X": {
+            "item": "concord_deco:whiskey_bootle"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:whiskey_box"
+    }
+}

@@ -1,0 +1,21 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "#minecraft:villagers",
+			"required": false
+		},
+				{
+			"id": "#vesture:fancy_mobs",
+			"required": false
+		},
+		{
+			"id": "#vesture:mob_drops",
+			"required": false
+		},
+		{
+			"id": "minecraft:item",
+			"required": false
+		}
+	]
+}

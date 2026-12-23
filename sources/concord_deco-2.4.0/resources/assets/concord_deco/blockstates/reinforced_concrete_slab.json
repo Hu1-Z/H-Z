@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "concord_deco:block/building/reinforced_concrete_slab"
+    },
+    "type=double": {
+      "model": "concord_deco:block/building/reinforced_concrete"
+    },
+    "type=top": {
+      "model": "concord_deco:block/building/reinforced_concrete_slab_top"
+    }
+  }
+}

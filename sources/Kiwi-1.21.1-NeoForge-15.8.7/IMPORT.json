@@ -1,0 +1,10 @@
+{
+  "jar": "Kiwi-1.21.1-NeoForge-15.8.7.jar",
+  "sha256": "f1222ac3773b2814d40ee6e77129bb27a29d82ec76d7a878ba23d3f5f9f8a392",
+  "classes": 853,
+  "source_files": 596,
+  "resource_files": 52,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

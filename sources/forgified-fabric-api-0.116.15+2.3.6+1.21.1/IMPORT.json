@@ -1,0 +1,10 @@
+{
+  "jar": "forgified-fabric-api-0.116.15+2.3.6+1.21.1.jar",
+  "sha256": "8504d7ceedb7b537ab4b028c17a673e6d428298cc7fc6c330ba843b128361a8c",
+  "classes": 0,
+  "source_files": 0,
+  "resource_files": 50,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

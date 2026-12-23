@@ -1,0 +1,7 @@
+{
+  "parent": "concord_deco:block/flags/flag_base",
+  "textures": {
+    "3": "concord_deco:block/flags/frg_flag",
+    "particle": "concord_deco:block/flags/frg_flag"
+  }
+}

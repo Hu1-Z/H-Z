@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+logoFile = "logo.png"
+authors = "Serene Wave Studio | Timeless Squad; NeoForge port contributors: MUKSC/TACZ-1.21.1"
+license = "GPL3 / CC BY-NC-ND 4.0"
+
+[[mods]]
+modId = "tacz"
+version = "1.2.0-hotfix"
+displayName = "Timeless & Classics Guns: Zero"
+description = '''
+'''
+
+[[mixins]]
+config = "tacz.mixins.json"
+
+[[mixins]]
+config = "tacz.compat.acceleratedrendering.mixins.json"
+
+[[mixins]]
+config = "tacz.compat.iris.mixins.json"
+
+[[dependencies."tacz"]]
+modId = "neoforge"
+type = "REQUIRED"
+versionRange = "[21,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."tacz"]]
+modId = "minecraft"
+type = "REQUIRED"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

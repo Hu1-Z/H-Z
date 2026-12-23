@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/ammo/rounds_replace_geck",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/ammo/rounds_replace_geck"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/ammo/rounds_replace_geck",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/ammo/rounds_replace_geck",
+      "y": 270
+    }
+  }
+}

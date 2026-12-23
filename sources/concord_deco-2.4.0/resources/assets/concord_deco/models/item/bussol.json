@@ -1,0 +1,43 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "concord_deco:block/optics/bussol"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.0, 1.5, 0.0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.0, 1.5, 0.0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [0.0, -1.0, 0.0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [0.0, -1.0, 0.0],
+      "scale": [0.3, 0.3, 0.3]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [0.0, -2.7, 0.0],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 3.0, 0.0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, -3.1, 0.0],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

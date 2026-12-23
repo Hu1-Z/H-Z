@@ -1,0 +1,101 @@
+package com.atsuishio.superbwarfare.data.vehicle;
+
+import com.atsuishio.superbwarfare.data.CustomData;
+import com.atsuishio.superbwarfare.data.DataLoader;
+import com.atsuishio.superbwarfare.data.DefaultDataSupplier;
+import com.atsuishio.superbwarfare.data.JsonPropertyModifier;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.damage.DamageModifier;
+import com.atsuishio.superbwarfare.entity.vehicle.damage.DamageModify;
+import com.atsuishio.superbwarfare.init.ModDamageTypes;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import java.util.List;
+import net.minecraft.world.entity.EntityType;
+import org.jetbrains.annotations.NotNull;
+
+public class VehicleData implements DefaultDataSupplier<DefaultVehicleData> {
+   public final String id;
+   public final VehicleEntity vehicle;
+   private final JsonPropertyModifier<VehicleData, DefaultVehicleData> jsonPropModifier = new JsonPropertyModifier<>();
+   private DefaultVehicleData cache = null;
+   public static final LoadingCache<VehicleEntity, VehicleData> dataCache = CacheBuilder.newBuilder()
+      .weakKeys()
+      .weakValues()
+      .build(new CacheLoader<VehicleEntity, VehicleData>() {
+         @NotNull
+         public VehicleData load(@NotNull VehicleEntity entity) {
+            return new VehicleData(entity);
+         }
+      });
+
+   private VehicleData(VehicleEntity entity) {
+      this.id = getRegistryId(entity.getType());
+      this.vehicle = entity;
+   }
+
+   @NotNull
+   public static DefaultVehicleData compute(VehicleEntity vehicle) {
+      return from(vehicle).compute();
+   }
+
+   public DefaultVehicleData compute() {
+      if (this.cache != null) {
+         return this.cache;
+      }
+
+      DefaultVehicleData raw = this.getDefault().copy();
+      if (this.vehicle.isInitialized()) {
+         this.jsonPropModifier.update(this.vehicle.getOverride());
+         raw = this.jsonPropModifier.computeProperties(this, raw);
+      }
+
+      raw.limit();
+      this.cache = raw;
+      return raw;
+   }
+
+   public void update() {
+      this.cache = null;
+   }
+
+   public static DefaultVehicleData getDefault(String id) {
+      boolean isDefault = !CustomData.VEHICLE_DATA.containsKey(id);
+      DefaultVehicleData data = CustomData.VEHICLE_DATA.getOrElseGet(id, DefaultVehicleData::new);
+      data.isDefaultData = isDefault;
+      return data;
+   }
+
+   public DefaultVehicleData getDefault() {
+      return getDefault(this.id);
+   }
+
+   public static DefaultVehicleData getDefault(VehicleEntity entity) {
+      return getDefault(entity.getType());
+   }
+
+   public static DefaultVehicleData getDefault(EntityType<?> type) {
+      return getDefault(getRegistryId(type));
+   }
+
+   public static String getRegistryId(EntityType<?> type) {
+      return EntityType.getKey(type).toString();
+   }
+
+   @NotNull
+   public static VehicleData from(VehicleEntity entity) {
+      return (VehicleData)dataCache.getUnchecked(entity);
+   }
+
+   public DamageModifier damageModifier() {
+      DamageModifier modifier = new DamageModifier();
+      DefaultVehicleData data = this.compute();
+      if (data.applyDefaultDamageModifiers) {
+         modifier.addAll(DamageModifier.createDefaultModifier().toList());
+         modifier.reduce(5.0F, ModDamageTypes.VEHICLE_STRIKE);
+      }
+
+      return modifier.addAll((List<DamageModify>)DataLoader.processValue(data.damageModifiers));
+   }
+}

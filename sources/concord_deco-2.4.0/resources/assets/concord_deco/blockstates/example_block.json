@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "concord_deco:block/utility/example_block"
+    }
+  }
+}

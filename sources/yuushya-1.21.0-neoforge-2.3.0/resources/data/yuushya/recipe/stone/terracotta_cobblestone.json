@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "AB",
+     "BA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:terracotta"
+      },
+      "B":{
+        "item":"yuushya:egg_cobblestone"
+      }
+    },
+    "result":{ "id": "yuushya:terracotta_cobblestone","count":4}
+  }

@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/cuff_in_hand",
+	"textures": {
+	  	"layer0": "vesture:item/iron_cuff_in_hand"
+	}
+}

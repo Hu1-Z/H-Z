@@ -1,0 +1,186 @@
+package com.tacz.guns.entity;
+
+import com.mojang.authlib.properties.PropertyMap;
+import com.tacz.guns.advancement.TargetHitTrigger;
+import com.tacz.guns.api.entity.ITargetEntity;
+import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.tacz.guns.config.client.RenderConfig;
+import com.tacz.guns.config.common.OtherConfig;
+import com.tacz.guns.init.ModBlocks;
+import com.tacz.guns.init.ModItems;
+import com.tacz.guns.init.ModSounds;
+import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.event.ServerMessageGunHurt;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.Entity.RemovalReason;
+import net.minecraft.world.entity.EntityType.Builder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart.Type;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public class TargetMinecart extends AbstractMinecart implements ITargetEntity {
+   public static EntityType<TargetMinecart> TYPE = Builder.of(TargetMinecart::new, MobCategory.MISC)
+      .sized(0.75F, 2.4F)
+      .clientTrackingRange(8)
+      .build("target_minecart");
+   @Nullable
+   private ResolvableProfile gameProfile = null;
+
+   public TargetMinecart(EntityType<TargetMinecart> type, Level world) {
+      super(type, world);
+   }
+
+   public TargetMinecart(Level level, double x, double y, double z) {
+      super(TYPE, level, x, y, z);
+   }
+
+   @Override
+   public void onProjectileHit(Entity entity, EntityHitResult result, DamageSource source, float damage) {
+      if (!this.level().isClientSide() && !this.isRemoved()) {
+         if (!source.isDirect()) {
+            Entity sourceEntity = source.getEntity();
+            if (sourceEntity instanceof Player player) {
+               this.setHurtDir(-1);
+               this.setHurtTime(10);
+               this.markHurt();
+               this.setDamage(10.0F);
+               double dis = this.position().distanceTo(sourceEntity.position());
+               player.displayClientMessage(
+                  Component.translatable("message.tacz.target_minecart.hit", new Object[]{String.format("%.1f", damage), String.format("%.2f", dis)}), true
+               );
+               if (player instanceof ServerPlayer sp) {
+                  TargetHitTrigger.INSTANCE.trigger(sp, dis);
+               }
+
+               float volume = ((Integer)OtherConfig.TARGET_SOUND_DISTANCE.get()).intValue() / 16.0F;
+               volume = Math.max(volume, 0.0F);
+               this.level()
+                  .playSound(null, this, (SoundEvent)ModSounds.TARGET_HIT.get(), SoundSource.BLOCKS, volume, this.level().random.nextFloat() * 0.1F + 0.9F);
+               if (entity instanceof EntityKineticBullet projectile) {
+                  boolean isHeadshot = false;
+                  float headshotMultiplier = 1.0F;
+                  NeoForge.EVENT_BUS
+                     .post(
+                        new EntityHurtByGunEvent.Post(
+                           projectile,
+                           this,
+                           player,
+                           projectile.getGunId(),
+                           projectile.getGunDisplayId(),
+                           damage,
+                           Pair.of(source, source),
+                           isHeadshot,
+                           headshotMultiplier,
+                           LogicalSide.SERVER
+                        )
+                     );
+                  NetworkHandler.sendToDimension(
+                     new ServerMessageGunHurt(
+                        projectile.getId(),
+                        this.getId(),
+                        player.getId(),
+                        projectile.getGunId(),
+                        projectile.getGunDisplayId(),
+                        damage,
+                        isHeadshot,
+                        headshotMultiplier
+                     ),
+                     this
+                  );
+               }
+            }
+         }
+      }
+   }
+
+   public boolean isInvulnerableTo(DamageSource source) {
+      return source.is(DamageTypeTags.IS_EXPLOSION) || super.isInvulnerableTo(source);
+   }
+
+   public boolean canBeRidden() {
+      return false;
+   }
+
+   public boolean shouldRenderAtSqrDistance(double distance) {
+      double size = this.getBoundingBox().getSize();
+      if (Double.isNaN(size)) {
+         size = 1.0;
+      }
+
+      size *= ((Integer)RenderConfig.TARGET_RENDER_DISTANCE.get()).intValue() * getViewScale();
+      return distance < size * size;
+   }
+
+   public void destroy(DamageSource source) {
+      this.remove(RemovalReason.KILLED);
+      if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+         ItemStack itemStack = new ItemStack((ItemLike)ModItems.TARGET_MINECART.get());
+         if (this.hasCustomName()) {
+            itemStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+         }
+
+         this.spawnAtLocation(itemStack);
+      }
+   }
+
+   public Item getDropItem() {
+      return (Item)ModItems.TARGET_MINECART.get();
+   }
+
+   public ItemStack getPickResult() {
+      ItemStack itemStack = new ItemStack((ItemLike)ModItems.TARGET_MINECART.get());
+      if (this.hasCustomName()) {
+         itemStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+      }
+
+      return itemStack;
+   }
+
+   @Nullable
+   public ResolvableProfile getGameProfile() {
+      if (this.gameProfile == null && this.getCustomName() != null) {
+         this.gameProfile = new ResolvableProfile(Optional.of(this.getCustomName().getString()), Optional.empty(), new PropertyMap());
+         this.gameProfile.resolve().thenAcceptAsync(profile -> this.gameProfile = profile);
+      }
+
+      return this.gameProfile;
+   }
+
+   @NotNull
+   public BlockState getDefaultDisplayBlockState() {
+      return ((Block)ModBlocks.TARGET.get()).defaultBlockState();
+   }
+
+   @NotNull
+   public Type getMinecartType() {
+      return Type.RIDEABLE;
+   }
+
+   public float getMaxCartSpeedOnRail() {
+      return 0.2F;
+   }
+}

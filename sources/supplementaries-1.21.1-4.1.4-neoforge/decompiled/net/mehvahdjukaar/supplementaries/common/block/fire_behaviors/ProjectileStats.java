@@ -1,0 +1,43 @@
+package net.mehvahdjukaar.supplementaries.common.block.fire_behaviors;
+
+public class ProjectileStats {
+   public static final float SNOWBALL_GRAVITY = 0.03F;
+   public static final float SNOWBALL_SPEED = 1.5F;
+   public static final float SNOWBALL_DISPENSER_SPEED = 1.1F;
+   public static final float SNOWBALL_DISPENSER_INACCURACY = 6.0F;
+   public static final float POTION_GRAVITY = 0.05F;
+   public static final float POTION_SPEED = 0.5F;
+   public static final float POTION_DISPENSER_SPEED = 1.375F;
+   public static final float POTION_DISPENSER_INACCURACY = 3.0F;
+   public static final float XP_BOTTLE_GRAVITY = 0.07F;
+   public static final float XP_BOTTLE_SPEED = 0.7F;
+   public static final float XP_BOTTLE_DISPENSER_SPEED = 1.375F;
+   public static final float XP_BOTTLE_DISPENSER_INACCURACY = 3.0F;
+   public static final float ARROW_GRAVITY = 0.05F;
+   public static final float ARROW_SPEED = 3.15F;
+   public static final float ARROW_DISPENSER_SPEED = 1.1F;
+   public static final float ARROW_DISPENSER_INACCURACY = 6.0F;
+   public static final float DISPENSER_INACCURACY = 6.0F;
+   public static final float DISPENSER_SPEED_SCALE = 0.73333335F;
+   public static final float CANNON_SPEED_MULT = 1.0F;
+   public static final float CANON_INACCURACY = 0.0F;
+   public static final float PRESENT_SPEED_MULT = 0.25F;
+   public static final float PRESENT_INACCURACY = 1.0F;
+   public static final float SLIMEBALL_GRAVITY = 0.03F;
+   public static final float SLIMEBALL_SPEED = 1.25F;
+   public static final float SLIMEBALL_DISPENSER_SPEED = 0.9166667F;
+   public static final float SLIMEBALL_DISPENSER_INACCURACY = 6.0F;
+   public static final float BOMB_GRAVITY = 0.04F;
+   public static final float BOMB_SPEED = 1.25F;
+   public static final float BOMB_DISPENSER_SPEED = 0.9166667F;
+   public static final float BOMB_DISPENSER_INACCURACY = 6.0F;
+   public static final float BRICKS_GRAVITY = 0.05F;
+   public static final float BRICKS_SPEED = 1.0F;
+   public static final float BRICKS_DISPENSER_SPEED = 0.73333335F;
+   public static final float BRICKS_DISPENSER_INACCURACY = 7.5F;
+   public static final float CANNONBALL_GRAVITY = 0.035F;
+   public static final float CANNONBALL_SPEED = 0.9F;
+   public static final float SLINGSHOT_GRAVITY = 0.03F;
+   public static final float SLINGSHOT_SPEED = 0.9F;
+   public static final float FIREBALL_SPEED = 1.0F;
+}

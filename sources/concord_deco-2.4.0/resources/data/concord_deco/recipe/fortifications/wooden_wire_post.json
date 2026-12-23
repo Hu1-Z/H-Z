@@ -1,0 +1,16 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "L",
+        "L"
+    ],
+    "key": {
+        "L": {
+            "tag": "minecraft:logs"
+        }
+    },
+    "result": {
+        "count": 4,
+        "id": "concord_deco:wooden_wire_post"
+    }
+}

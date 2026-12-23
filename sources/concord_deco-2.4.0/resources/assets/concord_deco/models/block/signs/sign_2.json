@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "concord_deco:block/signs/sign_2",
+    "particle": "concord_deco:block/signs/sign_2"
+  },
+  "elements": [
+    {
+      "from": [8, 0, 7],
+      "to": [9, 32, 8],
+      "faces": {
+        "north": {
+          "uv": [2.5, 2, 2.75, 10],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [2.75, 2, 3, 10],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [3, 2, 3.25, 10],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [3.25, 2, 3.5, 10],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [3.75, 2.25, 3.5, 2],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [3.75, 2.25, 3.5, 2.5],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [3, 21, 6.5],
+      "to": [13, 31, 6.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 2.5, 2.5],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [0, 0, 0, 10],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [0, 2.5, 2.5, 5],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [0, 0, 0, 10],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [10, 0, 0, 0],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [0, 0, 10, 0],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [3, 16, 6.5],
+      "to": [13, 20, 6.5],
+      "faces": {
+        "north": {
+          "uv": [2.5, 0, 5, 1],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [0, 0, 0, 4],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [2.5, 1, 5, 2],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [0, 0, 0, 4],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [0, 0, 10, 0],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [0, 0, 10, 0],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.131, 1.861, -1.878],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.131, 1.861, -1.878],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [0.14, -2.111, 0.14],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [-0.14, -2.111, -0.14],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "gui": {
+      "rotation": [15.0, 200.0, 0.0],
+      "translation": [-0.129, -3.799, -1.385],
+      "scale": [0.504, 0.504, 0.504]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 2.32, 0.124],
+      "scale": [0.165, 0.165, 0.165]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, -2.0, 0.188],
+      "scale": [0.25, 0.25, 0.25]
+    }
+  }
+}

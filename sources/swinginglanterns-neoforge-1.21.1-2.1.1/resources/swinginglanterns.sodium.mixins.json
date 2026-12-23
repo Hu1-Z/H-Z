@@ -1,0 +1,20 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "dev.rilith.swinginglanterns.mixin",
+	"plugin": "dev.rilith.swinginglanterns.mixin.SwingingLanternsMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"refmap": "swinginglanterns.refmap.json",
+	"client": [
+		"client.sodium.SodiumBlockRendererMixin",
+		"client.sodium.SodiumModernBlockRendererMixin",
+		"client.sodium.SodiumChunkBuilderMeshingTaskMixin",
+		"client.sodium.SodiumLegacyBlockRendererMixin",
+		"client.sodium.SodiumCaffeinemcWorldSliceMixin",
+		"client.sodium.SodiumLevelSliceMixin",
+		"client.sodium.SodiumWorldSliceMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

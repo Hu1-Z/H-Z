@@ -1,0 +1,46 @@
+{
+  "id": "ratnik_pmk-4",
+  "display_name": "PMK-4",
+  "creative_tab": "warborn_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/ratnik_pmk-4.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik_pmk-4.png",
+  "armor": 1,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 308,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "mask",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:raw_fiber",
+          "count": 2
+        },
+        {
+          "item": "minecraft:gray_dye"
+        },
+        {
+          "item": "minecraft:green_dye"
+        },
+        {
+          "item": "minecraft:glass",
+          "count": 2
+        }
+      ],
+      "processTime": 80
+    },
+    "respirator": {
+      "filter_bones": ["filter"]
+    },
+    "overlay": {
+      "glass": true
+    }
+  }
+}

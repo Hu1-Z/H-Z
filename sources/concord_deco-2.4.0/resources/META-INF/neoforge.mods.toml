@@ -1,0 +1,37 @@
+# The mod's manifest for NeoForge from 1.20.5 on; gradle/mod-neoforge.gradle fills in the properties.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="concord_deco"
+version="2.4.0"
+displayName="Concord's deco (military deco and blocks)"
+authors="Callsign_Concord, qVik"
+description='''Military deco and blocks. A base for building defensive shelters and bunkers, with military decoration blocks and structures.'''
+# The arm poses of signs and flags are added to Minecraft's enum of them.
+enumExtensions="META-INF/enumextensions.json"
+
+[[mixins]]
+config="concord_deco.mixins.json"
+
+[[dependencies.concord_deco]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.265,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.concord_deco]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.concord_deco]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4,)"
+    ordering="NONE"
+    side="BOTH"

@@ -1,0 +1,25 @@
+{
+  "id": "gas_filter",
+  "display_name": "Gas Mask Filter",
+  "type": "consumable",
+  "stack_size": 4,
+  "model": "fracturepoint:geo/item/filter/gas_filter.geo.json",
+  "texture": "fracturepoint:textures/item/filter/gas_filter.png",
+  "animation": "fracturepoint:animations/item/filter/gas_filter.animation.json",
+  "icon": "fracturepoint:textures/item/icon/gas_filter.png",
+  "held_icon": "fracturepoint:textures/item/icon/gas_filter.png",
+  "third_person_animation": "fracturepoint:animations/item/filter/gas_filter.third_person.animation.json",
+  "follow_head": ["left_arm"],
+  "idle_animation": "animation.idle",
+  "use_animation": "animation.use",
+  "sounds": {
+    "use": "item.armor.warborn_equip"
+  },
+  "consume_tick": "end",
+  "use_events": [
+    {
+      "type": "fracturepoint:install_filter",
+      "tick": "end"
+    }
+  ]
+}

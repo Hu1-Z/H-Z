@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IHI",
+        "ICI",
+        "IDI"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:chest"
+        },
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "H": {
+            "item": "minecraft:leather"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:u_container"
+    }
+}

@@ -1,0 +1,28 @@
+Manifest-Version: 1.0
+Class-Path: imgui-binding.jar imgui-natives.jar EvalEx-3.0.5.jar antlr4-
+ runtime-4.7.1.jar java-jwt-4.4.0.jar java-image-scaling-0.8.6.jar caffe
+ ine-3.1.2.jar jnoise-pipeline-4.0.0.jar configurate-hocon-4.1.2.jar qui
+ ckhull3d-1.0.0.jar luaj-jse-3.0.6-figura.jar lwjgl-nfd-3.3.3.jar lwjgl-
+ nfd-3.3.3-natives-macos.jar lwjgl-nfd-3.3.3-natives-linux.jar lwjgl-nfd
+ -3.3.3-natives-windows.jar lwjgl-nfd-3.3.3-natives-macos-arm64.jar lwjg
+ l-nfd-3.3.3-natives-linux-arm64.jar lwjgl-nfd-3.3.3-natives-windows-arm
+ 64.jar zstd-jni-1.5.7-6.jar jackson-annotations-2.14.2.jar jackson-core
+ -2.14.2.jar jackson-databind-2.14.2.jar filters-2.0.235.jar checker-qua
+ l-3.27.0.jar error_prone_annotations-2.16.jar bcel-6.6.1.jar jnoise-tra
+ nsformers-4.0.0.jar jnoise-generators-4.0.0.jar jnoise-modules-4.0.0.ja
+ r jnoise-modifiers-4.0.0.jar jnoise-core-4.0.0.jar config-1.4.1.jar con
+ figurate-core-4.1.2.jar slf4j-api-1.7.7.jar luaj-core-3.0.6-figura.jar 
+ geantyref-1.3.11.jar
+Multi-Release: true
+Fabric-Jar-Type: classes
+Fabric-Loom-Mixin-Remap-Type: static
+Fabric-Gradle-Version: 9.5.1
+Fabric-Loom-Version: 1.17.21
+Fabric-Mixin-Compile-Extensions-Version: 0.6.0
+Fabric-Minecraft-Version: 1.21.1
+Fabric-Tiny-Remapper-Version: 0.14.0
+Fabric-Loader-Version: 0.17.2
+Fabric-Mixin-Version: 0.16.3+mixin.0.8.7
+Fabric-Mixin-Group: net.fabricmc
+Fabric-Mapping-Namespace: intermediary
+

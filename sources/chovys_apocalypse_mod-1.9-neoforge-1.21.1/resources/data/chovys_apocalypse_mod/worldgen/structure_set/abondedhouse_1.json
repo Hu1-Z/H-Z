@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chovys_apocalypse_mod:abondedhouse_1",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 35,
+    "separation": 20,
+    "salt": 1482507805
+  }
+}

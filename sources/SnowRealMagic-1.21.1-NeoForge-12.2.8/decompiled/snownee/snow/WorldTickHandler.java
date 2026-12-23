@@ -1,0 +1,101 @@
+package snownee.snow;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import snownee.snow.block.SnowVariant;
+import snownee.snow.mixin.IceBlockAccess;
+import snownee.snow.util.CommonProxy;
+
+public class WorldTickHandler {
+   public static boolean tick(ServerLevel level, BlockPos pos) {
+      MutableBlockPos mutable = level.getHeightmapPos(Types.MOTION_BLOCKING, pos).mutable();
+      boolean coldEnoughToSnow = CommonProxy.coldEnoughToSnow(level, mutable, level.getBiome(mutable));
+      if (coldEnoughToSnow) {
+         return doSnow(level, mutable);
+      }
+
+      doMelt(level, mutable);
+      return false;
+   }
+
+   private static void doMelt(ServerLevel level, MutableBlockPos pos) {
+      BlockState blockState = level.getBlockState(pos.move(Direction.DOWN));
+      if (blockState.getBlock() instanceof IceBlockAccess ice) {
+         Holder<Biome> biome = level.getBiome(pos);
+         if (CommonProxy.snowAndIceMeltInWarmBiomes(level.dimension(), biome) && ((Biome)biome.value()).warmEnoughToRain(pos)) {
+            ice.callMelt(blockState, level, pos);
+         }
+      } else {
+         if (blockState.getBlock() instanceof SnowVariant) {
+            Hooks.randomTick(blockState, level, pos, level.random, 1.0F);
+         }
+
+         BlockState stateAbove = level.getBlockState(pos.move(Direction.UP));
+         if (stateAbove.getBlock() instanceof SnowVariant) {
+            Hooks.randomTick(stateAbove, level, pos, level.random, 1.0F);
+         }
+      }
+   }
+
+   private static boolean doSnow(ServerLevel level, MutableBlockPos pos) {
+      if (!level.isRaining()) {
+         return false;
+      }
+
+      int blizzard = SnowCommonConfig.snowGravity ? level.getGameRules().getInt(CoreModule.BLIZZARD_STRENGTH) : 0;
+      if (blizzard > 0) {
+         doBlizzard(level, pos, blizzard);
+         return true;
+      }
+
+      if (SnowCommonConfig.snowAccumulationMaxLayers <= 0) {
+         return false;
+      }
+
+      if (!snowHereIfPossible(level, pos, level.getBlockState(pos)) && !snowHereIfPossible(level, pos, level.getBlockState(pos.move(Direction.DOWN)))) {
+         return false;
+      }
+
+      Hooks.convertBelow(level, pos, 3, SnowCommonConfig.placeSnowOnBlockNaturally);
+      return true;
+   }
+
+   private static boolean snowHereIfPossible(ServerLevel level, MutableBlockPos pos, BlockState blockState) {
+      if (level.getBrightness(LightLayer.BLOCK, pos.move(Direction.UP)) > SnowCommonConfig.snowSpawnMaxLightLevel) {
+         pos.move(Direction.DOWN);
+         return false;
+      } else {
+         return Hooks.convert(level, pos.move(Direction.DOWN), blockState, 1, 3, SnowCommonConfig.placeSnowOnBlockNaturally);
+      }
+   }
+
+   private static void doBlizzard(ServerLevel world, BlockPos pos, int blizzard) {
+      if (pos.getY() != world.getHeight()) {
+         int frequency = world.getGameRules().getInt(CoreModule.BLIZZARD_FREQUENCY);
+         frequency = Mth.clamp(frequency, 0, 10000);
+         if (frequency != 0) {
+            int i = world.random.nextInt(10000);
+            if (frequency == 10000 || i < frequency) {
+               blizzard = Mth.clamp(blizzard, 1, 8);
+               if (blizzard > 1) {
+                  blizzard = world.random.nextInt(blizzard) + 1;
+               }
+
+               pos = pos.above(64);
+               FallingBlockEntity.fall(world, pos, (BlockState)Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, blizzard));
+            }
+         }
+      }
+   }
+}

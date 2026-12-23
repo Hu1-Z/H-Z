@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:machete",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 5
+    }
+  ]
+}

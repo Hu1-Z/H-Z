@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " I ",
+        "GIG",
+        "I I"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "G": {
+            "item": "minecraft:glass_pane"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:periscope_oculus"
+    }
+}

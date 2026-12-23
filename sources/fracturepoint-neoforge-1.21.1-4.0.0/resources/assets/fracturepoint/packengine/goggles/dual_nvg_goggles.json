@@ -1,0 +1,29 @@
+{
+  "id": "dual_nvg_goggles",
+  "display_name": "Dual-Tube Night Vision (White Phosphor)",
+  "creative_tab": "warborn_tab",
+  "vision": "dual_white",
+  "model": "fracturepoint:geo/item/goggles/dual_nvg.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/dual_nvg.png",
+  "mount_bone": "bone2",
+  "tube_glow": { "lenses": [[-1.19, 27.5, -9.33],  [1.19, 27.5, -9.33]], "size": 1.25 },
+  "icon": "fracturepoint:textures/item/icon/dual_nvg_goggles.png",
+  "battery_drain": 3,
+  "prefer_builtin": false,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "fracturepoint:nvg_goggles",
+        "count": 2
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 2
+      },
+      {
+        "item": "fracturepoint:polymer_compound"
+      }
+    ],
+    "processTime": 260
+  }
+}

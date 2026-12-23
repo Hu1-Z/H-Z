@@ -1,0 +1,18 @@
+{
+  "mobsceneadmin.key.open": "Открыть панель сцен",
+  "mobsceneadmin.key.category": "Сцены мобов",
+  "mobsceneadmin.panel.title": "Сцены мобов",
+  "mobsceneadmin.panel.item": "Админский предмет: %s",
+  "mobsceneadmin.panel.none": "не назначен",
+  "mobsceneadmin.panel.set": "Из основной руки",
+  "mobsceneadmin.panel.clear": "Снять назначение",
+  "mobsceneadmin.panel.close": "Закрыть",
+  "mobsceneadmin.panel.hint": "ПКМ предметом по мобу запускает или останавливает сцену.",
+  "mobsceneadmin.status.op": "Для сцен нужны права оператора уровня 2.",
+  "mobsceneadmin.status.hand_empty": "Возьми предмет в основную руку.",
+  "mobsceneadmin.status.near": "Подойди к мобу на ровной поверхности.",
+  "mobsceneadmin.status.busy": "Этот моб уже участвует в сцене.",
+  "mobsceneadmin.status.started": "Сцена запущена. Повторный ПКМ или движение остановит её.",
+  "mobsceneadmin.status.stopped": "Сцена остановлена.",
+  "mobsceneadmin.status.blocked": "Подход прерван. Нужен свободный проход к мобу."
+}

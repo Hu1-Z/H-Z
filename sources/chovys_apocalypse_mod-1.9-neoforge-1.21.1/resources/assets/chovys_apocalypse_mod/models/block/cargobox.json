@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/kargo",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/kargo",
+    "particle": "chovys_apocalypse_mod:block/kargo",
+    "0": "chovys_apocalypse_mod:block/kargo"
+  },
+  "render_type": "solid"
+}

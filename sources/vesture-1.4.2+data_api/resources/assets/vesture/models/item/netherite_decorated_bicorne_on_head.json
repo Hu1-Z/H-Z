@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/default_decorated_bicorne_on_head",
+	"textures": {
+		"layer0": "vesture:item/bicorne_on_head",
+		"layer1": "vesture:item/bicorne_overlay_netherite_on_head"
+	}
+}

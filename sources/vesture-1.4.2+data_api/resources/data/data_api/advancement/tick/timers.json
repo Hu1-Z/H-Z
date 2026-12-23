@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "priority": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {"condition": "minecraft:entity_scores","entity": "this","scores": {"tell.Priority": {"min": 0}}}
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "priority"
+    ]
+  ],
+  "rewards": {
+    "function": "data_api:advancement/tick/timers"
+  }
+}

@@ -1,0 +1,5 @@
+material: xkdeco:wood
+components:
+- water_loggable
+- front_and_top
+shape: xkdeco:screen

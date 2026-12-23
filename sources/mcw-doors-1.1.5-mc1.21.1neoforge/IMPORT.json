@@ -1,0 +1,10 @@
+{
+  "jar": "mcw-doors-1.1.5-mc1.21.1neoforge.jar",
+  "sha256": "87261e309f5e10c9910169d5acbba613cab3a2d2270698b0bd47e657a45b0518",
+  "classes": 15,
+  "source_files": 12,
+  "resource_files": 2907,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

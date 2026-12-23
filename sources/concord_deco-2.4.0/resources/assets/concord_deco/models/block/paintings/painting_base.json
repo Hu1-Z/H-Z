@@ -1,0 +1,212 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "canvas": "concord_deco:block/paintings/art_1",
+    "particle": "concord_deco:block/paintings/art_1"
+  },
+  "elements": [
+    {
+      "from": [
+        -5,
+        0,
+        15
+      ],
+      "to": [
+        21,
+        32,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          0,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            8
+          ],
+          "texture": "#canvas"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            0.25,
+            16
+          ],
+          "texture": "#canvas"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0,
+            13,
+            8
+          ],
+          "texture": "#canvas"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            8,
+            0.5,
+            16
+          ],
+          "texture": "#canvas"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            8,
+            7,
+            8.25
+          ],
+          "texture": "#canvas"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            13.5,
+            8.25
+          ],
+          "texture": "#canvas"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75.0,
+        45.0,
+        0.0
+      ],
+      "translation": [
+        -1.31,
+        3.253,
+        -2.251
+      ],
+      "scale": [
+        0.247,
+        0.247,
+        0.247
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75.0,
+        45.0,
+        0.0
+      ],
+      "translation": [
+        -1.31,
+        3.253,
+        -2.251
+      ],
+      "scale": [
+        0.247,
+        0.247,
+        0.247
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        45.0,
+        0.0
+      ],
+      "translation": [
+        -1.4,
+        -2.111,
+        -1.4
+      ],
+      "scale": [
+        0.264,
+        0.264,
+        0.264
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        225.0,
+        0.0
+      ],
+      "translation": [
+        1.4,
+        -2.111,
+        1.4
+      ],
+      "scale": [
+        0.264,
+        0.264,
+        0.264
+      ]
+    },
+    "gui": {
+      "rotation": [
+        15.0,
+        200.0,
+        0.0
+      ],
+      "translation": [
+        1.293,
+        -4.81,
+        2.389
+      ],
+      "scale": [
+        0.504,
+        0.504,
+        0.504
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        2.32,
+        -1.237
+      ],
+      "scale": [
+        0.165,
+        0.165,
+        0.165
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        -2.0,
+        -1.875
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    }
+  }
+}

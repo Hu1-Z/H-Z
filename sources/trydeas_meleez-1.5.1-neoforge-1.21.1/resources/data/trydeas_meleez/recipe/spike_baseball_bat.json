@@ -1,0 +1,20 @@
+{
+  "type": "trydeas_meleez:durability_shaped",
+  "pattern": [
+    "BBB",
+    "BAB",
+    "   "
+  ],
+  "key": {
+    "A": {
+      "item": "trydeas_meleez:baseball_bat"
+    },
+    "B": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "trydeas_meleez:spike_baseball_bat",
+    "count": 1
+  }
+}

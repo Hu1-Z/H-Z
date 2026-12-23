@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:acacia_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:acacia_log"
+      },
+      "count": 3
+    }
+  ]
+}

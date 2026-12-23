@@ -1,0 +1,10 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/ironwall",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/ironwall",
+    "particle": "chovys_apocalypse_mod:block/ironwall",
+    "0": "chovys_apocalypse_mod:block/ironwall",
+    "missing": "chovys_apocalypse_mod:block/"
+  },
+  "render_type": "solid"
+}

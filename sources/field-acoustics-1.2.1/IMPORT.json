@@ -1,0 +1,10 @@
+{
+  "jar": "field-acoustics-1.2.1.jar",
+  "sha256": "3d465f99adb672711f8dab4ae79d0080cb2847ca91be24001bda23e67c91f3d0",
+  "classes": 16,
+  "source_files": 13,
+  "resource_files": 7,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

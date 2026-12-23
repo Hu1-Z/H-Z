@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "trydeas_meleez:block/alloy_steel_block"
+  }
+}

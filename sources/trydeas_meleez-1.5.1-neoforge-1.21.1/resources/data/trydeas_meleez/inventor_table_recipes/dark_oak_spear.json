@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:dark_oak_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:dark_oak_log"
+      },
+      "count": 3
+    }
+  ]
+}

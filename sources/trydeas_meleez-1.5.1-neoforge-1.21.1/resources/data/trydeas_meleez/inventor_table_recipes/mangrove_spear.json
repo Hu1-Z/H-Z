@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:mangrove_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:mangrove_log"
+      },
+      "count": 3
+    }
+  ]
+}

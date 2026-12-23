@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+	  	"layer0": "vesture:item/iron_tiara",
+		"layer1": "vesture:item/iron_tiara"
+	}
+}

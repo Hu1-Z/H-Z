@@ -1,0 +1,42 @@
+{
+	"criteria": {
+		"wither": {
+			"conditions": {
+				"items": [
+					{
+						"predicates": {
+							"minecraft:custom_data": {
+								"wither": true
+							}
+						}
+					}
+				],
+				"player": [
+					{
+						"condition": "minecraft:inverted",
+						"term": {
+							"condition": "minecraft:entity_properties",
+							"entity": "this",
+							"predicate": {
+								"nbt": "{Tags: [\"track.vesture.wither\"]}"
+							}
+						}
+					},
+					{
+						"condition": "minecraft:reference",
+						"name": "vesture:entity_properties/inventory/wither"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		}
+	},
+	"requirements": [
+		[
+			"wither"
+		]
+	],
+	"rewards": {
+		"function": "vesture:advancement/inventory_changed/custom_data"
+	}
+}

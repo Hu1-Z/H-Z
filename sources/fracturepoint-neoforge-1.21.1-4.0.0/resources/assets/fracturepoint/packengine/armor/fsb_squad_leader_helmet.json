@@ -1,0 +1,72 @@
+{
+  "id": "fsb_squad_leader_helmet",
+  "display_name": "FSB Squad Leader Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/fsb_squad_leader.geo.json",
+  "texture": "fracturepoint:textures/item/armor/fsb_squad_leader.png",
+  "animation": "fracturepoint:animations/item/armor/fsb_squad_leader.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Glasses_6b2"
+          ]
+        }
+      },
+      {
+        "id": "ears",
+        "accepts": {
+          "headset": [
+            "GCSHA-01_6M3"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "tube_glow": { "lenses": [[-1.22, 28, -9.61], [1.22, 28, -9.61], [-3.62, 27.98, -9.13], [3.62, 27.98, -9.13]], "size": 1.6 },
+      "show_bones": [
+        "bone4"
+      ],
+      "mount_bone": "goggle_socket",
+      "offset": [
+        0.0021,
+        2.9835,
+        -3.7413
+      ]
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:brown_dye"
+        },
+        {
+          "item": "minecraft:gray_dye",
+          "count": 2
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

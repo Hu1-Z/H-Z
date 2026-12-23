@@ -1,0 +1,70 @@
+package snownee.snow.network;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.NotNull;
+import snownee.kiwi.network.KPacketSender;
+import snownee.kiwi.network.KiwiPacket;
+import snownee.kiwi.network.PayloadContext;
+import snownee.kiwi.network.PlayPacketHandler;
+import snownee.snow.SnowRealMagic;
+
+@KiwiPacket
+public record SLavaSmokeEffectPacket(BlockPos pos) implements CustomPacketPayload {
+   public static final Type<SLavaSmokeEffectPacket> TYPE = new Type(SnowRealMagic.id("lava_smoke"));
+   private static final RandomSource RANDOM = RandomSource.create();
+
+   public void sendToAround(ServerLevel level) {
+      KPacketSender.sendToAround(this, level, null, this.pos, 16.0);
+   }
+
+   @NotNull
+   public Type<SLavaSmokeEffectPacket> type() {
+      return TYPE;
+   }
+
+   public static class Handler implements PlayPacketHandler<SLavaSmokeEffectPacket> {
+      public static final StreamCodec<RegistryFriendlyByteBuf, SLavaSmokeEffectPacket> STREAM_CODEC = StreamCodec.composite(
+         BlockPos.STREAM_CODEC, SLavaSmokeEffectPacket::pos, SLavaSmokeEffectPacket::new
+      );
+
+      public void handle(SLavaSmokeEffectPacket packet, PayloadContext payloadContext) {
+         payloadContext.execute(
+            () -> {
+               ClientLevel level = Minecraft.getInstance().level;
+
+               for (int i = 0; i < 10; i++) {
+                  double d0 = SLavaSmokeEffectPacket.RANDOM.nextGaussian() * 0.02;
+                  double d1 = SLavaSmokeEffectPacket.RANDOM.nextGaussian() * 0.02;
+                  double d2 = SLavaSmokeEffectPacket.RANDOM.nextGaussian() * 0.02;
+                  level.addParticle(
+                     ParticleTypes.SMOKE,
+                     packet.pos.getX() + SLavaSmokeEffectPacket.RANDOM.nextFloat(),
+                     packet.pos.getY(),
+                     packet.pos.getZ() + SLavaSmokeEffectPacket.RANDOM.nextFloat(),
+                     d0,
+                     d1,
+                     d2
+                  );
+               }
+
+               level.playLocalSound(packet.pos, SoundEvents.LAVA_AMBIENT, SoundSource.AMBIENT, 0.8F, 0.8F, false);
+            }
+         );
+      }
+
+      public StreamCodec<RegistryFriendlyByteBuf, SLavaSmokeEffectPacket> streamCodec() {
+         return STREAM_CODEC;
+      }
+   }
+}

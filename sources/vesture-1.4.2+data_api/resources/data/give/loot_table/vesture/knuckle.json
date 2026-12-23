@@ -1,0 +1,34 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"functions": [
+						{
+							"components": {
+								"minecraft:custom_data": {
+									"drop": {
+										"convert_item": {
+											"nbt": "items[{id: \"knuckle\"}].item",
+											"storage": "vesture:store"
+										},
+										"entity_data": {
+											"PickupDelay": "0s"
+										}
+									},
+									"drops_from_inventory": true
+								},
+								"minecraft:custom_model_data": 7110223,
+								"minecraft:item_name": "{\"translate\": \"item.vesture.knuckle\"}"
+							},
+							"function": "minecraft:set_components"
+						}
+					],
+					"name": "minecraft:poisonous_potato",
+					"type": "minecraft:item"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "trydeas_meleez-1.5.1-neoforge-1.21.1.jar",
+  "sha256": "d1632b5dd8c6613601a75acf3b29a31ddc7725c986051e30f82dae53d19442fa",
+  "classes": 79,
+  "source_files": 59,
+  "resource_files": 558,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

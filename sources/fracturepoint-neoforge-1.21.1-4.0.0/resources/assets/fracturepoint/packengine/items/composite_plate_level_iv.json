@@ -1,0 +1,33 @@
+{
+  "id": "composite_plate_level_iv",
+  "display_name": "Composite Plate (Level IV)",
+  "type": "consumable",
+  "stack_size": 2,
+  "model": "fracturepoint:geo/item/plate/composite_plate_level_iv.geo.json",
+  "texture": "fracturepoint:textures/item/plate/composite_plate_level_iv.png",
+  "animation": "fracturepoint:animations/item/plate/composite_plate_level_iv.animation.json",
+  "icon": "fracturepoint:textures/item/icon/composite_plate_level_iv.png",
+  "held_icon": "fracturepoint:textures/item/icon/composite_plate.png",
+  "third_person_animation": "fracturepoint:animations/item/plate/plate.third_person.animation.json",
+  "idle_animation": "animation.idle",
+  "use_animation": "animation.use",
+  "sounds": {
+    "use": "item.armor.warborn_plate_insert",
+    "remove": "item.armor.warborn_plate_remove"
+  },
+  "consume_tick": "end",
+  "use_events": [
+    {
+      "type": "fracturepoint:insert_plate",
+      "tier": "level_iv",
+      "material": "composite",
+      "tick": "end"
+    }
+  ],
+  "extra_animations": [
+    {
+      "name": "remove",
+      "animation": "animation.remove"
+    }
+  ]
+}

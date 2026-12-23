@@ -1,0 +1,7 @@
+{
+  "parent": "concord_deco:block/decor/kerosene_lamp",
+  "textures": {
+    "0": "concord_deco:block/decor/kerosene_lamp_off",
+    "particle": "concord_deco:block/decor/kerosene_lamp_off"
+  }
+}

@@ -1,0 +1,32 @@
+# NeoForge reads neoforge.mods.toml; a file named mods.toml is not seen at all.
+modLoader="javafml" #mandatory
+loaderVersion="[4,)" #mandatory
+license="ARR"
+issueTrackerURL="https://github.com/PackEngine/PackEngine-Framework/issues"
+
+[[mods]] #mandatory
+modId="packengine" #mandatory
+version="1.3.0" #mandatory
+displayName="PackEngine" #mandatory
+logoFile="assets/packengine/logo.png"
+authors="raiiiden" #optional
+description='''PackEngine - data-driven first-person item animation framework with a built-in geo renderer.
+Drop packs into .minecraft/packengine/ to add your own animations.'''
+
+# Mixin configs must be declared on NeoForge; an undeclared config is never applied.
+[[mixins]]
+config="packengine.mixins.json"
+
+[[dependencies.packengine]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.209,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.packengine]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"

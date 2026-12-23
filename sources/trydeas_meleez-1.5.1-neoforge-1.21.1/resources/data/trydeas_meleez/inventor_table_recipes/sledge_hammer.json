@@ -1,0 +1,23 @@
+{
+  "result": "trydeas_meleez:sledge_hammer",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_block"
+      },
+      "count": 1
+    }
+  ]
+}

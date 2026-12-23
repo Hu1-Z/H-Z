@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "yuushya:gray_tile"
+    },
+    {
+      "tag": "c:cobblestones"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "yuushya:park_tile"
+    }
+  ]
+}

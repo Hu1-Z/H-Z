@@ -1,0 +1,11 @@
+{
+  "id": "digital",
+  "display_name": "Digital Vision",
+  "type": "digital",
+  "post_effect": "fracturepoint:shaders/post/digital-white-vision.json",
+  "color": "#FFFFFF",
+  "uniforms": {
+    "Brightness": 1.0,
+    "NoiseAmplification": 1.0
+  }
+}

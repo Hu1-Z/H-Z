@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="livingwind"
+version="1.4.1"
+displayName="Living Wind"
+logoFile="livingwind-icon.png"
+authors="MacatMovie"
+description="A lightweight synchronized wind system that makes Minecraft particles and the environment feel alive."
+
+[[mixins]]
+config="livingwind.mixins.json"
+
+[[dependencies.livingwind]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.230,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.livingwind]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

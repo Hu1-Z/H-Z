@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " a ",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:orange_concrete"
+    },
+    "b": {
+      "item": "minecraft:white_concrete"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:cone",
+    "count": 4
+  }
+}

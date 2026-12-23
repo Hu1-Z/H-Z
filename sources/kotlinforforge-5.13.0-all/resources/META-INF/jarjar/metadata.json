@@ -1,0 +1,136 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlin",
+        "artifact": "kotlin-reflect"
+      },
+      "version": {
+        "range": "[2.4.21,)",
+        "artifactVersion": "2.4.21"
+      },
+      "path": "META-INF/jarjar/kotlin-reflect-2.4.21.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlin",
+        "artifact": "kotlin-stdlib"
+      },
+      "version": {
+        "range": "[2.4.21,)",
+        "artifactVersion": "2.4.21"
+      },
+      "path": "META-INF/jarjar/kotlin-stdlib-2.4.21.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlin",
+        "artifact": "kotlin-stdlib-jdk7"
+      },
+      "version": {
+        "range": "[2.4.21,)",
+        "artifactVersion": "2.4.21"
+      },
+      "path": "META-INF/jarjar/kotlin-stdlib-jdk7-2.4.21.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlin",
+        "artifact": "kotlin-stdlib-jdk8"
+      },
+      "version": {
+        "range": "[2.4.21,)",
+        "artifactVersion": "2.4.21"
+      },
+      "path": "META-INF/jarjar/kotlin-stdlib-jdk8-2.4.21.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlinx",
+        "artifact": "kotlinx-coroutines-core-jvm"
+      },
+      "version": {
+        "range": "[1.11.0,)",
+        "artifactVersion": "1.11.0"
+      },
+      "path": "META-INF/jarjar/kotlinx-coroutines-core-jvm-1.11.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.jetbrains.kotlinx",
+        "artifact": "kotlinx-coroutines-jdk8"
+      },
+      "version": {
+        "range": "[1.11.0,)",
+        "artifactVersion": "1.11.0"
+      },
+      "path": "META-INF/jarjar/kotlinx-coroutines-jdk8-1.11.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "thedarkcolour",
+        "artifact": "kfflang"
+      },
+      "version": {
+        "range": "[5.13.0,)",
+        "artifactVersion": "5.13.0"
+      },
+      "path": "META-INF/jarjar/thedarkcolour.kfflang-5.13.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "thedarkcolour",
+        "artifact": "kfflib"
+      },
+      "version": {
+        "range": "[5.13.0,)",
+        "artifactVersion": "5.13.0"
+      },
+      "path": "META-INF/jarjar/thedarkcolour.kfflib-5.13.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "thedarkcolour",
+        "artifact": "kffmod"
+      },
+      "version": {
+        "range": "[5.13.0,)",
+        "artifactVersion": "5.13.0"
+      },
+      "path": "META-INF/jarjar/thedarkcolour.kffmod-5.13.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "",
+        "artifact": "kotlinx.serialization.core"
+      },
+      "version": {
+        "range": "[ee12f7d4c62b70fc37ee034f4e175369]",
+        "artifactVersion": "ee12f7d4c62b70fc37ee034f4e175369"
+      },
+      "path": "META-INF/jarjar/kotlinx-serialization-core-jvm-1.13.0.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "",
+        "artifact": "kotlinx.serialization.json"
+      },
+      "version": {
+        "range": "[440c506ceaa6ba93598b7d7de3b1431a]",
+        "artifactVersion": "440c506ceaa6ba93598b7d7de3b1431a"
+      },
+      "path": "META-INF/jarjar/kotlinx-serialization-json-jvm-1.13.0.jar",
+      "isObfuscated": false
+    }
+  ]
+}

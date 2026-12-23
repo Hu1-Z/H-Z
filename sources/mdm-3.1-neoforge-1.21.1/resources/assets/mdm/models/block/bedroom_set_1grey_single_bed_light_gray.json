@@ -1,0 +1,7 @@
+{
+    "parent": "mdm:block/bedroom_set_1grey_single_bed",
+    "textures": {
+        "3": "minecraft:block/light_gray_wool"
+    },
+    "render_type": "solid"
+}

@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " b ",
+        "bKb",
+        "bZb"
+    ],
+    "key": {
+        "K": {
+            "item": "minecraft:brown_dye"
+        },
+        "Z": {
+            "item": "minecraft:string"
+        },
+        "b": {
+            "item": "minecraft:black_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:plush_qviq"
+    }
+}

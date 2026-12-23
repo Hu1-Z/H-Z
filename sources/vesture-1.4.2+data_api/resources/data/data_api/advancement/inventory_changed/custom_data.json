@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "custom_hat_data": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {"predicates": {"minecraft:custom_data": "{custom_hat_data:{}}"}}
+        ]
+      }
+    },
+    "drops_from_inventory": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {"predicates": {"minecraft:custom_data": "{drops_from_inventory:true}"}}
+        ]
+      }
+    },
+    "prevent_equip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {"predicates": {"minecraft:custom_data": "{prevent_equip:true}"}}
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "custom_hat_data",
+      "drops_from_inventory",
+      "prevent_equip"
+    ]
+  ],
+  "rewards": {
+    "function": "data_api:advancement/inventory_changed/custom_data"
+  }
+}

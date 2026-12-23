@@ -1,0 +1,7 @@
+{
+	"condition": "minecraft:entity_properties",
+	"entity": "this",
+	"predicate": {
+		"nbt": "{data: {pending: [I; -1769588655, 1140804271, -1140249583, -756598030]}}"
+	}
+}

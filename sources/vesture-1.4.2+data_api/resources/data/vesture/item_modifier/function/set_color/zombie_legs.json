@@ -1,0 +1,8 @@
+{
+	"components": {
+		"minecraft:dyed_color": {
+			"rgb": 6378213
+		}
+	},
+	"function": "minecraft:set_components"
+}

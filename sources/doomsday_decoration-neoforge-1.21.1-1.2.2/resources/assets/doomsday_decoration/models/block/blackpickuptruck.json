@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "parent": "doomsday_decoration:custom/white_pickup_truck",
+  "textures": {
+    "all": "doomsday_decoration:block/black_pickup_truck",
+    "particle": "doomsday_decoration:block/black_pickup_truck",
+    "0": "doomsday_decoration:block/black_pickup_truck",
+    "1": "doomsday_decoration:block/black_pickup_truck"
+  },
+  "render_type": "cutout_mipped"
+}

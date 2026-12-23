@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/bracelet_in_hand",
+	"textures": {
+	  	"layer0": "vesture:item/golden_bracelet_in_hand"
+	}
+}

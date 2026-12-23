@@ -1,0 +1,10 @@
+{
+    "type": "stonecutting",
+    "ingredient": {
+        "item": "yuushya:framed_bricks_alt"
+    },
+    "result": {
+        "id": "yuushya:framed_bricks",
+        "count": 1
+    }
+}

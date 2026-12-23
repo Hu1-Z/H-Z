@@ -1,0 +1,10 @@
+{
+  "jar": "balm-neoforge-1.21.1-21.0.67.jar",
+  "sha256": "eaae887582a67a02f55a970ec2d7353f1886a99924ed6144aa4d898266606c34",
+  "classes": 578,
+  "source_files": 454,
+  "resource_files": 26,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

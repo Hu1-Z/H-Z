@@ -1,0 +1,83 @@
+package com.railwayteam.railways.content.coupling.coupler;
+
+import com.railwayteam.railways.mixin.AccessorTrackTargetingBehavior;
+import com.simibubi.create.content.trains.graph.EdgePointType;
+import com.simibubi.create.content.trains.signal.TrackEdgePoint;
+import com.simibubi.create.content.trains.track.BezierTrackPointLocation;
+import com.simibubi.create.content.trains.track.TrackTargetingBehaviour;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
+import java.util.UUID;
+import net.createmod.catnip.math.VecHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+
+public class SecondaryTrackTargetingBehaviour<T extends TrackEdgePoint> extends TrackTargetingBehaviour<T> {
+   public static final BehaviourType<SecondaryTrackTargetingBehaviour<?>> TYPE = new BehaviourType();
+
+   public SecondaryTrackTargetingBehaviour(SmartBlockEntity te, EdgePointType<T> edgePointType) {
+      super(te, edgePointType);
+   }
+
+   public BehaviourType<?> getType() {
+      return TYPE;
+   }
+
+   public void write(CompoundTag nbt, Provider lookupProvider, boolean clientPacket) {
+      AccessorTrackTargetingBehavior accessor = (AccessorTrackTargetingBehavior)this;
+      nbt.putUUID("SecondaryId", accessor.getId());
+      nbt.put("SecondaryTargetTrack", NbtUtils.writeBlockPos(accessor.getTargetTrack()));
+      nbt.putBoolean("SecondaryOrtho", accessor.isOrthogonal());
+      nbt.putBoolean("SecondaryTargetDirection", accessor.getTargetDirection() == AxisDirection.POSITIVE);
+      if (accessor.getRotatedDirection() != null) {
+         nbt.put("SecondaryRotatedAxis", VecHelper.writeNBT(accessor.getRotatedDirection()));
+      }
+
+      if (accessor.getPrevDirection() != null) {
+         nbt.put("SecondaryPrevAxis", VecHelper.writeNBT(accessor.getPrevDirection()));
+      }
+
+      if (accessor.getMigrationData() != null && !clientPacket) {
+         nbt.put("SecondaryMigrate", accessor.getMigrationData());
+      }
+
+      if (accessor.getTargetBezier() != null) {
+         CompoundTag bezierNbt = new CompoundTag();
+         bezierNbt.putInt("Segment", accessor.getTargetBezier().segment());
+         bezierNbt.put("Key", NbtUtils.writeBlockPos(accessor.getTargetBezier().curveTarget().subtract(this.getPos())));
+         nbt.put("SecondaryBezier", bezierNbt);
+      }
+   }
+
+   public void read(CompoundTag nbt, Provider lookupProvider, boolean clientPacket) {
+      AccessorTrackTargetingBehavior accessor = (AccessorTrackTargetingBehavior)this;
+      accessor.setId(nbt.contains("SecondaryId") ? nbt.getUUID("SecondaryId") : UUID.randomUUID());
+      accessor.setTargetTrack(NbtUtils.readBlockPos(nbt, "SecondaryTargetTrack").orElse(this.getPos()));
+      accessor.setTargetDirection(nbt.getBoolean("SecondaryTargetDirection") ? AxisDirection.POSITIVE : AxisDirection.NEGATIVE);
+      accessor.setOrthogonal(nbt.getBoolean("SecondaryOrtho"));
+      if (nbt.contains("SecondaryPrevAxis")) {
+         accessor.setPrevDirection(VecHelper.readNBT(nbt.getList("SecondaryPrevAxis", 6)));
+      }
+
+      if (nbt.contains("SecondaryRotatedAxis")) {
+         accessor.setRotatedDirection(VecHelper.readNBT(nbt.getList("SecondaryRotatedAxis", 6)));
+      }
+
+      if (nbt.contains("SecondaryMigrate")) {
+         accessor.setMigrationData(nbt.getCompound("SecondaryMigrate"));
+      }
+
+      if (clientPacket) {
+         accessor.setEdgePoint(null);
+      }
+
+      if (nbt.contains("SecondaryBezier")) {
+         CompoundTag bezierNbt = nbt.getCompound("SecondaryBezier");
+         BlockPos key = NbtUtils.readBlockPos(bezierNbt, "Key").orElse(this.getPos());
+         accessor.setTargetBezier(new BezierTrackPointLocation(bezierNbt.contains("FromStack") ? key : key.offset(this.getPos()), bezierNbt.getInt("Segment")));
+      }
+   }
+}

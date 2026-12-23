@@ -1,0 +1,37 @@
+# mods.toml - Mod configuration file for FML mod loader
+
+modLoader="javafml" # Type of mod loader
+loaderVersion="[1,)" # FML version range
+license="MPL-2.0" # Mod license
+issueTrackerURL="https://euphoriapatches.com/discord" # Optional issue tracker URL
+
+[[mods]]
+modId="euphoria_patcher" # Mod ID
+version="1.11.2-r5.10-neoforge" # Mod version
+displayName="Euphoria Patcher" # Mod name
+displayURL="https://euphoriapatches.com" # Optional mod homepage
+logoFile="icon.png" # Optional logo file
+authors="SpacEagle17" # Optional authors
+displayTest="IGNORE_ALL_VERSION" # Controls server connection screen behavior
+description='''A mod that applies the Euphoria Patches add-on to Complementary Shaders.
+Enable and Change Euphoria Patches Settings in the shaderpack settings menu
+Report issues on discord!''' # Mod description
+bannerFile="icon.png"
+iconFile="icon.png"
+
+[[mixins]]
+config="euphoria_patcher.mixins.json" # Mixin config file
+
+[[dependencies.euphoria_patcher]]
+modId="neoforge"
+type="required"
+versionRange="[21.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.euphoria_patcher]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.0,)"
+ordering="NONE"
+side="BOTH"

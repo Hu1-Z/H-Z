@@ -1,0 +1,114 @@
+{
+    "targets": [
+        "swap",
+        "blurred",
+        "mask",
+        "composed"
+    ],
+    "passes": [
+        {
+            "name": "box_blur",
+            "intarget": "minecraft:main",
+            "outtarget": "swap",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        1.0,
+                        0.0
+                    ]
+                },
+                {
+                    "name": "Radius",
+                    "values": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "box_blur",
+            "intarget": "swap",
+            "outtarget": "blurred",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                {
+                    "name": "Radius",
+                    "values": [
+                        3.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "box_blur",
+            "intarget": "blurred",
+            "outtarget": "swap",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        1.0,
+                        0.0
+                    ]
+                },
+                {
+                    "name": "Radius",
+                    "values": [
+                        2.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "box_blur",
+            "intarget": "swap",
+            "outtarget": "blurred",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        0.0,
+                        1.0
+                    ]
+                },
+                {
+                    "name": "Radius",
+                    "values": [
+                        2.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "weatherglass_fog_composite",
+            "intarget": "minecraft:main",
+            "outtarget": "composed",
+            "auxtargets": [
+                {
+                    "name": "BlurSampler",
+                    "id": "blurred"
+                },
+                {
+                    "name": "MaskSampler",
+                    "id": "mask"
+                }
+            ]
+        },
+        {
+            "name": "blit",
+            "intarget": "composed",
+            "outtarget": "minecraft:main"
+        }
+    ]
+}

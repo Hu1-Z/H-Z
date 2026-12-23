@@ -1,0 +1,6 @@
+{
+  "values":[
+    {"id":"minecraft:panda", "required": false},
+    {"id":"minecraft:polar_bear", "required": false}
+  ]
+ }

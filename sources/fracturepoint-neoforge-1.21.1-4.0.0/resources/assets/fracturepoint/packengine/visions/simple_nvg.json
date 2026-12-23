@@ -1,0 +1,7 @@
+{
+  "id": "simple_nvg",
+  "display_name": "Simple Night Vision",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/simple-night-vision.json",
+  "color": "#55FF55"
+}

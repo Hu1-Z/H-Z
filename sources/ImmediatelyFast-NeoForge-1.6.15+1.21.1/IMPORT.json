@@ -1,0 +1,10 @@
+{
+  "jar": "ImmediatelyFast-NeoForge-1.6.15+1.21.1.jar",
+  "sha256": "7d7b1d7b9f71d5303e42b2fa45f222a5ab06e0ef5982abb6da5dd9cc449b3702",
+  "classes": 79,
+  "source_files": 74,
+  "resource_files": 12,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "ratnik_crew_uniform",
+  "display_name": "Ratnik Crew Uniform",
+  "creative_tab": "warborn_tab",
+  "slot": "chest",
+  "render_as": "body",
+  "model": "fracturepoint:geo/item/armor/ratnik_crew.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik_crew.png",
+  "hide_skin_layer": [
+    "chest",
+    "legs"
+  ],
+  "armor": 1,
+  "toughness": 1.0,
+  "durability": 360,
+  "repair_ingredient": "minecraft:iron_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "uniform",
+    "patch_slots": [
+      {
+        "id": "shoulder_right",
+        "bone": "armorRightArm",
+        "offset": [
+          -3.0913,
+          -2.0,
+          0.0
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "size": [
+          3,
+          3
+        ]
+      },
+      {
+        "id": "shoulder_left",
+        "bone": "armorLeftArm",
+        "offset": [
+          3.0913,
+          -2.0,
+          0.0
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "size": [
+          3,
+          3
+        ]
+      }
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:raw_fiber",
+          "count": 4
+        },
+        {
+          "item": "minecraft:blue_dye",
+          "count": 2
+        }
+      ],
+      "processTime": 100
+    }
+  }
+}

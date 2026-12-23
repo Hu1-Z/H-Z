@@ -1,0 +1,25 @@
+package reloc.org.sat4j.minisat.orders;
+
+import reloc.org.sat4j.annotations.Feature;
+
+@Feature(value = "phaseheuristics", parent = "expert")
+public final class UserFixedPhaseSelectionStrategy extends AbstractPhaserecordingSelectionStrategy {
+   private static final long serialVersionUID = 1L;
+
+   @Override
+   public void assignLiteral(int p) {
+   }
+
+   @Override
+   public void updateVar(int p) {
+   }
+
+   @Override
+   public String toString() {
+      return "Fixed selection strategy.";
+   }
+
+   @Override
+   public void updateVarAtDecisionLevel(int q) {
+   }
+}

@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+	  	"layer0": "vesture:item/glowstone_star_pin",
+		"layer1": "vesture:item/glowstone_star_pin"
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/default_mounted_miners_helmet_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/miners_helmet_on_head",
+		"layer1": "vesture:item/miners_helmet_overlay_with_sea_lantern_light_on_head"
+	}
+}

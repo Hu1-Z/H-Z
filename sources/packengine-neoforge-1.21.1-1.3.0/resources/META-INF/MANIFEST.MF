@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: packengine
+Specification-Vendor: raiiiden
+Specification-Version: 1
+Implementation-Title: PackEngine (neoforge 1.21.1)
+Implementation-Version: 1.3.0
+Implementation-Vendor: raiiiden
+Built-On-Minecraft: 1.21.1
+

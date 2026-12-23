@@ -1,0 +1,10 @@
+{
+    "type": "stonecutting",
+    "ingredient": {
+        "item": "minecraft:smooth_sandstone"
+    },
+    "result": {
+        "id": "yuushya:smooth_sandtile",
+        "count": 1
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "parent": "mdm:custom/pool_table",
+    "textures": {
+        "0": "mdm:block/pooltable",
+        "1": "mdm:block/balls",
+        "all": "mdm:block/pooltable",
+        "particle": "mdm:block/pooltable"
+    },
+    "render_type": "solid"
+}

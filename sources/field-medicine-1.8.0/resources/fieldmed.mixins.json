@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.fieldmed.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "InjectionDurationMixin",
+    "KineticBulletMixin",
+    "SprintMixin",
+    "ActionExhaustionMixin",
+    "SprintExhaustionMixin",
+    "PeacefulFoodDataMixin",
+    "PeacefulRefillMixin",
+    "ConsumableMedicineMixin",
+    "KitSlotMixin",
+    "KitPickupMixin",
+    "CarrierMixin"
+  ],
+  "client": [
+    "AirHudMixin",
+    "HudPainMixin",
+    "FlatDropMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

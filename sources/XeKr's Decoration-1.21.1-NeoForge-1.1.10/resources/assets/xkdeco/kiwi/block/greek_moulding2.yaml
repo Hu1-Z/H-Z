@@ -1,0 +1,5 @@
+material: xkdeco:stone
+components:
+- water_loggable
+- moulding
+shape: xkdeco:greek_moulding2

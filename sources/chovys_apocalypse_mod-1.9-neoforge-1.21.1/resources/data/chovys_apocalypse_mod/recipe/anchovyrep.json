@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "experience": 0,
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "chovys_apocalypse_mod:rawanchovy"
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:cookedanchovy"
+  }
+}

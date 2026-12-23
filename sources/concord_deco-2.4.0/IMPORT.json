@@ -1,0 +1,10 @@
+{
+  "jar": "concord_deco-2.4.0.jar",
+  "sha256": "1b50c58c52ad2502cf5e6324f584709ff8a5c7b00b3ddad6933049f116dcf647",
+  "classes": 363,
+  "source_files": 224,
+  "resource_files": 794,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,48 @@
+package com.cookiecraftmods.mdm.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
+
+public final class LightSwitch {
+   public static final BooleanProperty LIT = BlockStateProperties.LIT;
+   public static final SoundEvent ON = SoundEvent.createVariableRangeEvent(id("light_on"));
+   public static final SoundEvent OFF = SoundEvent.createVariableRangeEvent(id("light_off"));
+
+   private LightSwitch() {
+   }
+
+   private static ResourceLocation id(String path) {
+      return ResourceLocation.fromNamespaceAndPath("mdm", path);
+   }
+
+   public static void registerSounds() {
+      Registry.register(BuiltInRegistries.SOUND_EVENT, id("light_on"), ON);
+      Registry.register(BuiltInRegistries.SOUND_EVENT, id("light_off"), OFF);
+   }
+
+   public static InteractionResult use(BlockState state, Level level, BlockPos pos, Player player) {
+      if (state.hasProperty(LIT) && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("mdm")) {
+         if (!level.isClientSide) {
+            boolean lit = !(Boolean)state.getValue(LIT);
+            level.setBlock(pos, (BlockState)state.setValue(LIT, lit), 3);
+            level.playSound(null, pos, lit ? ON : OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+         }
+
+         return InteractionResult.SUCCESS;
+      } else {
+         return InteractionResult.PASS;
+      }
+   }
+}

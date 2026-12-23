@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/newspapers",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/zanewspaperstexture",
+    "particle": "chovys_apocalypse_mod:block/zanewspaperstexture",
+    "0": "chovys_apocalypse_mod:block/zanewspaperstexture"
+  },
+  "render_type": "solid"
+}

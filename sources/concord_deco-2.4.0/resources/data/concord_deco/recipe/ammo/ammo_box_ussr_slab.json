@@ -1,0 +1,22 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PGP",
+        "PCP"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:chest"
+        },
+        "G": {
+            "item": "minecraft:gunpowder"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ammo_box_ussr_slab"
+    }
+}

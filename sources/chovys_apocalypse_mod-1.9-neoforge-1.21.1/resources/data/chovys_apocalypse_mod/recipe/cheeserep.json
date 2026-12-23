@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aa",
+    "aa"
+  ],
+  "key": {
+    "a": {
+      "item": "chovys_apocalypse_mod:milkbottle"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:cheese",
+    "count": 1
+  }
+}

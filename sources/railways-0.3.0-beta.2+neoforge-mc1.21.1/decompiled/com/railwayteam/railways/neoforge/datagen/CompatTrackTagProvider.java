@@ -1,0 +1,54 @@
+package com.railwayteam.railways.neoforge.datagen;
+
+import com.railwayteam.railways.compat.tracks.TrackCompatUtils;
+import com.simibubi.create.content.trains.track.TrackMaterial;
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+
+public class CompatTrackTagProvider extends TagsProvider<Item> {
+   public CompatTrackTagProvider(PackOutput packOutput, CompletableFuture<Provider> lookupProvider) {
+      super(packOutput, Registries.ITEM, lookupProvider);
+   }
+
+   protected void addTags(Provider provider) {
+      for (String modId : new ArrayList<>(TrackCompatUtils.TRACK_COMPAT_MODS)) {
+         for (TrackMaterial material : new ArrayList(TrackMaterial.allFromMod(modId))) {
+            ResourceLocation tagId = ResourceLocation.fromNamespaceAndPath(
+               "railways", "compat_slabs/" + material.id.getNamespace() + "/" + material.resourceName()
+            );
+            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagId);
+            String woodName = material.resourceName().replace("_narrow", "").replace("_wide", "");
+            ResourceLocation actualCompatSlabId = resolveCompatSlabId(material.id.getNamespace(), woodName);
+            this.tag(tagKey).addOptional(actualCompatSlabId);
+         }
+      }
+   }
+
+   private static ResourceLocation resolveCompatSlabId(String modId, String woodName) {
+      return switch (modId) {
+         case "twilightforest" -> {
+            yield ResourceLocation.fromNamespaceAndPath(modId, switch (woodName) {
+               case "minewood" -> "mining_slab";
+               case "transwood" -> "transformation_slab";
+               default -> woodName.replace("wood", "") + "_slab";
+            });
+         }
+         case "quark" -> {
+            yield ResourceLocation.fromNamespaceAndPath(modId, switch (woodName) {
+               case "blossom", "ancient", "azalea" -> woodName + "_planks_slab";
+               default -> woodName + "_slab";
+            });
+         }
+         case "tfc" -> ResourceLocation.fromNamespaceAndPath(modId, "wood/planks/" + woodName + "_slab");
+         case "hexcasting" -> ResourceLocation.fromNamespaceAndPath(modId, "edified_slab");
+         default -> ResourceLocation.fromNamespaceAndPath(modId, woodName + "_slab");
+      };
+   }
+}

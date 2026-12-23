@@ -1,0 +1,10 @@
+{
+  "jar": "CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar",
+  "sha256": "6c28d87b215fc1191488194188ec8a39dd908ae7d2d887b7c9d7d463be0a162c",
+  "classes": 1230,
+  "source_files": 1036,
+  "resource_files": 1029,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

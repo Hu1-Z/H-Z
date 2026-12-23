@@ -1,0 +1,33 @@
+modLoader="javafml"
+license="All Rights Reserved"
+loaderVersion="[1,)"
+issueTrackerURL="https://github.com/Glitchfiend/SereneSeasons/issues"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/serene-seasons"
+logoFile="sereneseasons_logo.png"
+
+[[mixins]]
+    config="sereneseasons.mixins.json"
+
+[[mixins]]
+    config="sereneseasons.neoforge.mixins.json"
+
+[[mods]]
+    modId="sereneseasons"
+    version="10.1.0.3"
+    displayName="Serene Seasons"
+	authors="Adubbz, Forstride"
+    description="Adds seasons with changing colors, temperature shifting, and more!"
+
+[[dependencies.sereneseasons]]
+    modId="neoforge"
+    required=true
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.sereneseasons]]
+    modId="glitchcore"
+    required=true
+    versionRange="[2.1.0.0,)"
+    ordering="AFTER"
+    side="BOTH"

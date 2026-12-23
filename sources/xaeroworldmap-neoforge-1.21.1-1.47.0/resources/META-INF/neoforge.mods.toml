@@ -1,0 +1,60 @@
+modLoader = "javafml" #mandatory
+loaderVersion = "[4,)" #mandatory
+license = "All Rights Reserved" # Review your options at https://choosealicense.com/.
+#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
+[[mods]] #mandatory
+modId = "xaeroworldmap" #mandatory
+version = "1.47.0" #mandatory
+displayName = "Xaero's World Map" #mandatory
+#updateJSONURL="https://change.me.example.invalid/updates.json" #optional (see https://docs.neoforged.net/docs/misc/updatechecker/)
+#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional (displayed in the mod UI)
+logoFile="xaeroworldmap.png" #optional
+credits="" #optional
+authors = "xaero96" #optional
+description = '''A self-writing fullscreen map which also works as an add-on to Xaero's Minimap.''' #mandatory (Supports multiline text)
+[[mixins]]
+config = "xaeroworldmap.mixins.json"
+[[mixins]]
+config = "xaeroworldmap.neoforge.mixins.json"
+[[dependencies.xaeroworldmap]] #optional
+modId = "neoforge" #mandatory
+type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+versionRange = "[21.0.110-beta, 21.2.0)" #mandatory
+ordering = "NONE" # The order that this dependency should load in relation to your mod, required to be either 'BEFORE' or 'AFTER' if the dependency is not mandatory
+side = "BOTH" # Side this dependency is applied on - 'BOTH', 'CLIENT' or 'SERVER'
+[[dependencies.xaeroworldmap]]
+modId = "minecraft"
+type="required" #mandatory (Can be one of "required", "optional", "incompatible" or "discouraged")
+versionRange = "[1.21, 1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.xaeroworldmap]]
+modId = "openpartiesandclaims"
+type="optional"
+versionRange = "[0.32.4,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.xaeroworldmap]]
+modId = "xaerominimap"
+type="optional"
+versionRange = "[26.4.0,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.xaeroworldmap]]
+modId = "xaerobetterpvp"
+type="optional"
+versionRange = "[26.4.0,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.xaeroworldmap]]
+modId = "xaerolib"
+type="required"
+versionRange = "[1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+# Features are specific properties of the game environment, that you may want to declare you require. This example declares
+# that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
+# stop your mod loading on the server for example.
+#[features.xaeroworldmap]
+#openGLVersion="[3.2,)"

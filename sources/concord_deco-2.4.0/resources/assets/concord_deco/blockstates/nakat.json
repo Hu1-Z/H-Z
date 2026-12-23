@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=down,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1"
+    },
+    "facing=up,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1",
+      "x": 180
+    },
+    "facing=south,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1",
+      "x": 90
+    },
+    "facing=west,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,layers=1": {
+      "model": "concord_deco:block/fortifications/nakat_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2"
+    },
+    "facing=up,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2",
+      "x": 180
+    },
+    "facing=south,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2",
+      "x": 90
+    },
+    "facing=west,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,layers=2": {
+      "model": "concord_deco:block/fortifications/nakat_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat"
+    },
+    "facing=up,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat",
+      "x": 180
+    },
+    "facing=south,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat",
+      "x": 90
+    },
+    "facing=west,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,layers=3": {
+      "model": "concord_deco:block/fortifications/nakat",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

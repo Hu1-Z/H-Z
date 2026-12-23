@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IRI",
+        " S ",
+        "DS "
+    ],
+    "key": {
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:sign_2"
+    }
+}

@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+issueTrackerURL="https://github.com/LopyLuna/Create-Dreams-and-Desires/issues"
+license="MIT & ARR"
+
+[[mods]]
+modId="dndesires"
+version="2.3a-BETA"
+displayName="Create: Dreams n' Desires"
+displayURL="https://discord.gg/w5VCHxu6Uv"
+logoFile="icon.png"
+authors="LopyLuna"
+description='''A mod of Qol'''
+
+[[mixins]]
+config="dndesires.mixins.json"
+
+[[dependencies."dndesires"]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.200,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies."dndesires"]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies."dndesires"]]
+modId="create"
+type="required"
+versionRange="[6.0.9,6.1.0)"
+ordering="AFTER"
+side="BOTH"

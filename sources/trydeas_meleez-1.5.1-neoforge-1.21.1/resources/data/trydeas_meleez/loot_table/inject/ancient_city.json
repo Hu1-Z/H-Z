@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:weapon_box",
+          "weight": 30,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:katana",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:kukri",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:sledge_hammer",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:longsword",
+          "weight": 10
+        }
+      ]
+    }
+  ]
+}

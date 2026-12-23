@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    " W",
+    " W"
+  ],
+  "key": {
+    "A": { "item": "trydeas_meleez:alloy_steel_ingot" },
+    "W": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:short_axe",
+    "count": 1
+  }
+}

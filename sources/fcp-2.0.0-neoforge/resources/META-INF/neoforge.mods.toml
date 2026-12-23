@@ -1,0 +1,43 @@
+# Mod metadata for NeoForge (1.21.1). Values in null are filled in from gradle.properties at build time.
+modLoader="javafml" #mandatory
+loaderVersion="[4,)" #mandatory
+license="GPL-3.0"
+
+[[mods]] #mandatory
+modId="fcp" #mandatory
+version="2.0.0-neoforge" #mandatory
+displayName="Frontline Combat Pack" #mandatory
+logoFile="pack_icon.png" #optional
+authors="Mado" #optional
+description='''Superb Warfare Addon For The Server Frontline Combat'''
+
+[[mixins]]
+config="fcp.mixins.json"
+
+[[dependencies.fcp]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.203,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fcp]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fcp]]
+    modId="superbwarfare"
+    type="required"
+    versionRange="[0.8.9.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.fcp]]
+    modId="geckolib"
+    type="required"
+    versionRange="[4.7.0,)"
+    ordering="AFTER"
+    side="BOTH"

@@ -1,0 +1,10 @@
+{
+  "jar": "CNPC-BetterCombat-V1.7.0-1.21.1NeoForge.jar",
+  "sha256": "902fbb76a3f714eb82e885cdd715f10cf6ab1a1f522464a1a77ce1f541d42d23",
+  "classes": 38,
+  "source_files": 35,
+  "resource_files": 5,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

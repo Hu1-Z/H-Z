@@ -1,0 +1,1 @@
+return run execute positioned ~0.3 ~ ~ if entity @s[dx=0] positioned ~0.00001 ~ ~ unless entity @s[dx=0]

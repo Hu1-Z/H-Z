@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=true": {
+            "model": "mdm:block/lamp_03"
+        },
+        "lit=false": {
+            "model": "mdm:lights_off/block/lamp_03"
+        }
+    }
+}

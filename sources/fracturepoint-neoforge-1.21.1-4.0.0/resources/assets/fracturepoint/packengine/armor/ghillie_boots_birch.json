@@ -1,0 +1,38 @@
+{
+  "id": "ghillie_boots_birch",
+  "display_name": "Ghillie Boots (Birch)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "feet",
+  "model": "fracturepoint:geo/item/armor/ghillie.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ghillie_birch.png",
+  "armor": 2,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 520,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "boots",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:leather",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:steel_blend",
+          "count": 2
+        },
+        {
+          "item": "minecraft:birch_leaves",
+          "count": 2
+        }
+      ],
+      "processTime": 120
+    }
+  }
+}

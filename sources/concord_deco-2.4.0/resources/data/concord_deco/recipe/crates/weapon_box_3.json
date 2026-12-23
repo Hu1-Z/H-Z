@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PIP",
+        "PDP",
+        "PBP"
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:brown_dye"
+        },
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:weapon_box_3"
+    }
+}

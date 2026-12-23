@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: railways
+Specification-Vendor: The Railways Team
+Specification-Version: 1
+Implementation-Title: Railway
+Implementation-Version: 0.3.0-beta.2+neoforge-mc1.21.1
+Implementation-Vendor: The Railways Team
+

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:weapon_box",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:hammer",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:crowbar",
+          "weight": 15
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "screen.tacz_x_guns_lights_addon.title": "TaCZ Guns Lights — Настройки",
+
+  "option.tacz_x_guns_lights_addon.muzzle_flash":         "Вспышка выстрела",
+  "option.tacz_x_guns_lights_addon.muzzle_light_level":   "Яркость вспышки",
+  "option.tacz_x_guns_lights_addon.muzzle_device_percent":"Освещение при глушителе/дульном тормозе",
+  "option.tacz_x_guns_lights_addon.flash_duration":       "Длительность вспышки (тики)",
+  "option.tacz_x_guns_lights_addon.bullet_lighting":      "Подсветка пули",
+  "option.tacz_x_guns_lights_addon.bullet_light_level":   "Яркость трассера",
+  "option.tacz_x_guns_lights_addon.bullet_ttl":           "Длительность трассера (тики)",
+  "option.tacz_x_guns_lights_addon.brightness_scale":     "Общая яркость",
+
+  "button.tacz_x_guns_lights_addon.preset": "Пресет: %s",
+  "button.tacz_x_guns_lights_addon.reset":  "Сбросить настройки",
+  "button.tacz_x_guns_lights_addon.done":   "Готово",
+
+  "generic.tacz_x_guns_lights_addon.on":  "ВКЛ",
+  "generic.tacz_x_guns_lights_addon.off": "ВЫКЛ",
+
+  "preset.tacz_x_guns_lights_addon.low":       "Низкий",
+  "preset.tacz_x_guns_lights_addon.medium":    "Средний",
+  "preset.tacz_x_guns_lights_addon.high":      "Высокий",
+  "preset.tacz_x_guns_lights_addon.cinematic": "Кинематографичный",
+  "preset.tacz_x_guns_lights_addon.custom":    "Пользовательский",
+
+  "message.tacz_x_guns_lights_addon.starlight_incompatible": "Обнаружен мод Starlight — он заменяет ванильный light-engine своим и не вызывает BlockLightEngine#getEmission, на котором держится динамическая подсветка этого аддона. Вспышки выстрелов и трассеры будут создаваться, но реального света давать не будут. Это ограничение Starlight, а не баг аддона."
+}

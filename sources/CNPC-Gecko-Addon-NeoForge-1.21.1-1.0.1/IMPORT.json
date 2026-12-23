@@ -1,0 +1,10 @@
+{
+  "jar": "CNPC-Gecko-Addon-NeoForge-1.21.1-1.0.1.jar",
+  "sha256": "59ef1d5429f7a893d43215082bd5066029f510eab4550ae1841a023c2cf22820",
+  "classes": 32,
+  "source_files": 32,
+  "resource_files": 12,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

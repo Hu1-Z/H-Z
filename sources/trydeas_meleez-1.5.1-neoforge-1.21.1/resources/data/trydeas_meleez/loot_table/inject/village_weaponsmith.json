@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 35
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:weapon_box",
+          "weight": 25
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:knife",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:machete",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:metal_pipe",
+          "weight": 10
+        }
+      ]
+    }
+  ]
+}

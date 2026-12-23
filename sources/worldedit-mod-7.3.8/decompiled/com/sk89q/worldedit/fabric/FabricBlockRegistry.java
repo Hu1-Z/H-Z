@@ -1,0 +1,50 @@
+package com.sk89q.worldedit.fabric;
+
+import com.sk89q.worldedit.fabric.internal.FabricTransmogrifier;
+import com.sk89q.worldedit.registry.state.Property;
+import com.sk89q.worldedit.util.formatting.text.Component;
+import com.sk89q.worldedit.util.formatting.text.TranslatableComponent;
+import com.sk89q.worldedit.world.block.BlockState;
+import com.sk89q.worldedit.world.block.BlockType;
+import com.sk89q.worldedit.world.registry.BlockMaterial;
+import com.sk89q.worldedit.world.registry.BundledBlockRegistry;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.OptionalInt;
+import java.util.TreeMap;
+import net.minecraft.class_2248;
+import net.minecraft.class_2680;
+import net.minecraft.class_2769;
+
+public class FabricBlockRegistry extends BundledBlockRegistry {
+   private final Map<class_2680, FabricBlockMaterial> materialMap = new HashMap<>();
+
+   @Override
+   public Component getRichName(BlockType blockType) {
+      return TranslatableComponent.of(FabricAdapter.adapt(blockType).method_9539());
+   }
+
+   @Override
+   public BlockMaterial getMaterial(BlockType blockType) {
+      class_2248 block = FabricAdapter.adapt(blockType);
+      return this.materialMap.computeIfAbsent(block.method_9564(), m -> new FabricBlockMaterial(m, super.getMaterial(blockType)));
+   }
+
+   @Override
+   public Map<String, ? extends Property<?>> getProperties(BlockType blockType) {
+      class_2248 block = FabricAdapter.adapt(blockType);
+      Map<String, Property<?>> map = new TreeMap<>();
+
+      for (class_2769<?> key : block.method_9564().method_28501()) {
+         map.put(key.method_11899(), FabricTransmogrifier.transmogToWorldEditProperty(key));
+      }
+
+      return map;
+   }
+
+   @Override
+   public OptionalInt getInternalBlockStateId(BlockState state) {
+      class_2680 equivalent = FabricAdapter.adapt(state);
+      return OptionalInt.of(class_2248.method_9507(equivalent));
+   }
+}

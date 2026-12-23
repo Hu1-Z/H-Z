@@ -1,0 +1,52 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "frontline.combat.fcp.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AmmoSupplierItemMixin",
+    "VehicleBackblastMixin",
+    "ChunkMapTvViewMixin",
+    "TrackedEntityTvViewMixin",
+    "ChunkMapAccessor",
+    "TrackedEntityAccessor",
+    "SmallRocketChunkLoadMixin",
+    "ArtilleryChunkLoadMixin",
+    "VehicleReloadSoundStopMixin",
+    "VehicleDismountSafetyMixin",
+    "VehicleGroundContactMixin",
+    "VehicleVecUtilsGroundMixin",
+    "HelicopterGroundLiftMixin",
+    "TerrainRestPlaneMixin",
+    "VehicleWallGuardMixin",
+    "VehicleEngineFloodMixin",
+    "VehicleArmorMixin",
+    "FragBlockDamageMixin",
+    "ArtilleryGravityMixin",
+    "VehicleInventoryGateMixin",
+    "VehicleReserveAmmoMixin"
+  ],
+  "client": [
+    "AmmoCountOverlayMixin",
+    "VehicleHudMagazineMixin",
+    "VehicleHudSeatVisibilityMixin",
+    "HelicopterHudSeatVisibilityMixin",
+    "VehicleHudFuelIconMixin",
+    "LandVehicleHudStatsMixin",
+    "ContainerBlockItemRendererMixin",
+    "VehicleSkinScreenPagingMixin",
+    "ThermalImagingRemoteMixin",
+    "VehicleHudEngineBarMixin",
+    "VehicleHudHoverShiftMixin",
+    "VehicleRendererGroundMixin",
+    "OBBRendererGroundMixin",
+    "GeoVehicleRendererGroundMixin",
+    "MissilePosInputScreenMixin",
+    "MissilePosInputDoneMixin",
+    "EntityTurnMixin",
+    "VehicleLockFireSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

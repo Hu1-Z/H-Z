@@ -1,0 +1,38 @@
+{
+  "id": "beta7_shoulderpads_slate",
+  "display_name": "Beta 7 Shoulderpads (Slate)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "fracturepoint:geo/item/armor/beta7_shoulderpads_slate.geo.json",
+  "texture": "fracturepoint:textures/item/armor/beta7_shoulderpads_slate.png",
+  "armor": 4,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 544,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "shoulderpads",
+    "tags": [
+      "forge:armors/chestplates"
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:kevlar_fiber",
+          "count": 2
+        },
+        {
+          "item": "minecraft:gray_dye",
+          "count": 2
+        }
+      ],
+      "processTime": 100
+    }
+  }
+}

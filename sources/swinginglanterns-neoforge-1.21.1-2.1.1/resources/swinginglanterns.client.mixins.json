@@ -1,0 +1,40 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.rilith.swinginglanterns.mixin.client",
+	"plugin": "dev.rilith.swinginglanterns.mixin.SwingingLanternsMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"refmap": "swinginglanterns.refmap.json",
+	"client": [
+		"AbstractBlockStateClientMixin",
+		"BlockEntityRenderDispatcherAccessor",
+		"BlockEntityRenderDispatcherMixin",
+		"BlockRenderManagerMixin",
+		"BlockModelRendererMixin",
+		"ChunkRendererRegionAccessor",
+		"ChunkRendererRegionMixin",
+		"create.ClientContraptionMixin",
+		"create.ContraptionEntityRendererMixin",
+		"create.ContraptionVisualMixin",
+		"fwa.FwaSwingingBlockHelperMixin",
+		"sable.SableSubLevelRenderPlatformImplMixin",
+		"BlockEventPacketMixin",
+		"ExplosionPacketMixin",
+		"PlayerAttackBlockMixin",
+		"PlayerStartAttackMixin",
+		"RemoteSwingPacketMixin",
+		"ProjectileEntityMixin",
+		"SnowballEntityMixin",
+		"ThrownEggMixin",
+		"WorldRendererAccessor",
+		"WorldRendererDrawCullMixin",
+		"CullFrustumAccessor",
+		"WorldChunkMixin",
+		"FreeChainBlockChangeMixin",
+		"LanternParticleCaptureMixin",
+		"LanternParticleSpawnMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

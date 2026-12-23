@@ -1,0 +1,55 @@
+{
+  "id": "sso_squad_leader_helmet",
+  "display_name": "SSO Squad Leader Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/sso_squad_leader.geo.json",
+  "texture": "fracturepoint:textures/item/armor/sso_squad_leader.png",
+  "animation": "fracturepoint:animations/item/armor/sso_squad_leader.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "tube_glow": { "lenses": [[-1.22, 28, -9.61], [1.22, 28, -9.61], [-3.62, 27.98, -9.13], [3.62, 27.98, -9.13]], "size": 1.6 },
+      "show_bones": [
+        "bone6"
+      ],
+      "mount_bone": "goggle_socket",
+      "offset": [
+        0.0395,
+        2.9727,
+        -2.8425
+      ]
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:brown_dye",
+          "count": 2
+        },
+        {
+          "item": "minecraft:gray_dye",
+          "count": 4
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

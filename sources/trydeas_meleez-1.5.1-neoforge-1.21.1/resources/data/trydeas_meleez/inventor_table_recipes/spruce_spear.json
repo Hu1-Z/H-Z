@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:spruce_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:spruce_log"
+      },
+      "count": 3
+    }
+  ]
+}

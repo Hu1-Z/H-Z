@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PPP",
+        "BUB",
+        "PPP"
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:glass_bottle"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "U": {
+            "item": "minecraft:potato"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:vodka_box"
+    }
+}

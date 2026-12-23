@@ -1,0 +1,104 @@
+package com.railwayteam.railways.mixin;
+
+import com.railwayteam.railways.config.CRConfigs;
+import com.railwayteam.railways.registry.CREdgePointTypes;
+import com.simibubi.create.content.trains.graph.EdgePointType;
+import com.simibubi.create.content.trains.graph.TrackGraphLocation;
+import com.simibubi.create.content.trains.track.BezierTrackPointLocation;
+import com.simibubi.create.content.trains.track.TrackBlock;
+import com.simibubi.create.content.trains.track.TrackShape;
+import com.simibubi.create.content.trains.track.TrackTargetingBlockItem;
+import com.simibubi.create.content.trains.track.TrackTargetingBlockItem.OverlapResult;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.gen.Invoker;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = TrackTargetingBlockItem.class, remap = false)
+public class MixinTrackTargetingBlockItem {
+   @Shadow
+   private EdgePointType<?> type;
+   private static final List<TrackShape> acceptableShapes = List.of(
+      TrackShape.XO, TrackShape.ZO, TrackShape.PD, TrackShape.ND, TrackShape.AN, TrackShape.AS, TrackShape.AE, TrackShape.AW
+   );
+
+   @ModifyArg(
+      method = "useOn",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;closerThan(Lnet/minecraft/core/Vec3i;D)Z"),
+      index = 1,
+      remap = true
+   )
+   private double changeCloserThan(double original) {
+      return this.type == CREdgePointTypes.SWITCH ? ((Integer)CRConfigs.server().switchPlacementRange.get()).intValue() : original;
+   }
+
+   @Inject(
+      method = "withGraphLocation",
+      at = @At(
+         value = "INVOKE",
+         target = "Lcom/simibubi/create/content/trains/track/ITrackBlock;getTrackAxes(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/List;",
+         remap = true
+      ),
+      cancellable = true
+   )
+   private static void checkGraphLocation(
+      Level level,
+      BlockPos pos,
+      boolean front,
+      BezierTrackPointLocation targetBezier,
+      EdgePointType<?> type,
+      BiConsumer<OverlapResult, TrackGraphLocation> callback,
+      CallbackInfo ci
+   ) {
+      if (type == CREdgePointTypes.COUPLER || type == CREdgePointTypes.SWITCH) {
+         OverlapResult NOT_STRAIGHT = null;
+
+         try {
+            NOT_STRAIGHT = OverlapResult.valueOf("NOT_STRAIGHT");
+         } catch (IllegalArgumentException e) {
+            return;
+         }
+
+         if (targetBezier != null) {
+            callback.accept(NOT_STRAIGHT, null);
+            ci.cancel();
+         }
+
+         TrackShape shape = (TrackShape)level.getBlockState(pos).getValue(TrackBlock.SHAPE);
+         if (!acceptableShapes.contains(shape) || type == CREdgePointTypes.SWITCH && shape.getAxes().stream().anyMatch(v -> v.y > 0.0)) {
+            callback.accept(NOT_STRAIGHT, null);
+            ci.cancel();
+         }
+      }
+   }
+
+   @Mixin(value = OverlapResult.class, remap = false)
+   public static class MixinOverlapResult {
+      @Shadow
+      @Final
+      @Mutable
+      private static OverlapResult[] $VALUES;
+
+      @Invoker("<init>")
+      public static OverlapResult railways$createType(String internalName, int ordinal, String feedback) {
+         throw new AssertionError();
+      }
+
+      @Inject(method = "<clinit>", at = @At("TAIL"))
+      private static void railways$addTypes(CallbackInfo ci) {
+         ArrayList<OverlapResult> types = new ArrayList<>(List.of($VALUES));
+         types.add(railways$createType("NOT_STRAIGHT", $VALUES.length, "track_target.not_straight"));
+         $VALUES = types.toArray(OverlapResult[]::new);
+      }
+   }
+}

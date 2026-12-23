@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:golf_club",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
+    }
+  ]
+}

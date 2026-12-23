@@ -1,0 +1,191 @@
+package org.mozilla.javascript;
+
+import java.io.Serializable;
+
+public class NativeWith implements Scriptable, SymbolScriptable, IdFunctionCall, Serializable {
+   private static final long serialVersionUID = 1L;
+   private static final Object FTAG = "With";
+   private static final int Id_constructor = 1;
+   protected Scriptable prototype;
+   protected Scriptable parent;
+
+   static void init(Scriptable scope, boolean sealed) {
+      NativeWith obj = new NativeWith();
+      obj.setParentScope(scope);
+      obj.setPrototype(ScriptableObject.getObjectPrototype(scope));
+      IdFunctionObject ctor = new IdFunctionObject(obj, FTAG, 1, "With", 0, scope);
+      ctor.markAsConstructor(obj);
+      if (sealed) {
+         ctor.sealObject();
+      }
+
+      ctor.exportAsScopeProperty();
+   }
+
+   private NativeWith() {
+   }
+
+   protected NativeWith(Scriptable parent, Scriptable prototype) {
+      this.parent = parent;
+      this.prototype = prototype;
+   }
+
+   @Override
+   public String getClassName() {
+      return "With";
+   }
+
+   @Override
+   public boolean has(String id, Scriptable start) {
+      return this.prototype.has(id, this.prototype);
+   }
+
+   @Override
+   public boolean has(Symbol key, Scriptable start) {
+      return this.prototype instanceof SymbolScriptable ? ((SymbolScriptable)this.prototype).has(key, this.prototype) : false;
+   }
+
+   @Override
+   public boolean has(int index, Scriptable start) {
+      return this.prototype.has(index, this.prototype);
+   }
+
+   @Override
+   public Object get(String id, Scriptable start) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      return this.prototype.get(id, start);
+   }
+
+   @Override
+   public Object get(Symbol key, Scriptable start) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      return this.prototype instanceof SymbolScriptable ? ((SymbolScriptable)this.prototype).get(key, start) : Scriptable.NOT_FOUND;
+   }
+
+   @Override
+   public Object get(int index, Scriptable start) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      return this.prototype.get(index, start);
+   }
+
+   @Override
+   public void put(String id, Scriptable start, Object value) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      this.prototype.put(id, start, value);
+   }
+
+   @Override
+   public void put(Symbol symbol, Scriptable start, Object value) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      if (this.prototype instanceof SymbolScriptable) {
+         ((SymbolScriptable)this.prototype).put(symbol, start, value);
+      }
+   }
+
+   @Override
+   public void put(int index, Scriptable start, Object value) {
+      if (start == this) {
+         start = this.prototype;
+      }
+
+      this.prototype.put(index, start, value);
+   }
+
+   @Override
+   public void delete(String id) {
+      this.prototype.delete(id);
+   }
+
+   @Override
+   public void delete(Symbol key) {
+      if (this.prototype instanceof SymbolScriptable) {
+         ((SymbolScriptable)this.prototype).delete(key);
+      }
+   }
+
+   @Override
+   public void delete(int index) {
+      this.prototype.delete(index);
+   }
+
+   @Override
+   public Scriptable getPrototype() {
+      return this.prototype;
+   }
+
+   @Override
+   public void setPrototype(Scriptable prototype) {
+      this.prototype = prototype;
+   }
+
+   @Override
+   public Scriptable getParentScope() {
+      return this.parent;
+   }
+
+   @Override
+   public void setParentScope(Scriptable parent) {
+      this.parent = parent;
+   }
+
+   @Override
+   public Object[] getIds() {
+      return this.prototype.getIds();
+   }
+
+   @Override
+   public Object getDefaultValue(Class<?> typeHint) {
+      return this.prototype.getDefaultValue(typeHint);
+   }
+
+   @Override
+   public boolean hasInstance(Scriptable value) {
+      return this.prototype.hasInstance(value);
+   }
+
+   protected Object updateDotQuery(boolean value) {
+      throw new IllegalStateException();
+   }
+
+   @Override
+   public Object execIdCall(IdFunctionObject f, Context cx, Scriptable scope, Scriptable thisObj, Object[] args) {
+      if (f.hasTag(FTAG) && f.methodId() == 1) {
+         throw Context.reportRuntimeError1("msg.cant.call.indirect", "With");
+      } else {
+         throw f.unknown();
+      }
+   }
+
+   static boolean isWithFunction(Object functionObj) {
+      if (!(functionObj instanceof IdFunctionObject)) {
+         return false;
+      }
+
+      IdFunctionObject f = (IdFunctionObject)functionObj;
+      return f.hasTag(FTAG) && f.methodId() == 1;
+   }
+
+   static Object newWithSpecial(Context cx, Scriptable scope, Object[] args) {
+      ScriptRuntime.checkDeprecated(cx, "With");
+      scope = ScriptableObject.getTopLevelScope(scope);
+      NativeWith thisObj = new NativeWith();
+      thisObj.setPrototype(args.length == 0 ? ScriptableObject.getObjectPrototype(scope) : ScriptRuntime.toObject(cx, scope, args[0]));
+      thisObj.setParentScope(scope);
+      return thisObj;
+   }
+}

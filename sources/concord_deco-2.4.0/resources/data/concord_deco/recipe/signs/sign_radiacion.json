@@ -1,0 +1,29 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "YKY",
+        "IS ",
+        "RS "
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "K": {
+            "item": "minecraft:black_dye"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "Y": {
+            "item": "minecraft:yellow_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:sign_radiacion"
+    }
+}

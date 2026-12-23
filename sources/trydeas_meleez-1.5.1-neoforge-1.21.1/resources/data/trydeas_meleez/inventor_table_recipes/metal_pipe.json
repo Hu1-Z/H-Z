@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:metal_pipe",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
+    }
+  ]
+}

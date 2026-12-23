@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/wooden_drawer_p1",
+  "textures": {
+    "all": "doomsday_decoration:block/wooden_drawer2",
+    "particle": "doomsday_decoration:block/wooden_drawer2",
+    "1": "doomsday_decoration:block/wooden_drawer2"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout"
+}

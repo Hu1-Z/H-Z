@@ -1,0 +1,40 @@
+{
+  "parent": "concord_deco:block/crates/u_container",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.028, 2.831, 0.972],
+      "scale": [0.377, 0.377, 0.377]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.068, 2.793, 0.982],
+      "scale": [0.377, 0.377, 0.377]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-0.03, 1.093, -0.072],
+      "scale": [0.403, 0.403, 0.403]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [0.072, 1.093, 0.03],
+      "scale": [0.403, 0.403, 0.403]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [0.051, 1.524, 1.02],
+      "scale": [0.674, 0.674, 0.674]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.019, 3.011, -0.045],
+      "scale": [0.252, 0.252, 0.252]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.037, 1.372, -0.091],
+      "scale": [0.506, 0.506, 0.506]
+    }
+  }
+}

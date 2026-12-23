@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:birch_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:birch_log"
+      },
+      "count": 3
+    }
+  ]
+}

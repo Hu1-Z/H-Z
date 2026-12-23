@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:crowbar",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "tagilla_helmet",
+  "display_name": "Tagilla Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/tagilla.geo.json",
+  "texture": "fracturepoint:textures/item/armor/tagilla.png",
+  "animation": "fracturepoint:animations/item/armor/tagilla.animation.json",
+  "armor": 4,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "helmet",
+    "toggle": {
+      "hand_animation": false
+    },
+    "tags": [
+      "forge:armors/helmets"
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:gray_dye"
+        },
+        {
+          "item": "minecraft:red_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

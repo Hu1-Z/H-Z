@@ -1,0 +1,25 @@
+package net.geforcemods.securitycraft.blockentities;
+
+import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.inventory.KeypadBlastFurnaceMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class KeypadBlastFurnaceBlockEntity extends AbstractKeypadFurnaceBlockEntity {
+   public KeypadBlastFurnaceBlockEntity(BlockPos pos, BlockState state) {
+      super((BlockEntityType<?>)SCContent.KEYPAD_BLAST_FURNACE_BLOCK_ENTITY.get(), pos, state, RecipeType.BLASTING);
+   }
+
+   protected int getBurnDuration(ItemStack fuel) {
+      return super.getBurnDuration(fuel) / 2;
+   }
+
+   public AbstractContainerMenu createMenu(int windowId, Inventory inv) {
+      return new KeypadBlastFurnaceMenu(windowId, inv, this);
+   }
+}

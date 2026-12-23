@@ -1,0 +1,44 @@
+package com.tacz.guns.api.item.builder;
+
+import com.tacz.guns.api.DefaultAssets;
+import com.tacz.guns.api.item.IAttachment;
+import com.tacz.guns.init.ModItems;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+
+public class AttachmentItemBuilder {
+   private int count = 1;
+   private ResourceLocation attachmentId = DefaultAssets.DEFAULT_ATTACHMENT_ID;
+
+   private AttachmentItemBuilder() {
+   }
+
+   public static AttachmentItemBuilder create() {
+      return new AttachmentItemBuilder();
+   }
+
+   public AttachmentItemBuilder setCount(int count) {
+      this.count = Math.max(count, 1);
+      return this;
+   }
+
+   public AttachmentItemBuilder setId(ResourceLocation id) {
+      this.attachmentId = id;
+      return this;
+   }
+
+   @Deprecated
+   public AttachmentItemBuilder setSkinId(ResourceLocation skinId) {
+      return this;
+   }
+
+   public ItemStack build() {
+      ItemStack attachment = new ItemStack((ItemLike)ModItems.ATTACHMENT.get(), this.count);
+      if (attachment.getItem() instanceof IAttachment iAttachment) {
+         iAttachment.setAttachmentId(attachment, this.attachmentId);
+      }
+
+      return attachment;
+   }
+}

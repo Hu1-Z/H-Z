@@ -1,0 +1,22 @@
+package org.apache.bcel.classfile;
+
+import java.io.DataInput;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
+public class RuntimeVisibleAnnotations extends Annotations {
+   public RuntimeVisibleAnnotations(int nameIndex, int length, DataInput input, ConstantPool constantPool) throws IOException {
+      super((byte)12, nameIndex, length, input, constantPool, true);
+   }
+
+   @Override
+   public Attribute copy(ConstantPool constantPool) {
+      return (Attribute)this.clone();
+   }
+
+   @Override
+   public final void dump(DataOutputStream dos) throws IOException {
+      super.dump(dos);
+      this.writeAnnotations(dos);
+   }
+}

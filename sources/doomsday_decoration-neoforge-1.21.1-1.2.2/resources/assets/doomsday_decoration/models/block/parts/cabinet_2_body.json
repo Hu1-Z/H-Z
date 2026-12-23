@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/cabinet2_body",
+  "textures": {
+    "all": "doomsday_decoration:block/cabinet3",
+    "particle": "doomsday_decoration:block/cabinet3",
+    "2": "doomsday_decoration:block/cabinet3"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

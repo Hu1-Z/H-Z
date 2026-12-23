@@ -1,0 +1,12 @@
+{
+  "targets": ["desaturated"],
+  "passes": [
+    {
+      "name": "color_convolve",
+      "intarget": "minecraft:main",
+      "outtarget": "desaturated",
+      "uniforms": [{"name": "Saturation", "values": [0.0]}]
+    },
+    {"name": "blit", "intarget": "desaturated", "outtarget": "minecraft:main"}
+  ]
+}

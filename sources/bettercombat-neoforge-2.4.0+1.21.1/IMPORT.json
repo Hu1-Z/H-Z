@@ -1,0 +1,10 @@
+{
+  "jar": "bettercombat-neoforge-2.4.0+1.21.1.jar",
+  "sha256": "0446e9faa98b764ba010ac31e337d14ac96bbb2fbfeff9b599e1efd510dfde5a",
+  "classes": 160,
+  "source_files": 102,
+  "resource_files": 209,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

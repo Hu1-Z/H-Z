@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/baked_potato",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/can_potato",
+    "particle": "chovys_apocalypse_mod:item/baked_potato"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ir_square",
+  "display_name": "IR Identification Patch",
+  "creative_tab": "warborn_tab",
+  "infrared": true,
+  "lore": [
+    "Reflects infrared - shows bright through night vision"
+  ]
+}

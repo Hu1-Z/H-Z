@@ -1,0 +1,11 @@
+{
+  "id": "digital_green",
+  "display_name": "Digital Vision (Green)",
+  "type": "digital",
+  "post_effect": "fracturepoint:shaders/post/digital-green-vision.json",
+  "color": "#55FF55",
+  "uniforms": {
+    "Brightness": 0.7,
+    "NoiseAmplification": 0.7
+  }
+}

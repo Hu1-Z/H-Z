@@ -1,0 +1,46 @@
+package com.tacz.guns.util.datafixer;
+
+import com.google.common.collect.ImmutableMap;
+import com.tacz.guns.api.DefaultAssets;
+import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor;
+import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+
+public final class AttachmentIdFix {
+   public static final Map<ResourceLocation, ResourceLocation> OLD_TO_NEW = ImmutableMap.builder()
+      .put(
+         ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_knight_qd"), ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_knight_qd")
+      )
+      .put(ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_mirage"), ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_mirage"))
+      .put(
+         ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_phantom_s1"),
+         ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_phantom_s1")
+      )
+      .put(
+         ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_ptilopsis"), ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_ptilopsis")
+      )
+      .put(ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_ursus"), ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_ursus"))
+      .put(ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silence_vulture"), ResourceLocation.fromNamespaceAndPath("tacz", "muzzle_silencer_vulture"))
+      .build();
+
+   private AttachmentIdFix() {
+   }
+
+   public static boolean updateAttachmentIdInTag(CompoundTag tag) {
+      ResourceLocation old = AttachmentItemDataAccessor.getAttachmentIdFromTag(tag);
+      if (!old.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {
+         ResourceLocation fixed = updateAttachmentId(old);
+         if (!old.equals(fixed)) {
+            tag.putString("AttachmentId", fixed.toString());
+            return true;
+         }
+      }
+
+      return false;
+   }
+
+   public static ResourceLocation updateAttachmentId(ResourceLocation old) {
+      return OLD_TO_NEW.getOrDefault(old, old);
+   }
+}

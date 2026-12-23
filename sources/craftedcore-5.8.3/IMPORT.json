@@ -1,0 +1,10 @@
+{
+  "jar": "craftedcore-5.8.3.jar",
+  "sha256": "ac29d03310228bbc57183233b3ce57203dbe6ffd8842a452016afe5cd2f23018",
+  "classes": 98,
+  "source_files": 66,
+  "resource_files": 13,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

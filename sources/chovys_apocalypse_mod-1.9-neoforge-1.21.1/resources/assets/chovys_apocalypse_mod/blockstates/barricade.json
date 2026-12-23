@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chovys_apocalypse_mod:block/barricade"
+    },
+    "facing=east": {
+      "model": "chovys_apocalypse_mod:block/barricade",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chovys_apocalypse_mod:block/barricade",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chovys_apocalypse_mod:block/barricade",
+      "y": 270
+    }
+  }
+}

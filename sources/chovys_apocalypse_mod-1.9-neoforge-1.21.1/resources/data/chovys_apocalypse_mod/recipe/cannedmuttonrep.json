@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:cooked_mutton"
+    },
+    {
+      "item": "chovys_apocalypse_mod:epmtycan"
+    }
+  ],
+  "result": {
+    "id": "chovys_apocalypse_mod:cannedmutton",
+    "count": 1
+  }
+}

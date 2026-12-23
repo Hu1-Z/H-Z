@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"mr_passable_leavesdatapack","version":"1.0.0","name":"Passable Leaves","description":"Go through the leaves blocks!","authors":["Antoha256M"],"contact":{"homepage":"https://modrinth.com/datapack/passable-leaves-datapack"},"license":"GPL-3.0-only","icon":"passable-leaves-datapack_pack.png","environment":"*","depends":{"fabric-resource-loader-v0":"*"}}

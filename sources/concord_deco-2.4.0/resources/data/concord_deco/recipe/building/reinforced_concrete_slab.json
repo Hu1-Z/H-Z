@@ -1,0 +1,15 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "RRR"
+    ],
+    "key": {
+        "R": {
+            "item": "concord_deco:reinforced_concrete"
+        }
+    },
+    "result": {
+        "count": 6,
+        "id": "concord_deco:reinforced_concrete_slab"
+    }
+}

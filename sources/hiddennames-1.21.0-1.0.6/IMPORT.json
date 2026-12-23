@@ -1,0 +1,10 @@
+{
+  "jar": "hiddennames-1.21.0-1.0.6.jar",
+  "sha256": "af91573fb2d86d9f37f47e373bbeba4ce153d084db27b60fd82fa6ef2e5f9563",
+  "classes": 23,
+  "source_files": 20,
+  "resource_files": 5,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,10 @@
+{
+    "type": "stonecutting",
+    "ingredient": {
+        "tag": "yuushya:marble_block"
+    },
+    "result": {
+        "id": "yuushya:chiseled_vertical_marble",
+        "count": 1
+    }
+}

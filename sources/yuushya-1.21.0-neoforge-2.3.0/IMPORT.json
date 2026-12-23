@@ -1,0 +1,10 @@
+{
+  "jar": "yuushya-1.21.0-neoforge-2.3.0.jar",
+  "sha256": "c410c51e1ecdd9d3ff55eb34b84d71da761a8990ec0993a766c9ba40e8c360e8",
+  "classes": 123,
+  "source_files": 76,
+  "resource_files": 53991,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "railways-0.3.0-beta.2+neoforge-mc1.21.1.jar",
+  "sha256": "64b74ddad661deae1cfe7e8334cfa3d39bb8ef7b761f83595ba0476c4a9bb1d5",
+  "classes": 968,
+  "source_files": 760,
+  "resource_files": 24030,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

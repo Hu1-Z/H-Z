@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/wooden_cabinet_p1",
+  "textures": {
+    "all": "doomsday_decoration:block/wooden_cabinet",
+    "particle": "doomsday_decoration:block/wooden_cabinet",
+    "0": "doomsday_decoration:block/wooden_cabinet"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout"
+}

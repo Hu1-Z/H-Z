@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "cell=0,facing=east": {
+      "model": "concord_deco:block/crates/box_1_old_left",
+      "y": 180
+    },
+    "cell=0,facing=north": {
+      "model": "concord_deco:block/crates/box_1_old_left",
+      "y": 90
+    },
+    "cell=0,facing=south": {
+      "model": "concord_deco:block/crates/box_1_old_left",
+      "y": 270
+    },
+    "cell=0,facing=west": {
+      "model": "concord_deco:block/crates/box_1_old_left"
+    },
+    "cell=1,facing=east": {
+      "model": "concord_deco:block/crates/box_1_old_right",
+      "y": 180
+    },
+    "cell=1,facing=north": {
+      "model": "concord_deco:block/crates/box_1_old_right",
+      "y": 90
+    },
+    "cell=1,facing=south": {
+      "model": "concord_deco:block/crates/box_1_old_right",
+      "y": 270
+    },
+    "cell=1,facing=west": {
+      "model": "concord_deco:block/crates/box_1_old_right"
+    }
+  }
+}

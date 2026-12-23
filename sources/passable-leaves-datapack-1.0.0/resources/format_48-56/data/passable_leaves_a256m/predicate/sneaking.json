@@ -1,0 +1,9 @@
+{
+    "condition": "minecraft:entity_scores",
+    "entity": "this",
+    "scores": {
+        "passable_leaves_a256m.sneak_time": {
+            "min": 1
+        }
+    }
+}

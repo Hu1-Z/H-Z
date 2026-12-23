@@ -1,0 +1,2 @@
+execute unless function passable_leaves_a256m:check_tick run function passable_leaves_a256m:tick_entity
+scoreboard players set @s[scores={passable_leaves_a256m.sneak_time=1..}] passable_leaves_a256m.sneak_time 0

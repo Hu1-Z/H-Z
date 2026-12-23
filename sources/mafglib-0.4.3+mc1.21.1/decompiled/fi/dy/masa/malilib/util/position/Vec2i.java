@@ -1,0 +1,79 @@
+package fi.dy.masa.malilib.util.position;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.PrimitiveCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import org.joml.Vector2i;
+
+public class Vec2i {
+   public static final Codec<Vec2i> CODEC = RecordCodecBuilder.create(
+      inst -> inst.group(PrimitiveCodec.INT.fieldOf("x").forGetter(get -> get.x), PrimitiveCodec.INT.fieldOf("y").forGetter(get -> get.y))
+         .apply(inst, Vec2i::new)
+   );
+   public static final StreamCodec<ByteBuf, Vec2i> PACKET_CODEC = new StreamCodec<ByteBuf, Vec2i>() {
+      public void encode(ByteBuf buf, Vec2i value) {
+         ByteBufCodecs.INT.encode(buf, value.x);
+         ByteBufCodecs.INT.encode(buf, value.y);
+      }
+
+      public Vec2i decode(ByteBuf buf) {
+         return new Vec2i((Integer)ByteBufCodecs.INT.decode(buf), (Integer)ByteBufCodecs.INT.decode(buf));
+      }
+   };
+   public static final Vec2i ZERO = new Vec2i(0, 0);
+   public final int x;
+   public final int y;
+
+   public Vec2i(int x, int y) {
+      this.x = x;
+      this.y = y;
+   }
+
+   public int getX() {
+      return this.x;
+   }
+
+   public int getY() {
+      return this.y;
+   }
+
+   public double getSquaredDistance(int x, int y) {
+      double diffX = (double)x - this.x;
+      double diffY = (double)y - this.y;
+      return diffX * diffX + diffY * diffY;
+   }
+
+   public double getDistance(int x, int y) {
+      return Math.sqrt(this.getSquaredDistance(x, y));
+   }
+
+   @Override
+   public boolean equals(Object o) {
+      if (this == o) {
+         return true;
+      } else if (o != null && this.getClass() == o.getClass()) {
+         Vec2i vec2i = (Vec2i)o;
+         return this.x != vec2i.x ? false : this.y == vec2i.y;
+      } else {
+         return false;
+      }
+   }
+
+   public Vector2i toVector() {
+      return new Vector2i(this.getX(), this.getY());
+   }
+
+   @Override
+   public int hashCode() {
+      int result = this.x;
+      return 31 * result + this.y;
+   }
+
+   @Override
+   public String toString() {
+      return "Vec2i{x=" + this.x + ", y=" + this.y + "}";
+   }
+}

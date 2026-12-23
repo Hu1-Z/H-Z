@@ -1,0 +1,19 @@
+{
+	"condition": "minecraft:any_of",
+	"terms": [
+		{
+			"condition": "minecraft:entity_properties",
+			"entity": "this",
+			"predicate": {
+			  "nbt": "{Inventory:[{Slot:-106b, components:{\"minecraft:custom_data\":{use:{disable_riding:true}}}}]}"
+			}
+		},
+		{
+			"condition": "minecraft:entity_properties",
+			"entity": "this",
+			"predicate": {
+			  "nbt": "{SelectedItem:{components:{\"minecraft:custom_data\":{use:{disable_riding:true}}}}}"
+			}
+		}
+	]
+}

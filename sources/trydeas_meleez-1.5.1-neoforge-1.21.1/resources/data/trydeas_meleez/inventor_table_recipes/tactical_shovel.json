@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:tactical_shovel",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 2
+    }
+  ]
+}

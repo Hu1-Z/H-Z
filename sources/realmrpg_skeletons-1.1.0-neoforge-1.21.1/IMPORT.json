@@ -1,0 +1,10 @@
+{
+  "jar": "realmrpg_skeletons-1.1.0-neoforge-1.21.1.jar",
+  "sha256": "8a688c2dbd03abd51b48fd09e1ec29de3afe54511cef8046a58c3396c6227388",
+  "classes": 192,
+  "source_files": 126,
+  "resource_files": 454,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "CNPC-Gun-for-1.21.1-V1.3.0.jar",
+  "sha256": "47732d6ab7bb815c74ccfea7e50b2bf7badac971e951bf0651ea7ea60c882707",
+  "classes": 277,
+  "source_files": 167,
+  "resource_files": 10,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

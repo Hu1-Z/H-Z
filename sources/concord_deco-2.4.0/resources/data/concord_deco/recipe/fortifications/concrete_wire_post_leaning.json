@@ -1,0 +1,15 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "P"
+    ],
+    "key": {
+        "P": {
+            "item": "concord_deco:concrete_wire_post"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:concrete_wire_post_leaning"
+    }
+}

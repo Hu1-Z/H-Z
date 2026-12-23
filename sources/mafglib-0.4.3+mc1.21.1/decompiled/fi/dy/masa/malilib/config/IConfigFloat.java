@@ -1,0 +1,13 @@
+package fi.dy.masa.malilib.config;
+
+public interface IConfigFloat extends IConfigValue, IConfigSlider {
+   float getFloatValue();
+
+   float getDefaultFloatValue();
+
+   void setFloatValue(float var1);
+
+   float getMinFloatValue();
+
+   float getMaxFloatValue();
+}

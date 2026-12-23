@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/crates/box_2",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/crates/box_2"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/crates/box_2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/crates/box_2",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "bcc",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:paper"
+    },
+    "b": {
+      "item": "minecraft:ink_sac"
+    },
+    "c": {
+      "item": "chovys_apocalypse_mod:tape"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:cargobox",
+    "count": 2
+  }
+}

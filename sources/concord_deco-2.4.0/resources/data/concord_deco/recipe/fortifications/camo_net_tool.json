@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "SNS",
+        "NWN",
+        "SNS"
+    ],
+    "key": {
+        "N": {
+            "tag": "concord_deco:camo_nets"
+        },
+        "S": {
+            "item": "minecraft:string"
+        },
+        "W": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:camo_net_tool"
+    }
+}

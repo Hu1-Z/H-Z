@@ -1,0 +1,17 @@
+{
+  "type": "fracturepoint:ballistics_bench",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane",
+      "count": 2
+    },
+    {
+      "item": "fracturepoint:resin"
+    }
+  ],
+  "result": {
+    "id": "fracturepoint:spare_lens",
+    "count": 2
+  },
+  "processTime": 60
+}

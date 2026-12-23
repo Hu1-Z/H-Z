@@ -1,0 +1,64 @@
+{
+  "id": "iz_backpack_ops",
+  "display_name": "IZ Backpack (Ops)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "chest",
+  "model": "fracturepoint:geo/item/armor/iz_backpack.geo.json",
+  "texture": "fracturepoint:textures/item/armor/iz_ops_cam.png",
+  "armor": 1,
+  "toughness": 0.0,
+  "knockback_resistance": 0.0,
+  "durability": 512,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "backpack",
+    "storage": {
+      "style": "backpack",
+      "slots": [
+        9,
+        27,
+        54
+      ]
+    },
+    "patch_slots": [
+      {
+        "id": "back",
+        "bone": "armorBody",
+        "offset": [
+          0.0,
+          -6.0,
+          8.4505
+        ],
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "size": [
+          4,
+          3
+        ]
+      }
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:leather",
+          "count": 4
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:resin"
+        },
+        {
+          "item": "minecraft:gray_dye"
+        }
+      ],
+      "processTime": 140
+    }
+  }
+}

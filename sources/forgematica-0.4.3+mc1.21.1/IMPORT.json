@@ -1,0 +1,10 @@
+{
+  "jar": "forgematica-0.4.3+mc1.21.1.jar",
+  "sha256": "98b00c73cd349a1143e106cd8bd1706f1b01dc579669e8c82ab5ec01f1b258e0",
+  "classes": 414,
+  "source_files": 243,
+  "resource_files": 199,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

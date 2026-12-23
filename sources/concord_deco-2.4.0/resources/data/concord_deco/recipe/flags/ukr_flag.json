@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "bbb",
+        "yyy",
+        "ySy"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "b": {
+            "item": "minecraft:blue_wool"
+        },
+        "y": {
+            "item": "minecraft:yellow_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ukr_flag"
+    }
+}

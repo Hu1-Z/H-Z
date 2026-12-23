@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "BIB",
+        "DDD",
+        "BIB"
+    ],
+    "key": {
+        "B": {
+            "item": "minecraft:iron_block"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "D": {
+            "item": "concord_deco:reinforced_door"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:reinforced_door_large"
+    }
+}

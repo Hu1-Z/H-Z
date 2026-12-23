@@ -1,0 +1,29 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IRI",
+        "GTG",
+        "ccc"
+    ],
+    "key": {
+        "G": {
+            "item": "minecraft:gunpowder"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "T": {
+            "item": "minecraft:tnt"
+        },
+        "c": {
+            "item": "minecraft:copper_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:rounds_replace_geck"
+    }
+}

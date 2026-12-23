@@ -1,0 +1,61 @@
+{
+  "id": "nato_helmet",
+  "display_name": "NATO Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/nato_shturmovik.geo.json",
+  "texture": "fracturepoint:textures/item/armor/nato_shturmovik.png",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Ochki"
+          ]
+        }
+      },
+      {
+        "id": "light",
+        "accepts": {
+          "flashlight": [
+            "fleshlight"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "tags": [
+      "forge:armors/helmets"
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:brown_dye",
+          "count": 2
+        },
+        {
+          "item": "minecraft:gray_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

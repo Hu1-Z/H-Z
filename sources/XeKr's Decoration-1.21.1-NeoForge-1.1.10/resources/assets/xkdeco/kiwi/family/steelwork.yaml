@@ -1,0 +1,25 @@
+stonecutter_from: xkdeco:steel_block
+stonecutter_from_multiplier: 4
+stonecutter_exchange: true
+switch: {}
+blocks:
+- xkdeco:air_duct
+- xkdeco:air_duct_oblique
+- xkdeco:chiseled_steel_block
+- xkdeco:framed_steel_block
+- xkdeco:hollow_steel_bars
+- xkdeco:hollow_steel_beam
+- xkdeco:hollow_steel_beam_oblique
+- xkdeco:hollow_steel_beam_oblique_slow
+- xkdeco:hollow_steel_beam_oblique_steep
+- xkdeco:hollow_steel_block
+- xkdeco:hollow_steel_half_beam
+- xkdeco:hollow_steel_trapdoor
+- xkdeco:smooth_steel_block
+- xkdeco:steel_floor
+- xkdeco:steel_floor_slab
+- xkdeco:steel_floor_stairs
+- xkdeco:steel_ladder
+- xkdeco:steel_pillar
+- xkdeco:steel_safety_ladder
+- xkdeco:steel_trapdoor

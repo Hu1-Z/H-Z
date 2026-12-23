@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:bamboo_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:bamboo"
+      },
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+    "required": true,
+    "package": "team.creative.creativecore.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "refmap": "creativecore.mixins.refmap.json",
+    "mixins": [
+    ],
+    "client": [
+        "ForgeModelBlockRendererAccessor",
+        "ItemRendererMixin",
+        "QuadLighterMixin"
+    ],
+    "minVersion": "0.8"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "sso_soldier_helmet",
+  "display_name": "SSO Soldier Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/sso_soldier.geo.json",
+  "texture": "fracturepoint:textures/item/armor/sso_soldier.png",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "light",
+        "accepts": {
+          "flashlight": [
+            "fonar_lazer"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:brown_dye",
+          "count": 4
+        },
+        {
+          "item": "minecraft:gray_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

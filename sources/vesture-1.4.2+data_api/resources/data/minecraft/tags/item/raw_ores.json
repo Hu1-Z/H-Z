@@ -1,0 +1,9 @@
+{
+  "values": [
+    {"id":"#minecraft:raw_ore_blocks", "required": false},
+
+    {"id":"minecraft:raw_copper", "required": false},
+    {"id":"minecraft:raw_gold", "required": false},
+    {"id":"minecraft:raw_iron", "required": false}
+  ]
+}

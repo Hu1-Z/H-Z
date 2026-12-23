@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "III",
+        "CIC",
+        "III"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:chest"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:gun_cabinet_1"
+    }
+}

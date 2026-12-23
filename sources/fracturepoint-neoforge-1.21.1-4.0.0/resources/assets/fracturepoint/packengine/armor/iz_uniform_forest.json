@@ -1,0 +1,79 @@
+{
+  "id": "iz_uniform_forest",
+  "display_name": "IZ Uniform (Forest)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "chest",
+  "render_as": "body",
+  "model": "fracturepoint:geo/item/armor/iz_uniform.geo.json",
+  "texture": "fracturepoint:textures/item/armor/iz_forest_cam.png",
+  "hide_skin_layer": [
+    "chest",
+    "legs"
+  ],
+  "armor": 1,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 480,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "uniform",
+    "patch_slots": [
+      {
+        "id": "shoulder_right",
+        "bone": "armorRightArm",
+        "offset": [
+          -3.1,
+          -2.0,
+          0.0
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ],
+        "size": [
+          3,
+          3
+        ]
+      },
+      {
+        "id": "shoulder_left",
+        "bone": "armorLeftArm",
+        "offset": [
+          3.1,
+          -2.0,
+          0.0
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ],
+        "size": [
+          3,
+          3
+        ]
+      }
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 4
+        },
+        {
+          "item": "fracturepoint:raw_fiber",
+          "count": 3
+        },
+        {
+          "item": "minecraft:green_dye"
+        },
+        {
+          "item": "minecraft:light_gray_dye"
+        }
+      ],
+      "processTime": 120
+    }
+  }
+}

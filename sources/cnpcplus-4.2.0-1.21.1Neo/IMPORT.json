@@ -1,0 +1,10 @@
+{
+  "jar": "cnpcplus-4.2.0-1.21.1Neo.jar",
+  "sha256": "91083a120230a5644e28cacd90679136eb8851489a9cdabc8a882a237869a0e2",
+  "classes": 965,
+  "source_files": 781,
+  "resource_files": 187,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

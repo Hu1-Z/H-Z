@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Specification-Title: Crash Assistant
+Specification-Vendor: KostromDan
+Specification-Version: 1.11.12
+Implementation-Title: neoforge_coremod
+Implementation-Version: 1.11.12
+Implementation-Vendor: KostromDan
+Built-On-Minecraft: 1.21.1
+Automatic-Module-Name: dev.kostromdan.mods.crash_assistant.core_mod
+

@@ -1,0 +1,69 @@
+package net.mehvahdjukaar.supplementaries.client.renderers.tiles;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.mehvahdjukaar.supplementaries.common.block.tiles.ItemShelfBlockTile;
+import net.mehvahdjukaar.supplementaries.common.utils.MiscUtils;
+import net.mehvahdjukaar.supplementaries.configs.ClientConfigs;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+public class ItemShelfBlockTileRenderer implements BlockEntityRenderer<ItemShelfBlockTile> {
+   protected final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
+
+   public ItemShelfBlockTileRenderer(Context context) {
+   }
+
+   protected boolean canRenderName(ItemShelfBlockTile tile) {
+      if (Minecraft.renderNames() && tile.getItem(0).has(DataComponents.CUSTOM_NAME)) {
+         double d0 = Minecraft.getInstance()
+            .getEntityRenderDispatcher()
+            .distanceToSqr(tile.getBlockPos().getX() + 0.5, tile.getBlockPos().getY() + 0.5, tile.getBlockPos().getZ() + 0.5);
+         return d0 < 16.0;
+      } else {
+         return false;
+      }
+   }
+
+   public void render(
+      ItemShelfBlockTile tile, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn
+   ) {
+      if (!tile.isEmpty()) {
+         matrixStackIn.pushPose();
+         matrixStackIn.translate(0.5, 0.5, 0.5);
+         matrixStackIn.scale(0.5F, 0.5F, 0.5F);
+         float yaw = tile.getYaw();
+         matrixStackIn.mulPose(Axis.YP.rotationDegrees(yaw));
+         matrixStackIn.translate(0.0, 0.0, 0.8125);
+         if (this.canRenderName(tile)) {
+            matrixStackIn.pushPose();
+            matrixStackIn.mulPose(Axis.YP.rotationDegrees(-yaw));
+            Component name = tile.getItem(0).getHoverName();
+            PedestalBlockTileRenderer.renderName(name, 0.625F, matrixStackIn, bufferIn, combinedLightIn);
+            matrixStackIn.popPose();
+         }
+
+         ItemStack stack = tile.getDisplayedItem();
+         if (MiscUtils.getFestivity().isAprilsFool()) {
+            stack = new ItemStack(Items.SALMON);
+         }
+
+         BakedModel model = this.itemRenderer.getModel(stack, tile.getLevel(), null, 0);
+         if (model.usesBlockLight() && ClientConfigs.Blocks.SHELF_TRANSLATE.get()) {
+            matrixStackIn.translate(0.0, -0.25, 0.0);
+         }
+
+         this.itemRenderer.render(stack, ItemDisplayContext.FIXED, true, matrixStackIn, bufferIn, combinedLightIn, combinedOverlayIn, model);
+         matrixStackIn.popPose();
+      }
+   }
+}

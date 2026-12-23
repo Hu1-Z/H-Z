@@ -1,0 +1,11 @@
+{
+  "id": "thermal_white",
+  "display_name": "Thermal Vision (White Hot)",
+  "type": "thermal",
+  "post_effect": "fracturepoint:shaders/post/thermal-white-vision.json",
+  "color": "#FFFFFF",
+  "uniforms": {
+    "Brightness": 0.7,
+    "NoiseAmplification": 0.7
+  }
+}

@@ -1,0 +1,21 @@
+{
+	"condition": "minecraft:any_of",
+	"entity": "this",
+	"terms": [
+		{
+			"condition": "minecraft:entity_properties",
+			"entity": "this",
+			"predicate": {
+				"slots": {
+					"player.cursor": {
+						"predicates": {
+							"minecraft:custom_data": {
+								"gui":{}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
+}

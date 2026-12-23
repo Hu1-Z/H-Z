@@ -1,0 +1,36 @@
+package eu.ha3.presencefootsteps.world;
+
+import eu.ha3.presencefootsteps.util.JsonObjectWriter;
+import java.io.IOException;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.SoundType;
+
+public class GolemLookup extends AbstractSubstrateLookup<EntityType<?>> {
+   public SoundsKey getAssociation(EntityType<?> key, String substrate) {
+      return this.getSubstrateMap(this.getId(key), substrate).getOrDefault(EntityType.getKey(key), SoundsKey.UNASSIGNED);
+   }
+
+   protected ResourceLocation getId(EntityType<?> key) {
+      return EntityType.getKey(key);
+   }
+
+   @Override
+   public void writeToReport(boolean full, JsonObjectWriter writer, Map<String, SoundType> groups) throws IOException {
+      writer.each(BuiltInRegistries.ENTITY_TYPE, type -> {
+         if (full || !this.contains(type)) {
+            writer.object(EntityType.getKey(type).toString(), () -> writer.object("associations", () -> this.getSubstrates().forEach(substrate -> {
+               try {
+                  SoundsKey association = this.getAssociation(type, substrate);
+                  if (association.isResult()) {
+                     writer.field(substrate, association.raw());
+                  }
+               } catch (IOException var5) {
+               }
+            })));
+         }
+      });
+   }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/optics/reinforced_concrete_periscope_hole",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/optics/reinforced_concrete_periscope_hole"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/optics/reinforced_concrete_periscope_hole",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/optics/reinforced_concrete_periscope_hole",
+      "y": 270
+    }
+  }
+}

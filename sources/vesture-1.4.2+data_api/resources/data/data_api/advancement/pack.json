@@ -1,0 +1,17 @@
+{
+	"display": {
+		"title": {"translate":"Data API (Modified)"},
+		"description": "",
+		"icon": {
+			"id": "minecraft:book"
+	 	},
+		"announce_to_chat": false,
+		"show_toast": false
+	},
+	"parent": "global:genmode",
+	"criteria": {
+		"trigger": {
+			"trigger": "minecraft:tick"
+		}
+	}
+}

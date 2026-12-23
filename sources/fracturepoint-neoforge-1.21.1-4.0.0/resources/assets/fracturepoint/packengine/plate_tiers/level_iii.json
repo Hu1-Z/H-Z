@@ -1,0 +1,10 @@
+{
+  "id": "level_iii",
+  "display_name": "NIJ Level III",
+  "color": "#0B5394",
+  "lower_threshold": 7,
+  "upper_threshold": 10,
+  "full_protection": 0.95,
+  "partial_protection": 0.8,
+  "minimal_protection": 0.4
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "cloth-config-15.0.140-neoforge.jar",
+  "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4",
+  "classes": 633,
+  "source_files": 332,
+  "resource_files": 36,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

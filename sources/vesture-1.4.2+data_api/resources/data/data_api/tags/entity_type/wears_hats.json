@@ -1,0 +1,21 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "#minecraft:zombies",
+			"required": false
+		},
+		{
+			"id": "#minecraft:skeletons",
+			"required": false
+		},
+		{
+			"id": "minecraft:armor_stand",
+			"required": false
+		},
+		{
+			"id": "strawstatues:straw_statue",
+			"required": false
+		}
+	]
+}

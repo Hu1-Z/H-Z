@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "concord_deco:item/fortifications/barbed_wire"
+  }
+}

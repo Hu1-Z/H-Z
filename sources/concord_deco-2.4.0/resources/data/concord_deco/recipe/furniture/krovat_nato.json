@@ -1,0 +1,22 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "wgg",
+        "III"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "g": {
+            "item": "minecraft:green_wool"
+        },
+        "w": {
+            "item": "minecraft:white_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:krovat_nato"
+    }
+}

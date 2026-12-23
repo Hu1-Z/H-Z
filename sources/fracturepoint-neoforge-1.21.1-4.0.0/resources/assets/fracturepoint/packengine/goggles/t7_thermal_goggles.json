@@ -1,0 +1,45 @@
+{
+  "id": "t7_thermal_goggles",
+  "display_name": "T-7 Thermal Monocular",
+  "creative_tab": "warborn_tab",
+  "lore": [
+    "Helmet-mounted thermal imager"
+  ],
+  "vision": "thermal",
+  "model": "fracturepoint:geo/item/goggles/t7_thermal.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/t7_thermal.png",
+  "mount_bone": "mount",
+  "icon": "fracturepoint:textures/item/icon/t7_thermal_goggles.png",
+  "battery_drain": 5,
+  "prefer_builtin": false,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:glass",
+        "count": 1
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 2
+      },
+      {
+        "item": "minecraft:netherite_ingot"
+      },
+      {
+        "item": "minecraft:diamond"
+      },
+      {
+        "item": "minecraft:echo_shard"
+      },
+      {
+        "item": "minecraft:redstone",
+        "count": 3
+      },
+      {
+        "item": "fracturepoint:composite_material"
+      }
+    ],
+    "processTime": 360
+  },
+  "hand_item": "packengine:fracturepoint_t7_hand"
+}

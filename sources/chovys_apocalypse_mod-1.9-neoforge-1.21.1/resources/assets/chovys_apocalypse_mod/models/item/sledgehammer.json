@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/sledge_hammer",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/sledge_hammer",
+    "1": "chovys_apocalypse_mod:block/sledgehammer2",
+    "2": "chovys_apocalypse_mod:block/sledgehammer3",
+    "particle": "chovys_apocalypse_mod:item/sledgeitem"
+  }
+}

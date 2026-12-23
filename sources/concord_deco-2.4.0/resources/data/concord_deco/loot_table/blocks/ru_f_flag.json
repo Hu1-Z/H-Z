@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "concord_deco:ru_f_flag",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "cell": "0"
+              }
+            }
+          ],
+          "name": "concord_deco:ru_f_flag"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "concord_deco:blocks/ru_f_flag"
+}

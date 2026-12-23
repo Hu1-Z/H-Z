@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "starlight_lnk.tacz_x_guns_lights_addon.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "tacz_x_guns_lights_addon.refmap.json",
+  "client": [
+    "LightEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

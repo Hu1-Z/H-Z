@@ -1,0 +1,19 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "SgS",
+        "SgS"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "g": {
+            "item": "minecraft:green_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:nosilki"
+    }
+}

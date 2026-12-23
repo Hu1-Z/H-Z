@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "chovys_apocalypse_mod:block/drawer",
+    "up": "chovys_apocalypse_mod:block/drawer",
+    "north": "chovys_apocalypse_mod:block/drawer_front",
+    "east": "chovys_apocalypse_mod:block/drawer",
+    "south": "chovys_apocalypse_mod:block/drawer",
+    "west": "chovys_apocalypse_mod:block/drawer",
+    "particle": "chovys_apocalypse_mod:block/drawer"
+  },
+  "render_type": "solid"
+}

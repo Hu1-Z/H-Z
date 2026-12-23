@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/ammo/ammo_box_ussr_slab",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/ammo/ammo_box_ussr_slab"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/ammo/ammo_box_ussr_slab",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/ammo/ammo_box_ussr_slab",
+      "y": 270
+    }
+  }
+}

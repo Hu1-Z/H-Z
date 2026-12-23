@@ -1,0 +1,20 @@
+configs:
+- data: {}
+  target: snownee.snow.SnowCommonConfig
+- data: {type: CLIENT}
+  target: snownee.snow.client.SnowClientConfig
+modules:
+- data: {modId: snowrealmagic}
+  target: snownee.snow.CoreModule
+- data: {dependencies: diagonalfences, value: diagonalfences}
+  target: snownee.snow.compat.diagonalfences.DiagonalFencesCompat
+- data: {dependencies: diagonalwalls, value: diagonalwalls}
+  target: snownee.snow.compat.diagonalwalls.DiagonalWallsCompat
+- data: {dependencies: farmersdelight, value: farmersdelight}
+  target: snownee.snow.compat.farmersdelight.FarmersDelightCompat
+packets:
+- data: {}
+  target: snownee.snow.network.SLavaSmokeEffectPacket
+- data: {}
+  target: snownee.snow.network.SSnowLandEffectPacket
+useDataModule: false

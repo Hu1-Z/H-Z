@@ -1,0 +1,23 @@
+{
+  "result": "trydeas_meleez:katana",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 7
+    }
+  ]
+}

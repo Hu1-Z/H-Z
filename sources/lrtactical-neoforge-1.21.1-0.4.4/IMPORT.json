@@ -1,0 +1,10 @@
+{
+  "jar": "lrtactical-neoforge-1.21.1-0.4.4.jar",
+  "sha256": "cd827c46efe61d20fc1fb2aeda1072ecc3e78ca83a2b1ac1516d89863b4dae31",
+  "classes": 210,
+  "source_files": 162,
+  "resource_files": 307,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

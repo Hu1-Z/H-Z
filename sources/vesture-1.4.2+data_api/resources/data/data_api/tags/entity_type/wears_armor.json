@@ -1,0 +1,8 @@
+{
+  "values":[
+    {"id":"#data_api:wears_hats", "required": false},
+    {"id":"#minecraft:horses", "required": false},
+
+    {"id":"minecraft:wolf", "required": false}
+  ]
+ }

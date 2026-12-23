@@ -1,0 +1,40 @@
+{
+  "id": "ghillie_leggings_jungle",
+  "display_name": "Ghillie Leggings (Jungle)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "legs",
+  "model": "fracturepoint:geo/item/armor/ghillie.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ghillie_jungle.png",
+  "hide_skin_layer": [
+    "legs"
+  ],
+  "armor": 5,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 600,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "leggings",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:resin"
+        },
+        {
+          "item": "minecraft:jungle_leaves",
+          "count": 3
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "values":[
+    {"id":"minecraft:bow", "required": false},
+    {"id":"minecraft:carrot_on_a_stick", "required": false},
+    {"id":"minecraft:crossbow", "required": false},
+    {"id":"minecraft:fishing_rod", "required": false},
+    {"id":"minecraft:warped_fungus_on_a_stick", "required": false}
+  ]
+}

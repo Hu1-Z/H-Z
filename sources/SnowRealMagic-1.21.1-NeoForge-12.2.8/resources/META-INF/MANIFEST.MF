@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Implementation-Title: SnowRealMagic
+Implementation-Version: 12.2.8+neoforge
+Implementation-Timestamp: 2026-11-27T23:56:03+0800
+

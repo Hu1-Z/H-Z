@@ -1,0 +1,1029 @@
+Manifest-Version: 1.0
+Specification-Title: Framework
+Specification-Vendor: MrCrayfish
+Specification-Version: 1.21.1-0.13.11
+Implementation-Title: neoforge
+Implementation-Version: 1.21.1-0.13.11
+Implementation-Vendor: MrCrayfish
+Built-On-Minecraft: 1.21.1
+
+Name: com/mrcrayfish/framework/platform/NeoForgeConfigHelper.class
+SHA-384-Digest: pkfgcRdMPrTf19GsDh53eKzPRJ8QfrvwtTgR4fMOigXIq9Mar3/8jpAy
+ NzXLvuZt
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkEditBox
+ $Impl.class
+SHA-384-Digest: tgYQ5JL4/lGaEKGtqsYh3WHfbnEi/4xP5tHSA8R/EjvgopQV5r2cEGEL
+ LGgGmrzl
+
+Name: com/mrcrayfish/framework/network/FrameworkCodecs$2.class
+SHA-384-Digest: c+x53LeQpnqJ3SPeq2H5ZD/ZzXv7LF8NUALgbLni4ib2ToGVh9K1osvQ
+ crh5Pdmh
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$ChangeDimension.class
+SHA-384-Digest: NOcMlrnbyrCaPPOR89U8fUaX3vOPPr5Bu0wunn/xypyfMok4yb/EPzAP
+ Pj2Euxhq
+
+Name: com/mrcrayfish/framework/api/event/ServerEvents.class
+SHA-384-Digest: thGohwo5kYv+O2ypZtfM72tN6BounnOXJEjiOoHeXP7wky0pHgN7sTST
+ dqNuPuDc
+
+Name: com/mrcrayfish/framework/api/serialize/DataBoolean.class
+SHA-384-Digest: cIiRtI1Av2pHIAsw8u0LIrAJcvLheVHYF/kMj3mG0KYcJaiRdtGPbShc
+ 8fTCqA5+
+
+Name: com/mrcrayfish/framework/api/serialize/DataString.class
+SHA-384-Digest: wDguH6i4FbvaYneGtD2CuFo/8RzZinfaZ2XnvTQVAhWZbuY31FfPFrkc
+ r1Kdc7vZ
+
+Name: com/mrcrayfish/framework/api/config/AbstractProperty.class
+SHA-384-Digest: jSnJro1ZiRz/+lYy+TAGOxvnHu5MDo/53yvm305WtU+M5IfeFG9R26jb
+ F18YWkDp
+
+Name: com/mrcrayfish/framework/api/event/EntityEvents.class
+SHA-384-Digest: GK2RtSRRa8jZnVvUK9Io4RY/HIbhQvA9xQTP4zH1pncecY13bo7vBZeB
+ CIhG1l+d
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$Builder.class
+SHA-384-Digest: qu/RJQ1Wydu/N9Qb2VhT8B7aVgTrwhXGHRqwvsru3d43B15XbpXWrgS3
+ PFxxHsqu
+
+Name: com/mrcrayfish/framework/client/multiplayer/ClientPlayHandler.clas
+ s
+SHA-384-Digest: 8hJXUwvtIe7DBkYRTETOihwcJw3O1Xg+6h5WFLs1iCAv25e0y1F/GbDy
+ KrR1xXEZ
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$Copy.class
+SHA-384-Digest: 8zvjVbzV5W1MpX2ol/yoh/kIRELQJlDB3zt+0TmEe+bmzYySJDj1HeTT
+ UaSyP4Nd
+
+Name: com/mrcrayfish/framework/client/model/OpenModelHelper.class
+SHA-384-Digest: hPp/jE/8odEsUfB8o2Kay+KwtCWup7JcX+uEd7al4FSI53YfmHzR9adf
+ b3dpHQpY
+
+Name: com/mrcrayfish/framework/api/registry/RegistryContainer.class
+SHA-384-Digest: LjKSWVjr5LhN38mKjPy0DhAOb/LbSJwA8tG3lNZ0ygJrdmbwWgVx6LPP
+ 6t3UrZm0
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$ConfigDataT
+ ask.class
+SHA-384-Digest: y3TjOpNlBhazqKeo0FQzashe4jxu9SBGS75XNTm3ym1S9bepLTiNd+41
+ 1GTDHkzO
+
+Name: com/mrcrayfish/framework/api/serialize/DataObject.class
+SHA-384-Digest: /TTTAzdSq056LX6NNa5fLoPLnCeVr3OS9zNFeckCtouB3TYW7ojKm04i
+ DzwRaR+g
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.IConf
+ igHelper
+SHA-384-Digest: fQr3qCgFJAyjPbTJBc151PYGlKQcZjhXV5lMp/C3mPorumHlMJXAZp+o
+ qeR3n8ne
+
+Name: assets/framework/textures/gui/sprites/widget/selection_list/item_e
+ nabled_selected.png.mcmeta
+SHA-384-Digest: uNomqMgC4womGE4ZaxrqhdIOwoPGASm2rjjqaddq4INBxPWu260cgLXR
+ /R59/4ic
+
+Name: com/mrcrayfish/framework/api/Environment.class
+SHA-384-Digest: kOcgPxMv+BTwdp5vUEdmMoJBPiFqqF8ARRWy7E3m1NrVBk/tlBOBDYP3
+ NHXPdO0D
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$EndTrackingEntity.clas
+ s
+SHA-384-Digest: rCe3/9jM8biw/deWR1Ay7kH3iFb7GfN4H2YZyvqPKkEuTvlwXkslY0BN
+ uCc6cX27
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndPlayer.class
+SHA-384-Digest: eqv9fb7meikoVgiDrHUaEmk/kYwk+0ymCCVL/bwf6WqhVt7hJIVUjCOP
+ cZVZ4KKW
+
+Name: com/mrcrayfish/framework/client/model/geometry/OpenModelGeometry.c
+ lass
+SHA-384-Digest: J7zdVvGgB+A8UZ+E3Bt9WvvnzJ7Hz75GaGOw+FduuZPxW64uKY6J+cnd
+ xKT0IuHy
+
+Name: com/mrcrayfish/framework/util/Utils.class
+SHA-384-Digest: U75luEaa7wacobRymf53g3bnS8Whjbap6c6QHVlsnWQ6S64+3qj5kTc8
+ 9ick/Roz
+
+Name: com/mrcrayfish/framework/api/LogicalEnvironment.class
+SHA-384-Digest: kV405uCoYkfRITDBxGtATIoUOtVTfLkjl3hHr3gkMUdYwwyYVQC+cyVp
+ 6Xan5x/v
+
+Name: com/mrcrayfish/framework/api/config/StringProperty.class
+SHA-384-Digest: 4MhLawaMm9h5LtTsr8NkeiPTDioSXjpSsuN+VYrVDy6bB1HdnnsagFu8
+ tjvJ4UkW
+
+Name: com/mrcrayfish/framework/api/registry/WrappedRegistry.class
+SHA-384-Digest: KoZLcd3w1Os7OQj/H1thcP9zx80IVcjgcHAQkAMe4JpD6UtCIlgNMVR3
+ 5jlFnJQz
+
+Name: com/mrcrayfish/framework/platform/NeoForgeEntityHelper.class
+SHA-384-Digest: mYSOGNBkg/j2Xb9nLw4gVxQdqEtqoTLH5rGcuXWmE/lrcZ4WD2UN3sKx
+ d5RgH7Np
+
+Name: com/mrcrayfish/framework/api/network/FrameworkResponse.class
+SHA-384-Digest: JOSKT32FOb+WepeT4hFPtQKIUASDaz01k2L6kRrAaVs7KLhfAUFbGFVd
+ TSssx1t1
+
+Name: com/mrcrayfish/framework/api/registry/FrameworkRegistry$Builder.cl
+ ass
+SHA-384-Digest: 4Hnwe8fhVgMracugUhhuN2HdGJrxG1MsVCYYVAydanrwNFIiGEB8qtRz
+ QKWUcX2/
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$PickupExperience.class
+SHA-384-Digest: L7hX96ry6A3yqkbf1NDKjVU1tshnxsXpPAQcgodt7IAU3JjS0KXahh1h
+ aMcg9KOE
+
+Name: com/mrcrayfish/framework/api/sync/SyncedDataKey.class
+SHA-384-Digest: c+MxBCrJKIjY96S46EW0C2aZmVnjxiN9W0A0iwevzUssgclT5RTRFHp3
+ ryAKnXDs
+
+Name: com/mrcrayfish/framework/event/IServerEvent$Stopped.class
+SHA-384-Digest: VI4L/8CpkZIgKoykGfbv8XXghBHRBkgP+ckf3JiGXpUS2roP7NzdcH9E
+ FMwAPejj
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkButton$
+ ContentRenderer.class
+SHA-384-Digest: hOW3m7SNZiB1cOf9fl7SuwZrQTxvcA1u0qe+1/Sg0FZdfZPxVVKpxeWZ
+ rUI6YALa
+
+Name: META-INF/neoforge.mods.toml
+SHA-384-Digest: jEc/xZtSbgawA8KfxnspHm+UrnfmQUvWXphzhW/zz6x4LC0M/3ukfbJc
+ wtwL9L0b
+
+Name: com/mrcrayfish/framework/platform/NeoForgeNetworkHelper.class
+SHA-384-Digest: Zg4jE1helEG80UZ8OQvCYyEvyOk0vwJsHJfJjdz+iolW9UsB+cMRnAe1
+ ShbPzg9v
+
+Name: com/mrcrayfish/framework/event/IServerEvent$Stopping.class
+SHA-384-Digest: pa8q/yIanxhOaQcuV2Is9mgFhJ45qBDdgC8fKVrBh3BGJ6r+ZfsO8jQY
+ cjDU2DtN
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.IRegi
+ strationHelper
+SHA-384-Digest: UD9WrdB5f515CbH1snsh17veMg2SSccLMiQWMdGscdwqf7pbBQBzzmvW
+ yU8VuDXS
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$PickupItem.class
+SHA-384-Digest: 0mmnMeNeAyx1CC6BAqs217u9Pjt49tweFFDCF/EY3w5LAepJeDgQ9v0K
+ cy1l5c32
+
+Name: com/mrcrayfish/framework/event/IServerEvent$Starting.class
+SHA-384-Digest: kRwGierXXmjf+5nasGmMmKCktO3qmLox7tFREiTuoCa0rCP+LOgWXD8O
+ PSYH4Nde
+
+Name: com/mrcrayfish/framework/api/config/FrameworkConfig.class
+SHA-384-Digest: gkmhyTch//0TCiHaxNWh5GzS4e23v6rzx77LTYxDnKiJQ/tTkjJK0nrR
+ xb2PNtrY
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/Buttons.class
+SHA-384-Digest: nNYR7iikseYz6PunqY4xbsepPJkK6xwvP9AMA5Vyq+z5v1+NtOgBxuhd
+ xfyzujM0
+
+Name: com/mrcrayfish/framework/network/message/configuration/S2CConfigDa
+ ta.class
+SHA-384-Digest: dGLOS/MzGEa+FlCb/F/cne744S1PF2s56VqjuZIV8sV9d5GL+1dGyird
+ LHTAXlZ6
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndClient.class
+SHA-384-Digest: UxHnRLR2navwkSDxqqCHgnmJ2lEaOn467zXfEFqC2JbhBLpmGurGw7zt
+ gtBTsIDu
+
+Name: assets/framework/textures/gui/sprites/widget/button/toggle_on.png
+SHA-384-Digest: p6/yLmHSMY6sLe4ADi7QYJOMlLarLofELj68xbo3MO2jADC1CxYA7qO+
+ oytXFWsh
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Icon.cla
+ ss
+SHA-384-Digest: 1hEaf0mgXuzL+f2cX3woaDzpF/GOWShxyC5alHKUjixOEFOeojIEjlff
+ rQ5hnDwH
+
+Name: com/mrcrayfish/framework/api/event/InputEvents.class
+SHA-384-Digest: AsVKXjnMhdYtxfs6mPhJrxxT+ksA67640dxJQT0fXHmjN4XGnb6H2Xqh
+ 68L6/Qpw
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Sound.cl
+ ass
+SHA-384-Digest: WCBiI1z1AbqttEa30jyHpDlyhLRfgW7j4v8PswpkrTcoxForP7UC717m
+ ysMf4omW
+
+Name: com/mrcrayfish/framework/util/ConfigHelper.class
+SHA-384-Digest: iPA5o+to6Z3yP7OYTXOPy4PEj9rQigSoMR5+doO/N+WdTbqPUxD8HFmv
+ Hg1MO1HW
+
+Name: com/mrcrayfish/framework/network/FrameworkCodecs.class
+SHA-384-Digest: ksKSJxCjvuc9yeetMyg+5xi3WvRkZQghEd4h6QeKn7rRhLcftbx0Yjhw
+ QmIVbQQD
+
+Name: com/mrcrayfish/framework/event/IInputEvent$RegisterKeyMapping.clas
+ s
+SHA-384-Digest: D2Ozupe0Nqq0kRnkxkkzvwEsUz52Km3XdrKmRsuD+aAass70bNAWCRr+
+ Pqkbe0s6
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkButton$
+ Builder.class
+SHA-384-Digest: WUPfltSrWzTPNZ0odaG41vPgMxZSsX9zDWS8+MoTmH5h2AI1JC2mYHBv
+ UqLdnnCP
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$ItemSprites$Builder.class
+SHA-384-Digest: dWxrPvLURsgCotHEPxR3nAmXQwixg4bx56GioORu8x3yJ+Vyfn5tAnKS
+ KwdxJu+s
+
+Name: com/mrcrayfish/framework/api/event/ClientConnectionEvents.class
+SHA-384-Digest: 7n+8LChoVb/r9UqQx1Exft6uUCxchOn8VeALg0IoMtZhVLWp9qwjgru4
+ 800s6DDz
+
+Name: com/mrcrayfish/framework/client/StandaloneModelManager.class
+SHA-384-Digest: pchoNyiyOxbLe+KLSQAjF4EYxIQLEiKVAQTBBYJ5vKMUUCjtZIueEiZ/
+ xYSQNkL6
+
+Name: com/mrcrayfish/framework/network/FrameworkCodecs$3.class
+SHA-384-Digest: ovrKdY57WJXqn6novpqE3QH+NUzuYxwzDnDRl+Op1728etmbXOOS+D4w
+ pWoCE1DV
+
+Name: com/mrcrayfish/framework/network/message/play/S2CUpdateEntityData.
+ class
+SHA-384-Digest: 19X7rse140cH22r2Zo7ZXUuu3MfnkKMPK0sJwW1DPZaVoSUyaBFUbIOI
+ UFBGfSS2
+
+Name: pack.mcmeta
+SHA-384-Digest: hAH7S2gsPk5JNu7pZFdumHbP2qEhrvQ8LdnF/txs4b5AgtxS8V/2gk1o
+ IGjPD0qc
+
+Name: com/mrcrayfish/framework/platform/network/NeoForgeMessageContext.c
+ lass
+SHA-384-Digest: h+zJwYRWAmUoohdhb2IwbuHLpE5dyBTULHebbWJ6VCWlARMVnpMS79dS
+ c1izY9fD
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Label.cl
+ ass
+SHA-384-Digest: crUAqgs7h3pQYojGQR5hcycJoY6QUoIxtFyGyCyPgdPO4wN+0ibvCepY
+ JafBet+A
+
+Name: com/mrcrayfish/framework/api/serialize/DataArray.class
+SHA-384-Digest: rPEQLY9tda+lImZvxgOww59/oUD9hnr+zeUechlesqDpKWgTMJCELgaL
+ A6bZm2Ny
+
+Name: com/mrcrayfish/framework/event/IEntityEvent$JoinLevel.class
+SHA-384-Digest: UMd5y15KWJjfbT1oNlK0gKmsUSiWKI1pnAie7cso9OQQvuWwhrTuTRCI
+ 1Z/DHOUl
+
+Name: com/mrcrayfish/framework/api/config/validate/Validator.class
+SHA-384-Digest: 1vb3+4N3oUuK78PUeFAE4Iz6KNpm3nt5hPa/UIX9w+rZiTCqmlP1qqNM
+ rEFet3Fr
+
+Name: com/mrcrayfish/framework/platform/services/IClientHelper.class
+SHA-384-Digest: 8b7kXawRZyPsoy5EDfThKfdUCNxZVU8ZKaZtMDKJkPlPzJD9j6lxCbsC
+ 8gNjw2wI
+
+Name: assets/framework/icon.png
+SHA-384-Digest: 1BkUPS2r9mqVYfEOb4vFMiHP42sRXfsxZDiwr0wqEBitVnKbTyPB1AXd
+ Kd6x7FCg
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$AfterDraw.class
+SHA-384-Digest: fz4SAy1vXfCJWZmJtqRT6T/0dKIfzWFozWEhGnBc3jj4YWOvYYyBsPTs
+ DOZPJVdy
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndRender.class
+SHA-384-Digest: 84rAuy7RdyXafoiXXjndf15j4mi9FnsdbyWK17uapzTMUhl1PJphZWmw
+ jK8+uCoX
+
+Name: com/mrcrayfish/framework/event/IInputEvent$Click.class
+SHA-384-Digest: V2p0Up0f+2R9mbjiqCUaFVh4wrYfT3VTswe5B9UQFmmwZ48nqHNI6W9e
+ OsWYpasj
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/layout/Padding.c
+ lass
+SHA-384-Digest: h+r58zLry8R+Glyj4e6CslnFhd58V/jqlAJFEQLUEK6/PzIMkSwjThHu
+ qAn6vPQg
+
+Name: com/mrcrayfish/framework/api/network/FrameworkNetwork.class
+SHA-384-Digest: 0ynjd113AfxRYwPcFEuOy690gS0G2q9qyb/yLDhPKsWc0caXbV1/c1kD
+ Tc3XoUsH
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/input/Action.cla
+ ss
+SHA-384-Digest: nNGvZf/jaMqzJ1rt28n/7JFN5wVa61qjyqzYsMJ06LvsNmGxbyX2djaC
+ RQdHNIag
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$CraftItem.class
+SHA-384-Digest: 9CTDtJc+P642MMYTwXDUa0gqZNx8LWmT37LpPiE2xkcUSg570xL8aZhs
+ z/9OXiZS
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndLivingEntity.class
+SHA-384-Digest: g6Bn9WiyP3FHV6URcyZF96Xq8oxRaK9kSImCsAJx6E8vrGrAdTsfBCfa
+ 0PQQSDhW
+
+Name: com/mrcrayfish/framework/api/registry/CustomStatRegistryEntry.clas
+ s
+SHA-384-Digest: gp34x6tGk+IEq/dhIy9zLAXll6+5dq7lBFxuAACgOn2amo8Ftli4k1Wh
+ WjuZQewq
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$PropertyDat
+ a.class
+SHA-384-Digest: +j0VA49dDCs1/aQdxuillpBIvaRYvM9Vu0H+0Rpoobn4KSiIhC/yULpS
+ wUD/+M8d
+
+Name: com/mrcrayfish/framework/FrameworkSetup.class
+SHA-384-Digest: Wunvpxw5zh+K+VVa+1TZukwQ6drbM/EyVL3sl86AZRXUsnmdLBbdKs2/
+ p+oCJ6p/
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$ScrollerSprites.class
+SHA-384-Digest: 3cMoU0Z3qwh0AFQ9CQz6OWXyQ2+eoFP4DCHk9RbFPymRrQr3OxdyvCCX
+ G2m5T4kY
+
+Name: com/mrcrayfish/framework/api/config/IntProperty.class
+SHA-384-Digest: 7DfcL9SeaC3Grpf16LN9bBtfelSXshI2BgFmy07JK/lOPOGfQH+eiR+b
+ XGoQrscC
+
+Name: com/mrcrayfish/framework/api/event/FrameworkEvent.class
+SHA-384-Digest: pW5NotaHbWFGHxNIZPXci7n0Oc7/X8KsBKhLNGtD14230a3eymbdJdbr
+ tOMPvY//
+
+Name: com/mrcrayfish/framework/api/client/FrameworkClientAPI.class
+SHA-384-Digest: 86dc61eT2eO2le2bgO/RkpFVHOc+f7bfAqUlN+XWbrb7Jq89lKkjgzzc
+ vJTzMaCv
+
+Name: com/mrcrayfish/framework/api/sync/SyncSignal.class
+SHA-384-Digest: t8gl9x9ELyp1IlrB+VTcwnlIqR+1tjQ04clWnD5q+FfyP93SgGTDOghm
+ ptP5tYpU
+
+Name: com/mrcrayfish/framework/platform/NeoForgeRegistrationHelper.class
+SHA-384-Digest: cNSNgn1/wC9v1AyBCGoRpjPjzDt27ApRVi87fDan1zNpF37WI4NVhXhB
+ WLuryj+O
+
+Name: com/mrcrayfish/framework/event/IInputEvent.class
+SHA-384-Digest: BuOT2MsFiSReKo4JAp8a4S+nVyZ/9qyO1IL1Zhrb3awvC/x0I0yWLUlm
+ BGKJNZGP
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList.class
+SHA-384-Digest: x1/dmBTJT9Ro6pi557pQPKvU9oA9BhRibww1D8qTFhpnzYig7D0JLuBd
+ e4YJ16Uw
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/layout/EdgeInset
+ s.class
+SHA-384-Digest: SpVVjOFdHoM5yEpzSwDvNfcyBG3WTyG3gudZyIJUOCVMhl21Mzb0mZaI
+ OIm/VB1h
+
+Name: com/mrcrayfish/framework/network/FrameworkCodecs$1.class
+SHA-384-Digest: EkgExFnxuM1UDg60a/AU0+cmlTWGXIjLt/4H8LEB+9YYd7+N2ynLg3vv
+ j5ajR53S
+
+Name: com/mrcrayfish/framework/api/serialize/DataType.class
+SHA-384-Digest: hp7mQCFiDsCoxWwDCOoiRK83NFIrVjcuS2qyD06K6ZeESrKdUw5hgQZe
+ BpvyGh0I
+
+Name: com/mrcrayfish/framework/api/config/ListProperty$Type.class
+SHA-384-Digest: 3MLgrkxqaRgcgzamJt4OqHwbMPThUtZa/C81W72K+k7R8xTdAQ2tzS5T
+ x9SD0nP7
+
+Name: com/mrcrayfish/framework/Constants.class
+SHA-384-Digest: deBH2Qd19msJsUktNdRBknSizDH9TFGBkUfSVR1N380pEJBzFP3vP8kx
+ UpPAcmeA
+
+Name: assets/framework/textures/gui/sprites/widget/button/toggle_off.png
+SHA-384-Digest: gszP9jHJFwMFdDTtFOaGT5biMPQVJQPbDR+2RNk6LXC6bycH/DSMiQe5
+ fbpWdhPu
+
+Name: com/mrcrayfish/framework/api/config/validate/NumberRange.class
+SHA-384-Digest: rPLahWajmQ+KPpU08bCJwXsx5IW0sGHbNxEeFe6hM0Yez+KuL++2IXcf
+ ptWf/asJ
+
+Name: com/mrcrayfish/framework/platform/NeoForgePlatformHelper.class
+SHA-384-Digest: Sss0snEtG15mvF/OEYXaVkKwkSN7/kuE/1srn/T04jnZx1wgLZdWDB0u
+ BBBTuXP1
+
+Name: com/mrcrayfish/framework/api/util/TaskRunner.class
+SHA-384-Digest: et+2oV3gr4Sr650/zHpM8cobsIXyath83/dne5QpDpk7iA9KNCYe+Iuy
+ TEB9t3M4
+
+Name: com/mrcrayfish/framework/Registration.class
+SHA-384-Digest: f4VsKcWqX+H9XJW4oBLlmo33WZUzHR/hyF4Rvii/7j0zzj/eWYcjKd4F
+ 4l1cFshx
+
+Name: com/mrcrayfish/framework/event/IServerEvent.class
+SHA-384-Digest: I21RsHCCcg72/6eEVVRZa8a97pYuLi7J5VW6EudftW5I2kJieKw7HenQ
+ 5T+3PdW6
+
+Name: com/mrcrayfish/framework/platform/network/NeoForgeNetwork.class
+SHA-384-Digest: aPlWfnufnA6ThC8+CjIoHMuG+OceHqNUlNSjIzA5sUwAt61q713/L+/9
+ Bi+kt0WN
+
+Name: com/mrcrayfish/framework/network/message/PlayMessage.class
+SHA-384-Digest: LSVaiH9BSZYorX5ZpoQRBkSfV7zsHE7IK1y10YGGuqJs7py1+a9IXlsz
+ I/eRAobx
+
+Name: com/mrcrayfish/framework/platform/network/NeoForgeNetworkBuilder.c
+ lass
+SHA-384-Digest: h4rs/ZPwbc0aJlV/NxnGlfXoFO6JPTe48uZz6VDv2Yy5PI/+FjBG9V4o
+ AxToxu3S
+
+Name: com/mrcrayfish/framework/platform/NeoForgeClientHelper.class
+SHA-384-Digest: VJgAyTZjDzw9G3D7UxO8OBp19pAnUEvOx4nTvqnqwLLTaFPRyvgh9G5B
+ IrnYcZbL
+
+Name: com/mrcrayfish/framework/api/config/ConfigType.class
+SHA-384-Digest: JRF4pTjU3Y6OBkDY3779yPMIAe7LeI3ybFTKzMvGfo1Iok/yCMEPRROf
+ WkCr8+GG
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/layout/Border.cl
+ ass
+SHA-384-Digest: el+U4Hl602LcjV9ygb+XG1miPL9QNtxg+08iX6VITOWjW4j4J4D+quRG
+ vra1ICTU
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkButton$
+ DefaultContentRenderer.class
+SHA-384-Digest: r9csGXbrq6GUDSm8BQXqtzvcHcqBPoEmp4GVoU2B5ixrlMhfCyZGFPKQ
+ P+I4d24M
+
+Name: com/mrcrayfish/framework/network/message/FrameworkMessage.class
+SHA-384-Digest: Cgs7zCJ93zRLEHGfVlIxT5a1r6vh8Ca96MiwCOqmiZ9IzT6fq9GfXVcj
+ jHw8cc4g
+
+Name: com/mrcrayfish/framework/platform/services/INetworkHelper.class
+SHA-384-Digest: XB+XYJ6gP2kK4EJGaWf+91YgBDXiwcSeZLBi+RERPX+v0rlO10CBqvHz
+ PGuju8DR
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager.class
+SHA-384-Digest: bPsfs1pv96RjOKpFoihA/XhgTdKhYKcW2vSeIfQ8mivzjUVeT699kYic
+ jBQzBd4j
+
+Name: com/mrcrayfish/framework/api/sync/SyncSignal$Consumer.class
+SHA-384-Digest: 9nfacCaRAWvS734x2fqOj8CecUNzSx/KtaJ6dtDZsIGcOrR4EheH01qt
+ +m+fneqw
+
+Name: com/mrcrayfish/framework/FrameworkData.class
+SHA-384-Digest: FslmGFBYXlvmNjj9t5yU6s0Tmq92DVX5fnGzM/gw2kiJlEB1DhLiydmw
+ 9Mhl7jpC
+
+Name: com/mrcrayfish/framework/api/sync/DataSerializer.class
+SHA-384-Digest: jgzSDTOB1z8ZYPDZpnDijojQ/X+XQqLkiaSY3ApvBL425lpudhkgcA1Q
+ YSRCVAfm
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$Item.class
+SHA-384-Digest: qOj2N1eBHSkI4BNGovLSqyiIhJF5aWy28gY/mLizav/9XR1rVxoqBfVQ
+ qQYxWrvj
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkButton.
+ class
+SHA-384-Digest: Fo75wnD/e+vi2MezvmLG8QSsnceixD+RIteXRIrZHVuf8EtKWoU04yhk
+ nI/k4Q2F
+
+Name: com/mrcrayfish/framework/client/ClientBootstrap.class
+SHA-384-Digest: Re2kpxfX9X9QHfUPLi/c+SZiAeKjHu1A7aSWIKYVMZU1wvLZ2evAaHcm
+ CmqjzIOk
+
+Name: com/mrcrayfish/framework/network/Network.class
+SHA-384-Digest: VW4bJlkguJ/VC+Us6fp65j/2nlnZCFPgsKvsI8GgHkQJm4rAvxKs6kH6
+ QM+uhF+Q
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Icon$Spr
+ ite.class
+SHA-384-Digest: zcYb7HPG6HpV2lCt5Yoj+5RWN13Rfk8ghdvgE/SClhugf8IEzRAt0Zbn
+ bpjCxVLG
+
+Name: com/mrcrayfish/framework/network/message/configuration/S2CSyncedEn
+ tityData.class
+SHA-384-Digest: lqvoaD10zHCysnlBYmyv6RZdXLAcKYm+t7lERXon+toq7+f0vOZUh0Zk
+ UB3JsBuh
+
+Name: com/mrcrayfish/framework/api/registry/RegistryEntry.class
+SHA-384-Digest: 9Q0vacl/4OtyCJdV8nygs33/ICcV5l1Eggok3dIFUdXaqn3Q+RsXWxrs
+ 1d/SECGj
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkEditBox
+ $Builder.class
+SHA-384-Digest: bNlt+hHOZ3xO/ZmckyHkQU1w5rQG/N7eLGhp/cWYkENlBheMETylmtDd
+ dJpgD7dV
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$AfterDrawContainerBack
+ ground.class
+SHA-384-Digest: oaZH2KUP386U9Rl2Zp9MgCvFJcJDqVQC4GNQTFS1bGqlQbcWymRtI4jm
+ DpeoAVf8
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndServer.class
+SHA-384-Digest: ev0pVMkSsiaNmd6Tmz91xdOheh/YLulgiPMddee/J6xE8hjgApxZtblS
+ N8kjrhI6
+
+Name: com/mrcrayfish/framework/platform/services/IRegistrationHelper.cla
+ ss
+SHA-384-Digest: COluIddBivHKcY8VhwMX+7w48oRNwC2F5eaVHO85X44wTmxX6rNDgFJ2
+ CnW4A+LJ
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Label$Im
+ pl.class
+SHA-384-Digest: kg9/EWQZlO7WuJtgaeTzDImcyQixkZduKBeeWNKNzL8f3K6n9ea8EOu7
+ eE2Eswkh
+
+Name: com/mrcrayfish/framework/api/config/LongProperty.class
+SHA-384-Digest: oKDeS2ulI8OkK2dDO/DJ/Z3j/wVllqJhZ27/Szgc46a2jFrLRo6oKa6I
+ DbimcE1i
+
+Name: com/mrcrayfish/framework/config/ConfigWatcher.class
+SHA-384-Digest: VwqPL8ZVy0vsE/7HC9DJL1RsXOpw5rbrad371oY4DHWXKAXqXaRe7GFj
+ aupEALE4
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartLivingEntity.class
+SHA-384-Digest: DC+LeaCpMHphBL478XtlAOJJYI7C2dkl4F1KcXmYICH2AqXlM8JMgwYv
+ P+nKcls1
+
+Name: com/mrcrayfish/framework/network/message/ConfigurationMessage.clas
+ s
+SHA-384-Digest: QZ4UQbU+wOfhfUsfqzxG+sdFw8M3eWR3/AVMwesS9MGn96/JsUMtils/
+ M7c7Fxfx
+
+Name: com/mrcrayfish/framework/registry/VanillaRegistryProxy.class
+SHA-384-Digest: Nr3AK3vtFkqJX1AtNDMZomrnXjrlZYQcq30N+xQXIslonxNLFDD04eFo
+ lC2ocYCY
+
+Name: com/mrcrayfish/framework/api/event/IFrameworkEvent.class
+SHA-384-Digest: LxgptkXknunJqlPj5x2qgAWyw5FLuVGLMP+xiXBTDLhXiIagQq6Q+4/c
+ dgww5o7n
+
+Name: com/mrcrayfish/framework/client/model/geometry/OpenModelGeometry$L
+ oader.class
+SHA-384-Digest: Z5YMVNDjmWbqtmTp8XEMhA++QKd4y9kDTv8hBFwxkp/yxbECY2mxybqD
+ O2XG/VsZ
+
+Name: com/mrcrayfish/framework/registry/RegistryProxy.class
+SHA-384-Digest: IW3v3PoawJMy6gHb7Y430h61yCh2BzalA/FzmPJYwvnscdp4V8j57x3+
+ 08BjLN+V
+
+Name: com/mrcrayfish/framework/event/NeoForgeEvents.class
+SHA-384-Digest: q+MzCg4pRtsSj03TeEhM7mS0e2+rLOeUZ0hcHbKsy4YjyarBHllGeOkn
+ DpJzTiEn
+
+Name: com/mrcrayfish/framework/util/ReflectionUtils.class
+SHA-384-Digest: eFxvJVpwBWZilfVUDoBP1UNecrjBHBWQkSkmL4YtcIlYWy+Q/ZzH6Ppg
+ twDHSaZ4
+
+Name: com/mrcrayfish/framework/entity/sync/SyncedEntityData.class
+SHA-384-Digest: GyZZ6l+a215F7dThQ+G2ckGkyPTis1qbv7SPdmR0Xgy2pZkKof3UqMyh
+ RPdZZMJg
+
+Name: com/mrcrayfish/framework/event/IClientEvent.class
+SHA-384-Digest: QUyoVGwM3LtoE5ZmBFdahUyk4xGYUept/REQHc2EaxpoxXW3VuJ5r50K
+ B54Roo0B
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent.class
+SHA-384-Digest: WIyAZMtwceMGX4RpxfhXAJ4gfbOTvjqeLDvUcsh5Wy9umB33IaKDMq3z
+ 2Lff3fVi
+
+Name: assets/framework/textures/gui/sprites/widget/selection_list/backgr
+ ound.png
+SHA-384-Digest: 280yX+cQ+hIfOvci6W7fF5JatMXoecBKlO1vozl3zvAq3XS5pkzkYW7u
+ IBsH6cxg
+
+Name: com/mrcrayfish/framework/api/sync/SyncedObject.class
+SHA-384-Digest: ZEhu3sgtK5/jaP2Tf6q796yCz3RcO7qnbnOs056rlEpDHdxiKApv/zfD
+ uJfS49BW
+
+Name: com/mrcrayfish/framework/client/ClientNeoForgeEvents.class
+SHA-384-Digest: cyi3+p4pcdQCORad43/Xm2LeMXRfdAbSsItjzqzbH6HKO4E3qrEmiEv8
+ rsIYIeNb
+
+Name: com/mrcrayfish/framework/api/network/LevelLocation.class
+SHA-384-Digest: K45x1PxpExgOsHYF2GbyAFZLteL9ducmpcIKU8bGB5IfHeGT9uQfSM0m
+ 9Ps8xBLF
+
+Name: com/mrcrayfish/framework/api/sync/Serializers.class
+SHA-384-Digest: T4xuPnpJ4Yd7coHhyJMELw60DTcmX+VPqnfpdBD2oMEZi1d+KZFbT9vP
+ vMtNB9vD
+
+Name: com/mrcrayfish/framework/event/IClientConnectionEvent$LoggingIn.cl
+ ass
+SHA-384-Digest: XRSXwqZ7weEZjioCV40fILXuulkoisS5HE/sZ6dMS6310o4gjlaE30Tz
+ scqLoJBE
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$ScrollBarStyle.class
+SHA-384-Digest: 7NCt1ldJAHau+Hgu/FbwRlhI8neGtx+Bs1vmdVLi/NnK2O5fWdhQAMu4
+ bhh3sdbs
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.IPlat
+ formHelper
+SHA-384-Digest: HGsLEyKmEaNFRrU8Vl3JBswveRizSOzm2H5bZgYFXg0AiGwBw5zOlHkp
+ hA8XzPOZ
+
+Name: com/mrcrayfish/framework/api/sync/SyncedDataKey$SyncMode.class
+SHA-384-Digest: BkvxSNkF6x4eywv6kF4HFSJCZwLOWucyURACGSTDYENFhoRo5HxoAbau
+ i20SRw97
+
+Name: com/mrcrayfish/framework/api/menu/IMenuData.class
+SHA-384-Digest: LRPOEY1ukWYN89NVkFuyk8PlD7Uu+SS2P/mAopHe32s1cRFWuErb3qSq
+ 66Mhr9GO
+
+Name: com/mrcrayfish/framework/client/model/NeoForgeBakedOpenModel.class
+SHA-384-Digest: pMiP4XMOgLedTNlhxGh4tc15p5CclWXS+5PpyZGrou0aRAsQSG6ayOEI
+ vj/C3sXW
+
+Name: com/mrcrayfish/framework/network/message/play/S2CSyncConfigData.cl
+ ass
+SHA-384-Digest: vOhMC6IupnUmU1Byaq/DrnslAVu+v9TKPV3pTB+NZ0uZ4jlWQQA3hDbu
+ fyJkhjIf
+
+Name: com/mrcrayfish/framework/client/model/IOpenModel.class
+SHA-384-Digest: C5nGU1P/fe9/j4IUQBWNyAW7N4/geKQkwHkJerYnDZORIaBUVP8xyvv6
+ ekhKAKf0
+
+Name: com/mrcrayfish/framework/api/event/ClientEvents.class
+SHA-384-Digest: OMl0XH+AVFM0XRCjq+npLCZCDJcYMqTHb3EaHpFO8nCsGrGODTxehwIR
+ IQraGpl6
+
+Name: com/mrcrayfish/framework/api/registry/BlockRegistryEntry.class
+SHA-384-Digest: JaowODRlm52xRaZ171+jFvLHHLKGf0UbrTkyEfNupZB1EucmekcMNHML
+ 7FNdGCya
+
+Name: com/mrcrayfish/framework/api/serialize/DataEntry.class
+SHA-384-Digest: 5CwPt0ZY/pMIprDZVcx9X5t/Ob/Vfv86mCZC8I9mvEGjWHqVeII+/3yA
+ gk/xy/gJ
+
+Name: com/mrcrayfish/framework/platform/services/IConfigHelper.class
+SHA-384-Digest: c5hS9uAZcmCXyYDxINnQEUqxA4t+CPP8iyK+bbJXN+rRV0m4WOxXPEZK
+ G2Sns/i2
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/input/MouseInput
+ .class
+SHA-384-Digest: tChT6NqEezeUBqMOWg84nqA08EaJpuRhv5rd+i+YFAJNVHAAvvhS3ttn
+ KZ/GsIyh
+
+Name: assets/framework/textures/gui/sprites/widget/selection_list/item_e
+ nabled_selected.png
+SHA-384-Digest: qQiUBxNPVYo4N9uOJiA8DfU4LOQ8RtxlvcieT8plO4FGcnYSTUt+KAX6
+ NxSqJkF4
+
+Name: com/mrcrayfish/framework/event/ITickEvent$EndLevel.class
+SHA-384-Digest: Cs71PsMTw8Y38VvCr1wS8TX+yYZF6ToZVn/0/kLjVSM8rb47V1tKtklh
+ aE5v/iUL
+
+Name: com/mrcrayfish/framework/api/util/TaskRunner$1.class
+SHA-384-Digest: GbyABT0CVPJmOBksqSopzme8radElo4NiPwM8wKP3rPjPfHiQo5GIiEv
+ Krjs+Uji
+
+Name: com/mrcrayfish/framework/event/IClientConnectionEvent.class
+SHA-384-Digest: DK6YvVZYRqNSSCYG1+IlpyWoKdBDkQdjGH9fUvsfpuD15JG2Gv5fycJm
+ hjnDyUMm
+
+Name: com/mrcrayfish/framework/platform/ClientServices.class
+SHA-384-Digest: jHt0N9A4ewy3X48O87TV7bPcsrH4PEQ3pC9xRJwDGYjqjtG6Hc/6GUmm
+ WlD1dZ2+
+
+Name: com/mrcrayfish/framework/entity/sync/DataEntry.class
+SHA-384-Digest: agkJu3uHoOMQgzw0Hc+IFRNwrgnLOOsPAAaOjdBchao0zfU04OlCvnSq
+ lVEvHHGM
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.IClie
+ ntHelper
+SHA-384-Digest: yChPOcb/mvGAkjqfsGoEWlNFIXUDZnA+DGSrHmv+NS5/fTvoYuanF/4s
+ FElmbDUK
+
+Name: com/mrcrayfish/framework/platform/Services.class
+SHA-384-Digest: gIlxYMyhgGf/Usmg69itOgfAzSMQK2Ku3iMR8+x8KL+TQp5Gzhb4G66p
+ 5vE0x4uN
+
+Name: com/mrcrayfish/framework/network/message/FrameworkPayload.class
+SHA-384-Digest: oOJmJBywjctPs4x0hL0g/ElIq+t+gh9IdkggEbPW55+G+lFYMVps3qSw
+ qWNXQcbe
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$ConfigScanD
+ ata.class
+SHA-384-Digest: PDAY+yeBu4L2EguJNWiyLtiMETE6HO683FuD09QZEEqN7PqCFTdzfhlK
+ 1thUG+8c
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkEditBox
+ .class
+SHA-384-Digest: seBSH30VqvIlHpU32BaGKTFGehc/oz1hTAhXTTZ0ipOt0Lq8hUneQjA7
+ wioDvyCr
+
+Name: com/mrcrayfish/framework/api/FrameworkAPI.class
+SHA-384-Digest: cOvgxib/rARLLdtyCQOH0PjVDZofZ7Zjd4CqwMciNpLAYJue4FiCzyxB
+ 4kqHwBfG
+
+Name: com/mrcrayfish/framework/platform/services/IEntityHelper.class
+SHA-384-Digest: 6WTrWwhq/TyVp2tY+tTWCQSI8K8Q2ZCzAbFatPwolbgYJBW0+tNAGwy2
+ BxRsblO7
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$StartTrackingEntity.cl
+ ass
+SHA-384-Digest: FG2dpR97azQp79TkfL+t7xs72dNaLFADn/uKogqvxTanYnnh6pES/wzf
+ 2d9vSefA
+
+Name: META-INF/accesstransformer.cfg
+SHA-384-Digest: CKWj7qEKQj3QfatahykhEbPlO2dQ7i4KFZCZr64mTMvQDdOOlExORizw
+ 2+kw2UQQ
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$ValueProxy.
+ class
+SHA-384-Digest: s+6ciRmBz7EMnYPXE95l2K84XB7HXEYp87zXW8WdEEC1WDDOWVrz+NYS
+ PgqjPdMa
+
+Name: com/mrcrayfish/framework/client/resources/IDataLoader.class
+SHA-384-Digest: QNYnVhfmOFE1lxKN2TLr40RTryN0oCT/fDGvx/rdKoVWHjzCc6WmI84u
+ D9M1Efig
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartClient.class
+SHA-384-Digest: t9pa3JxEmGd6iQqBYSjE299T1ie8js88tWHCDLVVpz6evjCjqCsUh0QD
+ OowGqN0d
+
+Name: LICENSE_framework
+SHA-384-Digest: KJn/soJVUQ6v2zqIxCSlc2HsWaF1OaWAFM23Wx9IhSIEyaRzB+jnMSai
+ zXq5DMhE
+
+Name: com/mrcrayfish/framework/api/network/MessageContext.class
+SHA-384-Digest: /gWCGnHQ6yHJXJa6MtAGSbLdasRASGYmLvLiE+wJs2Pxb6ZJcDCNAB8u
+ pwt3oR/4
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$Death.class
+SHA-384-Digest: u3rBA3zY/4e60jF/OAOiqsbisNn6BSbbWKJucPq0Xu1g0sA5fxCFouqu
+ BwJFHcRi
+
+Name: com/mrcrayfish/framework/event/IInputEvent$Key.class
+SHA-384-Digest: C8QrnrcmVS1Um8d7wAcfCxgRdBIE66rt+kWtEOb8NBMjC0CWBoYPZS8c
+ vyvWop8+
+
+Name: com/mrcrayfish/framework/event/IScreenEvent.class
+SHA-384-Digest: M0a0VBPs+0zaKrWxzGHSiypxLn4olcGVq/obqCT6w2nFN/x/Dm3NIGMS
+ LPh3J91I
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$Closed.class
+SHA-384-Digest: 6BagxuGA41EVksxOqrW5qfrBHkGdRSujU9+OpJmcdjwdKlbwHMI+9t6+
+ 57SeIYqu
+
+Name: com/mrcrayfish/framework/event/IServerEvent$Started.class
+SHA-384-Digest: 9rbF3FsvZVcmFXM/rOsxmvoWKm6dz4Hezj//S6kEQfFvoNRDjnJkvFO9
+ 58oYbcky
+
+Name: com/mrcrayfish/framework/client/JsonDataManager.class
+SHA-384-Digest: kug/kAVVWxF/10GH8hweJ7hKc+bYwJz6s6hwPGttVCoo78U3k4wb56vF
+ gxc/3fI4
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartRender.class
+SHA-384-Digest: TAWY6OPTJBb7Zc8egl+GXSyD3VIazSOB7SYZjJxq5PnMH325u4q8ICHz
+ WnDSO7zC
+
+Name: com/mrcrayfish/framework/network/message/configuration/Acknowledge
+ .class
+SHA-384-Digest: aHLWOw47fBVsZXIIE9UDA2H1jEUVjlQdZUrcBc+D2UNDkFRmE+4CPAWc
+ dCKq2FSn
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/element/Sound$Im
+ pl.class
+SHA-384-Digest: sykCeqxFomZrJA9cKKuJCKcMneD6kBbWUO8kP05Qj2H7sDZ483QQR2zz
+ 5GM36L4/
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$Opened.class
+SHA-384-Digest: 5hKf+umDdY9pgOI3xBruNyErMzijOPpv2UtoHXlF/su3vYBAQC22ELrD
+ rhgESJ89
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$IMapEntry.c
+ lass
+SHA-384-Digest: OBLl1iJweM/asaCuJJ/sr7KXKiS/LCMpMEFZFimS81Sz1Fk3ilH1IjBj
+ AjLPQCPP
+
+Name: com/mrcrayfish/framework/api/event/TickEvents.class
+SHA-384-Digest: az6VFwCt+l7oZheovwKA2y0pTZsnYN6W1dfnmrnJIH6ZQq1ZjI/8BoF/
+ lvPPwzAy
+
+Name: com/mrcrayfish/framework/client/ClientUtils.class
+SHA-384-Digest: eoc35EsbaaHFRX2PMfGFOvV5R955e2DSPgtGpL5kfKx8Hic7p4yvF+f8
+ VS6nAFvh
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$1.class
+SHA-384-Digest: 42ugtn27kwkJXsyEPtInaKF2rGlVwwYTw5ZYp/x3fJmZh+XSEaO4x1+o
+ gV+ASs0e
+
+Name: com/mrcrayfish/framework/entity/sync/DataHolder.class
+SHA-384-Digest: xIY9A+UpIN+atK1qhsUor6QhWzwsEmD89iy492aLxFqsnSHWyUsRZtJH
+ XEtlat0/
+
+Name: com/mrcrayfish/framework/api/registry/RegistryEntry$1.class
+SHA-384-Digest: K9QsPf6Ffru4qJ//zvAaAMxpFkUlY3/fNGVyYcb+pjZ8047Gix0LA3Xz
+ Hb5XvT6W
+
+Name: com/mrcrayfish/framework/client/ClientFrameworkNeoForge.class
+SHA-384-Digest: Y4kG3f/O02BIJ3HzZt8e0LtwTuMYKihrCUqMyIcG00r15JvjO78Q0yq2
+ L6h4QliB
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$Respawn.class
+SHA-384-Digest: RVJAaGmo1zClrsmKyi47xK4909MrxaoPmMUoz+JsjcqoHPQ0Emzb/CYe
+ l8L/ecOQ
+
+Name: com/mrcrayfish/framework/api/serialize/DataNumber.class
+SHA-384-Digest: LhIToeM8+sXvZVEqYdvySLXSPy8qn7PVl7wltIM/+DWHnIt3Wb7W5oGB
+ cD+ucoGJ
+
+Name: com/mrcrayfish/framework/event/ITickEvent.class
+SHA-384-Digest: 3enYiA/rFhoNelglTqahrDsFSIzSd+5v+LzrKljkHKaIpAyKu+Mkbi8H
+ fR61pdeJ
+
+Name: com/mrcrayfish/framework/api/config/ListProperty.class
+SHA-384-Digest: bob33tWLx2b50j/urYi9iLaZq/I4TLIiKfcZ2VRHweywpmUWM/9wtf8l
+ 7W8pIi7V
+
+Name: com/mrcrayfish/framework/api/config/event/FrameworkConfigEvents.cl
+ ass
+SHA-384-Digest: oIZgHGcrh2RsHXDtbXlMhzHWxEG686GtyMQ0PfkZbSiX2O5l6JhMn10m
+ Iujcrtcb
+
+Name: com/mrcrayfish/framework/api/sync/SyncedDataKey$Builder.class
+SHA-384-Digest: vP2aELDXospw1op8SylDuAyvFBVgFwDI6uMda8ZzE5gvUgzJk+lFj38M
+ 8KPHEFUB
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$BeforeDraw.class
+SHA-384-Digest: mEovYOnXOmNqoTiL7u6FcqAei5+kf3Z2m0UcdQbZNv1p96QM9IUS5rTq
+ NX4jG9Q9
+
+Name: com/mrcrayfish/framework/api/config/DoubleProperty.class
+SHA-384-Digest: H5lRh8hIqCRpZDy7DopzA/ob+mLNR05Zw9KsqbXxORkK8YvyXzHtYusy
+ fSNUkSTE
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartPlayer.class
+SHA-384-Digest: Wd33Xsbx5t8s2tGK2rX/JuVU5Iid3NyAPomgH/oaZbuL+I1OcTqqx4kc
+ l6uyGvzc
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartServer.class
+SHA-384-Digest: 30o0zyHr3mHwsxEZ9xEJlTZGYODzSnUmD4wMxMIhC1IrRrGnJRgZzmrg
+ o9DUnLk1
+
+Name: com/mrcrayfish/framework/api/config/event/FrameworkConfigEvents$Lo
+ ad.class
+SHA-384-Digest: zTQH96a6taUW9RSRkiK9JRHeRuHuFYOrp/yqbvb94YXdeMtc6sWDLog2
+ DXNWJHVD
+
+Name: com/mrcrayfish/framework/platform/services/IPlatformHelper$Platfor
+ m.class
+SHA-384-Digest: lP/Dz/tMxmhJcXZF8IDXI0/w23gL+FQheDoYYmdqLTQ0riDgcoZ53+J2
+ Vx8OW2UU
+
+Name: com/mrcrayfish/framework/api/config/event/FrameworkConfigEvents$Re
+ load.class
+SHA-384-Digest: VBXBCmZwqos0qjh11uqtHqQjHaf9o9fVdRundkM4u8OzM6ynhWqqPtMl
+ cUz+vZ6Z
+
+Name: com/mrcrayfish/framework/platform/network/NeoForgeConfigurationTas
+ k.class
+SHA-384-Digest: 0Oipf/oC1LQOooltFkxixz8wAa9uWbLi2PUexrxDecJzMLRB57wKoP95
+ F9WeznFl
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/TooltipOptions.c
+ lass
+SHA-384-Digest: 9fYxAWyCAZVmubvNMnNKeFY+kxB0YnA9fc5ytLXbRoILh8M3NuSA8Ber
+ Af6KYzXY
+
+Name: com/mrcrayfish/framework/config/FrameworkConfigManager$FrameworkCo
+ nfigImpl.class
+SHA-384-Digest: fb7aUVU1HV0pI+85vLZRftMFVfAL6cEbpD+uxGnTftdVrnJVnPQoefag
+ ivgOfPOW
+
+Name: com/mrcrayfish/framework/event/ITickEvent$StartLevel.class
+SHA-384-Digest: wIfrUBP+lFKpIeD4txq0IEy5qOkr0OvrJRqNIAl4DNC8nm5x9uhLQcbZ
+ TRcVsMGG
+
+Name: com/mrcrayfish/framework/api/event/ScreenEvents.class
+SHA-384-Digest: ck9Qd5jIFTK9T/edP2oqLJaz11PvQdfKLDe+xpFe+8Zggaljf5Za8EA1
+ I22oApqb
+
+Name: com/mrcrayfish/framework/util/GsonUtils.class
+SHA-384-Digest: 0sTdAG+IhN/smOFzECK/Ic6bUk1IgYf9pvSRwtqZKHc6Hga2JtApCeIe
+ CM+xS6gU
+
+Name: com/mrcrayfish/framework/api/config/event/FrameworkConfigEvents$Un
+ load.class
+SHA-384-Digest: H1D8pmheBWsDV8O6SM+YmCjmMQuWZTsWCysHzYDo0QtrCLg448NfXROT
+ riUtRZTe
+
+Name: com/mrcrayfish/framework/event/IClientEvent$PlayerInputUpdate.clas
+ s
+SHA-384-Digest: IXtGin0hrlkJAYMUxV1w8sskBjh2ADaEPBWMFwllvIBhT2scSqb/dxEc
+ H0pjlyRI
+
+Name: com/mrcrayfish/framework/platform/services/IPlatformHelper.class
+SHA-384-Digest: G5JgFJB91swAJrEiqPeVzolbUAKkrBPHT3BvM+COJtLFLkOBbQOYxTok
+ fytH9tc5
+
+Name: com/mrcrayfish/framework/client/model/OpenModelDeserializer.class
+SHA-384-Digest: 7P3OCsjrTvw58+e+DxzzHxa4WkFXgVLBr0Xp81NdJptnYxehtlO97QU3
+ EQiFeb49
+
+Name: com/mrcrayfish/framework/entity/sync/DataHolderSerializer.class
+SHA-384-Digest: ouQM+B9Kfr3uQHDciGVcXbE0wXkKrGAuzl+l9xvmOnumHSB7UytVZX/k
+ tWOwo3Yc
+
+Name: com/mrcrayfish/framework/event/IEntityEvent$LeaveLevel.class
+SHA-384-Digest: WRi3oB3CZ8oKh4qJbKW3JANh/XE+ntVMc7gqXnxpSaFvflJQbjfGOvBn
+ N996Bj1u
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$ModifyWidgets.class
+SHA-384-Digest: vfjKXuhCz8PkBntxGtxSPT4ARRm4RrTBFCrAczV8H3o5MHz97pP7OJWI
+ rQiS8vcQ
+
+Name: com/mrcrayfish/framework/network/message/LoginIndexHolder.class
+SHA-384-Digest: wRn+z4W5IboJn1V+qHRqi2pkqFAw3PKqSDrl7iXfg4bf82kFU0ApQ6Ph
+ DwOkZTq8
+
+Name: com/mrcrayfish/framework/api/registry/FrameworkRegistry.class
+SHA-384-Digest: nXytJO4K4l+4HP8ifoC6mqBttyWZOS69y1nbBa5OsxpxDWtRUlEz/ywK
+ ktqoUEGe
+
+Name: com/mrcrayfish/framework/api/network/FrameworkNetworkBuilder.class
+SHA-384-Digest: xFTqkX3j9XWSBMM0r10D0rNzgzz0LEG8a9rwBCeth9OcvpNY7i9y181e
+ 0ypr7nUj
+
+Name: com/mrcrayfish/framework/api/config/EnumProperty.class
+SHA-384-Digest: 32dGUIugf/wZ3V+Y0zkX4b4xf/sxQHO9FJBlNS4JA7wD5j5IecJ7WqP0
+ rJ0vR5aI
+
+Name: com/mrcrayfish/framework/api/event/PlayerEvents.class
+SHA-384-Digest: a5bmAgBo9j+SDkwNc61cJ876nlqpPGF4Yqr6PsXKR21xP8GDw6+hEzdI
+ vXSqqxqP
+
+Name: com/mrcrayfish/framework/api/config/ConfigProperty.class
+SHA-384-Digest: ZobJSY/ZADH0LpAyTDYkk8yG/BO/upbE3Qsmrd9vLhlMgLPWuQlGPXgr
+ v69E1VxT
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$LoggedOut.class
+SHA-384-Digest: AXkByfAseMoW0gaqflxsIYNq0wfn6CqumDtEQOO7bVA7iiWcphJtqu3L
+ /MpyQdJe
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkSelecti
+ onList$ItemSprites.class
+SHA-384-Digest: MMfDibwdu8TZFfdJdauTDNnF2XTRAjSyHjbMqzAxcYW3GHqJnmxqDFsc
+ VwPMO0Nv
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.IEnti
+ tyHelper
+SHA-384-Digest: QmHaul3s+uF6Lw1hmaw0Jx/ksZSEqJhb0KumUh9/V6wULGIa3hAuRPHO
+ EYF2uvQt
+
+Name: com/mrcrayfish/framework/event/IEntityEvent$LivingEntityDeath.clas
+ s
+SHA-384-Digest: 7xGHVLS73eVriZnuXjr+VG34d1yxq9rUuc5WOJW80/R4sdJ6XZp2tMbx
+ FbBaxDqC
+
+Name: com/mrcrayfish/framework/event/IPlayerEvent$LoggedIn.class
+SHA-384-Digest: HIaiT/lwVRsLeoD3ZHDE5KUB6rG3mRhb0uncoFjvEblvWZzklvcXy1vy
+ k0l1oXXK
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkEditBox
+ $CenteredSpriteWidget.class
+SHA-384-Digest: RP8wvZezJS9kuXyBq4tgC8hbBDmJ1GcpBWGos0OwIvAEBq1mCy0CiQoK
+ WTu/Yrk/
+
+Name: com/mrcrayfish/framework/api/sync/SyncedClassKey.class
+SHA-384-Digest: Q8TOH9az8YIFgK6j32k9WMhuM6CpXpQ1UPZy5DrKVNdjEt5UcgUJ6N0n
+ OrIRhofa
+
+Name: com/mrcrayfish/framework/FrameworkNeoForge.class
+SHA-384-Digest: rBZd4MQv7au8XY0xzCFigU5WsdiDEn/LX7+Xk6T083jxF4VG2jK8xPXO
+ 3+HhgCwr
+
+Name: com/mrcrayfish/framework/event/IClientConnectionEvent$LoggingOut.c
+ lass
+SHA-384-Digest: f7k30Et1KQwY06vEnLUJ3SWoQBtzdCNyt/zK2sBHH6tVQzV98+4MDKby
+ XOjrI1g7
+
+Name: com/mrcrayfish/framework/client/resources/IResourceSupplier.class
+SHA-384-Digest: cgidGg1Cmes2siBbhJvd01pNYAbvE2Fk+/B16NyQ2F1Ow6eQefFt2oN+
+ 2ow2g0qa
+
+Name: assets/framework/textures/gui/sprites/widget/selection_list/backgr
+ ound.png.mcmeta
+SHA-384-Digest: 7zSfXB8SV6e6J6CxedCgxTkQtGWyELKtAKQ0+Xk5wFbdIIJhtVGfOMbA
+ nsCv5LRo
+
+Name: META-INF/services/com.mrcrayfish.framework.platform.services.INetw
+ orkHelper
+SHA-384-Digest: tCr+dbRms8j3Hbdp7LnOYYP1jUNt26Rq5GG+CBZyDyL4oXR4K5X0AhFf
+ RtPUn30h
+
+Name: com/mrcrayfish/framework/api/client/screen/widget/FrameworkButton$
+ ToggleContentRenderer.class
+SHA-384-Digest: pmWwQuhW2ZXHw8myykYvwequ6RZi8kqGwC8mVyPcgnuFjeRVRqLE6n1d
+ f+JAUA05
+
+Name: framework.accesswidener
+SHA-384-Digest: 2DUi1j5Rrs8a0N2Z1SJLMwJ4AB/esVT5KblJHkZ/q2d6w8Lk++6IgfCi
+ DpTAEx+B
+
+Name: com/mrcrayfish/framework/registry/RegisterConsumer.class
+SHA-384-Digest: cTG+3lZvoUNlzqbjGr3qK8ZZ0Yj30YMl5NRQcbCT/HQsnCPwPDu9YbES
+ KYKThbV+
+
+Name: com/mrcrayfish/framework/api/config/BoolProperty.class
+SHA-384-Digest: XCgTBFVnLliKgQJlXoKdrKH6/cSOhl42bpC2pBJrz/M9ZY6t80mgs5pV
+ qq4R7kQr
+
+Name: com/mrcrayfish/framework/event/IEntityEvent.class
+SHA-384-Digest: 6G9e3K0xQuicI11dcOLBLmcPE/+6O5w3zSkR6TkwEgQZe1sUecGZK/Ds
+ qgk4/DaB
+
+Name: com/mrcrayfish/framework/event/IScreenEvent$Init.class
+SHA-384-Digest: 14gZFUoRL9rhj563sIbLsuMi2xfTo9fFxMR0LYn3vKrrp049WysT81NU
+ YyiqkH7E
+

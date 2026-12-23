@@ -1,0 +1,10 @@
+{
+  "jar": "[1.21.1] SecurityCraft v1.10.2.1.jar",
+  "sha256": "75ac9e73c60caf58df7069f167dbacc00a640e1418207dff654f56a5fdb5f229",
+  "classes": 759,
+  "source_files": 552,
+  "resource_files": 5533,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

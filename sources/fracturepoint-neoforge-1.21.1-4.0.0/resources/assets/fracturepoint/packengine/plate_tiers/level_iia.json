@@ -1,0 +1,10 @@
+{
+  "id": "level_iia",
+  "display_name": "NIJ Level IIA",
+  "color": "#9FC5E8",
+  "lower_threshold": 1,
+  "upper_threshold": 3,
+  "full_protection": 0.7,
+  "partial_protection": 0.2,
+  "minimal_protection": 0.05
+}

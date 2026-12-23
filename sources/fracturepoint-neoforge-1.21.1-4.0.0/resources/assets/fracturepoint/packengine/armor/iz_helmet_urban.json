@@ -1,0 +1,76 @@
+{
+  "id": "iz_helmet_urban",
+  "display_name": "IZ Helmet (Urban)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/iz_armor.geo.json",
+  "texture": "fracturepoint:textures/item/armor/iz_urban_cam.png",
+  "animation": "fracturepoint:animations/item/armor/iz_armor.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Gafas"
+          ]
+        }
+      },
+      {
+        "id": "ears",
+        "accepts": {
+          "headset": [
+            "Audifonios"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "tube_glow": { "lenses": [[-1.22, 27.25, -10.39], [1.22, 27.25, -10.39], [-3.62, 27.23, -9.91], [3.62, 27.23, -9.91]], "size": 1.6 },
+      "show_bones": [
+        "NVG"
+      ],
+      "mount_bone": "goggle_socket",
+      "offset": [
+        0.0395,
+        2.2234,
+        -3.5809
+      ]
+    },
+    "tags": [
+      "forge:armors/helmets"
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:gray_dye",
+          "count": 4
+        },
+        {
+          "item": "minecraft:glass",
+          "count": 2
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

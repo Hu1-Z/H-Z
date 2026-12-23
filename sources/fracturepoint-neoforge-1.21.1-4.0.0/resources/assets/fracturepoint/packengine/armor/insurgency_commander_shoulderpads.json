@@ -1,0 +1,36 @@
+{
+  "id": "insurgency_commander_shoulderpads",
+  "display_name": "Insurgency Commander Shoulderpads",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "fracturepoint:geo/item/armor/insurgency_commander_shoulderpads.geo.json",
+  "texture": "fracturepoint:textures/item/armor/insurgency_commander_shoulderpads.png",
+  "animation": "fracturepoint:animations/item/armor/insurgency_commander_shoulderpads.animation.json",
+  "armor": 6,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 544,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "shoulderpads",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:kevlar_fiber",
+          "count": 2
+        },
+        {
+          "item": "minecraft:black_dye",
+          "count": 2
+        }
+      ],
+      "processTime": 100
+    }
+  }
+}

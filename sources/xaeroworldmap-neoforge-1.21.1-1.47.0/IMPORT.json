@@ -1,0 +1,10 @@
+{
+  "jar": "xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
+  "sha256": "6a42b6f01bd96b496e5fcc07d4541bad1a699d9ec8ad58ad40d5dcfe23a7d4c7",
+  "classes": 373,
+  "source_files": 299,
+  "resource_files": 21,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.raiiiden.fracturepoint.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ArmorStandMixin"
+  ],
+  "client": [
+    "client.EntityRenderDispatcherMixin",
+    "client.LightTextureMixin",
+    "client.LivingEntityRendererMixin",
+    "client.ParticleEngineAccessor",
+    "client.PlayerRendererMixin",
+    "client.PostChainAccessor",
+    "client.SlotAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

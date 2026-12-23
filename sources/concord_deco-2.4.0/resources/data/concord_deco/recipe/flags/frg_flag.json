@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "bbb",
+        "rrr",
+        "ySy"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "b": {
+            "item": "minecraft:black_wool"
+        },
+        "r": {
+            "item": "minecraft:red_wool"
+        },
+        "y": {
+            "item": "minecraft:yellow_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:frg_flag"
+    }
+}

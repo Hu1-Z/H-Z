@@ -1,0 +1,37 @@
+package net.conczin.immersive_furniture.client.gui.widgets;
+
+import net.minecraft.client.gui.components.Button.OnPress;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+public class StateImageButton extends LegacyImageButton {
+   private boolean enabled = true;
+
+   public StateImageButton(
+      int x,
+      int y,
+      int width,
+      int height,
+      int xTexStart,
+      int yTexStart,
+      ResourceLocation resourceLocation,
+      int textureWidth,
+      int textureHeight,
+      OnPress onPress,
+      Component message
+   ) {
+      super(x, y, width, height, xTexStart, yTexStart, height, resourceLocation, textureWidth, textureHeight, onPress, message);
+   }
+
+   public boolean isHoveredOrFocused() {
+      return this.isEnabled();
+   }
+
+   public boolean isEnabled() {
+      return this.enabled;
+   }
+
+   public void setEnabled(boolean enabled) {
+      this.enabled = enabled;
+   }
+}

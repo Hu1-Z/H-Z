@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IRI",
+        "WCW",
+        "III"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:chest"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "W": {
+            "item": "minecraft:white_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:medic_box"
+    }
+}

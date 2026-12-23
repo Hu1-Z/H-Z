@@ -1,0 +1,40 @@
+{
+  "id": "ratnik_crew_vest",
+  "display_name": "Ratnik Crew Vest",
+  "creative_tab": "warborn_tab",
+  "slot": "chest",
+  "model": "fracturepoint:geo/item/armor/ratnik_crew_vest.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik_crew_camo.png",
+  "armor": 6,
+  "toughness": 2.0,
+  "knockback_resistance": 0.05,
+  "durability": 520,
+  "repair_ingredient": "minecraft:iron_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "chestplate",
+    "plates": true,
+    "storage": {
+      "style": "pouch",
+      "slots": 2,
+      "max_stack": 100
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:steel_plate",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 3
+        },
+        {
+          "item": "minecraft:green_dye",
+          "count": 2
+        }
+      ],
+      "processTime": 180
+    }
+  }
+}

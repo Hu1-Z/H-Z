@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="betterbloodoverlay_1_20_1"
+version="3.0.1"
+displayName="BetterBloodOverlay"
+authors="TailorWorks"
+description='''Realistic, physics-based, pixel-true blood: wounds, flying drops, pools, drips, chemistry.'''
+
+[[dependencies.betterbloodoverlay_1_20_1]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.265,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.betterbloodoverlay_1_20_1]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"

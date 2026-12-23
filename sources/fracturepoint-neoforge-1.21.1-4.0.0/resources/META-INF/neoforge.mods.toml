@@ -1,0 +1,70 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="ARR"
+issueTrackerURL="https://github.com/Raiiiden/WARBORN/issues"
+
+[[mods]]
+modId="fracturepoint"
+version="4.0.0"
+displayName="Fracture Point"
+logoFile=""
+credits="Thank you to contributors like Active Radar and our artist Roncvit"
+authors="Raiiiden"
+description='''
+Fracture Point Tactical Armory - armor plates, carriers, goggles, visions and patches. Its armor ships as a PackEngine pack.
+Its armor, plates and medical items are a PackEngine pack; add-on packs go in .minecraft/packengine/.
+'''
+
+[[mixins]]
+config="fracturepoint.mixins.json"
+[[mixins]]
+config="fracturepoint.compat.mixins.json"
+
+[[dependencies.fracturepoint]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.209,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.fracturepoint]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.fracturepoint]]
+    modId="curios"
+    type="required"
+    versionRange="[9.0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.fracturepoint]]
+    modId="packengine"
+    type="required"
+    versionRange="[1.2.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.fracturepoint]]
+    modId="lambent"
+    type="optional"
+    versionRange="[0.2.0,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.fracturepoint]]
+    modId="jei"
+    type="optional"
+    versionRange="[19,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.fracturepoint]]
+    modId="emi"
+    type="optional"
+    versionRange="[1.1,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.fracturepoint]]
+    modId="roughlyenoughitems"
+    type="optional"
+    versionRange="[16,)"
+    ordering="AFTER"
+    side="CLIENT"

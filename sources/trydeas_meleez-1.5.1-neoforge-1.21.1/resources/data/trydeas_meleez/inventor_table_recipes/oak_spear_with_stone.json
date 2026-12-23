@@ -1,0 +1,23 @@
+{
+  "result": "trydeas_meleez:oak_spear_with_stone",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:oak_spear"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:cobblestone"
+      },
+      "count": 1
+    }
+  ]
+}

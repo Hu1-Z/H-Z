@@ -1,0 +1,47 @@
+{
+  "id": "insurgency_commander_helmet",
+  "display_name": "Insurgency Commander Helmet",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/insurgency_commander.geo.json",
+  "texture": "fracturepoint:textures/item/armor/insurgency_commander.png",
+  "animation": "fracturepoint:animations/item/armor/insurgency_commander.animation.json",
+  "armor": 5,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "helmet",
+    "toggle": {
+      "hand_animation": false
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:black_dye"
+        },
+        {
+          "item": "minecraft:gray_dye"
+        },
+        {
+          "item": "minecraft:glass",
+          "count": 2
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

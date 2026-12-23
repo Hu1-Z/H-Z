@@ -1,0 +1,10 @@
+{
+  "jar": "entity_model_features-3.3.15-1.21-neoforge.jar",
+  "sha256": "ca2f7f8d4f0f3a7a7c375451ea94a64beca9132982ecaa0fde93567ef09da16f",
+  "classes": 288,
+  "source_files": 165,
+  "resource_files": 21,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

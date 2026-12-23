@@ -1,0 +1,9 @@
+{
+  "parent": "doomsday_decoration:custom/parts/metal_drawer_p1",
+  "textures": {
+    "all": "doomsday_decoration:block/metal_drawer2",
+    "particle": "doomsday_decoration:block/metal_drawer2",
+    "1": "doomsday_decoration:block/metal_drawer2"
+  },
+  "render_type": "cutout"
+}

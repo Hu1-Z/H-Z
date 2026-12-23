@@ -1,0 +1,155 @@
+package net.petemc.mutantszombies.entity;
+
+import java.util.Objects;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.petemc.mutantszombies.config.Config;
+import org.jetbrains.annotations.NotNull;
+
+public class CrawlerEntity extends Monster {
+   private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(CrawlerEntity.class, EntityDataSerializers.BYTE);
+
+   public CrawlerEntity(EntityType<CrawlerEntity> type, Level world) {
+      super(type, world);
+      this.xpReward = 5;
+   }
+
+   protected void registerGoals() {
+      super.registerGoals();
+      this.goalSelector.addGoal(1, new FloatGoal(this));
+      this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.4F));
+      this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
+      this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0));
+      this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
+      this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{CrawlerEntity.class}).setAlertOthers(new Class[]{CrawlerEntity.class}));
+      this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, false));
+      this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, AbstractVillager.class, true));
+      this.registerCustomGoals();
+   }
+
+   protected void registerCustomGoals() {
+   }
+
+   protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource damageSource, boolean recentlyHit) {
+      super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+   }
+
+   public SoundEvent getAmbientSound() {
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.horse.breathe"));
+   }
+
+   public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
+      this.playSound(Objects.requireNonNull((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.cave_vines.step"))), 0.15F, 1.0F);
+   }
+
+   @NotNull
+   public SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
+      return Objects.requireNonNull((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie.hurt")));
+   }
+
+   @NotNull
+   public SoundEvent getDeathSound() {
+      return Objects.requireNonNull((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.husk.death")));
+   }
+
+   public boolean onClimbable() {
+      return this.isClimbing();
+   }
+
+   public boolean isClimbing() {
+      return ((Byte)this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
+   }
+
+   public void setClimbing(boolean pClimbing) {
+      byte b0 = (Byte)this.entityData.get(DATA_FLAGS_ID);
+      if (pClimbing) {
+         b0 = (byte)(b0 | 1);
+      } else {
+         b0 = (byte)(b0 & -2);
+      }
+
+      this.entityData.set(DATA_FLAGS_ID, b0);
+   }
+
+   @NotNull
+   protected PathNavigation createNavigation(@NotNull Level pLevel) {
+      return new WallClimberNavigation(this, pLevel);
+   }
+
+   protected void defineSynchedData(Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(DATA_FLAGS_ID, (byte)0);
+   }
+
+   public void tick() {
+      super.tick();
+      if (!this.level().isClientSide) {
+         this.setClimbing(this.horizontalCollision);
+      }
+   }
+
+   public boolean hurt(DamageSource damageSource, float amount) {
+      if (damageSource.is(DamageTypes.FALL)) {
+         return false;
+      } else if (damageSource.is(DamageTypes.DROWN)) {
+         return false;
+      } else {
+         return damageSource.is(DamageTypes.WITHER) ? false : super.hurt(damageSource, amount);
+      }
+   }
+
+   public static boolean checkCrawlerSpawnRules(
+      EntityType<CrawlerEntity> crawlerEntityType, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, RandomSource random
+   ) {
+      return Config.getCrawlersSpawnNaturally()
+         && !serverLevel.getBiome(pos).is(Biomes.MUSHROOM_FIELDS)
+         && serverLevel.getDifficulty() != Difficulty.PEACEFUL
+         && Monster.isDarkEnoughToSpawn(serverLevel, pos, random)
+         && Mob.checkMobSpawnRules(crawlerEntityType, serverLevel, spawnType, pos, random);
+   }
+
+   public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
+      return Mob.createMobAttributes()
+         .add(Attributes.MAX_HEALTH, 6.0)
+         .add(Attributes.FOLLOW_RANGE, 30.0)
+         .add(Attributes.MOVEMENT_SPEED, 0.35)
+         .add(Attributes.ATTACK_DAMAGE, 3.0)
+         .add(Attributes.ARMOR, 0.0)
+         .add(Attributes.ATTACK_KNOCKBACK, 0.0)
+         .add(Attributes.KNOCKBACK_RESISTANCE, 0.0)
+         .add(Attributes.STEP_HEIGHT, 1.0);
+   }
+}

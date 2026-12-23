@@ -1,0 +1,4 @@
+type: built_in
+properties:
+  render_type: cutout
+  copy: oak_trapdoor

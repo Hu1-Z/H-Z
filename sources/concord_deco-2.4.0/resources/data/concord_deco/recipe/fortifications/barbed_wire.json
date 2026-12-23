@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "NIN",
+        "I I",
+        "NIN"
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:barbed_wire"
+    }
+}

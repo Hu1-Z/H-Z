@@ -1,0 +1,33 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "cobblemon:black_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:blue_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:green_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:pink_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:red_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:white_apricorn",
+			"required": false
+		},
+		{
+			"id": "cobblemon:yellow_apricorn",
+			"required": false
+		}
+	]
+}

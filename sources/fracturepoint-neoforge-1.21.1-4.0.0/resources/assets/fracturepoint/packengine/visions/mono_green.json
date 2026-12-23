@@ -1,0 +1,16 @@
+{
+  "id": "mono_green",
+  "display_name": "Monocular Night Vision",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/nvg-tubes.json",
+  "color": "#55FF55",
+  "uniforms": {
+    "TubeCount": 1.0,
+    "Phosphor": [
+      0.3,
+      1.0,
+      0.38
+    ],
+    "TubeRadius": 0.46
+  }
+}

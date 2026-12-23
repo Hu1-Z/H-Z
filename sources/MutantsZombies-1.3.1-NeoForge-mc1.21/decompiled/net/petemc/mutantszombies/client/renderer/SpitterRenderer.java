@@ -1,0 +1,19 @@
+package net.petemc.mutantszombies.client.renderer;
+
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.resources.ResourceLocation;
+import net.petemc.mutantszombies.client.model.SpitterModel;
+import net.petemc.mutantszombies.entity.SpitterEntity;
+import org.jetbrains.annotations.NotNull;
+
+public class SpitterRenderer extends MobRenderer<SpitterEntity, SpitterModel<SpitterEntity>> {
+   public SpitterRenderer(Context context) {
+      super(context, new SpitterModel(context.bakeLayer(SpitterModel.LAYER_LOCATION)), 1.3F);
+   }
+
+   @NotNull
+   public ResourceLocation getTextureLocation(@NotNull SpitterEntity entity) {
+      return ResourceLocation.parse("mutantszombies:textures/entities/spitter.png");
+   }
+}

@@ -1,0 +1,138 @@
+package fi.dy.masa.malilib.gui;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import fi.dy.masa.malilib.gui.button.ButtonBase;
+import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.render.RenderUtils;
+import fi.dy.masa.malilib.util.StringUtils;
+import javax.annotation.Nullable;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+
+public abstract class GuiTextInputBase extends GuiDialogBase {
+   protected final GuiTextFieldGeneric textField;
+   protected final String originalText;
+
+   public GuiTextInputBase(int maxTextLength, String titleKey, String defaultText, @Nullable Screen parent) {
+      this.setParent(parent);
+      this.title = StringUtils.translate(titleKey);
+      this.useTitleHierarchy = false;
+      this.originalText = defaultText;
+      this.setWidthAndHeight(260, 100);
+      this.centerOnScreen();
+      int width = Math.min(maxTextLength * 10, 240);
+      this.textField = new GuiTextFieldGeneric(this.dialogLeft + 12, this.dialogTop + 40, width, 20, this.textRenderer);
+      this.textField.setMaxLength(maxTextLength);
+      this.textField.setFocused(true);
+      this.textField.setValue(this.originalText);
+   }
+
+   @Override
+   public void initGui() {
+      int x = this.dialogLeft + 10;
+      int y = this.dialogTop + 70;
+      x += this.createButton(x, y, GuiTextInputBase.ButtonType.OK) + 2;
+      x += this.createButton(x, y, GuiTextInputBase.ButtonType.RESET) + 2;
+      this.createButton(x, y, GuiTextInputBase.ButtonType.CANCEL);
+   }
+
+   protected int createButton(int x, int y, GuiTextInputBase.ButtonType type) {
+      ButtonGeneric button = new ButtonGeneric(x, y, -1, 20, type.getDisplayName());
+      button.setWidth(Math.max(40, button.getWidth()));
+      return this.addButton(button, this.createActionListener(type)).getWidth();
+   }
+
+   @Override
+   public boolean isPauseScreen() {
+      return this.getParent() != null && this.getParent().isPauseScreen();
+   }
+
+   @Override
+   public void drawContents(GuiGraphics drawContext, int mouseX, int mouseY, float partialTicks) {
+      if (this.getParent() != null) {
+         this.getParent().render(drawContext, mouseX, mouseY, partialTicks);
+      }
+
+      PoseStack matrixStack = drawContext.pose();
+      matrixStack.pushPose();
+      matrixStack.translate(0.0F, 0.0F, 1.0F);
+      RenderUtils.drawOutlinedBox(this.dialogLeft, this.dialogTop, this.dialogWidth, this.dialogHeight, -536870912, -6710887);
+      this.drawStringWithShadow(drawContext, this.getTitleString(), this.dialogLeft + 10, this.dialogTop + 4, -1);
+      this.textField.render(drawContext, mouseX, mouseY, partialTicks);
+      this.drawButtons(mouseX, mouseY, partialTicks, drawContext);
+      matrixStack.popPose();
+   }
+
+   @Override
+   public boolean onKeyTyped(int keyCode, int scanCode, int modifiers) {
+      if (keyCode == 257) {
+         if (this.applyValue(this.textField.getValue())) {
+            GuiBase.openGui(this.getParent());
+         }
+
+         return true;
+      } else if (keyCode == 256) {
+         GuiBase.openGui(this.getParent());
+         return true;
+      } else {
+         return this.textField.isFocused() ? this.textField.keyPressed(keyCode, scanCode, modifiers) : super.onKeyTyped(keyCode, scanCode, modifiers);
+      }
+   }
+
+   @Override
+   public boolean onCharTyped(char charIn, int modifiers) {
+      return this.textField.isFocused() ? this.textField.charTyped(charIn, modifiers) : super.onCharTyped(charIn, modifiers);
+   }
+
+   @Override
+   public boolean onMouseClicked(int mouseX, int mouseY, int button) {
+      return this.textField.mouseClicked(mouseX, mouseY, button) ? true : super.onMouseClicked(mouseX, mouseY, button);
+   }
+
+   protected GuiTextInputBase.ButtonListener createActionListener(GuiTextInputBase.ButtonType type) {
+      return new GuiTextInputBase.ButtonListener(type, this);
+   }
+
+   protected abstract boolean applyValue(String var1);
+
+   protected static class ButtonListener implements IButtonActionListener {
+      private final GuiTextInputBase gui;
+      private final GuiTextInputBase.ButtonType type;
+
+      public ButtonListener(GuiTextInputBase.ButtonType type, GuiTextInputBase gui) {
+         this.type = type;
+         this.gui = gui;
+      }
+
+      @Override
+      public void actionPerformedWithButton(ButtonBase button, int mouseButton) {
+         if (this.type == GuiTextInputBase.ButtonType.OK) {
+            if (this.gui.applyValue(this.gui.textField.getValue())) {
+               GuiBase.openGui(this.gui.getParent());
+            }
+         } else if (this.type == GuiTextInputBase.ButtonType.CANCEL) {
+            GuiBase.openGui(this.gui.getParent());
+         } else if (this.type == GuiTextInputBase.ButtonType.RESET) {
+            this.gui.textField.setValue(this.gui.originalText);
+            this.gui.textField.setFocused(true);
+         }
+      }
+   }
+
+   protected enum ButtonType {
+      OK("malilib.gui.button.ok"),
+      CANCEL("malilib.gui.button.cancel"),
+      RESET("malilib.gui.button.reset");
+
+      private final String labelKey;
+
+      ButtonType(String labelKey) {
+         this.labelKey = labelKey;
+      }
+
+      public String getDisplayName() {
+         return StringUtils.translate(this.labelKey);
+      }
+   }
+}

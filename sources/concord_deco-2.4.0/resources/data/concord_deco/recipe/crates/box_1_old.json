@@ -1,0 +1,10 @@
+{
+    "type": "concord_deco:aging",
+    "ingredient": {
+        "item": "concord_deco:box_1"
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:box_1_old"
+    }
+}

@@ -1,0 +1,177 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [32, 32],
+  "textures": {
+    "4": "concord_deco:block/signs/hazard_flag",
+    "particle": "concord_deco:block/signs/hazard_flag"
+  },
+  "elements": [
+    {
+      "from": [3.75, 17.5, 8],
+      "to": [11.75, 24, 8],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 4, 3.25],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [0, 0, 0, 3.25],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [0, 3.5, 4, 6.75],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [0, 0, 0, 3.25],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [0, 0, 4, 0],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [0, 0, 4, 0],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "from": [3.25, 0, 7.75],
+      "to": [3.75, 16, 8.25],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 4.25, 8],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [4.5, 0, 4.75, 8],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [5, 0, 5.25, 8],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [5.5, 0, 5.75, 8],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [7, 1.5, 7.25, 1.75],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [7, 2, 7.25, 2.25],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "from": [3.25, 16, 7.75],
+      "to": [3.75, 24, 8.25],
+      "faces": {
+        "north": {
+          "uv": [6, 0, 6.25, 4],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [6, 4, 6.25, 8],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [6.5, 0, 6.75, 4],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [6.5, 4, 6.75, 8],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [7, 2.5, 7.25, 2.75],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [7, 3, 7.25, 3.25],
+          "texture": "#4"
+        }
+      }
+    },
+    {
+      "from": [3.75, 23.5, 7.75],
+      "to": [11.75, 24, 8.25],
+      "faces": {
+        "north": {
+          "uv": [0, 7, 4, 7.25],
+          "texture": "#4"
+        },
+        "east": {
+          "uv": [7, 3.5, 7.25, 3.75],
+          "texture": "#4"
+        },
+        "south": {
+          "uv": [7, 0, 11, 0.25],
+          "texture": "#4"
+        },
+        "west": {
+          "uv": [7, 4, 7.25, 4.25],
+          "texture": "#4"
+        },
+        "up": {
+          "uv": [7, 0.5, 11, 0.75],
+          "texture": "#4"
+        },
+        "down": {
+          "uv": [7, 1, 11, 1.25],
+          "texture": "#4"
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "group",
+      "origin": [0, 0, 0],
+      "scope": 0,
+      "color": 0,
+      "children": [0, 1, 2, 3]
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.104, 2.296, -1.163],
+      "scale": [0.294, 0.294, 0.294]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.104, 2.095, -1.109],
+      "scale": [0.294, 0.294, 0.294]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [0.111, -1.254, -0.111],
+      "scale": [0.314, 0.314, 0.314]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [0.111, -1.254, -0.111],
+      "scale": [0.314, 0.314, 0.314]
+    },
+    "gui": {
+      "rotation": [15.0, 200.0, 0.0],
+      "translation": [-0.317, -2.633, -0.586],
+      "scale": [0.674, 0.674, 0.674]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.098, 2.568, 0.0],
+      "scale": [0.196, 0.196, 0.196]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.167, -1.333, 0.0],
+      "scale": [0.333, 0.333, 0.333]
+    }
+  }
+}

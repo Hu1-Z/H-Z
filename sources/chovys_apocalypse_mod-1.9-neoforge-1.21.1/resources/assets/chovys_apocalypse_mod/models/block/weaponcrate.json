@@ -1,0 +1,13 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/weaponcrate",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/pistol_bullet",
+    "particle": "chovys_apocalypse_mod:block/pistol_bullet",
+    "1": "chovys_apocalypse_mod:block/crate",
+    "2": "chovys_apocalypse_mod:block/pistol_bullet",
+    "3": "chovys_apocalypse_mod:block/cratearms",
+    "4": "chovys_apocalypse_mod:block/font2",
+    "missing": "chovys_apocalypse_mod:block/"
+  },
+  "render_type": "cutout"
+}

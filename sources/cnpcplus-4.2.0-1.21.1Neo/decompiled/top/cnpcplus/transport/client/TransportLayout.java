@@ -1,0 +1,71 @@
+package top.cnpcplus.transport.client;
+
+public final class TransportLayout {
+   public static final int DESIGN_W = 952;
+   public static final int DESIGN_H = 535;
+   public static final int TAB_X = 74;
+   public static final int TAB_Y = -20;
+   public static final int TAB_W = 184;
+   public static final int TAB_H = 42;
+   public static final int TAB_STAR_X = 90;
+   public static final int TAB_STAR_Y = -11;
+   public static final int TAB_STAR = 32;
+   public static final int TAB_TEXT_X = 128;
+   public static final int TAB_TEXT_Y = -6;
+   public static final int SEARCH_X = 74;
+   public static final int SEARCH_Y = 36;
+   public static final int SEARCH_W = 404;
+   public static final int SEARCH_H = 44;
+   public static final int SEARCH_ICON_X = 86;
+   public static final int SEARCH_ICON_Y = 46;
+   public static final int SEARCH_ICON = 24;
+   public static final int SEARCH_FIELD_X = 118;
+   public static final int SEARCH_FIELD_Y = 44;
+   public static final int SEARCH_FIELD_W = 350;
+   public static final int SEARCH_FIELD_H = 28;
+   public static final int LIST_X = 74;
+   public static final int LIST_Y = 88;
+   public static final int LIST_W = 404;
+   public static final int LIST_H = 354;
+   public static final int ROW_X = 86;
+   public static final int ROW_Y = 98;
+   public static final int ROW_W = 372;
+   public static final int ROW_H = 64;
+   public static final int ROW_STRIDE = 70;
+   public static final int ROW_VISIBLE = 5;
+   public static final int SCROLL_TRACK_X = 458;
+   public static final int SCROLL_TRACK_Y = 96;
+   public static final int SCROLL_TRACK_W = 20;
+   public static final int SCROLL_TRACK_H = 340;
+   public static final int SCROLL_THUMB_W = 16;
+   public static final int CURRENT_X = 74;
+   public static final int CURRENT_Y = 452;
+   public static final int CURRENT_W = 404;
+   public static final int CURRENT_H = 64;
+   public static final int CURRENT_ICON_X = 86;
+   public static final int CURRENT_ICON_Y = 464;
+   public static final int CURRENT_ICON = 40;
+   public static final int CURRENT_LABEL_X = 136;
+   public static final int CURRENT_LABEL_Y = 462;
+   public static final int CURRENT_NAME_X = 136;
+   public static final int CURRENT_NAME_Y = 480;
+   public static final int IMG_FRAME_X = 500;
+   public static final int IMG_FRAME_Y = 44;
+   public static final int IMG_FRAME_W = 440;
+   public static final int IMG_FRAME_H = 282;
+   public static final int IMG_PAD = 4;
+   public static final int INTRO_X = 500;
+   public static final int INTRO_Y = 342;
+   public static final int INTRO_W = 440;
+   public static final int INTRO_H = 178;
+   public static final int INTRO_TEXT_X = 516;
+   public static final int INTRO_TEXT_Y = 358;
+   public static final int INTRO_TEXT_W = 408;
+   public static final int BTN_ROW_ID_BASE = 100;
+   public static final int BTN_SEARCH_ID = 50;
+   public static final int BTN_TRAVEL_ID = 99;
+   public static final int CLICK_MS = 400;
+
+   private TransportLayout() {
+   }
+}

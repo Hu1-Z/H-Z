@@ -1,0 +1,10 @@
+{
+  "jar": "SnowRealMagic-1.21.1-NeoForge-12.2.8.jar",
+  "sha256": "d0bf9f4f868fbea9a4442063df44207b0b661ab42f12fa37ddcd78d49681fd47",
+  "classes": 96,
+  "source_files": 80,
+  "resource_files": 134,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

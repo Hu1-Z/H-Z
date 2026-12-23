@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "CCC",
+        "I I",
+        "CCC"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:gray_concrete"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 2,
+        "id": "concord_deco:loophole"
+    }
+}

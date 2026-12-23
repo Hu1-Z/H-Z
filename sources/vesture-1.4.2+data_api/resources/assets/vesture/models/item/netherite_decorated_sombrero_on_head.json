@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/default_decorated_sombrero_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/sombrero_on_head",
+		"layer1": "vesture:item/sombrero_overlay_netherite_on_head"
+	}
+}

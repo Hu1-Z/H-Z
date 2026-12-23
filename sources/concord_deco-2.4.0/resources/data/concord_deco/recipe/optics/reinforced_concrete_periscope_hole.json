@@ -1,0 +1,19 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "C",
+        "T"
+    ],
+    "key": {
+        "C": {
+            "item": "concord_deco:reinforced_concrete"
+        },
+        "T": {
+            "item": "concord_deco:periscope_tube"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:reinforced_concrete_periscope_hole"
+    }
+}

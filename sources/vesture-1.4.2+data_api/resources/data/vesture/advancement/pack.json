@@ -1,0 +1,22 @@
+{
+	"criteria": {
+		"trigger": {
+			"trigger": "minecraft:tick"
+		}
+	},
+	"display": {
+		"announce_to_chat": false,
+		"description": "",
+		"icon": {
+			"id": "minecraft:leather_helmet",
+			"components": {
+				"minecraft:custom_model_data": 7110007
+			}
+		},
+		"show_toast": false,
+		"title": {
+			"translate": "Vesture"
+		}
+	},
+	"parent": "data_api:pack"
+}

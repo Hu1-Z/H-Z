@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "cell=0,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=0,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=0,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=0,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    },
+    "cell=1,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=1,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=1,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=1,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    },
+    "cell=2,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=2,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=2,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=2,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    },
+    "cell=3,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=3,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=3,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=3,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    },
+    "cell=4,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=4,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=4,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=4,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    },
+    "cell=5,facing=east": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 90
+    },
+    "cell=5,facing=north": {
+      "model": "concord_deco:block/flags/ukr_flag"
+    },
+    "cell=5,facing=south": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 180
+    },
+    "cell=5,facing=west": {
+      "model": "concord_deco:block/flags/ukr_flag",
+      "y": 270
+    }
+  }
+}

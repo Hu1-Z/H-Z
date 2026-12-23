@@ -1,0 +1,6 @@
+{
+  "values": [
+    {"id":"minecraft:fern", "required": false},
+    {"id":"minecraft:large_fern", "required": false}
+  ]
+}

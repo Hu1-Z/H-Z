@@ -1,0 +1,32 @@
+package com.github.rinorsi.cadeditor.client.screen.mvc;
+
+import com.github.franckyi.guapi.api.mvc.MVC;
+import com.github.rinorsi.cadeditor.client.screen.controller.selection.color.ArmorColorSelectionScreenController;
+import com.github.rinorsi.cadeditor.client.screen.controller.selection.color.ColorSelectionScreenController;
+import com.github.rinorsi.cadeditor.client.screen.controller.selection.color.PotionColorSelectionScreenController;
+import com.github.rinorsi.cadeditor.client.screen.controller.selection.color.TextColorSelectionScreenController;
+import com.github.rinorsi.cadeditor.client.screen.model.selection.ColorSelectionScreenModel;
+import com.github.rinorsi.cadeditor.client.screen.view.selection.color.ArmorColorSelectionScreenView;
+import com.github.rinorsi.cadeditor.client.screen.view.selection.color.ColorSelectionScreenView;
+import com.github.rinorsi.cadeditor.client.screen.view.selection.color.PotionColorSelectionScreenView;
+import com.github.rinorsi.cadeditor.client.screen.view.selection.color.TextColorSelectionScreenView;
+
+public final class ColorSelectionScreenMVC
+   implements MVC<ColorSelectionScreenModel, ColorSelectionScreenView, ColorSelectionScreenController<ColorSelectionScreenView>> {
+   public static final ColorSelectionScreenMVC INSTANCE = new ColorSelectionScreenMVC();
+
+   private ColorSelectionScreenMVC() {
+   }
+
+   public ColorSelectionScreenView setup(ColorSelectionScreenModel model) {
+      return switch (model.getTarget()) {
+         case TEXT -> (TextColorSelectionScreenView)MVC.createViewAndBind(model, TextColorSelectionScreenView::new, TextColorSelectionScreenController::new);
+         case POTION -> (PotionColorSelectionScreenView)MVC.createViewAndBind(
+            model, PotionColorSelectionScreenView::new, PotionColorSelectionScreenController::new
+         );
+         case LEATHER_ARMOR -> (ArmorColorSelectionScreenView)MVC.createViewAndBind(
+            model, ArmorColorSelectionScreenView::new, ArmorColorSelectionScreenController::new
+         );
+      };
+   }
+}

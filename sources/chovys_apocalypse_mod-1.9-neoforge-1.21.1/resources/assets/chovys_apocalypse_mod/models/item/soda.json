@@ -1,0 +1,8 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/soda",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/soda",
+    "missing": "chovys_apocalypse_mod:block/",
+    "particle": "chovys_apocalypse_mod:item/sodaitem"
+  }
+}

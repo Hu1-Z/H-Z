@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "name": "Fracture Point",
+  "description": "The armor, plates, medical items, goggles and visions bundled with Fracture Point",
+  "version": "4.0.0",
+  "fracturepoint": {
+    "creative_tabs": [
+      {
+        "id": "warborn_tab",
+        "title": "Fracture Point",
+        "translation_key": "itemGroup.warborn_tab",
+        "icon": "packengine:fracturepoint_ratnik_helmet",
+        "extra_items": [
+          "fracturepoint:industrial_press",
+          "fracturepoint:ballistics_bench",
+          "fracturepoint:raw_fiber",
+          "fracturepoint:resin",
+          "fracturepoint:steel_blend",
+          "fracturepoint:steel_plate",
+          "fracturepoint:kevlar_fiber",
+          "fracturepoint:woven_kevlar",
+          "fracturepoint:ceramic_compound",
+          "fracturepoint:ceramic_tile",
+          "fracturepoint:polymer_compound",
+          "fracturepoint:polyethylene_sheet",
+          "fracturepoint:composite_material",
+          "fracturepoint:backpack_upgrade_tier2",
+          "fracturepoint:backpack_upgrade_tier3",
+          "fracturepoint:nvg_battery",
+          "fracturepoint:spare_lens",
+          "fracturepoint:tagilla_molot",
+          "fracturepoint:fsb_shield",
+          "packengine:fracturepoint_steel_plate_level_iii",
+          "packengine:fracturepoint_ceramic_plate_level_iv",
+          "packengine:fracturepoint_kevlar_plate_level_iiia",
+          "packengine:fracturepoint_composite_plate_level_iv",
+          "packengine:fracturepoint_polyethylene_plate_level_iii",
+          "packengine:fracturepoint_propital",
+          "packengine:fracturepoint_cure"
+        ]
+      },
+      {
+        "id": "legacy_armor_tab",
+        "title": "FP (Legacy)",
+        "translation_key": "itemGroup.legacy_armor_tab",
+        "icon": "packengine:fracturepoint_ru_helmet"
+      }
+    ]
+  }
+}

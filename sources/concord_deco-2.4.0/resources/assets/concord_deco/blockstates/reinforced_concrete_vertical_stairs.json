@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/building/reinforced_concrete_vertical_stairs",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/building/reinforced_concrete_vertical_stairs",
+      "uvlock": true
+    },
+    "facing=south": {
+      "model": "concord_deco:block/building/reinforced_concrete_vertical_stairs",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/building/reinforced_concrete_vertical_stairs",
+      "uvlock": true,
+      "y": 270
+    }
+  }
+}

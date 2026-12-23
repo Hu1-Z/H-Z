@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:farm_fork",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:logs"
+      },
+      "count": 2
+    }
+  ]
+}

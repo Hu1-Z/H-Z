@@ -1,0 +1,23 @@
+package com.railwayteam.railways.content.custom_bogeys.blocks.standard.medium;
+
+import com.railwayteam.railways.content.custom_bogeys.blocks.base.CRBogeyBlock;
+import com.railwayteam.railways.registry.CRBogeyStyles;
+import com.simibubi.create.content.trains.bogey.BogeySizes;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.phys.Vec3;
+
+public class MediumQuintupleWheelBogeyBlock extends CRBogeyBlock {
+   public MediumQuintupleWheelBogeyBlock(Properties props) {
+      super(props, CRBogeyStyles.MEDIUM_QUINTUPLE_WHEEL, BogeySizes.SMALL);
+   }
+
+   @Override
+   public Vec3 getConnectorAnchorOffset() {
+      return new Vec3(0.0, 0.21875, 3.0);
+   }
+
+   @Override
+   public double getWheelPointSpacing() {
+      return 4.0;
+   }
+}

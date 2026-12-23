@@ -1,0 +1,42 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:loot_table",
+					"value": "minecraft:entities/stray"
+				}
+			],
+			"rolls": 1.0
+		},
+		{
+			"conditions": [
+				{
+					"chance": 0.01,
+					"condition": "minecraft:random_chance"
+				}
+			],
+			"entries": [
+				{
+					"functions": [
+						{
+							"function": "minecraft:set_custom_data",
+							"tag": {
+								"drop": {
+									"entity_data": {
+										"Tags": [
+											"vesture.color"
+										]
+									}
+								}
+							}
+						}
+					],
+					"type": "minecraft:loot_table",
+					"value": "give:vesture/torn_cap"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

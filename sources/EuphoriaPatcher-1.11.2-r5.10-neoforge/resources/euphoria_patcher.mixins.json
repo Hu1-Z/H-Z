@@ -1,0 +1,37 @@
+{
+  "required": false,
+  "package": "com.euphoriapatches.euphoria_patcher.neoforge.mixin",
+  "plugin": "com.euphoriapatches.euphoria_patcher.neoforge.mixin.EuphoriaMixinPlugin",
+  "mixins": [
+    "EuphoriaPatcherMixin",
+    "IrisModernStandardMacrosMixin",
+    "IrisModernExtendedDataHelperMixin",
+    "IrisModernShaderPackMixin",
+    "IrisModernShaderPropertiesMixin",
+    "IrisModernOptionMenuElementMixin",
+    "IrisModernOptionMenuContainerMixin",
+    "IrisModernProfileElementWidgetMixin",
+    "IrisModernPackRenderTargetDirectivesMixin"
+  ],
+  "client": [
+    "ReloadShadersOnDimensionChangeMixin",
+    "ClientTickMixin",
+    "IrisHeaderEntryMixin",
+    "IrisModernPipelineManagerMixin",
+    "RenderTypeMixin",
+    "EnderDragonRendererMixin",
+    "IrisModernExclusiveUniformsMixin",
+    "PreparedRenderTypeMixin",
+    "NativeImageMixin",
+    "ScreenshotMixin",
+    "RenderSystemShaderTransformMixin",
+    "IrisPipelinesTransformMixin",
+    "IrisShaderPackScreenMixin",
+    "IrisModernErrorReportMixin",
+    "IrisConfigPropertiesMixin",
+    "MultiPlayerGameModeMixin",
+    "MaceParticlesMixin",
+    "SodiumMessagePopupMixin",
+    "SodiumMessagePopupContainerMixin"
+  ]
+}

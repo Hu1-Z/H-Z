@@ -1,0 +1,16 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.tactical_shovel.idle": {
+			"loop": true,
+			"animation_length": 2,
+			"bones": {
+				"todo": {
+					"position": {
+						"vector": ["-x0", 0, 0]
+					}
+				}
+			}
+		}
+	}
+}

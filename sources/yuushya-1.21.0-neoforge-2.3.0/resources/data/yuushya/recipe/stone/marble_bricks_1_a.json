@@ -1,0 +1,13 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "AA",
+     "AA"
+    ],
+    "key": {
+      "A": {
+        "item": "yuushya:marble"
+      }
+    },
+    "result":{ "id": "yuushya:marble_bricks_1","count":4}
+}

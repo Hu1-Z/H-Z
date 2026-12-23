@@ -1,0 +1,17 @@
+[
+	{
+	  	"function": "minecraft:set_components",
+	  	"components": {
+			"minecraft:custom_data": {
+				"consume": {
+				  "function":"minecraft:item/chorus_fruit"
+			  	}
+		  	},
+			"minecraft:food": {
+		  		"nutrition": 4,
+		  		"saturation": 2.4,
+		  		"can_always_eat": true
+			}
+	  	}
+	}
+]

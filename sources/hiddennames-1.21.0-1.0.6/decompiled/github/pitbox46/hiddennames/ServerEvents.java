@@ -1,0 +1,47 @@
+package github.pitbox46.hiddennames;
+
+import github.pitbox46.hiddennames.data.NameData;
+import github.pitbox46.hiddennames.network.BlocksHidePacket;
+import java.io.IOException;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
+import net.neoforged.neoforge.event.level.LevelEvent.Save;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class ServerEvents {
+   private static final Logger LOGGER = LogManager.getLogger();
+
+   @SubscribeEvent
+   public static void onServerStarting(ServerStartingEvent event) throws IOException {
+      HiddenNames.JSON = new JsonData("hiddennames", "data.json", event.getServer());
+      HiddenNames.JSON.getOrCreateFile();
+
+      try {
+         HiddenNames.JSON.readToData();
+      } catch (IOException e) {
+         LOGGER.error("Could not parse hiddennames/data.json");
+         LOGGER.catching(e);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onJoinServer(PlayerLoggedInEvent event) {
+      Player player = event.getEntity();
+      NameData.DATA.computeIfAbsent(player.getUUID(), uuid -> new NameData(player));
+      PacketDistributor.sendToPlayer((ServerPlayer)player, new BlocksHidePacket((Boolean)Config.BLOCKS_HIDE.get()), new CustomPacketPayload[0]);
+      NameData.sendSyncData();
+   }
+
+   @SubscribeEvent
+   public static void onWorldSave(Save event) throws IOException {
+      if (HiddenNames.JSON != null) {
+         HiddenNames.JSON.saveToJson();
+      }
+   }
+}

@@ -1,0 +1,1 @@
+return run execute if items entity @s armor.feet minecraft:chainmail_boots unless predicate passable_leaves_a256m:sneaking

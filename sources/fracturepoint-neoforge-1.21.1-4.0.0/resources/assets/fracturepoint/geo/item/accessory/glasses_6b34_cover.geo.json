@@ -1,0 +1,208 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.glasses_6b34_cover",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "Head",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "Glass_chehol",
+          "parent": "Head",
+          "pivot": [
+            0,
+            30.93237,
+            -5.40923
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.025,
+                30.05049,
+                -6.52534
+              ],
+              "size": [
+                8.05,
+                1.75,
+                3.325
+              ],
+              "pivot": [
+                0,
+                30.93237,
+                -5.40923
+              ],
+              "rotation": [
+                82.5,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    49,
+                    3
+                  ],
+                  "uv_size": [
+                    8,
+                    2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    26,
+                    37
+                  ],
+                  "uv_size": [
+                    3,
+                    2
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    53,
+                    26
+                  ],
+                  "uv_size": [
+                    8,
+                    2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    62
+                  ],
+                  "uv_size": [
+                    3,
+                    2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    44,
+                    46
+                  ],
+                  "uv_size": [
+                    8,
+                    3
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    47,
+                    9
+                  ],
+                  "uv_size": [
+                    8,
+                    -3
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -1.025,
+                30.05049,
+                -6.52534
+              ],
+              "size": [
+                2.05,
+                1.75,
+                1.125
+              ],
+              "pivot": [
+                0,
+                30.93237,
+                -5.40923
+              ],
+              "rotation": [
+                82.5,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    58,
+                    77
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    79,
+                    82
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    77,
+                    67
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    81,
+                    82
+                  ],
+                  "uv_size": [
+                    1,
+                    2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    83
+                  ],
+                  "uv_size": [
+                    2,
+                    1
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    83,
+                    1
+                  ],
+                  "uv_size": [
+                    2,
+                    -1
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

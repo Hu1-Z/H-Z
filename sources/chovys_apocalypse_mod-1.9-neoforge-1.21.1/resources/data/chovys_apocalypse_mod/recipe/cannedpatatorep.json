@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:baked_potato"
+    },
+    {
+      "item": "chovys_apocalypse_mod:epmtycan"
+    }
+  ],
+  "result": {
+    "id": "chovys_apocalypse_mod:cannedpatato",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 3,
+  "cookingtime": 220,
+  "ingredient": {
+    "item": "trydeas_meleez:refined_chromite"
+  },
+  "result": {
+    "id": "trydeas_meleez:chrome"
+  }
+}

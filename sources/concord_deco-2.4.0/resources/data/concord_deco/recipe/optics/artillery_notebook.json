@@ -1,0 +1,22 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IF",
+        "B "
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:ink_sac"
+        },
+        "F": {
+            "item": "minecraft:feather"
+        },
+        "B": {
+            "item": "minecraft:book"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:artillery_notebook"
+    }
+}

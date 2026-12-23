@@ -1,0 +1,10 @@
+{
+  "jar": "zombieawareness-neoforge-1.21.0-1.13.2.jar",
+  "sha256": "8152f9fa4c0c3cdb6541ac46d852902617e80ccd121cfa43412c0b56045b40ae",
+  "classes": 40,
+  "source_files": 39,
+  "resource_files": 19,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

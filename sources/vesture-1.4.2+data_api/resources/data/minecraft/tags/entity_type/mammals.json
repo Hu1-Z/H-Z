@@ -1,0 +1,20 @@
+{
+  "values":[
+    {"id":"#minecraft:bears", "required": false},
+    {"id":"#minecraft:cats", "required": false},
+    {"id":"#minecraft:cows", "required": false},
+    {"id":"#minecraft:horses", "required": false},
+    {"id":"#minecraft:llamas", "required": false},
+    {"id":"#minecraft:pigs", "required": false},
+
+    {"id":"minecraft:armadillo", "required": false},
+    {"id":"minecraft:bat", "required": false},
+    {"id":"minecraft:camel", "required": false},
+    {"id":"minecraft:dolphin", "required": false},
+    {"id":"minecraft:fox", "required": false},
+    {"id":"minecraft:goat", "required": false},
+    {"id":"minecraft:rabbit", "required": false},
+    {"id":"minecraft:sheep", "required": false},
+    {"id":"minecraft:wolf", "required": false}
+  ]
+}

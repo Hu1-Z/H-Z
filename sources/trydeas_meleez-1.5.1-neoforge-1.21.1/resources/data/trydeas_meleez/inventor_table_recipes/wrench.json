@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:wrench",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 2
+    }
+  ]
+}

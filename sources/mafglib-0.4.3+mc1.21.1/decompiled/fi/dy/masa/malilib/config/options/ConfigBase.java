@@ -1,0 +1,178 @@
+package fi.dy.masa.malilib.config.options;
+
+import fi.dy.masa.malilib.MaLiLib;
+import fi.dy.masa.malilib.MaLiLibConfigs;
+import fi.dy.masa.malilib.config.ConfigType;
+import fi.dy.masa.malilib.config.IConfigBase;
+import fi.dy.masa.malilib.config.IConfigNotifiable;
+import fi.dy.masa.malilib.config.IConfigResettable;
+import fi.dy.masa.malilib.interfaces.IValueChangeCallback;
+import fi.dy.masa.malilib.util.StringUtils;
+import javax.annotation.Nullable;
+
+public abstract class ConfigBase<T extends IConfigBase> implements IConfigBase, IConfigResettable, IConfigNotifiable<T> {
+   private final ConfigType type;
+   private final String name;
+   private String prettyName;
+   private String comment;
+   private String translatedName;
+   private String translationPrefix = "";
+   @Nullable
+   private IValueChangeCallback<T> callback;
+   public static final String COMMENT_KEY = "comment";
+   public static final String PRETTY_NAME_KEY = "prettyName";
+   public static final String TRANSLATED_NAME_KEY = "name";
+   private static final boolean CONFIG_TYPE_DEBUG = false;
+
+   public ConfigBase(ConfigType type, String name) {
+      this(type, name, name + " Comment ?", StringUtils.splitCamelCase(name), name);
+   }
+
+   public ConfigBase(ConfigType type, String name, String comment) {
+      this(type, name, comment, StringUtils.splitCamelCase(name), name);
+   }
+
+   public ConfigBase(ConfigType type, String name, String comment, String prettyName, String translatedName) {
+      this.type = type;
+      this.name = name;
+      this.comment = comment;
+      this.prettyName = prettyName;
+      this.translatedName = translatedName;
+   }
+
+   @Override
+   public ConfigType getType() {
+      return this.type;
+   }
+
+   @Override
+   public String getName() {
+      return this.name;
+   }
+
+   @Override
+   public String getPrettyName() {
+      String result;
+      if (this.prettyName.isEmpty()) {
+         result = StringUtils.splitCamelCase(this.getName());
+      } else if (!this.prettyName.contains("prettyName.") && !this.translationPrefix.isEmpty()) {
+         result = StringUtils.getTranslatedOrFallback(this.prettyName, this.prettyName);
+      } else {
+         result = StringUtils.getTranslatedOrFallback(this.prettyName, StringUtils.splitCamelCase(this.getName()));
+      }
+
+      this.printConfigElementDebug(this.type, "prettyName", this.prettyName, result);
+      return result;
+   }
+
+   @Nullable
+   @Override
+   public String getComment() {
+      String result;
+      if (this.comment.isEmpty()) {
+         result = StringUtils.splitCamelCase(this.getName()) + " Comment?";
+      } else if (this.translationPrefix.isEmpty()) {
+         if (this.comment.contains("comment.")) {
+            result = StringUtils.getTranslatedOrFallback(this.comment, StringUtils.splitCamelCase(this.getName()) + " Comment?");
+         } else {
+            result = StringUtils.getTranslatedOrFallback("config.comment." + this.getName().toLowerCase(), this.comment);
+         }
+      } else {
+         result = StringUtils.getTranslatedOrFallback(this.comment, this.comment);
+      }
+
+      this.printConfigElementDebug(this.type, "comment", this.comment, result);
+      return result;
+   }
+
+   public T translatedName(String translatedName) {
+      this.printConfigElementDebug(this.type, "translatedName", this.translatedName, translatedName);
+      this.translatedName = translatedName;
+      return (T)this;
+   }
+
+   public T apply(String translationPrefix) {
+      if (!translationPrefix.isEmpty() && !translationPrefix.contains(" ") && translationPrefix.contains(".")) {
+         this.translationPrefix = translationPrefix;
+         this.comment = translationPrefix + ".comment." + this.getCleanName();
+         this.prettyName = translationPrefix + ".prettyName." + this.getCleanName();
+         this.translatedName = translationPrefix + ".name." + this.getCleanName();
+      } else {
+         this.translationPrefix = "";
+         MaLiLib.LOGGER.error("ConfigBase: Failed to apply Translations Prefix for config named [{}].", this.getName());
+      }
+
+      this.printConfigElementDebug(this.type, "apply", "", this.translationPrefix);
+      return (T)this;
+   }
+
+   @Nullable
+   @Override
+   public String getTranslatedName() {
+      String result;
+      if (this.translatedName.isEmpty()) {
+         result = this.getName();
+      } else if (this.translationPrefix.isEmpty()) {
+         if (this.translatedName.contains("name.")) {
+            result = StringUtils.getTranslatedOrFallback(this.translatedName, this.getName());
+         } else {
+            result = this.translatedName;
+         }
+      } else {
+         result = StringUtils.getTranslatedOrFallback(this.translatedName, this.translatedName);
+      }
+
+      this.printConfigElementDebug(this.type, "translatedName", this.translatedName, result);
+      return result;
+   }
+
+   @Override
+   public void setPrettyName(String prettyName) {
+      this.prettyName = prettyName;
+   }
+
+   @Override
+   public void setTranslatedName(String translatedName) {
+      this.translatedName = translatedName;
+   }
+
+   @Override
+   public void setComment(String comment) {
+      this.comment = comment;
+   }
+
+   @Override
+   public void setValueChangeCallback(IValueChangeCallback<T> callback) {
+      this.callback = callback;
+   }
+
+   @Override
+   public void onValueChanged() {
+      if (this.callback != null) {
+         this.callback.onValueChanged((T)this);
+      }
+   }
+
+   protected void printConfigElementDebug(ConfigType type, String element, String oldStr, String newStr) {
+      if (MaLiLibConfigs.Debug.CONFIG_ELEMENT_DEBUG != null && MaLiLibConfigs.Debug.CONFIG_ELEMENT_DEBUG.getBooleanValue()) {
+         MaLiLib.LOGGER.info("CONFIG: type [{}], element [{}], oldStr [{}], newStr [{}]", type != null ? type.name() : "<NUL>", element, oldStr, newStr);
+      }
+   }
+
+   @Override
+   public String toString() {
+      return "ConfigBase{type=['" + this.type != null
+         ? this.type.name()
+         : "<NUL>'],name=['"
+            + this.name
+            + "'],prettyName=['"
+            + this.prettyName
+            + "'],translatedName=['"
+            + this.translatedName
+            + "'],translationPrefix=['"
+            + this.translationPrefix
+            + "'],comment=['"
+            + this.comment
+            + "']";
+   }
+}

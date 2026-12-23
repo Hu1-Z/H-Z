@@ -1,0 +1,40 @@
+{
+  "parent": "concord_deco:block/fortifications/ezh_1",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-1.4, 1.134, 0.31],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [1.4, 3.838, -0.414],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-1.493, -0.057, 1.493],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [-1.493, -0.057, 1.493],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [2.331, 1.088, -2.064],
+      "scale": [0.412, 0.412, 0.412]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [-1.32, 2.305, 0.0],
+      "scale": [0.165, 0.165, 0.165]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [-2.0, -0.054, 0.0],
+      "scale": [0.25, 0.25, 0.25]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "one",
+    "dstrgb": "zero"
+  },
+  "vertex": "blit",
+  "fragment": "fracturepoint:nvg-tubes",
+  "attributes": [ "Position" ],
+  "samplers": [
+    { "name": "DiffuseSampler" },
+    { "name": "NoiseSampler" },
+    { "name": "BrightnessSampler" }
+  ],
+  "uniforms": [
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "InSize", "type": "float", "count": 2, "values": [1.0, 1.0] },
+    { "name": "OutSize", "type": "float", "count": 2, "values": [1.0, 1.0] },
+    { "name": "Time", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "TubeCount", "type": "float", "count": 1, "values": [2.0] },
+    { "name": "TubeRadius", "type": "float", "count": 1, "values": [0.46] },
+    { "name": "TubeSpread", "type": "float", "count": 1, "values": [0.16] },
+    { "name": "OuterSpread", "type": "float", "count": 1, "values": [2.27] },
+    { "name": "OuterSquash", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "Phosphor", "type": "float", "count": 3, "values": [0.3, 1.0, 0.38] },
+    { "name": "Gain", "type": "float", "count": 1, "values": [1.3] },
+    { "name": "AutoGain", "type": "float", "count": 1, "values": [0.7] },
+    { "name": "NoiseAmount", "type": "float", "count": 1, "values": [0.3] },
+    { "name": "Halo", "type": "float", "count": 1, "values": [0.6] },
+    { "name": "Distortion", "type": "float", "count": 1, "values": [0.06] }
+  ]
+}

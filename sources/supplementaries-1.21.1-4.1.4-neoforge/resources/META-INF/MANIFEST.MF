@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: Supplementaries
+Specification-Vendor: MehVahdJukaar, Plantkillable
+Specification-Version: 1.21.1-4.1.4
+Implementation-Title: Supplementaries
+Implementation-Version: 1.21.1-4.1.4
+Implementation-Vendor: MehVahdJukaar, Plantkillable
+Implementation-Timestamp: 2026-11-21T00:16:43.066389584
+

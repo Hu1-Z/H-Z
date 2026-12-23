@@ -1,0 +1,27 @@
+{
+  "screen.tacz_x_guns_lights_addon.title": "TaCZ Guns Lights — 设置",
+
+  "option.tacz_x_guns_lights_addon.muzzle_flash":         "枪口闪光",
+  "option.tacz_x_guns_lights_addon.muzzle_light_level":   "枪口闪光亮度",
+  "option.tacz_x_guns_lights_addon.muzzle_device_percent":"消音器/枪口制退器亮度",
+  "option.tacz_x_guns_lights_addon.flash_duration":       "闪光持续时间 (tick)",
+  "option.tacz_x_guns_lights_addon.bullet_lighting":      "子弹轨迹照明",
+  "option.tacz_x_guns_lights_addon.bullet_light_level":   "弹道光点亮度",
+  "option.tacz_x_guns_lights_addon.bullet_ttl":           "弹道光点持续时间 (tick)",
+  "option.tacz_x_guns_lights_addon.brightness_scale":     "全局亮度",
+
+  "button.tacz_x_guns_lights_addon.preset": "预设: %s",
+  "button.tacz_x_guns_lights_addon.reset":  "恢复默认设置",
+  "button.tacz_x_guns_lights_addon.done":   "完成",
+
+  "generic.tacz_x_guns_lights_addon.on":  "开启",
+  "generic.tacz_x_guns_lights_addon.off": "关闭",
+
+  "preset.tacz_x_guns_lights_addon.low":       "低",
+  "preset.tacz_x_guns_lights_addon.medium":    "中",
+  "preset.tacz_x_guns_lights_addon.high":      "高",
+  "preset.tacz_x_guns_lights_addon.cinematic": "电影级",
+  "preset.tacz_x_guns_lights_addon.custom":    "自定义",
+
+  "message.tacz_x_guns_lights_addon.starlight_incompatible": "检测到 Starlight 模组——它用自己的实现完全替换了原版光照引擎，并且不会调用本附属模组动态光照所依赖的 BlockLightEngine#getEmission。枪口闪光和弹道光点仍会生成，但实际不会照亮任何东西。这是 Starlight 的限制，并非本附属模组的问题。"
+}

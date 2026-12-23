@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "www",
+        "bbb",
+        "rSr"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "b": {
+            "item": "minecraft:blue_wool"
+        },
+        "r": {
+            "item": "minecraft:red_wool"
+        },
+        "w": {
+            "item": "minecraft:white_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ru_flag"
+    }
+}

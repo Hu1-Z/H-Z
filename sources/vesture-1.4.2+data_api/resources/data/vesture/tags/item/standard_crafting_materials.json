@@ -1,0 +1,13 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "#minecraft:ingots",
+			"required": false
+		},
+		{
+			"id": "#vesture:light_crafting_materials",
+			"required": false
+		}
+	]
+}

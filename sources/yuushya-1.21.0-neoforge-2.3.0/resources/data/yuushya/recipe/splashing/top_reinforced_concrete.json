@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "yuushya:reinforced_concrete"
+    }
+  ],
+  "results": [
+    {
+      "id": "yuushya:top_reinforced_concrete"
+    }
+  ]
+}

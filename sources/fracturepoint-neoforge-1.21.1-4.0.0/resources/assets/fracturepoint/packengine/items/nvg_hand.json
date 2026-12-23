@@ -1,0 +1,33 @@
+{
+  "id": "nvg_hand",
+  "display_name": "Goggle Hand",
+  "type": "equippable",
+  "lore": [
+    "Animation rig for flipping goggles - not used directly"
+  ],
+  "model": "fracturepoint:geo/item/hand/nvg_hand.geo.json",
+  "texture": "fracturepoint:textures/item/hand/nvg_hand.png",
+  "animation": "fracturepoint:animations/item/hand/nvg_hand.animation.json",
+  "icon": "fracturepoint:textures/item/icon/nvg_goggles.png",
+  "third_person_animation": "fracturepoint:animations/item/hand/nvg_hand.third_person.animation.json",
+  "follow_head": [
+    "left_arm"
+  ],
+  "extra_animations": [
+    {
+      "name": "flip_down",
+      "animation": "animation.use"
+    },
+    {
+      "name": "flip_up",
+      "animation": "animation.remove"
+    },
+    {
+      "name": "wipe",
+      "animation": "animation.wipe"
+    }
+  ],
+  "camera_bone": "Camera",
+  "view_bobbing": false,
+  "flip_arms": false
+}

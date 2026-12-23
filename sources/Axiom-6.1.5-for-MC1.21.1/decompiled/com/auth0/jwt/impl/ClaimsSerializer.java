@@ -1,0 +1,76 @@
+package com.auth0.jwt.impl;
+
+import com.fasterxml.jackson.axiom.core.JsonGenerator;
+import com.fasterxml.jackson.axiom.databind.SerializerProvider;
+import com.fasterxml.jackson.axiom.databind.ser.std.StdSerializer;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+
+public class ClaimsSerializer<T extends ClaimsHolder> extends StdSerializer<T> {
+   public ClaimsSerializer(Class<T> t) {
+      super(t);
+   }
+
+   public void serialize(T holder, JsonGenerator gen, SerializerProvider provider) throws IOException {
+      gen.writeStartObject();
+
+      for (Entry<String, Object> entry : holder.getClaims().entrySet()) {
+         this.writeClaim(entry, gen);
+      }
+
+      gen.writeEndObject();
+   }
+
+   protected void writeClaim(Entry<String, Object> entry, JsonGenerator gen) throws IOException {
+      gen.writeFieldName(entry.getKey());
+      handleSerialization(entry.getValue(), gen);
+   }
+
+   private static void handleSerialization(Object value, JsonGenerator gen) throws IOException {
+      if (value instanceof Date) {
+         gen.writeNumber(dateToSeconds((Date)value));
+      } else if (value instanceof Instant) {
+         gen.writeNumber(instantToSeconds((Instant)value));
+      } else if (value instanceof Map) {
+         serializeMap((Map<?, ?>)value, gen);
+      } else if (value instanceof List) {
+         serializeList((List<?>)value, gen);
+      } else {
+         gen.writeObject(value);
+      }
+   }
+
+   private static void serializeMap(Map<?, ?> map, JsonGenerator gen) throws IOException {
+      gen.writeStartObject();
+
+      for (Entry<?, ?> entry : map.entrySet()) {
+         gen.writeFieldName((String)entry.getKey());
+         Object value = entry.getValue();
+         handleSerialization(value, gen);
+      }
+
+      gen.writeEndObject();
+   }
+
+   private static void serializeList(List<?> list, JsonGenerator gen) throws IOException {
+      gen.writeStartArray();
+
+      for (Object entry : list) {
+         handleSerialization(entry, gen);
+      }
+
+      gen.writeEndArray();
+   }
+
+   private static long instantToSeconds(Instant instant) {
+      return instant.getEpochSecond();
+   }
+
+   private static long dateToSeconds(Date date) {
+      return date.getTime() / 1000L;
+   }
+}

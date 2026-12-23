@@ -1,0 +1,26 @@
+modLoader="javafml"
+license="All Rights Reserved"
+loaderVersion="[1,)"
+issueTrackerURL="https://github.com/Glitchfiend/GlitchCore/issues"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/glitchcore"
+logoFile="glitchcore_logo.png"
+
+[[mixins]]
+    config="glitchcore.mixins.json"
+
+[[mixins]]
+    config="glitchcore.neoforge.mixins.json"
+
+[[mods]]
+    modId="glitchcore"
+    version="2.1.0.2"
+    displayName="GlitchCore"
+	authors="Adubbz"
+    description="A library mod aimed at abstracting mod loaders and providing various utilities for our mods."
+
+[[dependencies.glitchcore]]
+    modId="neoforge"
+    required=true
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"

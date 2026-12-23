@@ -1,0 +1,18 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "WIW"
+    ],
+    "key": {
+        "W": {
+            "item": "concord_deco:barbed_wire"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 4,
+        "id": "concord_deco:bruno_spiral"
+    }
+}

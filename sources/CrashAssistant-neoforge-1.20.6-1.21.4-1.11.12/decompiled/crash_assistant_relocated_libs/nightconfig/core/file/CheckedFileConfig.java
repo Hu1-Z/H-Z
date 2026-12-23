@@ -1,0 +1,93 @@
+package crash_assistant_relocated_libs.nightconfig.core.file;
+
+import crash_assistant_relocated_libs.nightconfig.core.Config;
+import crash_assistant_relocated_libs.nightconfig.core.ConfigFormat;
+import crash_assistant_relocated_libs.nightconfig.core.utils.ConfigWrapper;
+import crash_assistant_relocated_libs.nightconfig.core.utils.TransformingMap;
+import crash_assistant_relocated_libs.nightconfig.core.utils.TransformingSet;
+import java.io.File;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+class CheckedFileConfig extends ConfigWrapper<FileConfig> implements FileConfig {
+   CheckedFileConfig(FileConfig config) {
+      super(config);
+   }
+
+   @Override
+   public Path getNioPath() {
+      return this.config.getNioPath();
+   }
+
+   @Override
+   public File getFile() {
+      return this.config.getFile();
+   }
+
+   @Override
+   public void save() {
+      this.config.save();
+   }
+
+   @Override
+   public void load() {
+      this.config.load();
+   }
+
+   @Override
+   public void close() {
+      this.config.close();
+   }
+
+   @Override
+   public FileConfig checked() {
+      return this;
+   }
+
+   @Override
+   public <T> T set(List<String> path, Object value) {
+      return super.set(path, this.checkedValue(value));
+   }
+
+   @Override
+   public boolean add(List<String> path, Object value) {
+      return super.add(path, this.checkedValue(value));
+   }
+
+   @Override
+   public Map<String, Object> valueMap() {
+      return new TransformingMap<>(super.valueMap(), v -> (Object)v, this::checkedValue, o -> o);
+   }
+
+   @Override
+   public Set<? extends Config.Entry> entrySet() {
+      return new TransformingSet<>(super.entrySet(), v -> (Config.Entry)v, this::checkedValue, o -> o);
+   }
+
+   @Override
+   public String toString() {
+      return "checked of " + this.config;
+   }
+
+   private void checkValue(Object value) {
+      ConfigFormat<?> format = this.configFormat();
+      if (value != null && !format.supportsType(value.getClass())) {
+         throw new IllegalArgumentException("Unsupported value type: " + value.getClass().getTypeName());
+      }
+
+      if (value == null && !format.supportsType(null)) {
+         throw new IllegalArgumentException("Null values aren't supported by this configuration.");
+      }
+
+      if (value instanceof Config) {
+         ((Config)value).valueMap().forEach((k, v) -> this.checkValue(v));
+      }
+   }
+
+   private <T> T checkedValue(T value) {
+      this.checkValue(value);
+      return value;
+   }
+}

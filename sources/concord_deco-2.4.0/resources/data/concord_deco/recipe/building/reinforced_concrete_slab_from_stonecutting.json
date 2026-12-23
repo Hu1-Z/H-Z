@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {
+        "item": "concord_deco:reinforced_concrete"
+    },
+    "result": {
+        "id": "concord_deco:reinforced_concrete_slab",
+        "count": 2
+    }
+}

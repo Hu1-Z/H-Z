@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:ka-bar",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:logs"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 3
+    }
+  ]
+}

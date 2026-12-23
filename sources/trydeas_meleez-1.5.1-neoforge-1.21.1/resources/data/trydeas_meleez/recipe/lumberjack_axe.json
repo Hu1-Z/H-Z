@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    "AW",
+    " W"
+  ],
+  "key": {
+    "A": { "item": "minecraft:iron_ingot" },
+    "W": { "tag": "minecraft:logs" }
+  },
+  "result": {
+    "id": "trydeas_meleez:lumberjack_axe",
+    "count": 1
+  }
+}

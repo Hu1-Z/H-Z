@@ -1,0 +1,54 @@
+{
+  "id": "nvg_1pn138",
+  "display_name": "1PN138 Night Vision Monocular",
+  "creative_tab": "warborn_tab",
+  "lore": [
+    "Helmet-mounted monocular, worn over the left eye",
+    "Flips down from the top of the helmet"
+  ],
+  "vision": "mono_green",
+  "model": "fracturepoint:geo/item/goggles/nvg_1pn138.geo.json",
+  "texture": "fracturepoint:textures/item/accessory/ratnik_accessories.png",
+  "mount_bone": "mount",
+  "hand_item": "packengine:fracturepoint_nvg_1pn138_hand",
+  "worn_rig": {
+    "eye": [0, 27.25, -2.9],
+    "scale": 0.6667,
+    "tube_glow": {
+      "lenses": [
+        [6.28, 8.99, 8.0]
+      ],
+      "size": 1.5
+    }
+  },
+  "tube_glow": {
+    "lenses": [
+      [1.63, 30.06, -12.05]
+    ],
+    "size": 1.0
+  },
+  "icon": "fracturepoint:textures/item/icon/nvg_1pn138.png",
+  "battery_drain": 1,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:glass"
+      },
+      {
+        "item": "minecraft:quartz"
+      },
+      {
+        "item": "minecraft:copper_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:redstone"
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 2
+      }
+    ],
+    "processTime": 120
+  }
+}

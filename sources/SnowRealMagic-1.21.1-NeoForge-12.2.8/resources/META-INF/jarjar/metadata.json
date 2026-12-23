@@ -1,0 +1,76 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-block-view-api-v2"
+      },
+      "version": {
+        "range": "[1.0.10+9afaaf8c19,)",
+        "artifactVersion": "1.0.10+9afaaf8c19"
+      },
+      "path": "META-INF/jarjar/fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-game-rule-api-v1"
+      },
+      "version": {
+        "range": "[1.0.53+36d727be19,)",
+        "artifactVersion": "1.0.53+36d727be19"
+      },
+      "path": "META-INF/jarjar/fabric-game-rule-api-v1-1.0.53+36d727be19.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-model-loading-api-v1"
+      },
+      "version": {
+        "range": "[2.0.0+986ae77219,)",
+        "artifactVersion": "2.0.0+986ae77219"
+      },
+      "path": "META-INF/jarjar/fabric-model-loading-api-v1-2.0.0+986ae77219.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-renderer-api-v1"
+      },
+      "version": {
+        "range": "[3.4.0+9c40919e19,)",
+        "artifactVersion": "3.4.0+9c40919e19"
+      },
+      "path": "META-INF/jarjar/fabric-renderer-api-v1-3.4.0+9c40919e19.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-renderer-indigo"
+      },
+      "version": {
+        "range": "[1.7.0+acb05a3919,)",
+        "artifactVersion": "1.7.0+acb05a3919"
+      },
+      "path": "META-INF/jarjar/fabric-renderer-indigo-1.7.0+acb05a3919.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra",
+        "artifact": "forgified-fabric-loader"
+      },
+      "version": {
+        "range": "[2.5.29+0.16.0+1.21,)",
+        "artifactVersion": "2.5.29+0.16.0+1.21"
+      },
+      "path": "META-INF/jarjar/forgified-fabric-loader-2.5.29+0.16.0+1.21-full.jar",
+      "isObfuscated": false
+    }
+  ]
+}

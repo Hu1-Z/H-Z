@@ -1,0 +1,321 @@
+package net.mcreator.createstuffadditions.procedures;
+
+import net.mcreator.createstuffadditions.item.CustomFluidHandlerItemStack;
+import net.mcreator.createstuffadditions.network.CreateSaModVariables;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+
+public class AndesitePropelerBodyTickEventProcedure {
+   public static void execute(LevelAccessor world, double x, double y, double z, Entity entity, ItemStack itemstack) {
+      if (entity != null) {
+         boolean isground = false;
+         double ground = 0.0;
+         if (!(new Object() {
+               public boolean checkGamemode(Entity _ent) {
+                  if (_ent instanceof ServerPlayer _serverPlayer) {
+                     return _serverPlayer.gameMode.getGameModeForPlayer() == GameType.SPECTATOR;
+                  } else {
+                     return _ent.level().isClientSide() && _ent instanceof Player _player
+                        ? Minecraft.getInstance().getConnection().getPlayerInfo(_player.getGameProfile().getId()) != null
+                           && Minecraft.getInstance().getConnection().getPlayerInfo(_player.getGameProfile().getId()).getGameMode() == GameType.SPECTATOR
+                        : false;
+                  }
+               }
+            })
+            .checkGamemode(entity)) {
+            if (((IFluidHandlerItem)itemstack.getCapability(FluidHandler.ITEM)).getFluidInTank(0).getAmount() > 0) {
+               if (!entity.getPersistentData().getBoolean("CsaFlying")) {
+                  String _tagName = "isFlying";
+                  boolean _tagValue = false;
+                  CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putBoolean("isFlying", false));
+               } else {
+                  String _tagName = "isFlying";
+                  boolean _tagValue = true;
+                  CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putBoolean("isFlying", true));
+                  if (entity.isSwimming()) {
+                     if (world instanceof ServerLevel _level) {
+                        _level.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, x, y + 0.45, z, 3, 0.15, 0.15, 0.15, 0.0);
+                     }
+
+                     entity.setDeltaMovement(
+                        new Vec3(
+                           entity.getDeltaMovement().x() + entity.getLookAngle().x * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed * 1.3,
+                           entity.getDeltaMovement().y() + entity.getLookAngle().y * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed * 1.3,
+                           entity.getDeltaMovement().z() + entity.getLookAngle().z * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed * 1.3
+                        )
+                     );
+                     if (((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getDouble("tagCooldown") >= 10.0) {
+                        if (world instanceof Level _level) {
+                           if (!_level.isClientSide()) {
+                              _level.playSound(
+                                 null,
+                                 BlockPos.containing(x, y, z),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F
+                              );
+                           } else {
+                              _level.playLocalSound(
+                                 x,
+                                 y,
+                                 z,
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F,
+                                 false
+                              );
+                           }
+                        }
+
+                        CustomFluidHandlerItemStack.drainTank(itemstack, new FluidStack(Fluids.LAVA, 10), false);
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = 0.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", 0.0));
+                     } else {
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = ((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY))
+                              .copyTag()
+                              .getDouble("tagCooldown")
+                           + 1.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", _tagValue));
+                     }
+                  } else if (entity instanceof LivingEntity _livEnt22 && _livEnt22.isFallFlying()) {
+                     if (world instanceof ServerLevel _level) {
+                        _level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.45, z, 3, 0.15, 0.15, 0.15, 0.0);
+                     }
+
+                     if (Math.abs(entity.getDeltaMovement().x()) < 3.0) {
+                        entity.setDeltaMovement(
+                           new Vec3(
+                              entity.getDeltaMovement().x() + entity.getLookAngle().x * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed * 0.6,
+                              entity.getDeltaMovement().y(),
+                              entity.getDeltaMovement().z()
+                           )
+                        );
+                     }
+
+                     if (Math.abs(entity.getDeltaMovement().y()) < 4.0) {
+                        entity.setDeltaMovement(
+                           new Vec3(
+                              entity.getDeltaMovement().x(), entity.getDeltaMovement().y() + entity.getLookAngle().y * 0.15, entity.getDeltaMovement().z()
+                           )
+                        );
+                     }
+
+                     if (Math.abs(entity.getDeltaMovement().z()) < 3.0) {
+                        entity.setDeltaMovement(
+                           new Vec3(
+                              entity.getDeltaMovement().x(),
+                              entity.getDeltaMovement().y(),
+                              entity.getDeltaMovement().z() + entity.getLookAngle().z * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed * 0.6
+                           )
+                        );
+                     }
+
+                     if (((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getDouble("tagCooldown") >= 10.0) {
+                        if (world instanceof Level _level) {
+                           if (!_level.isClientSide()) {
+                              _level.playSound(
+                                 null,
+                                 BlockPos.containing(x, y, z),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F
+                              );
+                           } else {
+                              _level.playLocalSound(
+                                 x,
+                                 y,
+                                 z,
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F,
+                                 false
+                              );
+                           }
+                        }
+
+                        CustomFluidHandlerItemStack.drainTank(itemstack, new FluidStack(Fluids.LAVA, 10), false);
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = 0.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", 0.0));
+                     } else {
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = ((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY))
+                              .copyTag()
+                              .getDouble("tagCooldown")
+                           + 1.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", _tagValue));
+                     }
+                  } else {
+                     if (itemstack.getEnchantmentLevel(
+                              world.registryAccess()
+                                 .lookupOrThrow(Registries.ENCHANTMENT)
+                                 .getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("create_sa:above_the_clouds")))
+                           )
+                           != 0
+                        && CreateSaModVariables.MapVariables.get(world).enableAboveCloudEnchant) {
+                        isground = true;
+                     } else {
+                        ground = 1.0;
+                        isground = false;
+
+                        for (int index0 = 0; index0 < (int)CreateSaModVariables.MapVariables.get(world).andesiteJetpackMaxHeight; index0++) {
+                           if (world.isEmptyBlock(BlockPos.containing(x, y - ground, z))) {
+                              ground++;
+                           } else {
+                              isground = true;
+                           }
+                        }
+                     }
+
+                     entity.fallDistance = 0.0F;
+                     if (isground) {
+                        if (entity.isShiftKeyDown()) {
+                           if (entity.getDeltaMovement().y() > -0.15 && entity.getDeltaMovement().y() < 0.15) {
+                              entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), 0.0, entity.getDeltaMovement().z()));
+                           } else if (entity.getDeltaMovement().y() > 0.0) {
+                              entity.setDeltaMovement(
+                                 new Vec3(entity.getDeltaMovement().x(), entity.getDeltaMovement().y() - 0.1, entity.getDeltaMovement().z())
+                              );
+                           } else {
+                              entity.setDeltaMovement(
+                                 new Vec3(entity.getDeltaMovement().x(), entity.getDeltaMovement().y() + 0.1, entity.getDeltaMovement().z())
+                              );
+                           }
+                        } else if (entity.getDeltaMovement().y() <= 0.4) {
+                           entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), entity.getDeltaMovement().y() + 0.2, entity.getDeltaMovement().z()));
+                        }
+                     } else if (entity.getDeltaMovement().y() <= -0.2) {
+                        entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), entity.getDeltaMovement().y() + 0.15, entity.getDeltaMovement().z()));
+                     }
+
+                     if (entity.isSprinting()) {
+                        entity.setDeltaMovement(
+                           new Vec3(
+                              entity.getDeltaMovement().x() + entity.getLookAngle().x * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed,
+                              entity.getDeltaMovement().y(),
+                              entity.getDeltaMovement().z() + entity.getLookAngle().z * CreateSaModVariables.MapVariables.get(world).andesiteJetpackSpeed
+                           )
+                        );
+                     }
+
+                     if (entity.isInWater()) {
+                        if (entity instanceof Player player && world instanceof ServerLevel _level) {
+                           _level.sendParticles(
+                              ParticleTypes.BUBBLE_COLUMN_UP,
+                              x + -0.5 * Math.sin(-1.0F * Mth.lerp(1.0F, player.yBodyRotO, player.yBodyRot) * Math.PI / 180.0),
+                              y - 0.2,
+                              z + -0.5 * Math.cos(-1.0F * Mth.lerp(1.0F, player.yBodyRotO, player.yBodyRot) * Math.PI / 180.0),
+                              4,
+                              0.1,
+                              0.0,
+                              0.1,
+                              0.0
+                           );
+                        }
+                     } else if (entity instanceof Player player && world instanceof ServerLevel _level) {
+                        _level.sendParticles(
+                           ParticleTypes.LARGE_SMOKE,
+                           x + -0.5 * Math.sin(-1.0F * Mth.lerp(1.0F, player.yBodyRotO, player.yBodyRot) * Math.PI / 180.0),
+                           y - 0.2,
+                           z + -0.5 * Math.cos(-1.0F * Mth.lerp(1.0F, player.yBodyRotO, player.yBodyRot) * Math.PI / 180.0),
+                           1,
+                           0.0,
+                           0.0,
+                           0.0,
+                           0.0
+                        );
+                     }
+
+                     if (((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getDouble("tagCooldown") >= 5.0) {
+                        if (world instanceof Level _level) {
+                           if (!_level.isClientSide()) {
+                              _level.playSound(
+                                 null,
+                                 BlockPos.containing(x, y, z),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F
+                              );
+                           } else {
+                              _level.playLocalSound(
+                                 x,
+                                 y,
+                                 z,
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.extinguish_fire")),
+                                 SoundSource.PLAYERS,
+                                 0.02F,
+                                 -4.0F,
+                                 false
+                              );
+                           }
+                        }
+
+                        CustomFluidHandlerItemStack.drainTank(itemstack, new FluidStack(Fluids.LAVA, 10), false);
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = 0.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", 0.0));
+                     } else {
+                        String _tagNamex = "tagCooldown";
+                        double _tagValuex = ((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY))
+                              .copyTag()
+                              .getDouble("tagCooldown")
+                           + 1.0;
+                        CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagCooldown", _tagValue));
+                     }
+                  }
+
+                  if (((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getDouble("tagRotate") == 8.0) {
+                     _tagName = "tagRotate";
+                     double _tagValuex = 0.0;
+                     CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagRotate", 0.0));
+                  } else {
+                     _tagName = "tagRotate";
+                     double _tagValuex = ((CustomData)itemstack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getDouble("tagRotate")
+                        + 1.0;
+                     CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putDouble("tagRotate", _tagValue));
+                  }
+               }
+
+               if (Math.random() < 0.05 && world instanceof ServerLevel _level) {
+                  _level.sendParticles(ParticleTypes.SMOKE, x, y + 1.45, z, 1, 0.15, 0.15, 0.15, 0.0);
+               }
+            } else {
+               String _tagName = "isFlying";
+               boolean _tagValue = false;
+               CustomData.update(DataComponents.CUSTOM_DATA, itemstack, tag -> tag.putBoolean("isFlying", false));
+            }
+         }
+      }
+   }
+}

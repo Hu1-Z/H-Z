@@ -1,0 +1,10 @@
+{
+  "jar": "entity_texture_features-7.2.8-1.21-neoforge.jar",
+  "sha256": "58992c1165c78bc611e1e1d4d2a38e8f54dd628d2c4dcdedbdab98668476568d",
+  "classes": 263,
+  "source_files": 197,
+  "resource_files": 35,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

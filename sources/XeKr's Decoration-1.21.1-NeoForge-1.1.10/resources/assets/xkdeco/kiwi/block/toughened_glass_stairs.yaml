@@ -1,0 +1,4 @@
+template: stair
+render_type: translucent
+material: xkdeco:toughened_glass
+glass_type: xkdeco:toughened

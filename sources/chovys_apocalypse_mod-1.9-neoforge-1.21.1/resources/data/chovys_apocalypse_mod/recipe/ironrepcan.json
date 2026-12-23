@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "item": "chovys_apocalypse_mod:epmtycan"
+    }
+  },
+  "result": {
+    "id": "minecraft:iron_ingot",
+    "count": 3
+  }
+}

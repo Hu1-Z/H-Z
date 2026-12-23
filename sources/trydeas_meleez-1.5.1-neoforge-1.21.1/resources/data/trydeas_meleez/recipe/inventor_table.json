@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "aaa",
+    "bcb",
+    "b b"
+  ],
+  "key": {
+    "a": {"item": "trydeas_meleez:alloy_steel_ingot"},
+    "b": {"item": "minecraft:iron_ingot"},
+    "c": {"tag": "minecraft:planks"}
+  },
+  "result": {
+    "id": "trydeas_meleez:inventor_table",
+    "count": 1
+  }
+}

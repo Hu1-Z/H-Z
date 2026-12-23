@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:stop_sign",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 7
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:stop_sign_head"
+      },
+      "count": 1
+    }
+  ]
+}

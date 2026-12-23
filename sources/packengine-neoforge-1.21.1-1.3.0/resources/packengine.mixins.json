@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.raiiiden.packengine.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PlayerTickMixin"
+  ],
+  "client": [
+    "ItemInHandRendererMixin",
+    "GameRendererViewBobMixin",
+    "MinecraftAttackMixin",
+    "ItemRendererHolderMixin",
+    "GuiGraphicsArmorIconMixin",
+    "HumanoidArmorLayerBuffersMixin",
+    "PlayerRendererSkinLayersMixin",
+    "PlayerModelThirdPersonMixin",
+    "DebugRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

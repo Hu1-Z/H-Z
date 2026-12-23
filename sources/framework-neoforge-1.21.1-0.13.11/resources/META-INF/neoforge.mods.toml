@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "LGPLv2.1"
+
+[[mods]]
+modId = "framework"
+version = "0.13.11"
+displayName = "Framework"
+# updateJSONURL = "https://mrcrayfish.com/modupdatejson?id=framework"
+displayURL = "https://mrcrayfish.com/mods?id=framework"
+logoFile = "assets/framework/icon.png"
+authors = "MrCrayfish"
+description = '''A library providing powerful utilities for developers'''
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+[[dependencies.framework]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.framework]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"

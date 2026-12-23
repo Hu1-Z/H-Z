@@ -1,0 +1,10 @@
+{
+    "type": "stonecutting",
+    "ingredient": {
+        "item": "yuushya:marble"
+    },
+    "result": {
+        "id": "yuushya:smooth_marble",
+        "count": 1
+    }
+}

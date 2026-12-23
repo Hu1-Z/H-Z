@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "V A",
+        "PDP",
+        "PPP"
+    ],
+    "key": {
+        "A": {
+            "item": "minecraft:arrow"
+        },
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "V": {
+            "item": "minecraft:iron_shovel"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:enginer_box"
+    }
+}

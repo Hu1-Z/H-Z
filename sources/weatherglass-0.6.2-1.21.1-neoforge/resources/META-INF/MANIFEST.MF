@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: Weather Glass
+Specification-Vendor: DuffoPuffo
+Specification-Version: 0.6.2+1.21.1-neoforge
+Implementation-Title: neoforge
+Implementation-Version: 0.6.2+1.21.1-neoforge
+Implementation-Vendor: DuffoPuffo
+Built-On-Minecraft: 1.21.1
+

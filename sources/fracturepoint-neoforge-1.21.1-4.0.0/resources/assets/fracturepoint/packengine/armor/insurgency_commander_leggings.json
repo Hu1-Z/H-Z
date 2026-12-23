@@ -1,0 +1,43 @@
+{
+  "id": "insurgency_commander_leggings",
+  "display_name": "Insurgency Commander Leggings",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "legs",
+  "model": "fracturepoint:geo/item/armor/insurgency_commander.geo.json",
+  "texture": "fracturepoint:textures/item/armor/insurgency_commander.png",
+  "animation": "fracturepoint:animations/item/armor/insurgency_commander.animation.json",
+  "hide_skin_layer": [
+    "legs"
+  ],
+  "armor": 8,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 600,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "leggings",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:resin"
+        },
+        {
+          "item": "minecraft:gray_dye"
+        },
+        {
+          "item": "minecraft:green_dye"
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

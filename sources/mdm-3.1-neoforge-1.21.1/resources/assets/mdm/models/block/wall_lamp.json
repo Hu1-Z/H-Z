@@ -1,0 +1,10 @@
+{
+    "parent": "mdm:custom/wall_lamp",
+    "textures": {
+        "1": "mdm:block/wirebulb",
+        "2": "minecraft:block/stripped_spruce_log",
+        "all": "mdm:block/wirebulb",
+        "particle": "mdm:block/wirebulb"
+    },
+    "render_type": "solid"
+}

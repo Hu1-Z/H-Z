@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/pitchfork",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/pitchfork",
+    "particle": "chovys_apocalypse_mod:item/picthfork"
+  }
+}

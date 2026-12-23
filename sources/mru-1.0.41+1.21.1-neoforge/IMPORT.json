@@ -1,0 +1,10 @@
+{
+  "jar": "mru-1.0.41+1.21.1-neoforge.jar",
+  "sha256": "245ebec0b410fb1a7456bb0cd970ea015fb7c243a0f45a4d79d655dc01bb6d89",
+  "classes": 48,
+  "source_files": 45,
+  "resource_files": 7,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

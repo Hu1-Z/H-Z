@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/default_decorated_tricorne_on_head",
+	"textures": {
+		"layer0": "vesture:item/tricorne_on_head",
+		"layer1": "vesture:item/tricorne_overlay_iron_on_head"
+	}
+}

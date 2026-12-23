@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IDI",
+        "IEI",
+        "III"
+    ],
+    "key": {
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "E": {
+            "item": "minecraft:ender_chest"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:alpha_container"
+    }
+}

@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Specification-Title: CNPC-Gecko-Addon
+Specification-Version: 1
+Implementation-Title: CNPC-Gecko-Addon
+Implementation-Version: 1.21.1.20251029
+MixinConfigs: mixins.cnpcgeckoaddon.json
+FMLCorePluginContainsFMLMod: true
+ForceLoadAsMod: true
+Implementation-Timestamp: 2025-10-29T18:35:42+0300
+

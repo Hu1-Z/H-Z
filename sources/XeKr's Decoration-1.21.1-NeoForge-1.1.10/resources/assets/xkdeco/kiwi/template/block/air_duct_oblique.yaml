@@ -1,0 +1,17 @@
+type: simple
+class: org.teacon.xkdeco.block.ObliqueAirDuctBlock
+properties:
+  render_type: cutout
+  components:
+  - water_loggable
+  - horizontal
+  - type: simple
+    shape_for_light_occlusion: true
+    properties:
+    - name: half
+      values:
+      - lower
+      - upper
+  shape: xkdeco:air_duct_oblique
+  interaction_shape: block
+  no_occlusion: true

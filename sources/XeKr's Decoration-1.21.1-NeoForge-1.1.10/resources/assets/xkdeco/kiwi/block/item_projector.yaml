@@ -1,0 +1,5 @@
+template:
+  kiwi:type: xkdeco:item_display
+  projector: true
+render_type: cutout
+material: xkdeco:wood

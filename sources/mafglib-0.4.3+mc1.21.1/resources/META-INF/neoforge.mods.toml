@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LGPLv3"
+issueTrackerURL="https://github.com/CagayakeGirls/malilib-neoforge/issues"
+
+[[mods]]
+modId="mafglib"
+version="0.4.3+mc1.21.1"
+displayName="MaFgLib"
+displayURL="https://github.com/CagayakeGirls/malilib-neoforge"
+logoFile="icon.png"
+credits="masa"
+authors="TexTrue, CagayakeGirls"
+description='''
+MaLiLib unofficial NeoForge port. Library mod for the NeoForge port of masa's mods.
+'''
+
+[[mods]]
+modId="malilib"
+version="0.4.3+mc1.21.1"
+displayName="MaLiLib Stub"
+logoFile="assets/malilib/icon.png"
+credits="masa"
+authors="TexTrue, CagayakeGirls"
+description='''
+MaLiLib Stub.
+'''
+
+[[mixins]]
+config="mixins.malilib.json"
+
+[[dependencies."mafglib"]]
+modId="neoforge"
+type="required"
+versionRange="[21,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies."mafglib"]]
+modId="minecraft"
+type="required"
+versionRange="[1.21,)"
+ordering="NONE"
+side="BOTH"

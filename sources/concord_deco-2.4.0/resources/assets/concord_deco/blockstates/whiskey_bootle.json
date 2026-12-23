@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/supplies/whiskey_bootle",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/supplies/whiskey_bootle"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/supplies/whiskey_bootle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/supplies/whiskey_bootle",
+      "y": 270
+    }
+  }
+}

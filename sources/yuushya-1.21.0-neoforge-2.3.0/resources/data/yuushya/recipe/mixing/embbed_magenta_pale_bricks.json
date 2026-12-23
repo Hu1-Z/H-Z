@@ -1,0 +1,38 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:pink_dye"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    },
+    {
+      "item": "yuushya:pale_bricks_3"
+    }
+  ],
+  "results": [
+    {
+      "count": 8,
+      "id": "yuushya:embbed_magenta_pale_bricks"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: AmbientSounds
+Specification-Vendor: CreativeMD
+Specification-Version: 6.3.11
+Implementation-Title: AmbientSounds
+Implementation-Version: 6.3.11
+Implementation-Vendor: CreativeMD
+Implementation-Timestamp: 2026-10-19T13:38:52+0200
+

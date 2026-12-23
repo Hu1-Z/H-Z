@@ -1,0 +1,47 @@
+{
+  "id": "ghillie_helmet_oak",
+  "display_name": "Ghillie Helmet (Oak)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/ghillie.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ghillie_oak.png",
+  "armor": 2,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "ears",
+        "accepts": {
+          "headset": [
+            "Audifonios"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:oak_leaves",
+          "count": 2
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

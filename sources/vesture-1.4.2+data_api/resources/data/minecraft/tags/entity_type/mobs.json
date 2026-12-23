@@ -1,0 +1,22 @@
+{
+  "values":[
+    {"id":"#minecraft:amphibians", "required": false},
+    {"id":"#minecraft:arthropod", "required": false},
+    {"id":"#minecraft:aquatic", "required": false},
+    {"id":"#minecraft:birds", "required": false},
+    {"id":"#minecraft:bosses", "required": false},
+    {"id":"#minecraft:end_mobs", "required": false},
+    {"id":"#minecraft:golems", "required": false},
+    {"id":"#minecraft:mammals", "required": false},
+    {"id":"#minecraft:nether_mobs", "required": false},
+    {"id":"#minecraft:raiders", "required": false},
+    {"id":"#minecraft:reptiles", "required": false},
+    {"id":"#minecraft:slimes", "required": false},
+    {"id":"#minecraft:sprites", "required": false},
+    {"id":"#minecraft:undead", "required": false},
+    {"id":"#minecraft:villagers", "required": false},
+
+    {"id":"minecraft:creeper", "required": false},
+    {"id":"minecraft:sniffer", "required": false}
+  ]
+ }

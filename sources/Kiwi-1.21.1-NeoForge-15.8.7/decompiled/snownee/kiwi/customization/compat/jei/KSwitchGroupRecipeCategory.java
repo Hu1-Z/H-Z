@@ -1,0 +1,69 @@
+package snownee.kiwi.customization.compat.jei;
+
+import com.google.common.collect.Lists;
+import java.util.List;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotDrawablesView;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.placement.VerticalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.gui.widgets.IScrollGridWidget;
+import mezz.jei.api.gui.widgets.ITextWidget;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Holder.Reference;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+public class KSwitchGroupRecipeCategory extends AbstractRecipeCategory<KSwitchGroupRecipe> {
+   private static final int WIDTH = 142;
+   private static final int HEIGHT = 110;
+
+   public KSwitchGroupRecipeCategory(IGuiHelper guiHelper, RecipeType<KSwitchGroupRecipe> recipeType) {
+      super(recipeType, Component.translatable("emi.category.kiwi.kswitch"), guiHelper.createDrawableItemLike(Items.CHEST), 142, 110);
+   }
+
+   public void setRecipe(IRecipeLayoutBuilder builder, KSwitchGroupRecipe recipe, IFocusGroup focuses) {
+      ((IRecipeSlotBuilder)builder.addInputSlot().addIngredients(recipe.family().value().ingredient())).setStandardSlotBackground();
+
+      for (Reference<Item> item : recipe.family().value().itemHolders()) {
+         builder.addOutputSlot().addItemStack(((Item)item.value()).getDefaultInstance());
+      }
+   }
+
+   public void createRecipeExtras(IRecipeExtrasBuilder builder, KSwitchGroupRecipe recipe, IFocusGroup focuses) {
+      ResourceLocation key = recipe.family().key();
+      List<FormattedText> text = Lists.newArrayList();
+      String langKey = "kiwi.family.%s".formatted(key.toLanguageKey());
+      if (I18n.exists(langKey)) {
+         text.add(Component.translatable(langKey));
+      }
+
+      text.add(Component.literal(key.toString()).withStyle(ChatFormatting.GRAY));
+      ((ITextWidget)builder.addText(text, this.getWidth() - 22, 20).setPosition(22, 0))
+         .setColor(-11513776)
+         .setLineSpacing(0)
+         .setTextAlignment(VerticalAlignment.CENTER)
+         .setTextAlignment(HorizontalAlignment.CENTER);
+      IRecipeSlotDrawablesView recipeSlots = builder.getRecipeSlots();
+      List<IRecipeSlotDrawable> outputSlots = recipeSlots.getSlots(RecipeIngredientRole.OUTPUT);
+      IScrollGridWidget scrollGridWidget = builder.addScrollGridWidget(outputSlots, 7, 5);
+      scrollGridWidget.setPosition(0, 0, this.getWidth(), this.getHeight(), HorizontalAlignment.CENTER, VerticalAlignment.BOTTOM);
+      IRecipeSlotDrawable inputSlot = (IRecipeSlotDrawable)recipeSlots.getSlots(RecipeIngredientRole.INPUT).getFirst();
+      inputSlot.setPosition(scrollGridWidget.getScreenRectangle().position().x() + 1, 1);
+   }
+
+   public ResourceLocation getRegistryName(KSwitchGroupRecipe recipe) {
+      return recipe.family().key();
+   }
+}

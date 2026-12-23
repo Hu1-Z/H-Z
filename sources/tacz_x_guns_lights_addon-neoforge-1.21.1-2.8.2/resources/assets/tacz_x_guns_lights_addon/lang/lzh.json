@@ -1,0 +1,27 @@
+{
+  "screen.tacz_x_guns_lights_addon.title": "TaCZ Guns Lights — 設置",
+
+  "option.tacz_x_guns_lights_addon.muzzle_flash":         "銃口之光",
+  "option.tacz_x_guns_lights_addon.muzzle_light_level":   "銃口之光明度",
+  "option.tacz_x_guns_lights_addon.muzzle_device_percent":"消音器／制退器之光明度",
+  "option.tacz_x_guns_lights_addon.flash_duration":       "閃光之久（刻）",
+  "option.tacz_x_guns_lights_addon.bullet_lighting":      "彈跡之輝",
+  "option.tacz_x_guns_lights_addon.bullet_light_level":   "彈跡光明度",
+  "option.tacz_x_guns_lights_addon.bullet_ttl":           "彈跡光久（刻）",
+  "option.tacz_x_guns_lights_addon.brightness_scale":     "通光之度",
+
+  "button.tacz_x_guns_lights_addon.preset": "成式: %s",
+  "button.tacz_x_guns_lights_addon.reset":  "復歸本始",
+  "button.tacz_x_guns_lights_addon.done":   "成",
+
+  "generic.tacz_x_guns_lights_addon.on":  "啓",
+  "generic.tacz_x_guns_lights_addon.off": "閉",
+
+  "preset.tacz_x_guns_lights_addon.low":       "微",
+  "preset.tacz_x_guns_lights_addon.medium":    "中",
+  "preset.tacz_x_guns_lights_addon.high":      "盛",
+  "preset.tacz_x_guns_lights_addon.cinematic": "戲影",
+  "preset.tacz_x_guns_lights_addon.custom":    "自定",
+
+  "message.tacz_x_guns_lights_addon.starlight_incompatible": "見Starlight之模——其易本體光機為己制，未召BlockLightEngine#getEmission，而此附之光賴之。銃光彈跡雖生，然不能實照。此Starlight之限，非附之疵也。"
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "sway-2.4.5-neoforge+1.21.1.jar",
+  "sha256": "85abe3b308c0d7d9b27e6274cc5ded55879d884298aeac5947d07d1cfe95581c",
+  "classes": 46,
+  "source_files": 42,
+  "resource_files": 12,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

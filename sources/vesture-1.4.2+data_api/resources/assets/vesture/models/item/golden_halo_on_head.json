@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/default_halo_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/golden_halo_on_head"
+	}
+}

@@ -1,0 +1,1 @@
+return run execute unless block ~0.3 ~-0.01 ~0.3 #minecraft:leaves unless block ~0.3 ~-0.01 ~-0.3 #minecraft:leaves unless block ~-0.3 ~-0.01 ~0.3 #minecraft:leaves unless block ~-0.3 ~-0.01 ~-0.3 #minecraft:leaves

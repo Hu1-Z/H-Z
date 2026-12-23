@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IRI",
+        " N ",
+        "IWI"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "N": {
+            "item": "minecraft:iron_block"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "W": {
+            "item": "minecraft:white_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ezh_2geck"
+    }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "rys_t_black_helmet",
+  "display_name": "Rys-T Helmet (Black)",
+  "creative_tab": "warborn_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/rys_t_black.geo.json",
+  "texture": "fracturepoint:textures/item/armor/rys_t_black.png",
+  "animation": "fracturepoint:animations/item/armor/rys_t_black.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "accessories": [
+      {
+        "id": "eyes",
+        "accepts": {
+          "glasses": [
+            "Glasses_6b50"
+          ]
+        }
+      }
+    ],
+    "category": "helmet",
+    "toggle": {
+      "disables_vision_when_open": false
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 4
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:black_dye"
+        }
+      ],
+      "processTime": 180
+    }
+  }
+}

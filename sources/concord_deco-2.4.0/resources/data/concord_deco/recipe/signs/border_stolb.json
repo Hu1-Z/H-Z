@@ -1,0 +1,29 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " I ",
+        "WLK",
+        " S "
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "W": {
+            "item": "minecraft:white_dye"
+        },
+        "L": {
+            "tag": "minecraft:logs"
+        },
+        "K": {
+            "item": "minecraft:black_dye"
+        },
+        "S": {
+            "item": "minecraft:stone_slab"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:border_stolb"
+    }
+}

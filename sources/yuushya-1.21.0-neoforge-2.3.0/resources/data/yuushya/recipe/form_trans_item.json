@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "Q Q",
+    " P ",
+    " Q "
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "P": {
+      "item": "yuushya:pictor"
+    }
+  },
+  "result": {
+    "id": "yuushya:form_trans_item",
+    "count": 1
+  }
+}

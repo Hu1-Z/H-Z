@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "lit=true": {
+            "model": "mdm:block/street_latern_top"
+        },
+        "lit=false": {
+            "model": "mdm:lights_off/block/street_latern_top"
+        }
+    }
+}

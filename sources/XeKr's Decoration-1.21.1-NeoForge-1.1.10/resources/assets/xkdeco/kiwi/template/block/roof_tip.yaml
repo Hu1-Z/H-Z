@@ -1,0 +1,13 @@
+type: simple
+properties:
+  components:
+  - water_loggable
+  - type: simple
+    shape_for_light_occlusion: true
+    properties:
+    - name: half
+      values:
+      - upper
+      - lower
+  shape: xkdeco:roof_tip
+  no_occlusion: true

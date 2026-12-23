@@ -1,0 +1,10 @@
+{
+  "jar": "weatherglass-0.6.2-1.21.1-neoforge.jar",
+  "sha256": "8f6e2d94f55faf7ae29483454a1743ad977a71c46834626a89498d0c71f4d5e8",
+  "classes": 75,
+  "source_files": 36,
+  "resource_files": 1430,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

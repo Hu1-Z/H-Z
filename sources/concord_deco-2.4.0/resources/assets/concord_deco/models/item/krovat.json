@@ -1,0 +1,40 @@
+{
+  "parent": "concord_deco:block/furniture/krovat",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-1.4, 3.884, -0.243],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-1.4, 3.884, -0.243],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-1.493, 0.132, -1.493],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [1.493, 0.132, 1.493],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [2.357, -0.998, 2.145],
+      "scale": [0.417, 0.417, 0.417]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 2.484, -1.32],
+      "scale": [0.165, 0.165, 0.165]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 0.235, -3.765],
+      "scale": [0.471, 0.471, 0.471]
+    }
+  }
+}

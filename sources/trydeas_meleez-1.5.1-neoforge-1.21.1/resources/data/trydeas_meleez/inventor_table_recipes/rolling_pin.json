@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:rolling_pin",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:wooden_fences"
+      },
+      "count": 1
+    }
+  ]
+}

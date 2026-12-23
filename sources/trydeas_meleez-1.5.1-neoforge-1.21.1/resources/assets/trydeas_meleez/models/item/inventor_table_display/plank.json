@@ -1,0 +1,87 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [64, 64],
+	"textures": {
+		"0": "trydeas_meleez:item/plank",
+		"particle": "plank"
+	},
+	"elements": [
+		{
+			"name": "tabla",
+			"from": [7, 8, 5],
+			"to": [9, 29, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 16, 8]},
+			"faces": {
+				"north": {"uv": [3, 0, 3.5, 5.25], "texture": "#0"},
+				"east": {"uv": [0, 0, 1.5, 5.25], "texture": "#0"},
+				"south": {"uv": [3.5, 0, 4, 5.25], "texture": "#0"},
+				"west": {"uv": [1.5, 0, 3, 5.25], "texture": "#0"},
+				"up": {"uv": [4.5, 5.5, 4, 4], "texture": "#0"},
+				"down": {"uv": [5, 4, 4.5, 5.5], "texture": "#0"}
+			}
+		},
+		{
+			"name": "manija",
+			"from": [7.25, 0, 6.15],
+			"to": [8.75, 8, 9.4],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 5, 7.775]},
+			"faces": {
+				"north": {"uv": [4.75, 0, 5.125, 2], "texture": "#0"},
+				"east": {"uv": [4, 0, 4.75, 2], "texture": "#0"},
+				"south": {"uv": [4.75, 2, 5.125, 4], "texture": "#0"},
+				"west": {"uv": [4, 2, 4.75, 4], "texture": "#0"},
+				"up": {"uv": [5.375, 4.75, 5, 4], "texture": "#0"},
+				"down": {"uv": [5.375, 4.75, 5, 5.5], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [0, 180, 0],
+			"translation": [0, 0.5, 1],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [0, 180, 0],
+			"translation": [0, 0.5, 1],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 180, 0],
+			"translation": [0, -0.75, 1],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, 180, 0],
+			"translation": [0, -0.75, 1],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"ground": {
+			"translation": [0, 1.25, 0],
+			"scale": [0.31, 0.31, 0.31]
+		},
+		"gui": {
+			"rotation": [2, 26, -37],
+			"translation": [-2.25, -3.25, 1],
+			"scale": [0.63, 0.63, 0.64]
+		},
+		"head": {
+			"rotation": [0, 180, 0],
+			"translation": [0, 11.25, 0],
+			"scale": [0.65, 0.65, 0.65]
+		},
+		"fixed": {
+			"rotation": [0, 90, 0],
+			"translation": [0, -4.5, 0.5],
+			"scale": [0.65, 0.65, 0.65]
+		}
+	},
+	"groups": [
+		{
+			"name": "group",
+			"origin": [0, 0, 0],
+			"color": 0,
+			"children": [0, 1]
+		}
+	]
+}

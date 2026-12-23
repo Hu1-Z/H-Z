@@ -1,0 +1,8 @@
+{
+  "values":[
+    {"id":"minecraft:item", "required": false},
+    {"id":"minecraft:player", "required": false},
+    {"id":"minecraft:villager", "required": false},
+    {"id":"minecraft:wandering_trader", "required": false}
+  ]
+ }

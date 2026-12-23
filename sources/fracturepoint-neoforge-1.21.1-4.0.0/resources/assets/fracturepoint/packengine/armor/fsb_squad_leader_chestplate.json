@@ -1,0 +1,75 @@
+{
+  "id": "fsb_squad_leader_chestplate",
+  "display_name": "FSB Squad Leader Chestplate",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "chest",
+  "model": "fracturepoint:geo/item/armor/fsb_squad_leader.geo.json",
+  "texture": "fracturepoint:textures/item/armor/fsb_squad_leader.png",
+  "animation": "fracturepoint:animations/item/armor/fsb_squad_leader.animation.json",
+  "armor": 8,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 640,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "chestplate",
+    "plates": true,
+    "storage": {
+      "style": "pouch",
+      "slots": 4,
+      "max_stack": 100
+    },
+    "patch_slots": [
+      {
+        "id": "chest_left",
+        "bone": "armorBody",
+        "offset": [
+          2.2,
+          -4.6,
+          -4.55
+        ],
+        "size": [
+          3,
+          2
+        ]
+      },
+      {
+        "id": "chest_right",
+        "bone": "armorBody",
+        "offset": [
+          -2.2,
+          -4.6,
+          -4.55
+        ],
+        "size": [
+          3,
+          2
+        ]
+      }
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "fracturepoint:steel_plate",
+          "count": 5
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:composite_material"
+        },
+        {
+          "item": "minecraft:brown_dye",
+          "count": 2
+        },
+        {
+          "item": "minecraft:light_gray_dye"
+        }
+      ],
+      "processTime": 220
+    }
+  }
+}

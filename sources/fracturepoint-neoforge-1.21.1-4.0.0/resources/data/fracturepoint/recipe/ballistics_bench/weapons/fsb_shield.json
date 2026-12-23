@@ -1,0 +1,25 @@
+{
+  "type": "fracturepoint:ballistics_bench",
+  "ingredients": [
+    {
+      "item": "fracturepoint:woven_kevlar",
+      "count": 6
+    },
+    {
+      "item": "fracturepoint:polyethylene_sheet",
+      "count": 2
+    },
+    {
+      "item": "fracturepoint:polymer_compound",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "fracturepoint:fsb_shield"
+  },
+  "processTime": 240
+}

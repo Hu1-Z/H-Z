@@ -1,0 +1,179 @@
+package com.atsuishio.superbwarfare.item.gun.rifle;
+
+import com.atsuishio.superbwarfare.client.renderer.gun.M4ItemRenderer;
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.gun.value.AttachmentType;
+import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.item.gun.GunGeoItem;
+import com.atsuishio.superbwarfare.item.gun.GunItem;
+import com.atsuishio.superbwarfare.tools.GunsTool;
+import com.atsuishio.superbwarfare.tools.NBTTool;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.Item.Properties;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.renderer.GeoItemRenderer;
+
+public class M4Item extends GunGeoItem {
+   public M4Item() {
+      super(new Properties().rarity(Rarity.RARE));
+   }
+
+   @Override
+   public Supplier<? extends GeoItemRenderer<? extends Item>> getRenderer() {
+      return M4ItemRenderer::new;
+   }
+
+   private PlayState idlePredicate(AnimationState<M4Item> event) {
+      LocalPlayer player = Minecraft.getInstance().player;
+      if (player == null) {
+         return PlayState.STOP;
+      }
+
+      ItemStack stack = player.getMainHandItem();
+      if (!(stack.getItem() instanceof GunItem)) {
+         return PlayState.STOP;
+      }
+
+      if (event.getData(DataTickets.ITEM_RENDER_PERSPECTIVE) != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
+         return event.setAndContinue(RawAnimation.begin().thenLoop("animation.m_4.idle"));
+      }
+
+      GunData data = GunData.from(stack);
+      boolean drum = data.attachment.get(AttachmentType.MAGAZINE) == 2;
+      boolean grip = data.attachment.get(AttachmentType.GRIP) == 1 || data.attachment.get(AttachmentType.GRIP) == 2;
+      if (data.reload.empty()) {
+         if (drum) {
+            return grip
+               ? event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_empty_drum_grip"))
+               : event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_empty_drum"));
+         } else {
+            return grip
+               ? event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_empty_grip"))
+               : event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_empty"));
+         }
+      } else if (data.reload.normal()) {
+         if (drum) {
+            return grip
+               ? event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_normal_drum_grip"))
+               : event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_normal_drum"));
+         } else {
+            return grip
+               ? event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_normal_grip"))
+               : event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.reload_normal"));
+         }
+      } else {
+         return grip
+            ? event.setAndContinue(RawAnimation.begin().thenLoop("animation.m_4.idle_grip"))
+            : event.setAndContinue(RawAnimation.begin().thenLoop("animation.m_4.idle"));
+      }
+   }
+
+   private PlayState editPredicate(AnimationState<M4Item> event) {
+      LocalPlayer player = Minecraft.getInstance().player;
+      if (player == null) {
+         return PlayState.STOP;
+      } else {
+         ItemStack stack = player.getMainHandItem();
+         if (!(stack.getItem() instanceof GunItem)) {
+            return PlayState.STOP;
+         } else if (event.getData(DataTickets.ITEM_RENDER_PERSPECTIVE) != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
+            return event.setAndContinue(RawAnimation.begin().thenLoop("animation.m_4.idle"));
+         } else {
+            return ClientEventHandler.isEditing
+               ? event.setAndContinue(RawAnimation.begin().thenPlay("animation.m_4.edit"))
+               : event.setAndContinue(RawAnimation.begin().thenLoop("animation.m_4.idle"));
+         }
+      }
+   }
+
+   @Override
+   public void registerControllers(ControllerRegistrar data) {
+      AnimationController<M4Item> idleController = new AnimationController(this, "idleController", 3, this::idlePredicate);
+      data.add(idleController);
+      AnimationController<M4Item> editController = new AnimationController(this, "editController", 1, this::editPredicate);
+      data.add(editController);
+   }
+
+   @Override
+   public boolean canSwitchScope(GunData data) {
+      return data.attachment.get(AttachmentType.SCOPE) == 2;
+   }
+
+   @Override
+   public int getCustomMagazine(GunData data) {
+      int magType = data.attachment.get(AttachmentType.MAGAZINE);
+
+      return switch (magType) {
+         case 1 -> 15;
+         case 2 -> 30;
+         default -> 0;
+      };
+   }
+
+   @Override
+   public double getCustomZoom(GunData data) {
+      int scopeType = data.attachment.get(AttachmentType.SCOPE);
+
+      return switch (scopeType) {
+         case 2 -> NBTTool.getTag(data.stack).getBoolean("ScopeAlt") ? 0.0 : 2.75;
+         case 3 -> GunsTool.getGunDoubleTag(NBTTool.getTag(data.stack), "CustomZoom");
+         default -> 0.0;
+      };
+   }
+
+   @Override
+   public boolean canAdjustZoom(GunData data) {
+      return data.attachment.get(AttachmentType.SCOPE) == 3;
+   }
+
+   @Override
+   public boolean isOpenBolt(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasBulletInBarrel(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasCustomBarrel(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasCustomGrip(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasCustomMagazine(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasCustomScope(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasCustomStock(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean canEditAttachments(GunData data) {
+      return true;
+   }
+}

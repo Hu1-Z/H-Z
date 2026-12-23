@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: fracturepoint
+Specification-Vendor: Raiiiden
+Specification-Version: 1
+Implementation-Title: Fracture Point (neoforge 1.21.1)
+Implementation-Version: 4.0.0
+Implementation-Vendor: Raiiiden
+

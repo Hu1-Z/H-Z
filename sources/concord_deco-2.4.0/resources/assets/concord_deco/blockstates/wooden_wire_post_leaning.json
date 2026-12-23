@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "concord_deco:block/fortifications/wooden_wire_post_leaning"
+    },
+    "facing=east": {
+      "model": "concord_deco:block/fortifications/wooden_wire_post_leaning",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "concord_deco:block/fortifications/wooden_wire_post_leaning",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/fortifications/wooden_wire_post_leaning",
+      "y": 270
+    }
+  }
+}

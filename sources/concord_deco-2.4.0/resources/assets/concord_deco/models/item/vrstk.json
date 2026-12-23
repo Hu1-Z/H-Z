@@ -1,0 +1,40 @@
+{
+  "parent": "concord_deco:block/furniture/vrstk",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.209, 2.011, -1.564],
+      "scale": [0.205, 0.205, 0.205]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [0.068, 2.278, -1.635],
+      "scale": [0.205, 0.205, 0.205]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-0.223, -1.746, 0.073],
+      "scale": [0.218, 0.218, 0.218]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [-0.073, -1.746, 0.223],
+      "scale": [0.218, 0.218, 0.218]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [0.34, -2.247, -1.425],
+      "scale": [0.332, 0.332, 0.332]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [-0.131, 2.091, -0.066],
+      "scale": [0.136, 0.136, 0.136]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [-0.174, -1.457, -0.089],
+      "scale": [0.182, 0.182, 0.182]
+    }
+  }
+}

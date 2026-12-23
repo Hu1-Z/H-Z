@@ -1,0 +1,16 @@
+{
+  "values": [
+    "concord_deco:loophole",
+    "concord_deco:reinforced_door",
+    "concord_deco:reinforced_door_large",
+    "concord_deco:reinforced_hatch",
+    "concord_deco:concrete_wire_post",
+    "concord_deco:concrete_wire_post_leaning",
+    "concord_deco:reinforced_concrete",
+    "concord_deco:reinforced_concrete_slab",
+    "concord_deco:reinforced_concrete_vertical_slab",
+    "concord_deco:reinforced_concrete_stairs",
+    "concord_deco:reinforced_concrete_vertical_stairs",
+    "concord_deco:reinforced_concrete_periscope_hole"
+  ]
+}

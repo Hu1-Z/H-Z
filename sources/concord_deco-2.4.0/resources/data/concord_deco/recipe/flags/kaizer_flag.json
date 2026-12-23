@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "rkw",
+        "kkk",
+        "wSw"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "k": {
+            "item": "minecraft:black_wool"
+        },
+        "r": {
+            "item": "minecraft:red_wool"
+        },
+        "w": {
+            "item": "minecraft:white_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:kaizer_flag"
+    }
+}

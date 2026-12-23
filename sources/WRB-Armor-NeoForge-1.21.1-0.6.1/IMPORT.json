@@ -1,0 +1,10 @@
+{
+  "jar": "WRB-Armor-NeoForge-1.21.1-0.6.1.jar",
+  "sha256": "eac1c9121ce488994b89bcdc5f00122795e1a46f4aad01dc527a92a9462396e9",
+  "classes": 80,
+  "source_files": 61,
+  "resource_files": 341,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

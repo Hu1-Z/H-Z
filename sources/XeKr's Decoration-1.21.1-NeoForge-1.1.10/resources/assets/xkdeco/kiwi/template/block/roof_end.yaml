@@ -1,0 +1,24 @@
+type: simple
+properties:
+  components:
+  - water_loggable
+  - type: horizontal
+    oppose: true
+  - type: simple
+    shape_for_light_occlusion: true
+    properties:
+    - name: variant
+      values:
+      - normal
+      - slow
+      - steep
+    - name: half
+      values:
+      - lower
+      - upper
+    - name: shape
+      values:
+      - left
+      - right
+  shape: xkdeco:roof_end
+  no_occlusion: true

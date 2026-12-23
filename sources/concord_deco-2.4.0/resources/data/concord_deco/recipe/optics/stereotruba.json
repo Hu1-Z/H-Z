@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " B ",
+        "III",
+        "T T"
+    ],
+    "key": {
+        "B": {
+            "item": "concord_deco:binoculars"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "T": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:stereotruba"
+    }
+}

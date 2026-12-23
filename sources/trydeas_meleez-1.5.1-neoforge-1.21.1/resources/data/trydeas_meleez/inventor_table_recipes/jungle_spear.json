@@ -1,0 +1,11 @@
+{
+  "result": "trydeas_meleez:jungle_spear",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:jungle_log"
+      },
+      "count": 3
+    }
+  ]
+}

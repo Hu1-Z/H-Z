@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PPP",
+        "FZF",
+        "PPP"
+    ],
+    "key": {
+        "F": {
+            "item": "minecraft:bread"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        },
+        "Z": {
+            "item": "minecraft:cooked_beef"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ration_box"
+    }
+}

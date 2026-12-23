@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:plank_with_nails",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:plank"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_nugget"
+      },
+      "count": 3
+    }
+  ]
+}

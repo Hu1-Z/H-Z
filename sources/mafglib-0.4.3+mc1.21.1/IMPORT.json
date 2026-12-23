@@ -1,0 +1,10 @@
+{
+  "jar": "mafglib-0.4.3+mc1.21.1.jar",
+  "sha256": "d40789ad40e5643ae232a07b4535135fe56585c12538bc30158076f956aab081",
+  "classes": 504,
+  "source_files": 391,
+  "resource_files": 24,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

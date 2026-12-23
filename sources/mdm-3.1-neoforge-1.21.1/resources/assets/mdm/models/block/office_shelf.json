@@ -1,0 +1,9 @@
+{
+    "parent": "mdm:custom/officeshelf",
+    "textures": {
+        "0": "mdm:block/officeshelf",
+        "all": "mdm:block/officeshelf",
+        "particle": "mdm:block/officeshelf"
+    },
+    "render_type": "solid"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cure",
+  "display_name": "Cure",
+  "type": "consumable",
+  "stack_size": 1,
+  "model": "fracturepoint:geo/item/syringe/cure.geo.json",
+  "texture": "fracturepoint:textures/item/syringe/cure.png",
+  "animation": "fracturepoint:animations/item/syringe/cure.animation.json",
+  "icon": "fracturepoint:textures/item/icon/cure.png",
+  "held_icon": "fracturepoint:textures/item/icon/cure.png",
+  "third_person_animation": "fracturepoint:animations/item/syringe/syringe.third_person.animation.json",
+  "idle_animation": "animation.idle",
+  "use_animation": "animation.use",
+  "sounds": {
+    "use": "item.syringe.warborn_syringe_use"
+  },
+  "use_events": [
+    {
+      "type": "effect",
+      "effect": "fracturepoint:cure",
+      "duration": 6000,
+      "tick": "end"
+    }
+  ]
+}

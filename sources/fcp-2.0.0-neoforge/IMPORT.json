@@ -1,0 +1,10 @@
+{
+  "jar": "fcp-2.0.0-neoforge.jar",
+  "sha256": "26604f55cb559b6e8a40e2796b5796894e88743af16d61f07d9643ff507b0f81",
+  "classes": 745,
+  "source_files": 667,
+  "resource_files": 3440,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

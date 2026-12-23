@@ -1,0 +1,123 @@
+package com.cookiecraftmods.mdm.block;
+
+import com.cookiecraftmods.mdm.block.entity.Set3CoffeTableBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class Set3CoffeTableBlock extends Block implements EntityBlock {
+   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+   private static final VoxelShape SHAPE_NORTH = box(0.0, 0.0, 2.75, 16.0, 9.0, 13.25);
+   private static final VoxelShape SHAPE_EAST = box(2.75, 0.0, 0.0, 13.25, 9.0, 16.0);
+   private static final VoxelShape SHAPE_SOUTH = box(0.0, 0.0, 2.75, 16.0, 9.0, 13.25);
+   private static final VoxelShape SHAPE_WEST = box(2.75, 0.0, 0.0, 13.25, 9.0, 16.0);
+
+   public Set3CoffeTableBlock() {
+      super(
+         Properties.of()
+            .sound(SoundType.WOOD)
+            .strength(1.0F, 10.0F)
+            .noOcclusion()
+            .isRedstoneConductor((bs, br, bp) -> false)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+      );
+      this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+   }
+
+   public VoxelShape getVisualShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+      return Shapes.empty();
+   }
+
+   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+      super.createBlockStateDefinition(builder);
+      builder.add(new Property[]{FACING});
+   }
+
+   public BlockState getStateForPlacement(BlockPlaceContext context) {
+      return (BlockState)super.getStateForPlacement(context).setValue(FACING, context.getHorizontalDirection().getOpposite());
+   }
+
+   public BlockState rotate(BlockState state, Rotation rot) {
+      return (BlockState)state.setValue(FACING, rot.rotate((Direction)state.getValue(FACING)));
+   }
+
+   public BlockState mirror(BlockState state, Mirror mirrorIn) {
+      return state.rotate(mirrorIn.getRotation((Direction)state.getValue(FACING)));
+   }
+
+   public InteractionResult useWithoutItem(BlockState blockstate, Level world, BlockPos pos, Player entity, BlockHitResult hit) {
+      super.useWithoutItem(blockstate, world, pos, entity, hit);
+      if (entity instanceof ServerPlayer player && world.getBlockEntity(pos) instanceof MenuProvider provider) {
+         player.openMenu(provider);
+      }
+
+      return InteractionResult.SUCCESS;
+   }
+
+   public MenuProvider getMenuProvider(BlockState state, Level worldIn, BlockPos pos) {
+      return worldIn.getBlockEntity(pos) instanceof MenuProvider menuProvider ? menuProvider : null;
+   }
+
+   public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+      return new Set3CoffeTableBlockEntity(pos, state);
+   }
+
+   public boolean triggerEvent(BlockState state, Level world, BlockPos pos, int eventID, int eventParam) {
+      super.triggerEvent(state, world, pos, eventID, eventParam);
+      BlockEntity blockEntity = world.getBlockEntity(pos);
+      return blockEntity != null && blockEntity.triggerEvent(eventID, eventParam);
+   }
+
+   public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
+      if (state.getBlock() != newState.getBlock()) {
+         if (world.getBlockEntity(pos) instanceof Set3CoffeTableBlockEntity be) {
+            Containers.dropContents(world, pos, be);
+            world.updateNeighbourForOutputSignal(pos, this);
+         }
+
+         super.onRemove(state, world, pos, newState, isMoving);
+      }
+   }
+
+   public boolean hasAnalogOutputSignal(BlockState state) {
+      return true;
+   }
+
+   public int getAnalogOutputSignal(BlockState blockState, Level world, BlockPos pos) {
+      return world.getBlockEntity(pos) instanceof Set3CoffeTableBlockEntity be ? AbstractContainerMenu.getRedstoneSignalFromContainer(be) : 0;
+   }
+
+   public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+      return switch ((Direction)state.getValue(FACING)) {
+         case EAST -> SHAPE_EAST;
+         case SOUTH -> SHAPE_SOUTH;
+         case WEST -> SHAPE_WEST;
+         default -> SHAPE_NORTH;
+      };
+   }
+}

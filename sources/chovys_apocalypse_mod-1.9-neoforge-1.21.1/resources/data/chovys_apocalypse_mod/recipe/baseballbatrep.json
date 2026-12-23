@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:chain"
+    },
+    "b": {
+      "item": "chovys_apocalypse_mod:baseballbat_2"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:baseballbat",
+    "count": 1
+  }
+}

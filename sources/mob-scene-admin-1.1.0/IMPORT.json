@@ -1,0 +1,10 @@
+{
+  "jar": "mob-scene-admin-1.1.0.jar",
+  "sha256": "987d3567650c73585414043258cbc55cb11cfc948ed83c7e5f63ad0728ab17aa",
+  "classes": 12,
+  "source_files": 6,
+  "resource_files": 6,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

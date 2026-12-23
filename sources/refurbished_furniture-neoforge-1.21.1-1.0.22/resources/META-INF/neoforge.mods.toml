@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "MIT"
+
+[[mods]]
+modId = "refurbished_furniture"
+version = "1.0.22"
+displayName = "MrCrayfish's Furniture Mod: Refurbished"
+# updateJSONURL = "https://mrcrayfish.com/modupdatejson?id=refurbished_furniture"
+displayURL = "https://mrcrayfish.com/mods/furniture_refurbished"
+logoFile = "refurbished_furniture_icon.png"
+authors = "MrCrayfish"
+description = '''The next generation of MrCrayfish's Furniture Mod, built from the ground up with brand-new blocks, models, original sounds, and gameplay mechanics. Experience the new yet familiar charm of the original mod, and furnish your house with the hundreds of new and original decorations and functional blocks. Jump into new gameplay mechanics with the introduction of the electricity system to power all your appliances and electronics.'''
+enumExtensions="META-INF/enumextensions.json"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "refurbished_furniture.common.mixins.json"
+
+[[dependencies.refurbished_furniture]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.refurbished_furniture]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.refurbished_furniture]]
+modId = "framework"
+type = "required"
+versionRange = "[0.13.10,)"
+ordering = "NONE"
+side = "BOTH"
+
+[modproperties.refurbished_furniture]
+catalogueImageIcon = "refurbished_furniture_icon.png"
+catalogueBackground = "refurbished_furniture_background.png"
+configuredBackground = "minecraft:textures/block/stone.png"

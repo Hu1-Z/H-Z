@@ -1,0 +1,9 @@
+{
+  "values": [
+    {"id":"minecraft:sculk", "required": false},
+    {"id":"minecraft:sculk_shrieker", "required": false},
+
+    {"id":"minecraft:sculk_vein", "required": false},
+    {"id":"minecraft:dried_kelp", "required": false}
+  ]
+}

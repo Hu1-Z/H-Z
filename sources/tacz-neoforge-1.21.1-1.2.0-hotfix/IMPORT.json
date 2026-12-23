@@ -1,0 +1,10 @@
+{
+  "jar": "tacz-neoforge-1.21.1-1.2.0-hotfix.jar",
+  "sha256": "f07dc9cab8c3baa27bbbb740e38c30512cae38972d5d4792a3c0d21bc82ad601",
+  "classes": 1052,
+  "source_files": 807,
+  "resource_files": 4732,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

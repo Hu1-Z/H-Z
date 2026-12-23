@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  w",
+    " w ",
+    "ab "
+  ],
+  "key": {
+    "w": { "tag": "minecraft:planks" },
+    "a": { "tag": "minecraft:logs" },
+    "b": { "item": "minecraft:leather" }
+  },
+  "result": {
+    "id": "trydeas_meleez:plank",
+    "count": 1
+  }
+}

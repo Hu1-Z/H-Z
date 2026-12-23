@@ -1,0 +1,37 @@
+{
+  "id": "gssh01_headset",
+  "display_name": "GSSh-01 Headset",
+  "creative_tab": "warborn_tab",
+  "kind": "headset",
+  "lore": [
+    "Ratnik 6M2 active hearing protection"
+  ],
+  "model": "fracturepoint:geo/item/accessory/gssh01_headset.geo.json",
+  "texture": "fracturepoint:textures/item/accessory/ratnik_accessories.png",
+  "icon": "fracturepoint:textures/item/icon/gssh01_headset.png",
+  "mount_bone": "Head",
+  "item_offset": [
+    0.0,
+    26.734,
+    0.702
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:copper_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:redstone",
+        "count": 2
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:black_wool"
+      }
+    ],
+    "processTime": 100
+  }
+}

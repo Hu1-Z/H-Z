@@ -1,0 +1,45 @@
+{
+  "id": "ratnik_6sh72",
+  "display_name": "6Sh72 Assault Pack",
+  "creative_tab": "warborn_tab",
+  "slot": "chest",
+  "model": "fracturepoint:geo/item/armor/ratnik_6sh72.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik_6sh72.png",
+  "armor": 1,
+  "toughness": 0.0,
+  "knockback_resistance": 0.0,
+  "durability": 384,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "backpack",
+    "storage": {
+      "style": "backpack",
+      "slots": [
+        9,
+        18,
+        27
+      ]
+    },
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:leather",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "minecraft:string",
+          "count": 2
+        },
+        {
+          "item": "minecraft:yellow_dye"
+        }
+      ],
+      "processTime": 120
+    }
+  }
+}

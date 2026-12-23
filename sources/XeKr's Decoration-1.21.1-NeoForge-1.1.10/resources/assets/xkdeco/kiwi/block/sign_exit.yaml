@@ -1,0 +1,6 @@
+material: xkdeco:wood
+components:
+- water_loggable
+- horizontal
+shape: xkdeco:sign
+no_occlusion: true

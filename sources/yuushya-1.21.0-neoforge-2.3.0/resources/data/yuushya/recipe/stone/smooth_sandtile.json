@@ -1,0 +1,13 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "AA",
+     "AA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:smooth_sandstone"
+      }
+    },
+    "result":{ "id": "yuushya:smooth_sandtile","count":4}
+  }

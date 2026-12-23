@@ -1,0 +1,241 @@
+package frontline.combat.fcp.entity.vehicle.Mi8;
+
+import com.atsuishio.superbwarfare.entity.vehicle.damage.DamageModifier;
+import frontline.combat.fcp.entity.vehicle.CamoVehicleBase;
+import frontline.combat.fcp.entity.vehicle.VehicleInventory;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.SynchedEntityData.Builder;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+
+public class MI8MTVEntity extends CamoVehicleBase {
+   public int INVENTORY_SIZE = 54;
+   private static final EntityDataAccessor<Boolean> TOGGLE6 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE4 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE5 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE2 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE1 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE3 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE7 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private static final EntityDataAccessor<Boolean> TOGGLE8 = SynchedEntityData.defineId(MI8MTVEntity.class, EntityDataSerializers.BOOLEAN);
+   private boolean toggleInit = false;
+
+   @Override
+   public int inventorySize() {
+      return this.INVENTORY_SIZE;
+   }
+
+   @Override
+   public VehicleInventory.InventoryStyle inventoryStyle() {
+      return VehicleInventory.InventoryStyle.GRID;
+   }
+
+   public MI8MTVEntity(EntityType<MI8MTVEntity> type, Level world) {
+      super(type, world);
+   }
+
+   @Override
+   protected void defineSynchedData(Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(TOGGLE6, true);
+      builder.define(TOGGLE4, true);
+      builder.define(TOGGLE5, true);
+      builder.define(TOGGLE2, true);
+      builder.define(TOGGLE1, true);
+      builder.define(TOGGLE3, true);
+      builder.define(TOGGLE, true);
+      builder.define(TOGGLE7, true);
+      builder.define(TOGGLE8, true);
+   }
+
+   public boolean hasToggle6() {
+      return (Boolean)this.entityData.get(TOGGLE6);
+   }
+
+   public void setToggle6(boolean v) {
+      this.entityData.set(TOGGLE6, v);
+   }
+
+   public void toggleToggle6() {
+      this.setToggle6(!this.hasToggle6());
+   }
+
+   public boolean hasToggle4() {
+      return (Boolean)this.entityData.get(TOGGLE4);
+   }
+
+   public void setToggle4(boolean v) {
+      this.entityData.set(TOGGLE4, v);
+   }
+
+   public void toggleToggle4() {
+      this.setToggle4(!this.hasToggle4());
+   }
+
+   public boolean hasToggle5() {
+      return (Boolean)this.entityData.get(TOGGLE5);
+   }
+
+   public void setToggle5(boolean v) {
+      this.entityData.set(TOGGLE5, v);
+   }
+
+   public void toggleToggle5() {
+      this.setToggle5(!this.hasToggle5());
+   }
+
+   public boolean hasToggle2() {
+      return (Boolean)this.entityData.get(TOGGLE2);
+   }
+
+   public void setToggle2(boolean v) {
+      this.entityData.set(TOGGLE2, v);
+   }
+
+   public void toggleToggle2() {
+      this.setToggle2(!this.hasToggle2());
+   }
+
+   public boolean hasToggle1() {
+      return (Boolean)this.entityData.get(TOGGLE1);
+   }
+
+   public void setToggle1(boolean v) {
+      this.entityData.set(TOGGLE1, v);
+   }
+
+   public void toggleToggle1() {
+      this.setToggle1(!this.hasToggle1());
+   }
+
+   public boolean hasToggle3() {
+      return (Boolean)this.entityData.get(TOGGLE3);
+   }
+
+   public void setToggle3(boolean v) {
+      this.entityData.set(TOGGLE3, v);
+   }
+
+   public void toggleToggle3() {
+      this.setToggle3(!this.hasToggle3());
+   }
+
+   public boolean hasToggle() {
+      return (Boolean)this.entityData.get(TOGGLE);
+   }
+
+   public void setToggle(boolean v) {
+      this.entityData.set(TOGGLE, v);
+   }
+
+   public void toggleToggle() {
+      this.setToggle(!this.hasToggle());
+   }
+
+   public boolean hasToggle7() {
+      return (Boolean)this.entityData.get(TOGGLE7);
+   }
+
+   public void setToggle7(boolean v) {
+      this.entityData.set(TOGGLE7, v);
+   }
+
+   public void toggleToggle7() {
+      this.setToggle7(!this.hasToggle7());
+   }
+
+   public boolean hasToggle8() {
+      return (Boolean)this.entityData.get(TOGGLE8);
+   }
+
+   public void setToggle8(boolean v) {
+      this.entityData.set(TOGGLE8, v);
+   }
+
+   public void toggleToggle8() {
+      this.setToggle8(!this.hasToggle8());
+   }
+
+   public DamageModifier getDamageModifier() {
+      return super.getDamageModifier().custom((entity, source, damage) -> this.getSourceAngle(source, 0.4F) * damage);
+   }
+
+   @Override
+   public void addAdditionalSaveData(CompoundTag compound) {
+      super.addAdditionalSaveData(compound);
+      compound.putBoolean("Toggle6", this.hasToggle6());
+      compound.putBoolean("Toggle4", this.hasToggle4());
+      compound.putBoolean("Toggle5", this.hasToggle5());
+      compound.putBoolean("Toggle2", this.hasToggle2());
+      compound.putBoolean("Toggle1", this.hasToggle1());
+      compound.putBoolean("Toggle3", this.hasToggle3());
+      compound.putBoolean("Toggle", this.hasToggle());
+      compound.putBoolean("Toggle7", this.hasToggle7());
+      compound.putBoolean("Toggle8", this.hasToggle8());
+      compound.putBoolean("ToggleInit", this.toggleInit);
+   }
+
+   @Override
+   public void readAdditionalSaveData(CompoundTag compound) {
+      super.readAdditionalSaveData(compound);
+      if (compound.contains("ToggleInit")) {
+         this.toggleInit = compound.getBoolean("ToggleInit");
+      }
+
+      if (compound.contains("Toggle6")) {
+         this.setToggle6(compound.getBoolean("Toggle6"));
+      }
+
+      if (compound.contains("Toggle4")) {
+         this.setToggle4(compound.getBoolean("Toggle4"));
+      }
+
+      if (compound.contains("Toggle5")) {
+         this.setToggle5(compound.getBoolean("Toggle5"));
+      }
+
+      if (compound.contains("Toggle2")) {
+         this.setToggle2(compound.getBoolean("Toggle2"));
+      }
+
+      if (compound.contains("Toggle1")) {
+         this.setToggle1(compound.getBoolean("Toggle1"));
+      }
+
+      if (compound.contains("Toggle3")) {
+         this.setToggle3(compound.getBoolean("Toggle3"));
+      }
+
+      if (compound.contains("Toggle")) {
+         this.setToggle(compound.getBoolean("Toggle"));
+      }
+
+      if (compound.contains("Toggle7")) {
+         this.setToggle7(compound.getBoolean("Toggle7"));
+      }
+
+      if (compound.contains("Toggle8")) {
+         this.setToggle8(compound.getBoolean("Toggle8"));
+      }
+   }
+
+   public void baseTick() {
+      super.baseTick();
+      if (!this.level().isClientSide() && !this.toggleInit) {
+         this.setToggle6(this.random.nextBoolean());
+         this.setToggle4(this.random.nextBoolean());
+         this.setToggle5(this.random.nextBoolean());
+         this.setToggle2(this.random.nextBoolean());
+         this.setToggle1(this.random.nextBoolean());
+         this.setToggle3(this.random.nextBoolean());
+         this.setToggle(this.random.nextBoolean());
+         this.setToggle7(this.random.nextBoolean());
+         this.setToggle8(this.random.nextBoolean());
+         this.toggleInit = true;
+      }
+   }
+}

@@ -1,0 +1,6 @@
+material: xkdeco:stone
+components:
+- water_loggable
+- directional
+shape: xkdeco:factory_lamp
+no_occlusion: true

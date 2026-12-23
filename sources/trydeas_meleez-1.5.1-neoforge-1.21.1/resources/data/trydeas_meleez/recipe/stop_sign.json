@@ -1,0 +1,16 @@
+{
+  "type": "trydeas_meleez:durability_shaped",
+  "pattern": [
+    " W ",
+    " A ",
+    " A "
+  ],
+  "key": {
+    "W": { "item": "trydeas_meleez:stop_sign_head" },
+    "A": { "item": "trydeas_meleez:metal_pipe" }
+  },
+  "result": {
+    "id": "trydeas_meleez:stop_sign",
+    "count": 1
+  }
+}

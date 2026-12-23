@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/ammo/shells",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/ammo/shells"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/ammo/shells",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/ammo/shells",
+      "y": 270
+    }
+  }
+}

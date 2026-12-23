@@ -1,0 +1,25 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "minecraft:glowstone",
+			"required": false
+		},
+		{
+			"id": "minecraft:ochre_froglight",
+			"required": false
+		},
+		{
+			"id": "minecraft:sea_lantern",
+			"required": false
+		},
+		{
+			"id": "minecraft:pearlescent_froglight",
+			"required": false
+		},
+		{
+			"id": "minecraft:verdant_froglight",
+			"required": false
+		}
+	]
+}

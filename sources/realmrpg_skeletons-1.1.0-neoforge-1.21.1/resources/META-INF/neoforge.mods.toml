@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="realmrpg_skeletons"
+version="1.1.0"
+displayName="Realm RPG: Fallen Adventurers"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/realm-rpg-fallen-adventurers"
+credits="https://www.youtube.com/@nocubemc"
+authors="NoCube"
+description="Adds skeletons wtih treasures around the world"
+
+# Start of user code block mod configuration
+# End of user code block mod configuration
+
+[[dependencies.realmrpg_skeletons]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.65,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.realmrpg_skeletons]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="AFTER"
+    side="BOTH"
+
+
+
+
+# Start of user code block dependencies configuration
+# End of user code block dependencies configuration

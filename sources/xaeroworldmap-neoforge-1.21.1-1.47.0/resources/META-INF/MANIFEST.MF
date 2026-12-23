@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Specification-Title: Xaero's World Map
+Specification-Vendor: xaero96
+Specification-Version: 1.47.0
+Implementation-Title: neoforge
+Implementation-Version: 1.47.0
+Implementation-Vendor: xaero96
+Implementation-Timestamp: 2026-10-04T11:52:36+0300
+Timestamp: 1791103956515
+Built-On-Java: 21.0.7+6-LTS (Eclipse Adoptium)
+Built-On-Minecraft: 1.21.1
+

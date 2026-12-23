@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    " A ",
+    " W "
+  ],
+  "key": {
+    "A": { "item": "minecraft:iron_ingot" },
+    "B": { "item": "minecraft:iron_nugget" },
+    "W": { "tag": "minecraft:logs" }
+  },
+  "result": {
+    "id": "trydeas_meleez:kitchen_fork",
+    "count": 1
+  }
+}

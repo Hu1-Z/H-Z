@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: Kiwi
+Specification-Vendor: Snownee
+Specification-Version: 1
+Implementation-Title: Kiwi
+Implementation-Version: 15.8.7+neoforge
+Implementation-Vendor: Snownee
+Implementation-Timestamp: 2026-07-13T13:36:32+0800
+

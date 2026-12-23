@@ -1,0 +1,7 @@
+{
+  "parent": "concord_deco:block/paintings/painting_base",
+  "textures": {
+    "canvas": "concord_deco:block/paintings/art_1_f",
+    "particle": "concord_deco:block/paintings/art_1_f"
+  }
+}

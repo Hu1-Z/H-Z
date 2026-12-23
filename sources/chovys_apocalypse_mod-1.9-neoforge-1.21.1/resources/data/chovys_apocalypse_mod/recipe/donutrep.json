@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a ",
+    "bc"
+  ],
+  "key": {
+    "a": {
+      "item": "chovys_apocalypse_mod:milkbottle"
+    },
+    "b": {
+      "item": "chovys_apocalypse_mod:flour"
+    },
+    "c": {
+      "item": "chovys_apocalypse_mod:chocolate"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:donut",
+    "count": 1
+  }
+}

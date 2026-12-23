@@ -1,0 +1,94 @@
+package org.admany.taczt.platform.v21.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.tacz.guns.client.model.bedrock.BedrockPart;
+import org.joml.Quaternionf;
+
+public final class CachedBoneTransform {
+   private final Quaternionf rx = new Quaternionf();
+   private final Quaternionf ry = new Quaternionf();
+   private final Quaternionf rz = new Quaternionf();
+   private float x = Float.NaN;
+   private float y = Float.NaN;
+   private float z = Float.NaN;
+   public long reused;
+   public long rebuilt;
+
+   public void apply(BedrockPart part, PoseStack stack) {
+      Quaternionf rotation = part.additionalQuaternion;
+      if (part.xRot == 0.0F
+         && part.yRot == 0.0F
+         && part.zRot == 0.0F
+         && rotation.x == 0.0F
+         && rotation.y == 0.0F
+         && rotation.z == 0.0F
+         && rotation.w == 1.0F
+         && part.xScale == 1.0F
+         && part.yScale == 1.0F
+         && part.zScale == 1.0F) {
+         if (part.offsetX != 0.0F || part.offsetY != 0.0F || part.offsetZ != 0.0F) {
+            stack.translate(part.offsetX, part.offsetY, part.offsetZ);
+         }
+
+         if (part.x != 0.0F || part.y != 0.0F || part.z != 0.0F) {
+            stack.translate(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F);
+         }
+
+         this.reused++;
+      } else {
+         boolean updatedRotation = false;
+         if (part.offsetX != 0.0F || part.offsetY != 0.0F || part.offsetZ != 0.0F) {
+            stack.translate(part.offsetX, part.offsetY, part.offsetZ);
+         }
+
+         if (part.x != 0.0F || part.y != 0.0F || part.z != 0.0F) {
+            stack.translate(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F);
+         }
+
+         if (part.zRot != 0.0F) {
+            if (this.z != part.zRot) {
+               this.z = part.zRot;
+               this.rz.set(Axis.ZP.rotation(this.z));
+               updatedRotation = true;
+            }
+
+            stack.mulPose(this.rz);
+         }
+
+         if (part.yRot != 0.0F) {
+            if (this.y != part.yRot) {
+               this.y = part.yRot;
+               this.ry.set(Axis.YP.rotation(this.y));
+               updatedRotation = true;
+            }
+
+            stack.mulPose(this.ry);
+         }
+
+         if (part.xRot != 0.0F) {
+            if (this.x != part.xRot) {
+               this.x = part.xRot;
+               this.rx.set(Axis.XP.rotation(this.x));
+               updatedRotation = true;
+            }
+
+            stack.mulPose(this.rx);
+         }
+
+         if (rotation.x != 0.0F || rotation.y != 0.0F || rotation.z != 0.0F || rotation.w != 1.0F) {
+            stack.mulPose(rotation);
+         }
+
+         if (part.xScale != 1.0F || part.yScale != 1.0F || part.zScale != 1.0F) {
+            stack.scale(part.xScale, part.yScale, part.zScale);
+         }
+
+         if (updatedRotation) {
+            this.rebuilt++;
+         } else {
+            this.reused++;
+         }
+      }
+   }
+}

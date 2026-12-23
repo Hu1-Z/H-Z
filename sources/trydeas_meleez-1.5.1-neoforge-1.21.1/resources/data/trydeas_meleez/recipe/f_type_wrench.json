@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " WA",
+    " WA",
+    " W "
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "trydeas_meleez:alloy_steel_ingot"
+    }
+  },
+  "result": {
+    "id": "trydeas_meleez:f_type_wrench",
+    "count": 1
+  }
+}

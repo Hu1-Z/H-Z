@@ -1,0 +1,37 @@
+package com.tacz.guns.entity.shooter;
+
+import com.tacz.guns.api.event.common.GunFireSelectEvent;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
+import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.event.ServerMessageGunFireSelect;
+import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+
+public class LivingEntityFireSelect {
+   private final LivingEntity shooter;
+   private final ShooterDataHolder data;
+
+   public LivingEntityFireSelect(LivingEntity shooter, ShooterDataHolder data) {
+      this.shooter = shooter;
+      this.data = data;
+   }
+
+   public void fireSelect() {
+      if (this.data.currentGunItem != null) {
+         ItemStack currentGunItem = this.data.currentGunItem.get();
+         if (currentGunItem.getItem() instanceof IGun iGun) {
+            if (!((GunFireSelectEvent)NeoForge.EVENT_BUS.post(new GunFireSelectEvent(this.shooter, currentGunItem, LogicalSide.SERVER))).isCanceled()) {
+               NetworkHandler.sendToTrackingEntity(new ServerMessageGunFireSelect(this.shooter.getId(), currentGunItem), this.shooter);
+               if (iGun instanceof AbstractGunItem logicGun) {
+                  logicGun.fireSelect(this.data, currentGunItem);
+                  AttachmentPropertyManager.postChangeEvent(this.shooter, currentGunItem);
+               }
+            }
+         }
+      }
+   }
+}

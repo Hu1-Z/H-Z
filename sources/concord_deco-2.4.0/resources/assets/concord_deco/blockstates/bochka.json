@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/supplies/bochka",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/supplies/bochka"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/supplies/bochka",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/supplies/bochka",
+      "y": 270
+    }
+  }
+}

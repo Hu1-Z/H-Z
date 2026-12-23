@@ -1,0 +1,10 @@
+{
+  "jar": "supplementaries-1.21.1-4.1.4-neoforge.jar",
+  "sha256": "04bf0c80070fdcafd4dfc2f8a259d32ec7abc7c31b7667e00d01d67e77d5c7f0",
+  "classes": 1255,
+  "source_files": 967,
+  "resource_files": 5461,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

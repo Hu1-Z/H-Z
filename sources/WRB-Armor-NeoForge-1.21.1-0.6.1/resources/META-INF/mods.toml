@@ -1,0 +1,42 @@
+# This is an example mods.toml file. It contains the data relating to the loading mods.
+# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
+# The overall format is standard TOML format, v0.5.0.
+# Note that there are a couple of TOML lists in this file.
+# Find more information on toml format here:  https://github.com/toml-lang/toml
+modLoader = "javafml" #mandatory
+loaderVersion = "[4,)" #mandatory
+license = "All Rights Reserved"
+#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
+[[mods]] #mandatory
+modId = "warbornrenewed" #mandatory
+version = "0.6.1" #mandatory
+displayName = "WarBorn Renewed" #mandatory
+#updateJSONURL="https://change.me.example.invalid/updates.json" #optional
+displayURL = "https://discord.gg/gV3jYaEtDa" #optional
+#logoFile="warbornrenewed.png" #optional
+#credits="Thanks for this example mod goes to Java" #optional
+authors = "Liko" #optional
+mixins = ["warbornrenewed.mixins.json"]
+#displayTest="MATCH_VERSION" # MATCH_VERSION is the default if nothing is specified (#optional)
+description = '''Warborn Renewed is a Minecraft mod that adds realistic military tactical armor, equipment, and gear. The mod features highly detailed 3D models powered by GeckoLib, realistic ballistic protection systems, and a modular content pack system for community-created armor sets.'''
+[[dependencies."warbornrenewed"]] #optional
+modId = "forge" #mandatory
+mandatory = true #mandatory
+versionRange = "[47.3.0,)" #mandatory
+ordering = "NONE"
+side = "BOTH"
+[[dependencies."warbornrenewed"]]
+modId = "minecraft"
+mandatory = true
+# This version range declares a minimum of the current minecraft version up to but not including the next major version
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+# Optional dependency - TACZ gun mod integration
+[[dependencies."warbornrenewed"]]
+modId = "tacz"
+mandatory = false
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

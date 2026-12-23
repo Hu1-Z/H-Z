@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/cone",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/zaconetexture",
+    "particle": "chovys_apocalypse_mod:block/zaconetexture",
+    "0": "chovys_apocalypse_mod:block/zaconetexture"
+  },
+  "render_type": "solid"
+}

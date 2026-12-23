@@ -1,0 +1,59 @@
+{
+  "id": "gpnvg_goggles",
+  "display_name": "GPNVG-18 Panoramic Night Vision",
+  "creative_tab": "warborn_tab",
+  "lore": [
+    "Four-tube panoramic night vision, white phosphor"
+  ],
+  "vision": "quad_white",
+  "model": "fracturepoint:geo/item/goggles/gpnvg.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/gpnvg.png",
+  "mount_bone": "mount",
+  "tube_glow": {
+    "lenses": [
+      [
+        -1.375,
+        28.125,
+        -10.75
+      ],
+      [
+        1.375,
+        28.125,
+        -10.75
+      ],
+      [
+        -3.125,
+        28.125,
+        -10.25
+      ],
+      [
+        3.125,
+        28.125,
+        -10.25
+      ]
+    ],
+    "size": 1.25
+  },
+  "icon": "fracturepoint:textures/item/icon/gpnvg_goggles.png",
+  "battery_drain": 4,
+  "prefer_builtin": false,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "fracturepoint:quad_nvg_goggles"
+      },
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 2
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 2
+      },
+      {
+        "item": "fracturepoint:composite_material"
+      }
+    ],
+    "processTime": 360
+  }
+}

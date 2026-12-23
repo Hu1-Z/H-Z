@@ -1,0 +1,218 @@
+{
+  "mappings": {
+    "com/ordana/immersive_weathering/mixins/AttachedStemBlockMixin": {
+      "mayPlaceOn": "Lnet/minecraft/class_2195;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/BambooSaplingBlockMixin": {
+      "canSurvive": "Lnet/minecraft/class_2202;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/BambooStalkBlockMixin": {
+      "canSurvive": "Lnet/minecraft/class_2211;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/BeeMixin": {
+      "registerGoals": "Lnet/minecraft/class_4466;method_5959()V"
+    },
+    "com/ordana/immersive_weathering/mixins/BlocksMixin": {
+      "(Lnet/minecraft/world/level/block/grower/TreeGrower;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/MangrovePropaguleBlock;": "(Lnet/minecraft/class_8813;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_7115;",
+      "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2248;",
+      "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/IronBarsBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2389;",
+      "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/SlabBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2482;",
+      "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/WallBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2544;",
+      "(Lnet/minecraft/world/level/block/state/properties/BlockSetType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/DoorBlock;": "(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2323;",
+      "(Lnet/minecraft/world/level/block/state/properties/BlockSetType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/TrapDoorBlock;": "(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2533;",
+      "<clinit>": "Lnet/minecraft/class_2246;<clinit>()V",
+      "Lnet/minecraft/world/level/block/Blocks;legacyStair(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/Block;": "Lnet/minecraft/class_2246;method_55133(Lnet/minecraft/class_2248;)Lnet/minecraft/class_2248;"
+    },
+    "com/ordana/immersive_weathering/mixins/BubbleColumnMixin": {
+      "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+      "canSurvive": "Lnet/minecraft/class_2258;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z",
+      "getColumnState": "Lnet/minecraft/class_2258;method_34269(Lnet/minecraft/class_2680;)Lnet/minecraft/class_2680;"
+    },
+    "com/ordana/immersive_weathering/mixins/BushBlockMixin": {
+      "mayPlaceOn": "Lnet/minecraft/class_2261;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/CampfireMixin": {
+      "isSmokeSource": "Lnet/minecraft/class_3922;method_17456(Lnet/minecraft/class_2680;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/CropBlockMixin": {
+      "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+      "getGrowthSpeed": "Lnet/minecraft/class_2302;method_9830(Lnet/minecraft/class_2248;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)F",
+      "mayPlaceOn": "Lnet/minecraft/class_2302;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/DeadBushBlockMixin": {
+      "mayPlaceOn": "Lnet/minecraft/class_2311;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/EatBlockGoalMixin": {
+      "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+      "canUse": "Lnet/minecraft/class_1345;method_6264()Z",
+      "tick": "Lnet/minecraft/class_1345;method_6268()V"
+    },
+    "com/ordana/immersive_weathering/mixins/FireMixin": {
+      "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z": "Lnet/minecraft/class_3218;method_8650(Lnet/minecraft/class_2338;Z)Z",
+      "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I": "Lnet/minecraft/class_2358;method_10194(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)I",
+      "tick": "Lnet/minecraft/class_2358;method_9588(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/GrassBlockMixin": {
+      "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z": "Lnet/minecraft/class_3218;method_8501(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Z",
+      "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+      "randomTick": "Lnet/minecraft/class_2500;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/LeavesMixin": {
+      "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z": "Lnet/minecraft/class_3218;method_8650(Lnet/minecraft/class_2338;Z)Z",
+      "randomTick": "Lnet/minecraft/class_2397;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/LiquidBlockMixin": {
+      "shouldSpreadLiquid": "Lnet/minecraft/class_2404;method_10316(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/MudBlockHitboxMixin": {
+      "getCollisionShape": "Lnet/minecraft/class_7117;method_9549(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_3726;)Lnet/minecraft/class_265;"
+    },
+    "com/ordana/immersive_weathering/mixins/RabbitEatGoalMixin": {
+      "Lnet/minecraft/world/level/LevelReader;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;": "Lnet/minecraft/class_4538;method_8320(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680;",
+      "isValidTarget": "Lnet/minecraft/class_1463$class_1470;method_6296(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z",
+      "net/minecraft/world/entity/animal/Rabbit$RaidGardenGoal": "net/minecraft/class_1463$class_1470"
+    },
+    "com/ordana/immersive_weathering/mixins/RabbitMixin": {
+      "Lnet/minecraft/world/item/crafting/Ingredient;of([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/crafting/Ingredient;": "Lnet/minecraft/class_1856;method_8091([Lnet/minecraft/class_1935;)Lnet/minecraft/class_1856;",
+      "registerGoals": "Lnet/minecraft/class_1463;method_5959()V"
+    },
+    "com/ordana/immersive_weathering/mixins/ServerLevelMixin": {
+      "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/class_2680;method_26227()Lnet/minecraft/class_3610;",
+      "tickChunk": "Lnet/minecraft/class_3218;method_18203(Lnet/minecraft/class_2818;I)V"
+    },
+    "com/ordana/immersive_weathering/mixins/SnowLayerBlockMixin": {
+      "randomTick": "Lnet/minecraft/class_2488;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/SnowballMixin": {
+      "onHit": "Lnet/minecraft/class_1680;method_7488(Lnet/minecraft/class_239;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/StemBlockMixin": {
+      "mayPlaceOn": "Lnet/minecraft/class_2513;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/SugarCaneBlockMixin": {
+      "canSurvive": "Lnet/minecraft/class_2523;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+    },
+    "com/ordana/immersive_weathering/mixins/SweetBerryBushMixin": {
+      "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/class_1297;method_5643(Lnet/minecraft/class_1282;F)Z",
+      "entityInside": "Lnet/minecraft/class_3830;method_9548(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/accessors/BiomeAccessor": {
+      "getTemperature": "method_21740(Lnet/minecraft/class_2338;)F"
+    },
+    "com/ordana/immersive_weathering/mixins/accessors/IceInvoker": {
+      "melt": "method_10275(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;)V"
+    },
+    "com/ordana/immersive_weathering/mixins/accessors/RandomBlockMatchTestAccessor": {
+      "probability": "field_16879:F"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/ordana/immersive_weathering/mixins/AttachedStemBlockMixin": {
+        "mayPlaceOn": "Lnet/minecraft/class_2195;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/BambooSaplingBlockMixin": {
+        "canSurvive": "Lnet/minecraft/class_2202;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/BambooStalkBlockMixin": {
+        "canSurvive": "Lnet/minecraft/class_2211;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/BeeMixin": {
+        "registerGoals": "Lnet/minecraft/class_4466;method_5959()V"
+      },
+      "com/ordana/immersive_weathering/mixins/BlocksMixin": {
+        "(Lnet/minecraft/world/level/block/grower/TreeGrower;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/MangrovePropaguleBlock;": "(Lnet/minecraft/class_8813;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_7115;",
+        "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2248;",
+        "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/IronBarsBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2389;",
+        "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/SlabBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2482;",
+        "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/WallBlock;": "(Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2544;",
+        "(Lnet/minecraft/world/level/block/state/properties/BlockSetType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/DoorBlock;": "(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2323;",
+        "(Lnet/minecraft/world/level/block/state/properties/BlockSetType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/TrapDoorBlock;": "(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)Lnet/minecraft/class_2533;",
+        "<clinit>": "Lnet/minecraft/class_2246;<clinit>()V",
+        "Lnet/minecraft/world/level/block/Blocks;legacyStair(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/Block;": "Lnet/minecraft/class_2246;method_55133(Lnet/minecraft/class_2248;)Lnet/minecraft/class_2248;"
+      },
+      "com/ordana/immersive_weathering/mixins/BubbleColumnMixin": {
+        "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+        "canSurvive": "Lnet/minecraft/class_2258;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z",
+        "getColumnState": "Lnet/minecraft/class_2258;method_34269(Lnet/minecraft/class_2680;)Lnet/minecraft/class_2680;"
+      },
+      "com/ordana/immersive_weathering/mixins/BushBlockMixin": {
+        "mayPlaceOn": "Lnet/minecraft/class_2261;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/CampfireMixin": {
+        "isSmokeSource": "Lnet/minecraft/class_3922;method_17456(Lnet/minecraft/class_2680;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/CropBlockMixin": {
+        "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+        "getGrowthSpeed": "Lnet/minecraft/class_2302;method_9830(Lnet/minecraft/class_2248;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)F",
+        "mayPlaceOn": "Lnet/minecraft/class_2302;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/DeadBushBlockMixin": {
+        "mayPlaceOn": "Lnet/minecraft/class_2311;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/EatBlockGoalMixin": {
+        "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+        "canUse": "Lnet/minecraft/class_1345;method_6264()Z",
+        "tick": "Lnet/minecraft/class_1345;method_6268()V"
+      },
+      "com/ordana/immersive_weathering/mixins/FireMixin": {
+        "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z": "Lnet/minecraft/class_3218;method_8650(Lnet/minecraft/class_2338;Z)Z",
+        "getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I": "Lnet/minecraft/class_2358;method_10194(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)I",
+        "tick": "Lnet/minecraft/class_2358;method_9588(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/GrassBlockMixin": {
+        "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z": "Lnet/minecraft/class_3218;method_8501(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Z",
+        "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+        "randomTick": "Lnet/minecraft/class_2500;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/LeavesMixin": {
+        "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z": "Lnet/minecraft/class_3218;method_8650(Lnet/minecraft/class_2338;Z)Z",
+        "randomTick": "Lnet/minecraft/class_2397;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/LiquidBlockMixin": {
+        "shouldSpreadLiquid": "Lnet/minecraft/class_2404;method_10316(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/MudBlockHitboxMixin": {
+        "getCollisionShape": "Lnet/minecraft/class_7117;method_9549(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_3726;)Lnet/minecraft/class_265;"
+      },
+      "com/ordana/immersive_weathering/mixins/RabbitEatGoalMixin": {
+        "Lnet/minecraft/world/level/LevelReader;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;": "Lnet/minecraft/class_4538;method_8320(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680;",
+        "isValidTarget": "Lnet/minecraft/class_1463$class_1470;method_6296(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z",
+        "net/minecraft/world/entity/animal/Rabbit$RaidGardenGoal": "net/minecraft/class_1463$class_1470"
+      },
+      "com/ordana/immersive_weathering/mixins/RabbitMixin": {
+        "Lnet/minecraft/world/item/crafting/Ingredient;of([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/crafting/Ingredient;": "Lnet/minecraft/class_1856;method_8091([Lnet/minecraft/class_1935;)Lnet/minecraft/class_1856;",
+        "registerGoals": "Lnet/minecraft/class_1463;method_5959()V"
+      },
+      "com/ordana/immersive_weathering/mixins/ServerLevelMixin": {
+        "Lnet/minecraft/world/level/block/state/BlockState;getFluidState()Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/class_2680;method_26227()Lnet/minecraft/class_3610;",
+        "tickChunk": "Lnet/minecraft/class_3218;method_18203(Lnet/minecraft/class_2818;I)V"
+      },
+      "com/ordana/immersive_weathering/mixins/SnowLayerBlockMixin": {
+        "randomTick": "Lnet/minecraft/class_2488;method_9514(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/SnowballMixin": {
+        "onHit": "Lnet/minecraft/class_1680;method_7488(Lnet/minecraft/class_239;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/StemBlockMixin": {
+        "mayPlaceOn": "Lnet/minecraft/class_2513;method_9695(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/SugarCaneBlockMixin": {
+        "canSurvive": "Lnet/minecraft/class_2523;method_9558(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;)Z"
+      },
+      "com/ordana/immersive_weathering/mixins/SweetBerryBushMixin": {
+        "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z": "Lnet/minecraft/class_1297;method_5643(Lnet/minecraft/class_1282;F)Z",
+        "entityInside": "Lnet/minecraft/class_3830;method_9548(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/accessors/BiomeAccessor": {
+        "getTemperature": "method_21740(Lnet/minecraft/class_2338;)F"
+      },
+      "com/ordana/immersive_weathering/mixins/accessors/IceInvoker": {
+        "melt": "method_10275(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;)V"
+      },
+      "com/ordana/immersive_weathering/mixins/accessors/RandomBlockMatchTestAccessor": {
+        "probability": "field_16879:F"
+      }
+    }
+  }
+}

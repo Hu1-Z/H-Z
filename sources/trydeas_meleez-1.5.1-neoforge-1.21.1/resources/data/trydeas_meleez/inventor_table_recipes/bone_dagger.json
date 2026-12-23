@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:bone_dagger",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:bone"
+      },
+      "count": 2
+    },
+     {
+      "ingredient": {
+        "item": "minecraft:string"
+      },
+      "count": 1
+    }
+  ]
+}

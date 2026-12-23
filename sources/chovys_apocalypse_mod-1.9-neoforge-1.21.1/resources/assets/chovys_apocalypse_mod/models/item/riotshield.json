@@ -1,0 +1,15 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/shield",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/custom2",
+    "particle": "chovys_apocalypse_mod:item/riotshielditem"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "chovys_apocalypse_mod:item/riotshield_0"
+    }
+  ]
+}

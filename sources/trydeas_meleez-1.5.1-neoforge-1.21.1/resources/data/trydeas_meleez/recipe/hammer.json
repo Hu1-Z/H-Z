@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    " AW",
+    "   "
+  ],
+  "key": {
+    "W": { "item": "minecraft:iron_ingot" },
+    "A": { "item": "minecraft:stick" }
+  },
+  "result": {
+    "id": "trydeas_meleez:hammer",
+    "count": 1
+  }
+}

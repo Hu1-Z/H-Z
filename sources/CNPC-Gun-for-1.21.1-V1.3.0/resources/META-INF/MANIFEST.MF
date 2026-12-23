@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: CNPC-Gun for 1.21.1 V1.3.0
+Specification-Vendor: XiaoBiniaoX
+Specification-Version: 1.3.0
+Implementation-Title: cnpcgun
+Implementation-Version: 1.3.0
+Implementation-Vendor: XiaoBiniaoX
+

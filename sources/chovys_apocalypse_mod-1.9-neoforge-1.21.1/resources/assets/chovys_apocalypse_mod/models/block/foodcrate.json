@@ -1,0 +1,13 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/foodcrate",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/potato",
+    "particle": "chovys_apocalypse_mod:block/potato",
+    "1": "chovys_apocalypse_mod:block/crate",
+    "2": "chovys_apocalypse_mod:block/potato",
+    "3": "chovys_apocalypse_mod:block/font",
+    "4": "chovys_apocalypse_mod:block/cratearms",
+    "missing": "chovys_apocalypse_mod:block/"
+  },
+  "render_type": "cutout"
+}

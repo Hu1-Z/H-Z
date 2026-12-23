@@ -1,0 +1,7 @@
+render_type: cutout
+material: xkdeco:wood
+components:
+- water_loggable
+- directional
+shape: xkdeco:factory_vent_fan_big
+no_occlusion: true

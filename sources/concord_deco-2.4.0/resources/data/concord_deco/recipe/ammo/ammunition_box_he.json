@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "PDP",
+        "GTG",
+        "PPP"
+    ],
+    "key": {
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "G": {
+            "item": "minecraft:gunpowder"
+        },
+        "T": {
+            "item": "minecraft:tnt"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:ammunition_box_he"
+    }
+}

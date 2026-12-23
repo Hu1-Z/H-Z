@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/default_heart_pin_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/copper_heart_pin_on_head"
+	}
+}

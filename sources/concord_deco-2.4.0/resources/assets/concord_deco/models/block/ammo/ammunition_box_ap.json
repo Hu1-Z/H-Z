@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "concord_deco:block/ammo/ammunition_box_ap",
+    "particle": "concord_deco:block/ammo/ammunition_box_ap"
+  }
+}

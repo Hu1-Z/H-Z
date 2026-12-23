@@ -1,0 +1,33 @@
+package top.cnpcplus.mixin;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
+import noppes.npcs.client.gui.mainmenu.GuiNPCGlobalMainMenu;
+import noppes.npcs.shared.client.gui.components.GuiButtonNop;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import top.cnpcplus.station.StationPacket;
+import top.cnpcplus.station.StationRecipes;
+
+@Mixin(value = GuiNPCGlobalMainMenu.class, remap = false)
+public class MixinGuiNPCGlobalMainMenuStations {
+   @Inject(method = "init", at = @At("TAIL"), require = 1)
+   private void cnpcplus$buttons(CallbackInfo ci) {
+      GuiNPCGlobalMainMenu self = (GuiNPCGlobalMainMenu)this;
+
+      for (int i = 0; i < 3; i++) {
+         self.addButton(new GuiButtonNop(self, 105 + i, self.guiLeft + 285, self.guiTop + 10 + 22 * i, 100, 20, "cnpcplus.station." + StationRecipes.KINDS[i]));
+      }
+   }
+
+   @Inject(method = "buttonEvent", at = @At("HEAD"), cancellable = true, require = 1)
+   private void cnpcplus$open(GuiButtonNop button, CallbackInfo ci) {
+      if (button.id >= 105 && button.id <= 107) {
+         PacketDistributor.sendToServer(new StationPacket(0, button.id - 105, new CompoundTag()), new CustomPacketPayload[0]);
+         ci.cancel();
+      }
+   }
+}

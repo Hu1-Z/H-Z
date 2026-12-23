@@ -1,0 +1,44 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="npcpathfindinglegacy"
+version="2.0.7"
+displayName="NPC Pathfinding Legacy"
+authors="XiaoBiniaoX (original), Ajie Chao Mian (1.12.2 port)"
+description='''
+NeoForge 1.21.1 port of npcpathfinding for CustomNPCs.
+Original by XiaoBiniaoX; 1.12.2 port by Ajie Chao Mian.
+'''
+
+[[mixins]]
+config="mixins.npcpathfindinglegacy.json"
+
+[[dependencies.npcpathfindinglegacy]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.235,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.npcpathfindinglegacy]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.npcpathfindinglegacy]]
+    modId="customnpcs"
+    type="required"
+    versionRange="[1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.npcpathfindinglegacy]]
+    modId="cnpcplus"
+    type="required"
+    versionRange="[4.0.5,)"
+    ordering="AFTER"
+    side="BOTH"

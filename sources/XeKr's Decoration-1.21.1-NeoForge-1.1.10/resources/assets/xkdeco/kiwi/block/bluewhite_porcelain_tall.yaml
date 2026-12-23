@@ -1,0 +1,6 @@
+material: xkdeco:wood
+components:
+- water_loggable
+- horizontal
+shape: xkdeco:porcelain_tall
+no_occlusion: true

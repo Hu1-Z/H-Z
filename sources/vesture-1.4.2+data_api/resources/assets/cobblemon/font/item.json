@@ -1,0 +1,5 @@
+{
+	"providers": [
+		{"type": "bitmap", "file": "cobblemon:item/tag_apricorns.png", "ascent": 9, "height": 9, "chars": ["\uE000"]}
+	]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "trydeas_meleez:durability_shaped",
+  "pattern": [
+    "   ",
+    " AB",
+    " W "
+  ],
+  "key": {
+    "W": { "item": "trydeas_meleez:spruce_spear" },
+    "B": { "item": "minecraft:leather" },
+    "A": { "item": "minecraft:cobblestone" }
+  },
+  "result": {
+    "id": "trydeas_meleez:spruce_spear_with_stone",
+    "count": 1
+  }
+}
+

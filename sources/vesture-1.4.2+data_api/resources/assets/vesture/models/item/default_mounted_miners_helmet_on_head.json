@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/template_player_hat_dyeable",
+	"textures": {
+	  	"layer0": "vesture:item/miners_helmet_on_head",
+		"layer1": "vesture:item/miners_helmet_overlay_with_default_light_on_head"
+	}
+}

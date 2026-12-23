@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/cooked_mutton",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/can_mutton",
+    "particle": "chovys_apocalypse_mod:item/cooked_mutton"
+  }
+}

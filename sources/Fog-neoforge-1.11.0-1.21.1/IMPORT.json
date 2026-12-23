@@ -1,0 +1,10 @@
+{
+  "jar": "Fog-neoforge-1.11.0-1.21.1.jar",
+  "sha256": "db39515a7f25dba37a5ca66c4d168e59d6129cb0ae35a017959a3bc61992cfd8",
+  "classes": 32,
+  "source_files": 29,
+  "resource_files": 31,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

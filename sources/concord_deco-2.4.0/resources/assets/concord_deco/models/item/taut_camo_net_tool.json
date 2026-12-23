@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "concord_deco:item/fortifications/taut_camo_net_tool"
+  }
+}

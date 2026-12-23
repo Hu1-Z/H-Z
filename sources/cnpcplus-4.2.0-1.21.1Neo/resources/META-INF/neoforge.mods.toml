@@ -1,0 +1,41 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="cnpcplus"
+version="4.2.0"
+displayName="CNPCPlus"
+authors="Bin"
+logoFile="logo.png"
+description='''
+CNPCPlus - A patch/optimization mod for CustomNPCs (Unofficial).
+by Bin
+'''
+
+[[mixins]]
+config="cnpcplus.mixins.json"
+
+[[mixins]]
+config="cnpcplus-port.mixins.json"
+
+[[dependencies.cnpcplus]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpcplus]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpcplus]]
+    modId="customnpcs"
+    type="required"
+    versionRange="[1.21.1,)"
+    ordering="AFTER"
+    side="BOTH"

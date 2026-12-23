@@ -1,0 +1,42 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:loot_table",
+					"value": "minecraft:entities/piglin_brute"
+				}
+			],
+			"rolls": 1.0
+		},
+		{
+			"conditions": [
+				{
+					"chance": 0.05,
+					"condition": "minecraft:random_chance"
+				}
+			],
+			"entries": [
+				{
+					"functions": [
+						{
+							"function": "minecraft:set_custom_data",
+							"tag": {
+								"drop": {
+									"entity_data": {
+										"Tags": [
+											"vesture.color"
+										]
+									}
+								}
+							}
+						}
+					],
+					"type": "minecraft:loot_table",
+					"value": "give:vesture/arm_guard"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

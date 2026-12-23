@@ -1,0 +1,22 @@
+{
+  "id": "blank_patch",
+  "display_name": "Blank Patch",
+  "creative_tab": "warborn_tab",
+  "custom": true,
+  "texture": "fracturepoint:textures/patch/blank.png",
+  "recipe": {
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+      {
+        "item": "fracturepoint:raw_fiber"
+      },
+      {
+        "item": "minecraft:white_wool"
+      }
+    ],
+    "result": {
+      "id": "fracturepoint:blank_patch",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ratnik_crew_helmet",
+  "display_name": "Ratnik Crew Helmet",
+  "creative_tab": "warborn_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/ratnik_crew.geo.json",
+  "texture": "fracturepoint:textures/item/armor/ratnik_crew.png",
+  "armor": 2,
+  "toughness": 1.0,
+  "knockback_resistance": 0.05,
+  "durability": 320,
+  "repair_ingredient": "minecraft:iron_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "helmet",
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:leather",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar"
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:black_dye"
+        }
+      ],
+      "processTime": 120
+    }
+  }
+}

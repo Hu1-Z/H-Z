@@ -1,0 +1,16 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-api-base"
+      },
+      "version": {
+        "range": "[0.4.42+d1308ded19,)",
+        "artifactVersion": "0.4.42+d1308ded19"
+      },
+      "path": "META-INF/jarjar/fabric-api-base-0.4.42+d1308ded19.jar",
+      "isObfuscated": false
+    }
+  ]
+}

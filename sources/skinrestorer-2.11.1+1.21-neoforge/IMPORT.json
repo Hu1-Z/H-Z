@@ -1,0 +1,10 @@
+{
+  "jar": "skinrestorer-2.11.1+1.21-neoforge.jar",
+  "sha256": "f2c6962fd3102743f795d174d9419cf03ffd5b58f545903b04ee991b5e371a16",
+  "classes": 101,
+  "source_files": 90,
+  "resource_files": 35,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

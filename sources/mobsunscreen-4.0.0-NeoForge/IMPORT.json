@@ -1,0 +1,10 @@
+{
+  "jar": "mobsunscreen-4.0.0-NeoForge.jar",
+  "sha256": "014c2965f39e5c9d37b3035ec5ab1271c61abc5d04ff072283e65fa6aa66455c",
+  "classes": 8,
+  "source_files": 7,
+  "resource_files": 5,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

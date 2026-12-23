@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "concord_deco:block/fortifications/metal_wire_stake"
+    },
+    "facing=east": {
+      "model": "concord_deco:block/fortifications/metal_wire_stake",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "concord_deco:block/fortifications/metal_wire_stake",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/fortifications/metal_wire_stake",
+      "y": 270
+    }
+  }
+}

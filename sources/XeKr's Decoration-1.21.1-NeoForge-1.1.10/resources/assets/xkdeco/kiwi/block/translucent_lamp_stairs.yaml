@@ -1,0 +1,5 @@
+template: stair
+render_type: translucent
+material: xkdeco:stone
+light_emission: 15
+glass_type: xkdeco:translucent

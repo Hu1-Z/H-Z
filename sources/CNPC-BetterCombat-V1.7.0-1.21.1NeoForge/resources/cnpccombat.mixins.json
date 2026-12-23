@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.cnpccombat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "NpcCombatMixin",
+    "NpcSwingMixin",
+    "EntityAIAttackTargetMixin",
+    "DataAIMixin",
+    "DataDisplayMixin",
+    "LivingUseItemAccessor"
+  ],
+  "client": [
+    "client.ClientNpcAnimationMixin",
+    "client.HumanoidModelMixin",
+    "client.PlayerModelMixinNpc",
+    "client.LivingEntityRendererMixin",
+    "client.GuiNpcAIMixin",
+    "client.GuiCreationEntitiesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

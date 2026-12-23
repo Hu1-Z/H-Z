@@ -1,0 +1,18 @@
+package frontline.combat.fcp.client.renderer.Huey;
+
+import com.atsuishio.superbwarfare.client.renderer.entity.VehicleRenderer;
+import frontline.combat.fcp.client.model.Huey.HueyM134GunshipModel;
+import frontline.combat.fcp.client.renderer.FcpVehicleTexture;
+import frontline.combat.fcp.entity.vehicle.Huey.HueyM134GunshipEntity;
+import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.resources.ResourceLocation;
+
+public class HueyM134GunshipRenderer extends VehicleRenderer<HueyM134GunshipEntity> {
+   public HueyM134GunshipRenderer(Context renderManager) {
+      super(renderManager, new HueyM134GunshipModel());
+   }
+
+   public ResourceLocation getTextureLocation(HueyM134GunshipEntity entity) {
+      return FcpVehicleTexture.resolve(entity, entity.getCurrentTexture());
+   }
+}

@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/default_crown_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/golden_crown_on_head"
+	}
+}

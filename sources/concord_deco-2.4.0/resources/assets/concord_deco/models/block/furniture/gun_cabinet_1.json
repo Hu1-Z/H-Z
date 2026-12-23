@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "all": "concord_deco:block/furniture/gun_cabinet_1",
+    "particle": "concord_deco:block/furniture/gun_cabinet_1"
+  },
+  "elements": [
+    {
+      "from": [1.0, 0, 1.0],
+      "to": [15.0, 32, 16.0],
+      "faces": {
+        "north": {
+          "uv": [4, 0, 8, 8],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [0, 8, 4, 16],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [8, 0, 12, 8],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [0, 0, 4, 8],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [4, 8, 8, 12],
+          "rotation": 270,
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [8, 8, 12, 12],
+          "rotation": 90,
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.087, 2.072, -1.934],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.087, 2.072, -1.934],
+      "scale": [0.247, 0.247, 0.247]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-0.093, -2.111, -0.093],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [0.093, -2.111, 0.093],
+      "scale": [0.264, 0.264, 0.264]
+    },
+    "gui": {
+      "rotation": [30.0, 225.0, 0.0],
+      "translation": [0.146, -2.944, -1.531],
+      "scale": [0.414, 0.414, 0.414]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 2.32, -0.082],
+      "scale": [0.165, 0.165, 0.165]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, -2.0, -0.125],
+      "scale": [0.25, 0.25, 0.25]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+package net.mcreator.realmrpgskeletons.world.features;
+
+import net.mcreator.realmrpgskeletons.procedures.HasWebbedSkeletonsProcedure;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.RandomPatchFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+
+public class WebbedSkeletonsFeature extends RandomPatchFeature {
+   public WebbedSkeletonsFeature() {
+      super(RandomPatchConfiguration.CODEC);
+   }
+
+   public boolean place(FeaturePlaceContext<RandomPatchConfiguration> context) {
+      WorldGenLevel world = context.level();
+      int x = context.origin().getX();
+      int y = context.origin().getY();
+      int z = context.origin().getZ();
+      return !HasWebbedSkeletonsProcedure.execute(world, x, y, z) ? false : super.place(context);
+   }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "concord_deco:block/fortifications/camo_net_base",
+  "textures": {
+    "net": "concord_deco:block/fortifications/camo_net_desert_3"
+  }
+}

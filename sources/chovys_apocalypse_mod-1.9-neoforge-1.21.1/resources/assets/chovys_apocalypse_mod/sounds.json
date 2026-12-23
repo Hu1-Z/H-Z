@@ -1,0 +1,27 @@
+{
+  "pistol": {
+    "sounds": [
+      {
+        "name": "chovys_apocalypse_mod:hand-gun-pistol-shot-gfx-sounds-3-3-00-01",
+        "stream": false
+      }
+    ]
+  },
+  "canopen": {
+    "sounds": [
+      {
+        "name": "chovys_apocalypse_mod:rattling-of-cans-94708",
+        "stream": false
+      }
+    ]
+  },
+  "tape1": {
+    "subtitle": "subtitles.tape1",
+    "sounds": [
+      {
+        "name": "chovys_apocalypse_mod:tape1",
+        "stream": true
+      }
+    ]
+  }
+}

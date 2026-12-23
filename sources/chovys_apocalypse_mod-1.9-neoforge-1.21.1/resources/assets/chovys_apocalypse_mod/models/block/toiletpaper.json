@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/toilet_paper",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/toilet_paper",
+    "particle": "chovys_apocalypse_mod:block/toilet_paper",
+    "0": "chovys_apocalypse_mod:block/toilet_paper"
+  },
+  "render_type": "solid"
+}

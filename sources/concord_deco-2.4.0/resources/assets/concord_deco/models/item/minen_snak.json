@@ -1,0 +1,40 @@
+{
+  "parent": "concord_deco:block/signs/minen_snak",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.116, 2.442, -0.664],
+      "scale": [0.328, 0.328, 0.328]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-0.116, 2.442, -0.664],
+      "scale": [0.328, 0.328, 0.328]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-0.124, -0.7, -0.124],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [0.124, -0.7, 0.124],
+      "scale": [0.35, 0.35, 0.35]
+    },
+    "gui": {
+      "rotation": [15.0, 200.0, 0.0],
+      "translation": [0.135, -1.626, -0.051],
+      "scale": [0.792, 0.792, 0.792]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, 2.749, -0.109],
+      "scale": [0.219, 0.219, 0.219]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.0, -0.8, -0.2],
+      "scale": [0.4, 0.4, 0.4]
+    }
+  }
+}

@@ -1,0 +1,167 @@
+package com.railwayteam.railways.content.qol;
+
+import com.railwayteam.railways.content.buffer.TrackBufferBlockEntity;
+import com.railwayteam.railways.content.coupling.coupler.SecondaryTrackTargetingBehaviour;
+import com.railwayteam.railways.util.EntityUtils;
+import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import com.simibubi.create.content.trains.graph.TrackEdge;
+import com.simibubi.create.content.trains.graph.TrackGraph;
+import com.simibubi.create.content.trains.graph.TrackGraphHelper;
+import com.simibubi.create.content.trains.graph.TrackGraphLocation;
+import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.graph.TrackNodeLocation;
+import com.simibubi.create.content.trains.signal.SignalBlockEntity;
+import com.simibubi.create.content.trains.signal.SignalBoundary;
+import com.simibubi.create.content.trains.signal.SingleBlockEntityEdgePoint;
+import com.simibubi.create.content.trains.track.ITrackBlock;
+import com.simibubi.create.content.trains.track.TrackBlockOutline;
+import com.simibubi.create.content.trains.track.TrackTargetingBehaviour;
+import com.simibubi.create.content.trains.track.TrackBlockOutline.BezierPointSelection;
+import java.util.ArrayList;
+import net.createmod.catnip.outliner.Outliner;
+import net.createmod.catnip.theme.Color;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import org.apache.commons.lang3.mutable.MutableInt;
+
+@OnlyIn(Dist.CLIENT)
+public class TrackEdgePointHighlighter {
+   private static final ArrayList<TrackEdgePointHighlighter.HolderSet> HOLDERS = new ArrayList<>();
+
+   public static void clientTick(Minecraft mc) {
+      LocalPlayer player = mc.player;
+      if (player != null && EntityUtils.isHoldingItem(player, item -> item instanceof WrenchItem)) {
+         ClientLevel level = mc.level;
+         if (level != null && mc.hitResult instanceof BlockHitResult blockHit) {
+            BlockPos pos = blockHit.getBlockPos();
+            BlockEntity be = level.getBlockEntity(pos);
+            if (!showOutlinesFrom(be, pos, 0)) {
+               BlockState state = level.getBlockState(pos);
+               Vec3 lookAngle = player.getLookAngle();
+               TrackGraphLocation loc = null;
+               if (state.getBlock() instanceof ITrackBlock track) {
+                  loc = TrackGraphHelper.getGraphLocationAt(
+                     level,
+                     pos,
+                     (AxisDirection)track.getNearestTrackAxis(level, pos, state, lookAngle).getSecond(),
+                     (Vec3)track.getTrackAxes(level, pos, state).get(0)
+                  );
+               }
+
+               if (loc == null) {
+                  BezierPointSelection bezier = TrackBlockOutline.result;
+                  if (bezier != null) {
+                     loc = TrackGraphHelper.getBezierGraphLocationAt(
+                        level,
+                        bezier.blockEntity().getBlockPos(),
+                        lookAngle.dot(bezier.direction()) < 0.0 ? AxisDirection.POSITIVE : AxisDirection.NEGATIVE,
+                        bezier.loc()
+                     );
+                  }
+               }
+
+               if (loc != null) {
+                  TrackGraph graph = loc.graph;
+                  TrackNode node1 = graph.locateNode((TrackNodeLocation)loc.edge.getFirst());
+                  TrackNode node2 = graph.locateNode((TrackNodeLocation)loc.edge.getSecond());
+                  TrackEdge edge = (TrackEdge)graph.getConnectionsFrom(node1).get(node2);
+                  if (edge == null) {
+                     return;
+                  }
+
+                  TrackGraphLocation finalLoc = loc;
+                  edge.getEdgeData().getPoints().stream().sorted((a, b) -> {
+                     double distA = Math.abs(a.getLocationOn(edge) - finalLoc.position);
+                     double distB = Math.abs(b.getLocationOn(edge) - finalLoc.position);
+                     return Double.compare(distA, distB);
+                  }).filter(point -> Math.abs(point.getLocationOn(edge) - finalLoc.position) <= 0.5).limit(1L).forEach(point -> {
+                     if (point instanceof SingleBlockEntityEdgePoint single && single.getBlockEntityPos() != null) {
+                        showOutlinesFrom(mc.level.getBlockEntity(single.getBlockEntityPos()), single.getBlockEntityPos(), 0);
+                     } else if (point instanceof SignalBoundary signal) {
+                        MutableInt index = new MutableInt(0);
+                        signal.blockEntities.forEach(positions -> positions.keySet().forEach(pos2 -> {
+                           if (pos2 != null) {
+                              showOutlinesFrom(mc.level.getBlockEntity(pos2), pos2, index.getAndAdd(1));
+                           }
+                        }));
+                     }
+                  });
+               }
+            }
+         }
+      }
+   }
+
+   private static boolean showOutlinesFrom(BlockEntity be, BlockPos pos, int index) {
+      if (be instanceof TrackBufferBlockEntity) {
+         return false;
+      }
+
+      TrackEdgePointHighlighter.HolderSet holder;
+      if (HOLDERS.size() <= index) {
+         holder = new TrackEdgePointHighlighter.HolderSet();
+         HOLDERS.add(holder);
+      } else {
+         holder = HOLDERS.get(index);
+      }
+
+      TrackTargetingBehaviour<?> trackTarget1 = (TrackTargetingBehaviour<?>)TrackTargetingBehaviour.get(be, TrackTargetingBehaviour.TYPE);
+      if (trackTarget1 != null) {
+         AABB aa = new AABB(pos).inflate(0.03125);
+         Outliner.getInstance().chaseAABB(holder.BLOCK_BOX, aa).colored(Color.SPRING_GREEN).lineWidth(0.0625F);
+         AABB bb = new AABB(trackTarget1.getPositionForMapMarker()).contract(0.0, 0.625, 0.0);
+         Outliner.getInstance().chaseAABB(holder.TRACK_BOX, bb).colored(Color.SPRING_GREEN).lineWidth(0.0625F);
+         Outliner.getInstance().showLine(holder.CONNECTOR, aa.getCenter(), bb.getCenter()).colored(Color.SPRING_GREEN).lineWidth(0.0625F);
+         if (be instanceof SignalBlockEntity && trackTarget1.hasValidTrack()) {
+            TrackGraphLocation location = trackTarget1.determineGraphLocation();
+            if (location != null) {
+               TrackEdge edge = location.graph.getConnection(location.edge.map(location.graph::locateNode));
+               if (edge != null) {
+                  Vec3 forward = edge.getDirectionAt(location.position);
+                  Vec3 normal = edge.getNormal(location.graph, location.position);
+                  Vec3 side = forward.cross(normal).normalize();
+                  Vec3 arrowCenter = bb.getCenter().add(0.0, 0.125, 0.0);
+                  Vec3 point = arrowCenter.add(forward.scale(0.45F));
+                  Vec3 sideA = arrowCenter.add(side.scale(0.45F));
+                  Vec3 sideB = arrowCenter.subtract(side.scale(0.45F));
+                  Outliner.getInstance().showLine(holder.ARROW_A, point, sideA).colored(Color.SPRING_GREEN).lineWidth(0.0625F);
+                  Outliner.getInstance().showLine(holder.ARROW_B, point, sideB).colored(Color.SPRING_GREEN).lineWidth(0.0625F);
+               }
+            }
+         }
+
+         SecondaryTrackTargetingBehaviour<?> trackTarget2 = (SecondaryTrackTargetingBehaviour<?>)SecondaryTrackTargetingBehaviour.get(
+            be, SecondaryTrackTargetingBehaviour.TYPE
+         );
+         if (trackTarget2 != null) {
+            AABB cc = new AABB(trackTarget2.getGlobalPosition()).contract(0.0, 0.625, 0.0);
+            Outliner.getInstance().chaseAABB(holder.TRACK_BOX2, cc).colored(Color.GREEN).lineWidth(0.0625F);
+            Outliner.getInstance().showLine(holder.CONNECTOR2, bb.getCenter(), cc.getCenter()).colored(Color.GREEN).lineWidth(0.0625F);
+         }
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   private static class HolderSet {
+      final Object BLOCK_BOX = new Object();
+      final Object CONNECTOR = new Object();
+      final Object TRACK_BOX = new Object();
+      final Object CONNECTOR2 = new Object();
+      final Object TRACK_BOX2 = new Object();
+      final Object ARROW_A = new Object();
+      final Object ARROW_B = new Object();
+   }
+}

@@ -1,0 +1,19 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "III",
+        "PIP"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "P": {
+            "item": "minecraft:iron_trapdoor"
+        }
+    },
+    "result": {
+        "count": 2,
+        "id": "concord_deco:reinforced_hatch"
+    }
+}

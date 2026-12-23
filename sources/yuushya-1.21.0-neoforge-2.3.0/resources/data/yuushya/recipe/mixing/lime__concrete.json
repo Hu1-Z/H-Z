@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:andesite"
+    },
+    {
+      "item": "minecraft:diorite"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "yuushya:lime__concrete"
+    }
+  ]
+}

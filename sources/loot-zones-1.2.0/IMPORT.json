@@ -1,0 +1,10 @@
+{
+  "jar": "loot-zones-1.2.0.jar",
+  "sha256": "0180372d8b5ccd669f8cab53bd8627101ba0d3f71cb5984a6bbbb6ab8b877503",
+  "classes": 18,
+  "source_files": 13,
+  "resource_files": 4,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

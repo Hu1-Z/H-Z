@@ -1,0 +1,27 @@
+{
+  "screen.tacz_x_guns_lights_addon.title": "TaCZ Guns Lights — Подешавања",
+
+  "option.tacz_x_guns_lights_addon.muzzle_flash":         "Бљесак цеви",
+  "option.tacz_x_guns_lights_addon.muzzle_light_level":   "Јачина бљеска",
+  "option.tacz_x_guns_lights_addon.muzzle_device_percent":"Осветљење уз пригушивач/кочницу цеви",
+  "option.tacz_x_guns_lights_addon.flash_duration":       "Трајање бљеска (тикови)",
+  "option.tacz_x_guns_lights_addon.bullet_lighting":      "Осветљење трага метка",
+  "option.tacz_x_guns_lights_addon.bullet_light_level":   "Јачина трасера",
+  "option.tacz_x_guns_lights_addon.bullet_ttl":           "Трајање трасера (тикови)",
+  "option.tacz_x_guns_lights_addon.brightness_scale":     "Општа осветљеност",
+
+  "button.tacz_x_guns_lights_addon.preset": "Поставка: %s",
+  "button.tacz_x_guns_lights_addon.reset":  "Врати на подразумевано",
+  "button.tacz_x_guns_lights_addon.done":   "Готово",
+
+  "generic.tacz_x_guns_lights_addon.on":  "УКЉ",
+  "generic.tacz_x_guns_lights_addon.off": "ИСКЉ",
+
+  "preset.tacz_x_guns_lights_addon.low":       "Ниско",
+  "preset.tacz_x_guns_lights_addon.medium":    "Средње",
+  "preset.tacz_x_guns_lights_addon.high":      "Високо",
+  "preset.tacz_x_guns_lights_addon.cinematic": "Филмски",
+  "preset.tacz_x_guns_lights_addon.custom":    "Прилагођено",
+
+  "message.tacz_x_guns_lights_addon.starlight_incompatible": "Откривен је мод Starlight — он замењује vanilla light-engine сопственим и не позива BlockLightEngine#getEmission, на коме се заснива динамичко осветљење овог додатка. Бљескови и трасери метака ће се стварати, али неће стварно осветљавати. Ово је ограничење Starlight-а, а не грешка додатка."
+}

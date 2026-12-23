@@ -1,0 +1,21 @@
+[
+	{
+	  	"function": "minecraft:set_components",
+	  	"components": {
+			"minecraft:food": {
+		  		"nutrition": 2,
+		  		"saturation": 1.2,
+		  		"effects": [
+					{
+			  			"effect": {
+						"id": "minecraft:hunger",
+						"amplifier": 0,
+						"duration": 600
+			  			},
+			  			"probability": 0.3
+					}
+		  		]
+			}
+	  	}
+	}
+]

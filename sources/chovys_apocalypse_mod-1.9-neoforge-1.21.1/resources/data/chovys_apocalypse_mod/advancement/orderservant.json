@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "chovys_apocalypse_mod:policabaton"
+    },
+    "title": {
+      "translate": "advancements.orderservant.title"
+    },
+    "description": {
+      "translate": "advancements.orderservant.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "orderservant_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "chovys_apocalypse_mod:policabaton"
+            ],
+            "count": {
+              "min": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 10
+  },
+  "parent": "chovys_apocalypse_mod:nomercy"
+}

@@ -1,0 +1,11 @@
+configs:
+- data: {}
+  target: org.teacon.xkdeco.XKDecoCommonConfig
+modules:
+- data: {value: entity_types}
+  target: org.teacon.xkdeco.init.XKDecoEntityTypes
+- data: {value: recipes}
+  target: org.teacon.xkdeco.init.XKDecoRecipes
+packets:
+- data: {}
+  target: org.teacon.xkdeco.network.CClickDisplayPacket

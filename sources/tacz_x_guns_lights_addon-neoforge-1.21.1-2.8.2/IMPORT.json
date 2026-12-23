@@ -1,0 +1,10 @@
+{
+  "jar": "tacz_x_guns_lights_addon-neoforge-1.21.1-2.8.2.jar",
+  "sha256": "0a5eb940c8fec3331552c2475158571a1e66bfc9b7ddc46a345c5edba4010f89",
+  "classes": 33,
+  "source_files": 20,
+  "resource_files": 13,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

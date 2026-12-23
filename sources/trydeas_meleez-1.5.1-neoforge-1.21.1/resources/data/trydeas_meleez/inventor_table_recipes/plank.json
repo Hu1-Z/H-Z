@@ -1,0 +1,23 @@
+{
+  "result": "trydeas_meleez:plank",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:logs"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 2
+    }
+  ]
+}

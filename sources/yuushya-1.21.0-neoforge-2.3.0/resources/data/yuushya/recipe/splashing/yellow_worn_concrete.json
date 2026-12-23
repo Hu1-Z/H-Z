@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "minecraft:yellow_concrete"
+    }
+  ],
+  "results": [
+    {
+      "id": "yuushya:yellow_worn_concrete"
+    }
+  ]
+}

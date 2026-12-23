@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    " AW",
+    " W "
+  ],
+  "key": {
+    "A": { "item": "trydeas_meleez:alloy_steel_ingot" },
+    "W": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:bow_saw",
+    "count": 1
+  }
+}

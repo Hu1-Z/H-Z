@@ -1,0 +1,65 @@
+package me.xjqsh.lrtactical.item;
+
+import java.util.UUID;
+import me.xjqsh.lrtactical.entity.GrenadeEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+
+public class DetonatorItem extends Item {
+   public DetonatorItem() {
+      super(new Properties().stacksTo(1));
+   }
+
+   public void recordEntity(Entity entity, ItemStack detonatorStack) {
+      UUID entityId = entity.getUUID();
+      CustomData.update(DataComponents.CUSTOM_DATA, detonatorStack, tag -> tag.putUUID("linked_entity", entityId));
+   }
+
+   public UUID getLinkedEntityId(ItemStack detonatorStack) {
+      CompoundTag tag = ((CustomData)detonatorStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag();
+      return tag.hasUUID("linked_entity") ? tag.getUUID("linked_entity") : null;
+   }
+
+   public boolean detonate(ItemStack detonatorStack, Entity detonator) {
+      UUID linkedId = this.getLinkedEntityId(detonatorStack);
+      if (linkedId == null) {
+         return false;
+      } else if (detonator.level() instanceof ServerLevel serverLevel && serverLevel.getEntity(linkedId) instanceof GrenadeEntity grenadeEntity) {
+         grenadeEntity.onDeath(null);
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
+      ItemStack detonatorStack = pPlayer.getItemInHand(pUsedHand);
+      if (this.detonate(detonatorStack, pPlayer)) {
+         pPlayer.setItemInHand(pUsedHand, ItemStack.EMPTY);
+         if (pPlayer instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.literal("BOOM!").withStyle(ChatFormatting.RED), true);
+         }
+
+         return InteractionResultHolder.sidedSuccess(detonatorStack, pLevel.isClientSide());
+      } else {
+         if (pPlayer instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.literal("- NO SIGNAL -").withStyle(ChatFormatting.RED), true);
+         }
+
+         return InteractionResultHolder.pass(detonatorStack);
+      }
+   }
+}

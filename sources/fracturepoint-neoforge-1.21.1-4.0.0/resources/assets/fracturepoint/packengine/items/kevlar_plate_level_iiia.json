@@ -1,0 +1,33 @@
+{
+  "id": "kevlar_plate_level_iiia",
+  "display_name": "Kevlar Plate (Level IIIA)",
+  "type": "consumable",
+  "stack_size": 2,
+  "model": "fracturepoint:geo/item/plate/kevlar_plate_level_iiia.geo.json",
+  "texture": "fracturepoint:textures/item/plate/kevlar_plate_level_iiia.png",
+  "animation": "fracturepoint:animations/item/plate/kevlar_plate_level_iiia.animation.json",
+  "icon": "fracturepoint:textures/item/icon/kevlar_plate_level_iiia.png",
+  "held_icon": "fracturepoint:textures/item/icon/kevlar_plate.png",
+  "third_person_animation": "fracturepoint:animations/item/plate/plate.third_person.animation.json",
+  "idle_animation": "animation.idle",
+  "use_animation": "animation.use",
+  "sounds": {
+    "use": "item.armor.warborn_plate_insert",
+    "remove": "item.armor.warborn_plate_remove"
+  },
+  "consume_tick": "end",
+  "use_events": [
+    {
+      "type": "fracturepoint:insert_plate",
+      "tier": "level_iiia",
+      "material": "soft_kevlar",
+      "tick": "end"
+    }
+  ],
+  "extra_animations": [
+    {
+      "name": "remove",
+      "animation": "animation.remove"
+    }
+  ]
+}

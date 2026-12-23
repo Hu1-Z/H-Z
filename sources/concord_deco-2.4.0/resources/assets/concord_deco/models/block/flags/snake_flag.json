@@ -1,0 +1,83 @@
+{
+  "format_version": "1.9.0",
+  "credit": "Made with Blockbench",
+  "texture_size": [64, 64],
+  "textures": {
+    "3": "concord_deco:block/flags/snake_flag",
+    "particle": "concord_deco:block/flags/snake_flag"
+  },
+  "elements": [
+    {
+      "from": [-8, 13, 15],
+      "to": [23, 32, 15],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [0, 16, 13]
+      },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 7.75, 4.75],
+          "texture": "#3"
+        },
+        "east": {
+          "uv": [0, 0, 0, 4.75],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [0, 4.75, 7.75, 9.5],
+          "texture": "#3"
+        },
+        "west": {
+          "uv": [0, 0, 0, 4.75],
+          "texture": "#3"
+        },
+        "up": {
+          "uv": [7.75, 0, 0, 0],
+          "texture": "#3"
+        },
+        "down": {
+          "uv": [7.75, 0, 0, 0],
+          "texture": "#3"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-1.159, 2.845, -3.878],
+      "scale": [0.252, 0.252, 0.252]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75.0, 45.0, 0.0],
+      "translation": [-1.337, 2.673, -3.832],
+      "scale": [0.252, 0.252, 0.252]
+    },
+    "firstperson_righthand": {
+      "rotation": [0.0, 45.0, 0.0],
+      "translation": [-1.236, -3.9, -1.426],
+      "scale": [0.269, 0.269, 0.269]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0.0, 225.0, 0.0],
+      "translation": [1.426, -3.9, 1.236],
+      "scale": [0.269, 0.269, 0.269]
+    },
+    "gui": {
+      "rotation": [15.0, 200.0, 0.0],
+      "translation": [0.934, -7.648, 1.343],
+      "scale": [0.485, 0.485, 0.485]
+    },
+    "ground": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.084, 0.159, -1.177],
+      "scale": [0.168, 0.168, 0.168]
+    },
+    "fixed": {
+      "rotation": [0.0, 0.0, 0.0],
+      "translation": [0.129, -3.742, -1.806],
+      "scale": [0.258, 0.258, 0.258]
+    }
+  }
+}

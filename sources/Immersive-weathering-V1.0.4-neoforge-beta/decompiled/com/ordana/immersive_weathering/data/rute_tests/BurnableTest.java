@@ -1,0 +1,27 @@
+package com.ordana.immersive_weathering.data.rute_tests;
+
+import com.mojang.serialization.MapCodec;
+import com.ordana.immersive_weathering.reg.ModRuleTests;
+import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
+
+public class BurnableTest extends RuleTest {
+   private static final BurnableTest INSTANCE = new BurnableTest();
+   public static final MapCodec<BurnableTest> CODEC = MapCodec.unit(INSTANCE);
+
+   public boolean test(BlockState state, RandomSource random) {
+      try {
+         return PlatHelper.getFlammability(state, null, null, Direction.UP) != 0;
+      } catch (Exception e) {
+         return false;
+      }
+   }
+
+   protected RuleTestType<BurnableTest> getType() {
+      return ModRuleTests.BURNABLE_TEST.get();
+   }
+}

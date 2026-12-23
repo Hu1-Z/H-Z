@@ -1,0 +1,39 @@
+{
+  "tab_enabled": true,
+  "tab_name": "data_api",
+  "tab_stack": { "name": "minecraft:book"},
+  "tab_items": [
+    {"name": "minecraft:debug_stick"},
+
+    {"name": "minecraft:command_block"},
+    {"name": "minecraft:chain_command_block"},
+    {"name": "minecraft:repeating_command_block"},
+    {"name": "minecraft:command_block_minecart"},
+
+    {"name": "minecraft:jigsaw"},
+    {"name": "minecraft:structure_block"},
+    {"name": "minecraft:structure_void"},
+    {"name": "minecraft:barrier"},
+
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"0\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"1\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"2\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"3\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"4\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"5\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"6\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"7\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"8\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"9\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"10\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"11\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"12\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"13\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"14\"}}"},
+    {"name": "minecraft:light", "nbt":"{BlockStateTag:{level:\"15\"}}"},
+    
+    {"name": "minecraft:netherite_pickaxe","nbt": "{display:{Name:'{\"translate\":\"Developer Tool\",\"italic\":false,\"color\":\"light_purple\"}'},Enchantments:[{}],data:{copy_data:\"library:data_api/item/developer_tool\",inv_drop:true}}"},
+    {"name": "minecraft:golden_carrot","nbt": "{display:{Name:'{\"translate\":\"Developer Food\",\"italic\":false,\"color\":\"light_purple\"}'},Enchantments:[{}],data:{copy_data:\"library:data_api/item/developer_food\",inv_drop:true}}"},
+    {"name": "minecraft:apple","nbt": "{display:{Name:'{\"translate\":\"Developer Hat\",\"italic\":false,\"color\":\"light_purple\"}'},Enchantments:[{}],data:{copy_data:\"library:data_api/item/developer_hat\",inv_drop:true}}"}
+  ]
+}

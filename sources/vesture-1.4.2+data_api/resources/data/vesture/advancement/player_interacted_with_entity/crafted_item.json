@@ -1,0 +1,20 @@
+{
+	"criteria": {
+		"requirement": {
+			"conditions": {
+				"entity": {
+					"nbt": "{Tags: [\"entity.data_api.interaction\", \"interact.minecraft.crafter\"]}"
+				},
+				"player": {
+					"flags": {
+						"is_sneaking": true
+					}
+				}
+			},
+			"trigger": "minecraft:player_interacted_with_entity"
+		}
+	},
+	"rewards": {
+		"function": "vesture:advancement/player_interacted_with_entity/crafted_item_schedule"
+	}
+}

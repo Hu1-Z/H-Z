@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/gauntlet_in_hand",
+	"textures": {
+	  	"layer0": "vesture:item/sea_lantern_gauntlet_in_hand"
+	}
+}

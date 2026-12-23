@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:sapper_shovel",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:logs"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+package chovysapocalypsemod.init;
+
+import chovysapocalypsemod.client.model.Modelanchovy;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.EventBusSubscriber.Bus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
+
+@EventBusSubscriber(bus = Bus.MOD, value = Dist.CLIENT)
+public class ChovysApocalypseModModModels {
+   @SubscribeEvent
+   public static void registerLayerDefinitions(RegisterLayerDefinitions event) {
+      event.registerLayerDefinition(Modelanchovy.LAYER_LOCATION, Modelanchovy::createBodyLayer);
+   }
+}

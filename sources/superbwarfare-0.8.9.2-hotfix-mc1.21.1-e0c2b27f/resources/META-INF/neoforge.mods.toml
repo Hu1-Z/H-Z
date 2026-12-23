@@ -1,0 +1,75 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5.8.0,)"
+license = "GNU General Public License v3.0"
+
+[[mods]]
+modId = "superbwarfare"
+version = "0.8.9.2"
+displayName = "Superb Warfare"
+authors = "Atsuishio, Roki27, Light_Quanta and other contributors"
+logoFile = "../../resources/logo.png"
+description = "A Warfare Mod"
+enumExtensions = "META-INF/enumextensions.json"
+
+[[mixins]]
+config = "mixins.superbwarfare.json"
+
+[[dependencies.superbwarfare]]
+modId = "neoforge" #mandatory
+mandatory = true #mandatory
+versionRange = "[21.1.203,)" #mandatory
+ordering = "NONE"
+side = "BOTH"# Here's another dependency
+
+[[dependencies.superbwarfare]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.superbwarfare]]
+modId = "simplebedrockmodel"
+type = "required"
+versionRange = "[2.5.1.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.superbwarfare]]
+modId = "geckolib"
+type = "optional"
+versionRange = "[4.7.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.superbwarfare]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.0.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.superbwarfare]]
+modId = "cloth_config"
+type = "optional"
+versionRange = "[15.0.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.superbwarfare]]
+modId = "optifine"
+type = "discouraged"
+
+[[dependencies.superbwarfare]]
+modId = "geckoanimfix"
+type = "incompatible"
+
+[[dependencies.superbwarfare]]
+modId = "realcamera"
+type = "optional"
+versionRange = "[0.7.0-beta,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[features.superbwarfare]
+openGLVersion = "[3.2,)"

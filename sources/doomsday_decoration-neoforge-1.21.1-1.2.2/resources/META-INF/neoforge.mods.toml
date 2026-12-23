@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="ARR"
+
+[[mods]]
+modId="doomsday_decoration"
+version="1.2.2"
+displayName="Doomsday Decoration RE"
+authors="Raiiiden, Huzai"
+credits="Recode of the original Doomsday Decoration MCreator mod, redistributed with permission."
+description='''Doomsday Decoration adds over a thousand post-apocalyptic and urban decoration blocks - abandoned vehicles, furniture, appliances, ceramic tiles, sandbags, crates and containers, medical props, road barriers, ruins and remains - for building doomsday, wasteland and modern city scenes.'''
+
+[[mixins]]
+    config="doomsday_decoration.common.mixins.json"
+
+[[dependencies.doomsday_decoration]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.doomsday_decoration]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.22)"
+    ordering="NONE"
+    side="BOTH"

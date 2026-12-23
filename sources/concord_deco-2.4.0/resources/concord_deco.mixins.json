@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.concorddeco.compat.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "concord_deco.refmap.json",
+  "mixins": [
+    "BlockStateBaseMixin",
+    "BlockStateExplodedMixin",
+    "EntityCollideMixin",
+    "LevelDestroyBlockMixin"
+  ],
+  "client": [
+    "CameraMixin",
+    "CreativeModeInventoryScreenMixin",
+    "GameRendererMixin",
+    "HumanoidModelMixin",
+    "ItemInHandRendererMixin",
+    "LevelRendererMixin",
+    "MouseHandlerMixin",
+    "TaczModelBufferMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

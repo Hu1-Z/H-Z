@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/cooked_salmon",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/can_salmon",
+    "particle": "chovys_apocalypse_mod:item/cooked_salmon"
+  }
+}

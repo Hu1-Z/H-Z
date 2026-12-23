@@ -1,0 +1,59 @@
+package io.github.satxm.mcwifipnp.network;
+
+import com.dosse.upnp.UPnP;
+import io.github.satxm.mcwifipnp.Config;
+import io.github.satxm.mcwifipnp.MCWiFiPnPUnit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import org.apache.logging.log4j.Logger;
+
+public record UPnPModule(int port, String displayName) implements Runnable {
+   private static final Logger LOGGER = MCWiFiPnPUnit.LOGGER;
+
+   public static void startIfEnabled(MinecraftServer server, Config cfg) {
+      if (!cfg.useUPnP) {
+         ((IUPnPProvider)server).setUPnPInstance(null);
+      } else {
+         UPnPModule instance = new UPnPModule(cfg.port, cfg.motd);
+         ((IUPnPProvider)server).setUPnPInstance(instance);
+         new Thread(instance, "MCWiFiPnP_UPnP").start();
+      }
+   }
+
+   public static boolean has(MinecraftServer server) {
+      return ((IUPnPProvider)server).getUPnPInstance() != null;
+   }
+
+   public static void stop(MinecraftServer server) {
+      UPnPModule uPnPModule = ((IUPnPProvider)server).getUPnPInstance();
+      if (uPnPModule != null) {
+         uPnPModule.stop();
+      }
+
+      ((IUPnPProvider)server).setUPnPInstance(null);
+   }
+
+   public void stop() {
+      UPnP.closePortTCP(this.port);
+      LOGGER.info("Stopped forwarding port " + this.port + ".");
+   }
+
+   @Override
+   public void run() {
+      ChatComponent chat = Minecraft.getInstance().gui.getChat();
+      if (UPnP.isUPnPAvailable()) {
+         if (UPnP.isMappedTCP(this.port)) {
+            chat.addMessage(Component.translatable("mcwifipnp.upnp.failed.mapped", new Object[]{this.port}));
+         } else if (UPnP.openPortTCP(this.port, this.displayName)) {
+            chat.addMessage(Component.translatable("mcwifipnp.upnp.success", new Object[]{this.port}));
+            LOGGER.info("Started forwarded port " + this.port + ".");
+         } else {
+            chat.addMessage(Component.translatable("mcwifipnp.upnp.failed", new Object[]{this.port}));
+         }
+      } else {
+         chat.addMessage(Component.translatable("mcwifipnp.upnp.failed.disabled", new Object[]{this.port}));
+      }
+   }
+}

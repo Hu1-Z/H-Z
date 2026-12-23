@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "chovys_apocalypse_mod:block/cargobox"
+    },
+    "facing=east": {
+      "model": "chovys_apocalypse_mod:block/cargobox",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "chovys_apocalypse_mod:block/cargobox",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "chovys_apocalypse_mod:block/cargobox",
+      "y": 270
+    }
+  }
+}

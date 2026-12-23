@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "all": "concord_deco:block/crates/box_1",
+    "particle": "concord_deco:block/crates/box_1"
+  }
+}

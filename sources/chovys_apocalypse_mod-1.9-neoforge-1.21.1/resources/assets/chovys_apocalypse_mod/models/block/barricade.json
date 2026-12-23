@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/barricade_1",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/zabarricade1texture",
+    "particle": "chovys_apocalypse_mod:block/zabarricade1texture",
+    "0": "chovys_apocalypse_mod:block/zabarricade1texture"
+  },
+  "render_type": "solid"
+}

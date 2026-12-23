@@ -1,0 +1,14 @@
+{
+  "id": "nvg",
+  "display_name": "Night Vision",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/night-vision.json",
+  "color": "#55FF55",
+  "uniforms": {
+    "NightVisionEnabled": 1.0,
+    "Brightness": 0.6,
+    "RedValue": 0.2,
+    "GreenValue": 1.0,
+    "BlueValue": 0.2
+  }
+}

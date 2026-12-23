@@ -1,0 +1,22 @@
+{
+  "id": "quad_green",
+  "display_name": "Panoramic Night Vision (Green Phosphor)",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/nvg-tubes.json",
+  "color": "#55FF55",
+  "uniforms": {
+    "TubeCount": 4.0,
+    "Phosphor": [
+      0.3,
+      1.0,
+      0.38
+    ],
+    "TubeRadius": 0.41,
+    "TubeSpread": 0.2,
+    "OuterSpread": 2.27,
+    "OuterSquash": 1.0,
+    "Gain": 1.3,
+    "NoiseAmount": 0.34,
+    "Halo": 0.65
+  }
+}

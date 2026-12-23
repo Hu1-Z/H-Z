@@ -1,0 +1,11 @@
+{
+  "id": "thermal_black",
+  "display_name": "Thermal Vision (Black Hot)",
+  "type": "thermal",
+  "post_effect": "fracturepoint:shaders/post/thermal-black-vision.json",
+  "color": "#555555",
+  "uniforms": {
+    "Brightness": 0.7,
+    "NoiseAmplification": 0.7
+  }
+}

@@ -1,0 +1,21 @@
+{
+    "pack": {
+        "description": "§2Passable and runaway!§r v1.0.0\n1.21.x by §6Antoha256M",
+        "pack_format": 81,
+        "supported_formats": [
+            48,
+            83
+        ]
+    },
+    "overlays": {
+        "entries": [
+            {
+                "formats": [
+                    48,
+                    56
+                ],
+                "directory": "format_48-56"
+            }
+        ]
+    }
+}

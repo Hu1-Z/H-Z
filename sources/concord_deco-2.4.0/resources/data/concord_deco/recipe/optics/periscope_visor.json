@@ -1,0 +1,19 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "III",
+        "IGI"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "G": {
+            "item": "minecraft:glass_pane"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:periscope_visor"
+    }
+}

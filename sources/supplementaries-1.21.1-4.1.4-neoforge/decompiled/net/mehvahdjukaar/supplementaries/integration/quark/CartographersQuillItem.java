@@ -1,0 +1,286 @@
+package net.mehvahdjukaar.supplementaries.integration.quark;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import net.mehvahdjukaar.moonlight.api.util.TextHelper;
+import net.mehvahdjukaar.supplementaries.common.entities.trades.AdventurerMapsHandler;
+import net.mehvahdjukaar.supplementaries.common.worldgen.LocatedStructure;
+import net.mehvahdjukaar.supplementaries.common.worldgen.StructureLocator;
+import net.mehvahdjukaar.supplementaries.configs.CommonConfigs;
+import net.mehvahdjukaar.supplementaries.integration.platform.QuarkCompatImpl;
+import net.mehvahdjukaar.supplementaries.reg.ModComponents;
+import net.mehvahdjukaar.supplementaries.reg.ModTags;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderSet.Named;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.FastColor.ARGB32;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jetbrains.annotations.Nullable;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.content.tools.item.PathfindersQuillItem;
+
+public class CartographersQuillItem extends PathfindersQuillItem {
+   private static final Map<CartographersQuillItem.SearchKey, InteractionResultHolder<BlockPos>> RESULTS = new ConcurrentHashMap<>();
+   private static final Set<CartographersQuillItem.SearchKey> COMPUTING = ConcurrentHashMap.newKeySet();
+
+   public CartographersQuillItem() {
+      super(null, new Properties().stacksTo(1));
+   }
+
+   public List<ItemStack> appendItemsToCreativeTab(RegistryAccess access) {
+      return List.of(new ItemStack(this));
+   }
+
+   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> components, TooltipFlag flags) {
+      ResourceLocation structure = this.getTarget(stack);
+      if (structure == null) {
+         components.add(Component.translatable("message.supplementaries.cartographers_quill").withStyle(ChatFormatting.GRAY));
+      } else {
+         if ((Boolean)Optional.ofNullable((Boolean)stack.get(QuarkDataComponents.IS_SEARCHING)).orElse(false)) {
+            components.add(PathfindersQuillItem.getSearchingComponent().withStyle(ChatFormatting.BLUE));
+         }
+
+         components.add(
+            Component.translatableWithFallback(
+                  "structure." + structure.getNamespace() + "." + structure.getPath(), TextHelper.getReadableName(structure.getPath().replace('/', '_'))
+               )
+               .withStyle(ChatFormatting.GRAY)
+         );
+      }
+   }
+
+   protected String getFailMessage() {
+      return "message.supplementaries.quill_failed";
+   }
+
+   protected String getSuccessMessage() {
+      return "message.supplementaries.quill_finished";
+   }
+
+   protected String getRetryMessage() {
+      return "message.supplementaries.quill_retry";
+   }
+
+   protected int getIterations() {
+      return 32;
+   }
+
+   protected boolean isMultiThreaded() {
+      return true;
+   }
+
+   @Nullable
+   public ResourceLocation getTarget(ItemStack stack) {
+      return (ResourceLocation)stack.get(ModComponents.QUILL_STRUCTURE.get());
+   }
+
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      ItemStack stack = player.getItemInHand(hand);
+      if (level instanceof ServerLevel serverLevel && stack.get(ModComponents.QUILL_STRUCTURE.get()) == null) {
+         ResourceLocation random = selectRandomTarget(serverLevel, ModTags.ADVENTURE_MAP_DESTINATIONS);
+         if (random != null) {
+            stack.set(ModComponents.QUILL_STRUCTURE.get(), random);
+         }
+      }
+
+      return super.use(level, player, hand);
+   }
+
+   @Nullable
+   private static Holder<Structure> getStructureHolder(ServerLevel level, ResourceLocation key) {
+      Registry<Structure> reg = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+      return (Holder<Structure>)reg.getHolder(ResourceKey.create(reg.key(), key)).orElse(null);
+   }
+
+   public ItemStack createMap(ServerLevel level, BlockPos targetPos, ResourceLocation structure, ItemStack original) {
+      Holder<Structure> holder = getStructureHolder(level, structure);
+      if (holder == null) {
+         return ItemStack.EMPTY;
+      }
+
+      ItemStack map = AdventurerMapsHandler.createStructureMap(
+         level, targetPos, holder, getZoom(original), getDecoration(original), getMapName(original), getColor(original)
+      );
+      Component customName = (Component)original.get(DataComponents.CUSTOM_NAME);
+      if (customName != null) {
+         map.set(DataComponents.CUSTOM_NAME, customName);
+      }
+
+      return map;
+   }
+
+   protected InteractionResultHolder<BlockPos> searchConcurrent(ResourceLocation target, ItemStack stack, ServerLevel level, Player player) {
+      BlockPos center = getStartPos(stack, player);
+      int radius = getSearchRadius(stack);
+      boolean skipKnown = getSkipKnown(stack);
+      CartographersQuillItem.SearchKey key = new CartographersQuillItem.SearchKey(GlobalPos.of(level.dimension(), center), target, radius, skipKnown);
+      if (COMPUTING.contains(key)) {
+         return InteractionResultHolder.pass(BlockPos.ZERO);
+      }
+
+      InteractionResultHolder<BlockPos> cached = RESULTS.remove(key);
+      if (cached != null) {
+         return cached;
+      }
+
+      COMPUTING.add(key);
+      EXECUTORS.submit(() -> {
+         try {
+            RESULTS.put(key, doSearch(target, level, center, radius, skipKnown));
+         } finally {
+            COMPUTING.remove(key);
+         }
+      });
+      return InteractionResultHolder.pass(BlockPos.ZERO);
+   }
+
+   protected InteractionResultHolder<BlockPos> searchIterative(ResourceLocation target, ItemStack stack, ServerLevel level, Player player, int maxIter) {
+      return doSearch(target, level, getStartPos(stack, player), getSearchRadius(stack), getSkipKnown(stack));
+   }
+
+   private static InteractionResultHolder<BlockPos> doSearch(ResourceLocation target, ServerLevel level, BlockPos center, int radius, boolean skipKnown) {
+      Holder<Structure> holder = getStructureHolder(level, target);
+      if (holder == null) {
+         return InteractionResultHolder.fail(BlockPos.ZERO);
+      }
+
+      int maxSearches = CommonConfigs.Tweaks.RANDOM_ADVENTURER_MAPS_MAX_SEARCHES.get();
+      LocatedStructure found = StructureLocator.findNearestStructure(
+         level, HolderSet.direct(new Holder[]{holder}), center, radius, skipKnown, maxSearches, false
+      );
+      return found == null ? InteractionResultHolder.fail(BlockPos.ZERO) : InteractionResultHolder.success(found.position());
+   }
+
+   private static BlockPos getStartPos(ItemStack stack, Player player) {
+      Integer sx = (Integer)stack.get(QuarkDataComponents.TAG_SOURCE_X);
+      Integer sz = (Integer)stack.get(QuarkDataComponents.TAG_SOURCE_Z);
+      return sx != null && sz != null ? new BlockPos(sx, 64, sz) : player.blockPosition();
+   }
+
+   private static int getSearchRadius(ItemStack stack) {
+      Integer r = (Integer)stack.get(ModComponents.QUILL_SEARCH_RADIUS.get());
+      return r != null ? r : CommonConfigs.Tweaks.RANDOM_ADVENTURER_MAX_SEARCH_RADIUS.get();
+   }
+
+   private static boolean getSkipKnown(ItemStack stack) {
+      return (Boolean)Optional.ofNullable((Boolean)stack.get(ModComponents.QUILL_SKIP_KNOWN.get())).orElse(true);
+   }
+
+   private static int getZoom(ItemStack stack) {
+      return (Integer)Optional.ofNullable((Integer)stack.get(ModComponents.QUILL_ZOOM.get())).orElse(2);
+   }
+
+   @Nullable
+   private static ResourceLocation getDecoration(ItemStack stack) {
+      return (ResourceLocation)stack.get(ModComponents.QUILL_DECORATION.get());
+   }
+
+   @Nullable
+   private static String getMapName(ItemStack stack) {
+      return (String)stack.get(ModComponents.QUILL_MAP_NAME.get());
+   }
+
+   private static int getColor(ItemStack stack) {
+      return (Integer)Optional.ofNullable((Integer)stack.get(ModComponents.QUILL_COLOR.get())).orElse(0);
+   }
+
+   public static ItemStack forStructure(
+      ServerLevel level,
+      @Nullable HolderSet<Structure> targets,
+      int searchRadius,
+      boolean skipKnown,
+      int zoom,
+      @Nullable ResourceLocation decoration,
+      @Nullable String name,
+      int color
+   ) {
+      ItemStack stack = QuarkCompatImpl.CARTOGRAPHERS_QUILL.get().getDefaultInstance();
+      if (targets != null) {
+         ResourceLocation target = selectRandomTarget(level, targets);
+         if (target == null) {
+            return ItemStack.EMPTY;
+         }
+
+         stack.set(ModComponents.QUILL_STRUCTURE.get(), target);
+      }
+
+      stack.set(ModComponents.QUILL_SEARCH_RADIUS.get(), Math.max(1, searchRadius));
+      stack.set(ModComponents.QUILL_SKIP_KNOWN.get(), skipKnown);
+      stack.set(ModComponents.QUILL_ZOOM.get(), zoom);
+      if (decoration != null) {
+         stack.set(ModComponents.QUILL_DECORATION.get(), decoration);
+      }
+
+      if (name != null) {
+         stack.set(ModComponents.QUILL_MAP_NAME.get(), name);
+      }
+
+      if (color != 0) {
+         stack.set(ModComponents.QUILL_COLOR.get(), color);
+      }
+
+      return stack;
+   }
+
+   public static int getItemColor(ItemStack stack, int layer) {
+      if (layer == 0) {
+         return -1;
+      }
+
+      Integer c = (Integer)stack.get(ModComponents.QUILL_COLOR.get());
+      return c == null ? 0 : ARGB32.opaque(c);
+   }
+
+   @Nullable
+   private static ResourceLocation selectRandomTarget(ServerLevel level, TagKey<Structure> tag) {
+      Optional<Named<Structure>> targets = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(tag);
+      return targets.<ResourceLocation>map(holders -> selectRandomTarget(level, holders)).orElse(null);
+   }
+
+   @Nullable
+   private static ResourceLocation selectRandomTarget(ServerLevel level, HolderSet<Structure> taggedStructures) {
+      ChunkGeneratorStructureState generatorState = level.getChunkSource().getGeneratorState();
+      List<Holder<Structure>> reachable = new ArrayList<>();
+
+      for (Holder<Structure> s : taggedStructures) {
+         if (!generatorState.getPlacementsForStructure(s).isEmpty()) {
+            reachable.add(s);
+         }
+      }
+
+      if (reachable.isEmpty()) {
+         return null;
+      }
+
+      Holder<Structure> selected = reachable.get(level.random.nextInt(reachable.size()));
+      return selected.unwrapKey().<ResourceLocation>map(ResourceKey::location).orElse(null);
+   }
+
+   private record SearchKey(GlobalPos pos, ResourceLocation structure, int radius, boolean skipKnown) {
+   }
+}

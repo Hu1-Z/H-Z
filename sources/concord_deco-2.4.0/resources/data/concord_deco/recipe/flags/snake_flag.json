@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "yyy",
+        "yDy",
+        "ySy"
+    ],
+    "key": {
+        "D": {
+            "item": "minecraft:green_dye"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "y": {
+            "item": "minecraft:yellow_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:snake_flag"
+    }
+}

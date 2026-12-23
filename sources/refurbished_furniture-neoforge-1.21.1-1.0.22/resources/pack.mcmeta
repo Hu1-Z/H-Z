@@ -1,0 +1,8 @@
+{
+    "pack": {
+        "description": "MrCrayfish's Furniture Mod: Refurbished",
+        "pack_format": 22,
+        "forge:resource_pack_format": 22,
+        "forge:data_pack_format": 26
+    }
+}

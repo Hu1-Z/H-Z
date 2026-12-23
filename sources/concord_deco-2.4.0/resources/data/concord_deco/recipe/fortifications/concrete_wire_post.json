@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "C",
+        "I",
+        "C"
+    ],
+    "key": {
+        "C": {
+            "item": "concord_deco:reinforced_concrete"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 4,
+        "id": "concord_deco:concrete_wire_post"
+    }
+}

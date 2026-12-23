@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "SDS",
+        "SBS",
+        " K "
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:string"
+        },
+        "D": {
+            "item": "minecraft:brown_dye"
+        },
+        "B": {
+            "item": "minecraft:brush"
+        },
+        "K": {
+            "item": "minecraft:black_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:clutter_tool"
+    }
+}

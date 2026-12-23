@@ -1,0 +1,20 @@
+{
+  "id": "dual_green",
+  "display_name": "Binocular Night Vision (Green Phosphor)",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/nvg-tubes.json",
+  "color": "#55FF55",
+  "uniforms": {
+    "TubeCount": 2.0,
+    "Phosphor": [
+      0.3,
+      1.0,
+      0.38
+    ],
+    "TubeRadius": 0.44,
+    "TubeSpread": 0.45,
+    "Gain": 1.25,
+    "NoiseAmount": 0.32,
+    "Halo": 0.6
+  }
+}

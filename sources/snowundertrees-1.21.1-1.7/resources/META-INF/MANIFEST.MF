@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: Snow Under Trees
+Specification-Vendor: bl4ckscor3
+Specification-Version: 1.7
+Implementation-Title: Snow Under Trees
+Implementation-Version: 1.7
+Implementation-Vendor: bl4ckscor3
+

@@ -1,0 +1,34 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "package": "top.npcpathfindinglegacy.mixin",
+  "mixins": [
+    "MixinDataAI",
+    "MixinDefaultPathfindingSave",
+    "MixinDefaultPathfindingGet",
+    "MixinNpcWandDefaultPathfinding",
+    "MixinScriptContainer",
+    "MixinEntityNPCInterface",
+    "MixinEntityPathfindingHooks",
+    "MixinMobTraffic",
+    "MixinLeapAtTargetGoal",
+    "MixinLivingEntityJump",
+    "MixinAvoidTargetNavigation",
+    "MixinPanicNavigation",
+    "MixinRangedCombatNavigation",
+    "MixinMeleeTacticalNavigation",
+    "MixinTacticalVariants",
+    "MixinTacticalNavigation",
+    "MixinTacticalMovementGoals",
+    "MixinTacticalTargetVisibility",
+    "MixinFormationInteraction"
+  ],
+  "client": [
+    "client.MixinGuiNpcAI"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

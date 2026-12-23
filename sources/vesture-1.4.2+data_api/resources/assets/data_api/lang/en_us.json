@@ -1,0 +1,48 @@
+{
+	"pack.data_api.name": "Data API",
+	"Data API": "Data API",
+	"morecreativetabs.data_api": "Data API",
+
+	"block.data_api.crafting_station.cost_fail": "You need %s in your inventory to craft this",
+	"You need %s in your inventory to craft this": "You need %s in your inventory to craft this",
+	"block.data_api.crafting_station.distance_fail": "Crafting station is too far away",
+	"Crafting station is too far away": "Crafting station is too far away",
+	"block.data_api.crafting_station.recipe_broken": "This recipe is broken",
+	"This recipe is broken": "This recipe is broken",
+	"block.data_api.crafting_station.recipe_disabled": "This recipe is disabled",
+	"This recipe is disabled": "This recipe is disabled",
+	"block.data_api.crafting_station.recipe_fail": "This recipe is invalid",
+	"This recipe is invalid": "This recipe is invalid",
+	"block.data_api.crafting_station.recipe_success": "Crafted: %s",
+	"Crafted: %s": "Crafted: %s",
+	"block.data_api.block_entity.item_recovery": "Item Recovery",
+	"Item Recovery": "Item Recovery",
+	"block.data_api.gui.edit_text": "Editing...",
+	"Editing...": "Editing...",
+
+	"gui.data_api.available_recipes": "Available Recipes:",
+	"Available Recipes:": "Available Recipes:",
+
+	"item.data_api.developer_tool": "Developer Tool",
+	"Developer Tool": "Developer Tool",
+	"item.data_api.developer_food": "Developer Food",
+	"Developer Food": "Developer Food",
+
+	"feedback.data_api.block_place_fail": "This cannot be placed here",
+	"This cannot be placed here": "This cannot be placed here",
+	"feedback.data_api.entities_list_fail": "No entities were found",
+	"No entities were found": "No entities were found",
+	"feedback.data_api.gui_toggle": "Page %s: %s is now set to %s",
+	"Page %s: %s is now set to %s": "Page %s: %s is now set to %s",
+	"feedback.data_api.item_cooldown": "This item is on cooldown",
+	"This item is on cooldown": "This item is on cooldown",
+	"feedback.data_api.item_use_fail": "This item has been disabled",
+	"This item has been disabled": "This item has been disabled",
+	"feedback.data_api.toggle_fail": "This event cannot be toggled",
+	"This event cannot be toggled": "This event cannot be toggled",
+	"feedback.data_api.use_dismount": "You cannot ride this entity while holding that item",
+	"You cannot ride this entity while holding that item": "You cannot ride this entity while holding that item",
+
+	"title.data_api.entities_list": "Entities List",
+	"Entities List": "Entities List"
+}

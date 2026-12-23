@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/shield_blocking",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/custom2",
+    "particle": "chovys_apocalypse_mod:item/riotshielditem"
+  }
+}

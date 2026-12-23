@@ -1,0 +1,13 @@
+{
+    "type": "concord_deco:repaint",
+    "ingredient": {
+        "tag": "concord_deco:camo_nets"
+    },
+    "dye": {
+        "item": "minecraft:brown_dye"
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:camo_net_taiga"
+    }
+}

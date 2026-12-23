@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "SSS",
+        "SWS",
+        "SDS"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "W": {
+            "item": "minecraft:white_wool"
+        },
+        "D": {
+            "item": "minecraft:yellow_dye"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:art_2"
+    }
+}

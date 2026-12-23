@@ -1,0 +1,28 @@
+package com.railwayteam.railways.content.coupling.coupler.neoforge;
+
+import com.railwayteam.railways.content.coupling.coupler.TrackCouplerBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.SignalGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import org.jetbrains.annotations.Nullable;
+
+public class TrackCouplerBlockImpl extends TrackCouplerBlock {
+   protected TrackCouplerBlockImpl(Properties pProperties) {
+      super(pProperties);
+   }
+
+   public static TrackCouplerBlock create(Properties properties) {
+      return new TrackCouplerBlockImpl(properties);
+   }
+
+   public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+      return true;
+   }
+
+   public boolean shouldCheckWeakPower(BlockState state, SignalGetter level, BlockPos pos, Direction side) {
+      return false;
+   }
+}

@@ -1,0 +1,28 @@
+{
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:loot_table",
+					"value": "minecraft:entities/witch"
+				}
+			],
+			"rolls": 1.0
+		},
+		{
+			"conditions": [
+				{
+					"chance": 0.05,
+					"condition": "minecraft:random_chance"
+				}
+			],
+			"entries": [
+				{
+					"type": "minecraft:loot_table",
+					"value": "give:vesture/witchs_hat"
+				}
+			],
+			"rolls": 1.0
+		}
+	]
+}

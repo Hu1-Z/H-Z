@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "kkk",
+        "yyy",
+        "wSw"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick"
+        },
+        "k": {
+            "item": "minecraft:black_wool"
+        },
+        "w": {
+            "item": "minecraft:white_wool"
+        },
+        "y": {
+            "item": "minecraft:yellow_wool"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:empero_ru_flag"
+    }
+}

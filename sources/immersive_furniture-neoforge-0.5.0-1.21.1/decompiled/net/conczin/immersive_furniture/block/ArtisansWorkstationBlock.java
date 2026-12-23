@@ -1,0 +1,62 @@
+package net.conczin.immersive_furniture.block;
+
+import net.conczin.immersive_furniture.Common;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class ArtisansWorkstationBlock extends Block {
+   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+   public static final VoxelShape SHAPE_NORTH = Shapes.or(Shapes.box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0), Shapes.box(0.0, 0.75, 0.75, 1.0, 1.25, 1.0));
+   public static final VoxelShape SHAPE_SOUTH = Shapes.or(Shapes.box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0), Shapes.box(0.0, 0.75, 0.0, 1.0, 1.25, 0.25));
+   public static final VoxelShape SHAPE_WEST = Shapes.or(Shapes.box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0), Shapes.box(0.75, 0.75, 0.0, 1.0, 1.25, 1.0));
+   public static final VoxelShape SHAPE_EAST = Shapes.or(Shapes.box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0), Shapes.box(0.0, 0.75, 0.0, 0.25, 1.25, 1.0));
+
+   public ArtisansWorkstationBlock(Properties properties) {
+      super(properties);
+      this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+   }
+
+   public BlockState getStateForPlacement(BlockPlaceContext context) {
+      return (BlockState)this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+   }
+
+   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+      builder.add(new Property[]{FACING});
+   }
+
+   protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+      if (level.isClientSide) {
+         Common.clientHandler.openScreen();
+         return InteractionResult.SUCCESS;
+      } else {
+         return InteractionResult.CONSUME;
+      }
+   }
+
+   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+      Direction facing = (Direction)state.getValue(FACING);
+
+      return switch (facing) {
+         case SOUTH -> SHAPE_SOUTH;
+         case EAST -> SHAPE_EAST;
+         case WEST -> SHAPE_WEST;
+         default -> SHAPE_NORTH;
+      };
+   }
+}

@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Specification-Title: SereneSeasons
+Specification-Vendor: Adubbz, Forstride
+Specification-Version: 10.1.0.3
+Implementation-Title: NeoForge
+Implementation-Version: 10.1.0.3
+Implementation-Vendor: Adubbz, Forstride
+Implementation-Timestamp: 2025-02-11T19:35:01+0000
+Timestamp: 1739302501662
+Built-On-Java: 21.0.6+8-LTS-188 (Oracle Corporation)
+Build-On-Minecraft: 1.21.1
+MixinConfigs: 
+

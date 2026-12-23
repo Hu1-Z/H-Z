@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.rilith.swinginglanterns.neoforge.mixin.client",
+	"plugin": "dev.rilith.swinginglanterns.mixin.SwingingLanternsMixinPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"NeoForgeBlockModelRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

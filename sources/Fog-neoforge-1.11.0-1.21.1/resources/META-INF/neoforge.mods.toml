@@ -1,0 +1,53 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+issueTrackerURL="https://github.com/IMB11/Fog/issues"
+displayURL="https://imb11.dev/"
+logoFile="assets/fog/icon.png"
+authors="IMB11,Steveplays"
+license="All-Rights-Reserved"
+
+[[mods]]
+modId="fog"
+version="1.11.0-1.21.1"
+displayName="Fog"
+description="An expansive and dynamic overhaul to Minecraft's fog rendering system."
+
+[[mixins]]
+config="mixin/fog_1.21.1_and_below.mixins.json"
+
+[mc-publish]
+dependencies=[
+    "architectury-api",
+    "yacl"
+]
+
+[[dependencies.fog]]
+modId="neoforge"
+type = "required"
+versionRange="[2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fog]]
+modId="minecraft"
+type = "required"
+versionRange="[1.21, 1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fog]]
+modId="mru"
+type = "required"
+versionRange="[1.0.19+LTS+1.21.1+neoforge,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fog]]
+modId="architectury"
+type = "required"
+versionRange="(,15.0.1),(15.0.1,)"
+
+[[dependencies.fog]]
+modId="yet_another_config_lib_v3"
+type = "required"
+versionRange="[3.6.2,)"

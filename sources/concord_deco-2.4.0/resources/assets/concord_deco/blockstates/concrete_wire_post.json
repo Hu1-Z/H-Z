@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "concord_deco:block/fortifications/concrete_wire_post"
+    }
+  }
+}

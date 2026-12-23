@@ -1,0 +1,803 @@
+{
+  "ID": "fcp:btr4mv1",
+  "MaxHealth": 97,
+  "MaxEnergy": 50000000,
+  "OBB": [
+    {
+      "Size": [
+        1.398,
+        1.154,
+        3.648
+      ],
+      "Position": [
+        0.0,
+        1.154,
+        0.266
+      ],
+      "Part": "Collision"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        1.33,
+        0.625,
+        0.625,
+        2.46
+      ],
+      "Part": "WheelLeft"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        1.33,
+        0.625,
+        1.02
+      ],
+      "Part": "WheelLeft"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        1.33,
+        0.625,
+        -0.92
+      ],
+      "Part": "WheelLeft"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        1.33,
+        0.625,
+        -2.36
+      ],
+      "Part": "WheelLeft"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        -1.33,
+        0.625,
+        2.46
+      ],
+      "Part": "WheelRight"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        -1.33,
+        0.625,
+        1.02
+      ],
+      "Part": "WheelRight"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        -1.33,
+        0.625,
+        -0.92
+      ],
+      "Part": "WheelRight"
+    },
+    {
+      "Size": [
+        0.2,
+        0.62,
+        0.62
+      ],
+      "Position": [
+        -1.33,
+        0.625,
+        -2.36
+      ],
+      "Part": "WheelRight"
+    },
+    {
+      "Size": [
+        1.43,
+        0.72,
+        4.0
+      ],
+      "Position": [
+        0,
+        1.4,
+        0.25
+      ],
+      "Part": "Body"
+    },
+    {
+      "Size": [
+        1.55,
+        0.5,
+        0.65
+      ],
+      "Position": [
+        0,
+        1.75,
+        -2
+      ],
+      "Part": "MainEngine"
+    },
+    {
+      "Size": [
+        0.75,
+        0.45,
+        0.75
+      ],
+      "Position": [
+        0,
+        0.45,
+        0
+      ],
+      "Part": "Turret",
+      "Transform": "Turret",
+      "Rotation": "Turret"
+    }
+  ],
+  "Seats": [
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "CameraPos": {
+        "Transform": "Barrel",
+        "UseFixedCameraPos": true,
+        "Position": [
+          -0.038139,
+          0.39992,
+          0.958322
+        ],
+        "Direction": "Barrel"
+      },
+      "CanRotateHead": false,
+      "Weapons": [
+        "Cannon",
+        "Barrier",
+        "Coax",
+        "AGS"
+      ],
+      "Transform": "Turret",
+      "Position": [
+        0,
+        0,
+        0
+      ],
+      "MinPitch": -15,
+      "MaxPitch": 32.5
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [1.448, 1.958, 0.631]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": -90.0,
+      "MaxYaw": -90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [-1.448, 1.958, 0.631]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": 90.0,
+      "MaxYaw": 90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [1.448, 1.958, -0.342]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": -90.0,
+      "MaxYaw": -90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [-1.448, 1.958, -0.342]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": 90.0,
+      "MaxYaw": 90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [1.448, 1.958, -1.315]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": -90.0,
+      "MaxYaw": -90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [-1.448, 1.958, -1.315]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": 90.0,
+      "MaxYaw": 90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [1.448, 1.958, -2.288]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": -90.0,
+      "MaxYaw": -90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    },
+    {
+      "HidePassenger": true,
+      "IsEnclosed": true,
+      "BanHand": true,
+      "CameraPos": {"Transform": "Vehicle", "UseFixedCameraPos": true, "Position": [-1.448, 1.958, -2.288]},
+      "CanRotateHead": true,
+      "Transform": "Vehicle",
+      "Position": [
+        0,
+        1,
+        0
+      ],
+      "MinYaw": 90.0,
+      "MaxYaw": 90.0,
+      "MinPitch": 0,
+      "MaxPitch": 0
+    }
+  ],
+  "Weapons": {
+    "Barrier": {
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": "Semi",
+      "DefaultZoom": 3,
+      "Name": "weapon.fcp.barrier_atgm",
+      "AmmoType": "superbwarfare:medium_anti_ground_missile",
+      "Projectile": "superbwarfare:wire_guide_missile",
+      "Magazine": 2,
+      "EmptyReloadTime": 253,
+      "Damage": 174.2,
+      "ExplosionDamage": 14.8,
+      "ExplosionRadius": 5,
+      "Velocity": 3.5,
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            -0.75,
+            0.15,
+            0.8
+          ],
+          [
+            -0.75,
+            -0.075,
+            0.815
+          ]
+        ],
+        "Directions": [
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "Crosshair": "@VehicleCommonMissile",
+      "CrosshairColor": "0x00FF66",
+      "SoundRadius": 32,
+      "SoundInfo": {
+        "Fire1P": "fcp:squad.silent",
+        "Fire3P": "fcp:squad.silent",
+        "VehicleReload3p": "fcp:squad.weapons.common.at3_reload_3p",
+        "Change": "fcp:squad.weapons.common.switch_82a",
+        "VehicleReload": "fcp:squad.weapons.common.at3_reload_1p"
+      },
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/missile_9m113.png",
+      "ShootDelayTime": 30,
+      "RPM": 40
+    },
+    "Cannon": {
+      "DefaultFireMode": "Auto",
+      "AvailableFireModes": "Auto",
+      "Projectile": "superbwarfare:small_cannon_shell",
+      "EmptyReloadTime": 211,
+      "DefaultZoom": 3,
+      "RPM": 400,
+      "Velocity": 20,
+      "Damage": 29,
+      "ExplosionDamage": 0,
+      "ExplosionRadius": 0,
+      "HeatPerShoot": 7.25,
+      "NaturalCooldown": 1.25,
+      "RecoilTime": 31,
+      "RecoilForce": 0.31,
+      "ShootAnimationTime": 3,
+      "Spread": 0.5,
+      "CrosshairColor": "0xFFC700",
+      "Crosshair": "@VehicleRuApc",
+      "Name": "weapon.fcp.kba2_30mm_ap",
+      "SoundInfo": {
+        "Fire1P": "fcp:squad.silent",
+        "Fire3P": "fcp:squad.silent",
+        "Fire3PFar": "fcp:squad.silent",
+        "Fire3PVeryFar": "fcp:squad.silent",
+        "Change": "fcp:squad.weapons.common.switch_82a",
+        "VehicleReload": "fcp:squad.weapons.common.m249_reload_1p",
+        "VehicleReload3p": "fcp:squad.weapons.common.m249_reload_3p"
+      },
+      "SoundRadius": 24,
+      "AmmoType": [
+        "superbwarfare:small_shell_ap",
+        {
+          "Ammo": "superbwarfare:small_shell_he",
+          "Override": {
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_30mm_he.png",
+            "Velocity": 18,
+            "Damage": 9.7,
+            "ExplosionDamage": 12.1,
+            "ExplosionRadius": 4.3,
+            "Name": "weapon.fcp.kba2_30mm_he",
+            "ShellType": "HE"
+          }
+        }
+      ],
+      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_30mm_ap.png",
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            -0.25,
+            0.0,
+            2.45
+          ]
+        ],
+        "Directions": [
+          "Barrel"
+        ]
+      },
+      "ShellType": "AP"
+    },
+    "Empty": {
+      "Magazine": 0,
+      "RPM": 0,
+      "Crosshair": "@Empty",
+      "Damage": 0
+    },
+    "AGS": {
+      "DefaultFireMode": "Auto",
+      "AvailableFireModes": "Auto",
+      "Projectile": "superbwarfare:gun_grenade",
+      "DefaultZoom": 2,
+      "RPM": 400,
+      "Magazine": 30,
+      "EmptyReloadTime": 215,
+      "Velocity": 7,
+      "Damage": 5.8,
+      "ExplosionDamage": 14.8,
+      "ExplosionRadius": 5,
+      "HeatPerShoot": 5,
+      "NaturalCooldown": 1,
+      "RecoilTime": 30,
+      "RecoilForce": 0.05,
+      "ShootAnimationTime": 3,
+      "Spread": 0.8,
+      "Crosshair": "@VehicleRuApc",
+      "CrosshairColor": "0x66FF00",
+      "Name": "weapon.fcp.ags30",
+      "SoundInfo": {
+        "Fire1P": "fcp:squad.silent",
+        "Fire3P": "fcp:squad.silent",
+        "Fire3PFar": "fcp:squad.silent",
+        "VehicleRelaod": "fcp:mk19_reload",
+        "VehicleReload": "fcp:squad.weapons.common.ags_reload_1p",
+        "VehicleReload3p": "fcp:squad.weapons.common.ags_reload_3p",
+        "Change": "fcp:squad.weapons.common.switch_82a"
+      },
+      "SoundRadius": 16,
+      "AmmoType": "superbwarfare:grenade_40mm",
+      "Icon": "fcp:textures/screens/vehicle_weapon/40mm.png",
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            0.093,
+            0.088,
+            0.35
+          ]
+        ],
+        "Directions": [
+          "Barrel"
+        ]
+      }
+    },
+    "Coax": {
+      "DefaultFireMode": "Auto",
+      "AvailableFireModes": "Auto",
+      "Projectile": "superbwarfare:projectile",
+      "DefaultZoom": 3,
+      "RPM": 750,
+      "HeatPerShoot": 1.6,
+      "NaturalCooldown": 0.5,
+      "EmptyReloadTime": 231,
+      "Velocity": 25,
+      "Damage": 9.4,
+      "BypassesArmor": 0.2,
+      "RecoilTime": 16,
+      "RecoilForce": 0.05,
+      "ShootAnimationTime": 1,
+      "Spread": 0.25,
+      "Crosshair": "@VehicleCommonGun",
+      "CrosshairColor": "0xFFC700",
+      "Name": "weapon.fcp.coaxial_pkt",
+      "SoundInfo": {
+        "Fire1P": "fcp:squad.silent",
+        "Fire3P": "fcp:squad.silent",
+        "Change": "fcp:squad.weapons.common.switch_pkt",
+        "VehicleReload": "fcp:squad.weapons.common.coax_reload_1p",
+        "VehicleReload3p": "fcp:squad.weapons.common.coax_reload_3p"
+      },
+      "SoundRadius": 16,
+      "AmmoType": "@RifleAmmo",
+      "Icon": "fcp:textures/screens/vehicle_weapon/7_62mm.png",
+      "ShootPos": {
+        "Transform": "Barrel",
+        "Positions": [
+          [
+            0.0,
+            0.0,
+            0.7
+          ]
+        ],
+        "Directions": [
+          "Barrel"
+        ]
+      }
+    }
+  },
+  "EngineType": "Wheel",
+  "EngineInfo": {
+    "Buoyancy": 0.05,
+    "EnergyCostRate": 78.2,
+    "WheelRotSpeed": 1.25,
+    "WheelDifferential": 0.5,
+    "TrackRotSpeed": 1.9,
+    "TrackDifferential": 0.8,
+    "MaxForwardSpeedRate": 1.23,
+    "MaxBackwardSpeedRate": 0.43,
+    "Increment": 0.01452,
+    "Decrement": 0.018,
+    "SteeringSpeed": 0.1
+  },
+  "TurretPos": [
+    -0.03788,
+    2.5921,
+    -0.89537
+  ],
+  "TurretTurnSpeed": [3.0, 3.0],
+  "TurretPitchRange": [
+    -10,
+    30
+  ],
+  "BarrelPos": [
+    0.31623,
+    0.15933,
+    -0.00798
+  ],
+  "ThirdPersonCameraPos": [
+    0,
+    3,
+    5
+  ],
+  "TurretControllerIndex": 0,
+  "HasDecoy": true,
+  "UpStep": 1.5,
+  "RotateOffsetHeight": 2.2,
+  "Mass": 13.6,
+  "DamageModifiers": [
+    "minecraft:lava - -11",
+    "minecraft:lava * 10",
+    "All * 0.3",
+    "minecraft:arrow * 1.5",
+    "minecraft:trident * 1.5",
+    "minecraft:mob_attack * 2.5",
+    "minecraft:mob_attack_no_aggro * 2",
+    "minecraft:mob_projectile * 1.5",
+    "minecraft:explosion * 6",
+    "minecraft:player_explosion * 6",
+    "superbwarfare:custom_explosion * 2.0",
+    "superbwarfare:projectile_explosion * 2",
+    "superbwarfare:mine * 0.75",
+    "superbwarfare:projectile_hit * 1.25",
+    "superbwarfare:grapeshot_hit * 0.3",
+    "superbwarfare:laser * 1.25",
+    "@#superbwarfare:aerial_bomb * 3",
+    "#superbwarfare:projectile * 0.25",
+    "#superbwarfare:projectile_absolute * 0.95",
+    "superbwarfare:vehicle_strike * 4",
+    "@superbwarfare:mortar_shell * 1.25",
+    "@superbwarfare:gun_grenade * 0.5",
+    "@superbwarfare:javelin_missile * 0.8",
+    "@superbwarfare:igla_9k38_missile * 0.75",
+    "@superbwarfare:wire_guide_missile * 1",
+    "All - 9"
+  ],
+  "VehicleContainerType": "Medium",
+  "DestroyInfo": {
+    "ExplosionDamage": 120,
+    "ExplosionRadius": 7,
+    "SympatheticDetonation": true,
+    "SympatheticDetonationForce": 1.5,
+    "SympatheticDetonationChance": 0.0
+  },
+  "ContainerIcon": "fcp:textures/gui/vehicle/type/land_rus.png",
+  "Type": "APC",
+  "CollisionLevel": {
+    "Level": 3,
+    "PowerLimits": [
+      [
+        0,
+        0,
+        true
+      ],
+      [
+        0,
+        0,
+        true
+      ],
+      [
+        0.15,
+        0.09,
+        false
+      ]
+    ]
+  },
+  "EngineSound": "fcp:lav25_engine",
+  "HudType": "@Land",
+  "TerrainCompat": [
+    [
+      1.13,
+      0,
+      3.08
+    ],
+    [
+      1.13,
+      0,
+      1.64
+    ],
+    [
+      1.13,
+      0,
+      -0.3
+    ],
+    [
+      1.13,
+      0,
+      -1.84
+    ],
+    [
+      1.13,
+      0,
+      1.84
+    ],
+    [
+      1.13,
+      0,
+      0.4
+    ],
+    [
+      1.13,
+      0,
+      -1.54
+    ],
+    [
+      1.13,
+      0,
+      -2.98
+    ],
+    [
+      1.53,
+      0,
+      3.08
+    ],
+    [
+      1.53,
+      0,
+      1.64
+    ],
+    [
+      1.53,
+      0,
+      -0.3
+    ],
+    [
+      1.53,
+      0,
+      -1.84
+    ],
+    [
+      1.53,
+      0,
+      1.84
+    ],
+    [
+      1.53,
+      0,
+      0.4
+    ],
+    [
+      1.53,
+      0,
+      -1.54
+    ],
+    [
+      1.53,
+      0,
+      -2.98
+    ],
+    [
+      -1.13,
+      0,
+      3.08
+    ],
+    [
+      -1.13,
+      0,
+      1.64
+    ],
+    [
+      -1.13,
+      0,
+      -0.3
+    ],
+    [
+      -1.13,
+      0,
+      -1.84
+    ],
+    [
+      -1.13,
+      0,
+      1.84
+    ],
+    [
+      -1.13,
+      0,
+      0.4
+    ],
+    [
+      -1.13,
+      0,
+      -1.54
+    ],
+    [
+      -1.13,
+      0,
+      -2.98
+    ],
+    [
+      -1.53,
+      0,
+      3.08
+    ],
+    [
+      -1.53,
+      0,
+      1.64
+    ],
+    [
+      -1.53,
+      0,
+      -0.3
+    ],
+    [
+      -1.53,
+      0,
+      -1.84
+    ],
+    [
+      -1.53,
+      0,
+      1.84
+    ],
+    [
+      -1.53,
+      0,
+      0.4
+    ],
+    [
+      -1.53,
+      0,
+      -1.54
+    ],
+    [
+      -1.53,
+      0,
+      -2.98
+    ]
+  ],
+  "InertiaRotateRate": 1.25
+}

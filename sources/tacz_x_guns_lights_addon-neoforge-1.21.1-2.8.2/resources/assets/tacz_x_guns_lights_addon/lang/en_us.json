@@ -1,0 +1,27 @@
+{
+  "screen.tacz_x_guns_lights_addon.title": "TaCZ Guns Lights — Settings",
+
+  "option.tacz_x_guns_lights_addon.muzzle_flash":        "Muzzle flash",
+  "option.tacz_x_guns_lights_addon.muzzle_light_level":  "Muzzle light level",
+  "option.tacz_x_guns_lights_addon.muzzle_device_percent":"Silencer/muzzle brake brightness",
+  "option.tacz_x_guns_lights_addon.flash_duration":      "Flash duration (ticks)",
+  "option.tacz_x_guns_lights_addon.bullet_lighting":     "Bullet trail lighting",
+  "option.tacz_x_guns_lights_addon.bullet_light_level":  "Trail spark level",
+  "option.tacz_x_guns_lights_addon.bullet_ttl":          "Trail spark TTL (ticks)",
+  "option.tacz_x_guns_lights_addon.brightness_scale":    "Global brightness",
+
+  "button.tacz_x_guns_lights_addon.preset": "Preset: %s",
+  "button.tacz_x_guns_lights_addon.reset":  "Reset to defaults",
+  "button.tacz_x_guns_lights_addon.done":   "Done",
+
+  "generic.tacz_x_guns_lights_addon.on":  "ON",
+  "generic.tacz_x_guns_lights_addon.off": "OFF",
+
+  "preset.tacz_x_guns_lights_addon.low":       "Low",
+  "preset.tacz_x_guns_lights_addon.medium":    "Medium",
+  "preset.tacz_x_guns_lights_addon.high":      "High",
+  "preset.tacz_x_guns_lights_addon.cinematic": "Cinematic",
+  "preset.tacz_x_guns_lights_addon.custom":    "Custom",
+
+  "message.tacz_x_guns_lights_addon.starlight_incompatible": "Starlight mod detected — it replaces the vanilla light engine and never calls BlockLightEngine#getEmission, which this addon's dynamic lighting relies on. Muzzle flashes and bullet tracers will spawn but will not actually light anything up. This is a Starlight limitation, not a bug in this addon."
+}

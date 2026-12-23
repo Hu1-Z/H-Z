@@ -1,0 +1,20 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "SSS",
+        "SDS",
+        "SSS"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:string"
+        },
+        "D": {
+            "item": "minecraft:green_dye"
+        }
+    },
+    "result": {
+        "count": 4,
+        "id": "concord_deco:camo_net_standard"
+    }
+}

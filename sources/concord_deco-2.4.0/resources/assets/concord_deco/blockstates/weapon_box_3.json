@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "cell=0,facing=east,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 90
+    },
+    "cell=0,facing=east,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 90
+    },
+    "cell=0,facing=north,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3"
+    },
+    "cell=0,facing=north,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3"
+    },
+    "cell=0,facing=south,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 180
+    },
+    "cell=0,facing=south,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 180
+    },
+    "cell=0,facing=west,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 270
+    },
+    "cell=0,facing=west,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 270
+    },
+    "cell=1,facing=east,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 90
+    },
+    "cell=1,facing=east,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 90
+    },
+    "cell=1,facing=north,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3"
+    },
+    "cell=1,facing=north,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3"
+    },
+    "cell=1,facing=south,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 180
+    },
+    "cell=1,facing=south,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 180
+    },
+    "cell=1,facing=west,open=false": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 270
+    },
+    "cell=1,facing=west,open=true": {
+      "model": "concord_deco:block/crates/weapon_box_3",
+      "y": 270
+    }
+  }
+}

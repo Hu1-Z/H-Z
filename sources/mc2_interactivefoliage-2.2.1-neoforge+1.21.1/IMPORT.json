@@ -1,0 +1,10 @@
+{
+  "jar": "mc2_interactivefoliage-2.2.1-neoforge+1.21.1.jar",
+  "sha256": "f885a0c23a8ce1a0bf28d74784e283fe5d481295bf137fc1711beb492861d4bf",
+  "classes": 78,
+  "source_files": 48,
+  "resource_files": 160,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

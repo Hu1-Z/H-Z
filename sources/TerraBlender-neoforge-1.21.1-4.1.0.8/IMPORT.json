@@ -1,0 +1,10 @@
+{
+  "jar": "TerraBlender-neoforge-1.21.1-4.1.0.8.jar",
+  "sha256": "edb34c388fe17ea88d0a7fd11174bbf8ae8f28a4c8ce886f1bf9a5cf0ebc36b8",
+  "classes": 63,
+  "source_files": 49,
+  "resource_files": 20,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

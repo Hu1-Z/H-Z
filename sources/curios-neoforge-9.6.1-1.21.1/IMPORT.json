@@ -1,0 +1,10 @@
+{
+  "jar": "curios-neoforge-9.6.1-1.21.1.jar",
+  "sha256": "84188457b9ef22e74113f1856fca7ffeb1195445627bfdf976f2e3006f0f3f5b",
+  "classes": 150,
+  "source_files": 121,
+  "resource_files": 65,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

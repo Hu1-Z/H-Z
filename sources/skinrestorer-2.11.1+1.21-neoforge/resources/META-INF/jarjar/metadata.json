@@ -1,0 +1,16 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "org.mineskin",
+        "artifact": "java-client"
+      },
+      "version": {
+        "range": "[3.4.0,)",
+        "artifactVersion": "3.4.0"
+      },
+      "path": "META-INF/jarjar/java-client-3.4.0.jar",
+      "isObfuscated": false
+    }
+  ]
+}

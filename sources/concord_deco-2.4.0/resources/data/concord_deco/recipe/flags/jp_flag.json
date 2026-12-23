@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "www",
+        "wRw",
+        "wSw"
+    ],
+    "key": {
+        "w": {
+            "item": "minecraft:white_wool"
+        },
+        "R": {
+            "item": "minecraft:red_dye"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:jp_flag"
+    }
+}

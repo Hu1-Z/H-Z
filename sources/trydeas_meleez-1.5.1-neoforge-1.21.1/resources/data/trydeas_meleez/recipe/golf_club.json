@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    " W ",
+    " WW"
+  ],
+  "key": {
+    "W": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:golf_club",
+    "count": 1
+  }
+}

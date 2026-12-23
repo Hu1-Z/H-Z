@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " A ",
+    " W "
+  ],
+  "key": {
+    "W": { "tag": "minecraft:logs" },
+    "A": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:knife",
+    "count": 1
+  }
+}

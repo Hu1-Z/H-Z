@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="[2,)"
+license="Apache License 2.0"
+issueTrackerURL="https://github.com/satxm/mcwifipnp/issues"
+
+[[mods]]
+modId="mcwifipnp"
+version="1.9.0"
+displayName="LAN World Plug-n-Play"
+#updateJSONURL=""
+displayURL="https://github.com/satxm/mcwifipnp"
+logoFile="mcwifipnp.png"
+authors="Satxm, Rikka0w0"
+description='''
+Provides a better UI than the vanilla Minecraft \"Open to LAN\" screen, which now also:
+1. Allows for a port customization
+2. Allows a user to disable the online mode, so that unauthenticated players can also join.
+3. UPnP support.
+'''
+
+[[mixins]]
+config="mcwifipnp.mixins.json"
+
+[[dependencies.mcwifipnp]]
+  modId="neoforge"
+  type="required"
+  versionRange="[20.5.0-beta,)"
+  ordering="NONE"
+  side="CLIENT"
+
+[[dependencies.mcwifipnp]]
+  modId="minecraft"
+  type="required"
+  versionRange="[1.20.5, 1.21.2)"
+  ordering="NONE"
+  side="CLIENT"

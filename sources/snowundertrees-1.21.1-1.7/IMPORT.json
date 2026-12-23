@@ -1,0 +1,10 @@
+{
+  "jar": "snowundertrees-1.21.1-1.7.jar",
+  "sha256": "744eb08f8438272f1792f2793795165b9d0ac1002e68d02610b0b521a7f65eb6",
+  "classes": 17,
+  "source_files": 16,
+  "resource_files": 10,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

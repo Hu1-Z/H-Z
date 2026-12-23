@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "AAA",
+        "GGG",
+        "ccc"
+    ],
+    "key": {
+        "A": {
+            "item": "minecraft:arrow"
+        },
+        "G": {
+            "item": "minecraft:gunpowder"
+        },
+        "c": {
+            "item": "minecraft:copper_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:rounds_3"
+    }
+}

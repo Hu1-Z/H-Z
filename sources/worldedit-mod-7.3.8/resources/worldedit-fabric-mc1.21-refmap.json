@@ -1,0 +1,26 @@
+{
+  "mappings": {
+    "com/sk89q/worldedit/fabric/mixin/MixinLevelChunkSetBlockHook": {
+      "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+      "Lnet/minecraft/world/level/block/state/BlockState;onPlace(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V": "Lnet/minecraft/class_2680;method_26182(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V",
+      "setBlockState": "Lnet/minecraft/class_2818;method_12010(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Lnet/minecraft/class_2680;"
+    },
+    "com/sk89q/worldedit/fabric/mixin/MixinServerGamePacketListenerImpl": {
+      "handleAnimate": "Lnet/minecraft/class_3244;method_12052(Lnet/minecraft/class_2879;)V",
+      "handlePlayerAction": "Lnet/minecraft/class_3244;method_12066(Lnet/minecraft/class_2846;)V"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/sk89q/worldedit/fabric/mixin/MixinLevelChunkSetBlockHook": {
+        "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z": "Lnet/minecraft/class_2680;method_27852(Lnet/minecraft/class_2248;)Z",
+        "Lnet/minecraft/world/level/block/state/BlockState;onPlace(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V": "Lnet/minecraft/class_2680;method_26182(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V",
+        "setBlockState": "Lnet/minecraft/class_2818;method_12010(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Lnet/minecraft/class_2680;"
+      },
+      "com/sk89q/worldedit/fabric/mixin/MixinServerGamePacketListenerImpl": {
+        "handleAnimate": "Lnet/minecraft/class_3244;method_12052(Lnet/minecraft/class_2879;)V",
+        "handlePlayerAction": "Lnet/minecraft/class_3244;method_12066(Lnet/minecraft/class_2846;)V"
+      }
+    }
+  }
+}

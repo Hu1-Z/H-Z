@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aaa",
+    "aaa"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:orange_concrete"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:barricade",
+    "count": 6
+  }
+}

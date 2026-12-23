@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "yuushya:wore_lime_wall"
+    }
+  ],
+  "results": [
+    {
+      "id": "yuushya:wore_stone"
+    }
+  ]
+}

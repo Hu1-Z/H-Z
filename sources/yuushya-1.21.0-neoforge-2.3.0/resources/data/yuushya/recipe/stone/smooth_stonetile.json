@@ -1,0 +1,13 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+     "AA",
+     "AA"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:smooth_stone"
+      }
+    },
+    "result":{ "id": "yuushya:smooth_stonetile","count":4}
+  }

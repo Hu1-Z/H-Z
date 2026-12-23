@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,join=both": {
+      "model": "concord_deco:block/fortifications/loophole_both",
+      "y": 90
+    },
+    "facing=east,join=left": {
+      "model": "concord_deco:block/fortifications/loophole_left",
+      "y": 90
+    },
+    "facing=east,join=left_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner"
+    },
+    "facing=east,join=left_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 270
+    },
+    "facing=east,join=none": {
+      "model": "concord_deco:block/fortifications/loophole",
+      "y": 90
+    },
+    "facing=east,join=right": {
+      "model": "concord_deco:block/fortifications/loophole_right",
+      "y": 90
+    },
+    "facing=east,join=right_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 90
+    },
+    "facing=east,join=right_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 180
+    },
+    "facing=north,join=both": {
+      "model": "concord_deco:block/fortifications/loophole_both"
+    },
+    "facing=north,join=left": {
+      "model": "concord_deco:block/fortifications/loophole_left"
+    },
+    "facing=north,join=left_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 270
+    },
+    "facing=north,join=left_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 180
+    },
+    "facing=north,join=none": {
+      "model": "concord_deco:block/fortifications/loophole"
+    },
+    "facing=north,join=right": {
+      "model": "concord_deco:block/fortifications/loophole_right"
+    },
+    "facing=north,join=right_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner"
+    },
+    "facing=north,join=right_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 90
+    },
+    "facing=south,join=both": {
+      "model": "concord_deco:block/fortifications/loophole_both",
+      "y": 180
+    },
+    "facing=south,join=left": {
+      "model": "concord_deco:block/fortifications/loophole_left",
+      "y": 180
+    },
+    "facing=south,join=left_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 90
+    },
+    "facing=south,join=left_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner"
+    },
+    "facing=south,join=none": {
+      "model": "concord_deco:block/fortifications/loophole",
+      "y": 180
+    },
+    "facing=south,join=right": {
+      "model": "concord_deco:block/fortifications/loophole_right",
+      "y": 180
+    },
+    "facing=south,join=right_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 180
+    },
+    "facing=south,join=right_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 270
+    },
+    "facing=west,join=both": {
+      "model": "concord_deco:block/fortifications/loophole_both",
+      "y": 270
+    },
+    "facing=west,join=left": {
+      "model": "concord_deco:block/fortifications/loophole_left",
+      "y": 270
+    },
+    "facing=west,join=left_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 180
+    },
+    "facing=west,join=left_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 90
+    },
+    "facing=west,join=none": {
+      "model": "concord_deco:block/fortifications/loophole",
+      "y": 270
+    },
+    "facing=west,join=right": {
+      "model": "concord_deco:block/fortifications/loophole_right",
+      "y": 270
+    },
+    "facing=west,join=right_back": {
+      "model": "concord_deco:block/fortifications/loophole_corner",
+      "y": 270
+    },
+    "facing=west,join=right_front": {
+      "model": "concord_deco:block/fortifications/loophole_corner"
+    }
+  }
+}

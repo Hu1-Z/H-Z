@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+issueTrackerURL = "https://github.com/PigCart/particle-rain/issues?q=is%3Aissue"
+license = "MIT"
+iconFile = "assets/particlerain/icon.png"
+
+[[mods]]
+modId = "particlerain"
+version = "4.0.4"
+displayName = "Particle Rain"
+description = '''Replaces weather with prettier particle effects'''
+authors = "pigcart"
+
+[[mixins]]
+config = "particlerain.mixins.json"
+
+[[dependencies.particlerain]]
+modId = "neoforge"
+type = "required"
+ordering = "NONE"
+side = "CLIENT"
+
+
+[[dependencies.particlerain]]
+modId = "minecraft"
+type = "required"
+versionRange="[1.21.1]"

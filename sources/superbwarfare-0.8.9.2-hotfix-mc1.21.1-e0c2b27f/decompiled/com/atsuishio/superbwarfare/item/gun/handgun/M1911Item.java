@@ -1,0 +1,45 @@
+package com.atsuishio.superbwarfare.item.gun.handgun;
+
+import com.atsuishio.superbwarfare.client.GunRendererBuilder;
+import com.atsuishio.superbwarfare.client.model.item.M1911ItemModel;
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.item.gun.GunGeoItem;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.Item.Properties;
+import software.bernie.geckolib.renderer.GeoItemRenderer;
+
+public class M1911Item extends GunGeoItem {
+   public M1911Item() {
+      super(new Properties().rarity(Rarity.COMMON));
+   }
+
+   @Override
+   public Supplier<? extends GeoItemRenderer<? extends Item>> getRenderer() {
+      return GunRendererBuilder.simple(M1911ItemModel::new);
+   }
+
+   @Override
+   public boolean isOpenBolt(GunData data) {
+      return true;
+   }
+
+   @Override
+   public boolean hasBulletInBarrel(GunData data) {
+      return true;
+   }
+
+   @Override
+   public void whenNoAmmo(GunData data) {
+      data.holdOpen.set(true);
+   }
+
+   @Override
+   public void addReloadTimeBehavior(Map<Integer, Consumer<GunData>> behaviors) {
+      super.addReloadTimeBehavior(behaviors);
+      behaviors.put(9, data -> data.holdOpen.set(false));
+   }
+}

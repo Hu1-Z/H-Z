@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "id": "chovys_apocalypse_mod:necroshroom"
+    },
+    "title": {
+      "translate": "advancements.shroomy.title"
+    },
+    "description": {
+      "translate": "advancements.shroomy.descr"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shroomy_0": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "chovys_apocalypse_mod:necroshroom"
+          ]
+        }
+      }
+    }
+  },
+  "parent": "chovys_apocalypse_mod:nomercy"
+}

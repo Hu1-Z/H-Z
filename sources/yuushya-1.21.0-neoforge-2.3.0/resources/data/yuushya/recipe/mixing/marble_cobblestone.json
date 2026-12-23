@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "yuushya:marble"
+    },
+    {
+      "item": "yuushya:egg_cobblestone"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "yuushya:marble_cobblestone"
+    }
+  ]
+}

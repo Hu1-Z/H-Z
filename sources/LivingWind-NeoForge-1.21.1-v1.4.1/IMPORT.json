@@ -1,0 +1,10 @@
+{
+  "jar": "LivingWind-NeoForge-1.21.1-v1.4.1.jar",
+  "sha256": "146b8a5fbfe3eee6740a15d94f730b9c184af3207d1b670403b9ac6f3fa956cc",
+  "classes": 255,
+  "source_files": 185,
+  "resource_files": 175,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

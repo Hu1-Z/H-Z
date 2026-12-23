@@ -1,0 +1,7 @@
+{
+    "textures": {
+        "3": "minecraft:block/red_wool"
+    },
+    "parent": "mdm:block/bedroom_set_1grey_double_bed",
+    "render_type": "solid"
+}

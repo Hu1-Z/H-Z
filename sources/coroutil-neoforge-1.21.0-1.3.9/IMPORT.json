@@ -1,0 +1,10 @@
+{
+  "jar": "coroutil-neoforge-1.21.0-1.3.9.jar",
+  "sha256": "097434e256a428335cc4e9b718ad7bb9c6804c2c775aa3dd7149a6904adca2bc",
+  "classes": 44,
+  "source_files": 36,
+  "resource_files": 6,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

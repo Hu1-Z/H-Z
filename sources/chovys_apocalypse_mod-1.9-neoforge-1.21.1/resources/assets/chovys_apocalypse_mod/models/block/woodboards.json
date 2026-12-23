@@ -1,0 +1,9 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/woodboards2",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/zawoodboards2texture",
+    "particle": "chovys_apocalypse_mod:block/zawoodboards2texture",
+    "0": "chovys_apocalypse_mod:block/zawoodboards2texture"
+  },
+  "render_type": "solid"
+}

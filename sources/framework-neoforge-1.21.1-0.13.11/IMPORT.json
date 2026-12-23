@@ -1,0 +1,10 @@
+{
+  "jar": "framework-neoforge-1.21.1-0.13.11.jar",
+  "sha256": "429ea90a162d7c25c1463ee60979e4d7b1ddb525d9384a3a2a2f45d70bda03f5",
+  "classes": 219,
+  "source_files": 138,
+  "resource_files": 21,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/crowbar",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/crowbar",
+    "particle": "chovys_apocalypse_mod:item/crowbaritem"
+  }
+}

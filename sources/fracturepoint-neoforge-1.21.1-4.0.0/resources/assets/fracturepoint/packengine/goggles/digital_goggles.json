@@ -1,0 +1,44 @@
+{
+  "id": "digital_goggles",
+  "display_name": "Digital Goggles",
+  "creative_tab": "warborn_tab",
+  "vision": "digital",
+  "model": "fracturepoint:geo/item/goggles/nato_nvg.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/nato_nvg.png",
+  "mount_bone": "bone2",
+  "tube_glow": { "lenses": [[-1.19, 27.5, -9.33], [1.19, 27.5, -9.33], [-3.54, 27.5, -8.87], [3.54, 27.5, -8.87]], "size": 1.25, "intensity": 0.45 },
+  "icon": "fracturepoint:textures/item/icon/digital_goggles.png",
+  "battery_drain": 3,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:glass",
+        "count": 2
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 3
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:redstone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond"
+      },
+      {
+        "item": "fracturepoint:polymer_compound",
+        "count": 2
+      }
+    ],
+    "processTime": 320
+  }
+}

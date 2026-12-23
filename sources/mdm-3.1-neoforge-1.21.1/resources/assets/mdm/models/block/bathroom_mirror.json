@@ -1,0 +1,9 @@
+{
+    "parent": "mdm:custom/mirror",
+    "textures": {
+        "0": "mdm:block/mirror",
+        "all": "mdm:block/mirror",
+        "particle": "mdm:block/mirror"
+    },
+    "render_type": "solid"
+}

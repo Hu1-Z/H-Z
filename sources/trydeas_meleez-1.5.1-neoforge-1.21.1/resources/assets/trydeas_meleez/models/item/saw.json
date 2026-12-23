@@ -1,0 +1,119 @@
+{
+	"credit": "Made with Blockbench",
+	"parent": "builtin/entity",
+	"texture_size": [
+		32,
+		32
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				-8.75,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				-5.75,
+				2
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				-8.75,
+				-180,
+				0
+			],
+			"translation": [
+				0,
+				-5.75,
+				2
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				-7,
+				0,
+				0
+			],
+			"translation": [
+				-5.25,
+				-12,
+				0
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				-7,
+				-180,
+				0
+			],
+			"translation": [
+				-5.25,
+				-12,
+				0
+			]
+		},
+		"ground": {
+			"translation": [
+				0,
+				-2.75,
+				0
+			],
+			"scale": [
+				0.8,
+				0.8,
+				0.8
+			]
+		},
+		"gui": {
+			"rotation": [
+				-67.15,
+				-44.07,
+				-60.93
+			],
+			"translation": [
+				-6.75,
+				-7.25,
+				0
+			],
+			"scale": [
+				0.95,
+				0.95,
+				0.95
+			]
+		},
+		"head": {
+			"rotation": [
+				-155.25,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				24.25,
+				5.75
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0,
+				-90,
+				0
+			],
+			"translation": [
+				0,
+				-9.25,
+				0
+			],
+			"scale": [
+				0.9,
+				0.9,
+				0.9
+			]
+		}
+	},
+	"textures": {
+		"particle": "trydeas_meleez:item/saw"
+	}
+}

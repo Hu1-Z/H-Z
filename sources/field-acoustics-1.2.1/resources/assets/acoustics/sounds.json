@@ -1,0 +1,9 @@
+{
+  "flyby": {
+    "sounds": [
+      "acoustics:pass_0",
+      "acoustics:pass_1",
+      "acoustics:pass_2"
+    ]
+  }
+}

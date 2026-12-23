@@ -1,0 +1,9 @@
+{
+    "parent": "mdm:custom/painting04_artwork",
+    "textures": {
+        "0": "mdm:block/painting07",
+        "all": "mdm:block/painting07",
+        "particle": "mdm:block/painting07"
+    },
+    "render_type": "solid"
+}

@@ -1,0 +1,28 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.raiiiden.fracturepoint.mixin.compat",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.raiiiden.fracturepoint.mixin.compat.OptionalMixinPlugin",
+  "mixins": [
+    "TaczGunItemMixin",
+    "TaczScriptApiMixin"
+  ],
+  "client": [
+    "TaczStateMachineMixin",
+    "TaczShieldCantMixin",
+    "TaczShieldHandMixin",
+    "TaczShieldRecoilMixin",
+    "TaczHudMixin",
+    "TaczHudLegacyMixin",
+    "TaczHudAccessor",
+    "SuperbWarfareVehicleThermalMixin",
+    "RagdollifiedThermalMixin",
+    "FootprintParticleThermalMixin",
+    "RecipeCategoryOrderMixin",
+    "RecipeCategorySnapshotOrderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

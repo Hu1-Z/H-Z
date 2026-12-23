@@ -1,0 +1,75 @@
+{
+  "item.armor.warborn_equip": {
+    "subtitle": "warborn.subtitle.armor_equip",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/warborn_equip",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.armor.warborn_break": {
+    "subtitle": "warborn.subtitle.armor_break",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/warborn_break",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.armor.warborn_nvg_toggle": {
+    "subtitle": "warborn.subtitle.nvg_toggle",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/warborn_nvg_toggle",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.armor.warborn_plate_insert": {
+    "subtitle": "warborn.subtitle.armor_plate_insert",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/warborn_plate_insert",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.armor.warborn_plate_remove": {
+    "subtitle": "warborn.subtitle.armor_plate_remove",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/warborn_plate_remove",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.syringe.warborn_syringe_use": {
+    "subtitle": "warborn.subtitle.syringe_use",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/syringe/warborn_syringe_use",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.armor.plate_hit": {
+    "subtitle": "warborn.subtitle.plate_hit",
+    "sounds": [
+      {
+        "name": "fracturepoint:item/armor/plate_hit1",
+        "volume": 0.9
+      },
+      {
+        "name": "fracturepoint:item/armor/plate_hit2",
+        "volume": 0.9
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "cadeditor-1.21.1-0.1.0-neoforge.jar",
+  "sha256": "e9f07298a84388e1086b80fb8a1fc72cee19aa1c1278c92b05e5ced9ce4cac8d",
+  "classes": 760,
+  "source_files": 589,
+  "resource_files": 235,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

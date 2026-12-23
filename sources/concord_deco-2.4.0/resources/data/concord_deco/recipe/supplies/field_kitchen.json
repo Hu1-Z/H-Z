@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "IKI",
+        "IFI",
+        "P P"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "K": {
+            "item": "minecraft:cauldron"
+        },
+        "F": {
+            "item": "minecraft:smoker"
+        },
+        "P": {
+            "tag": "minecraft:planks"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:field_kitchen"
+    }
+}

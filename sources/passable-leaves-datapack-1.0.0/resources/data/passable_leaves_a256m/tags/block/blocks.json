@@ -1,0 +1,9 @@
+{
+    "values": [
+        "#minecraft:leaves",
+        "minecraft:bamboo",
+        "#minecraft:candles",
+        "minecraft:cocoa",
+        "#passable_leaves_a256m:run"
+    ]
+}

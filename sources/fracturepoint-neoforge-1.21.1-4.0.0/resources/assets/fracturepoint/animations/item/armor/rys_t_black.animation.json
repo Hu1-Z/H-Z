@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "helmet_open": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.5,
+      "bones": {
+        "visor": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.2": {
+              "vector": [
+                -72.22500000000001,
+                0,
+                0
+              ]
+            },
+            "0.32": {
+              "vector": [
+                -64.125,
+                0,
+                0
+              ]
+            },
+            "0.42": {
+              "vector": [
+                -68.51249999999999,
+                0,
+                0
+              ]
+            },
+            "0.5": {
+              "vector": [
+                -67.5,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "helmet_closed": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.5,
+      "bones": {
+        "visor": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -67.5,
+                0,
+                0
+              ]
+            },
+            "0.2": {
+              "vector": [
+                3.0375,
+                0,
+                0
+              ]
+            },
+            "0.32": {
+              "vector": [
+                -1.4849999999999999,
+                0,
+                0
+              ]
+            },
+            "0.42": {
+              "vector": [
+                0.54,
+                0,
+                0
+              ]
+            },
+            "0.5": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

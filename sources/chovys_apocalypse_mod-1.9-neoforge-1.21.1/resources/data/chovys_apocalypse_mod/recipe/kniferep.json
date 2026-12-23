@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a",
+    "b"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:iron_ingot"
+    },
+    "b": {
+      "item": "chovys_apocalypse_mod:ironstick"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:militaryknife",
+    "count": 1
+  }
+}

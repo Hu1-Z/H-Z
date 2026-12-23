@@ -1,0 +1,9 @@
+{
+  "parent": "doomsday_decoration:custom/parts/metal_cabinet_p1",
+  "textures": {
+    "all": "doomsday_decoration:block/metal_cabinet",
+    "particle": "doomsday_decoration:block/metal_cabinet",
+    "0": "doomsday_decoration:block/metal_cabinet"
+  },
+  "render_type": "cutout"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " W ",
+    "   "
+  ],
+  "key": {
+    "W": { "tag": "minecraft:planks" },
+    "A": { "tag": "minecraft:wooden_fences" }
+  },
+  "result": {
+    "id": "trydeas_meleez:rolling_pin",
+    "count": 1
+  }
+}

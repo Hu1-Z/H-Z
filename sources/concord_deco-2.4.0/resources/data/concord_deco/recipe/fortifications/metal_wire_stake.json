@@ -1,0 +1,17 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "I I",
+        " I ",
+        " I "
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 2,
+        "id": "concord_deco:metal_wire_stake"
+    }
+}

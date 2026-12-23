@@ -1,0 +1,10 @@
+{
+  "parent": "doomsday_decoration:custom/parts/white_car2_body",
+  "textures": {
+    "all": "doomsday_decoration:block/white_car2",
+    "particle": "doomsday_decoration:block/white_car2",
+    "0": "doomsday_decoration:block/white_car2"
+  },
+  "ambientocclusion": false,
+  "render_type": "cutout_mipped"
+}

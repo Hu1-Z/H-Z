@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "chovys_apocalypse_mod:block/old_bricks",
+    "up": "chovys_apocalypse_mod:block/old_bricks",
+    "north": "chovys_apocalypse_mod:block/old_bricks",
+    "east": "chovys_apocalypse_mod:block/old_bricks",
+    "south": "chovys_apocalypse_mod:block/old_bricks",
+    "west": "chovys_apocalypse_mod:block/old_bricks",
+    "particle": "chovys_apocalypse_mod:block/old_bricks"
+  },
+  "render_type": "solid"
+}

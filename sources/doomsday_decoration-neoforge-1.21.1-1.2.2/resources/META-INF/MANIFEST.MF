@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: doomsday_decoration
+Specification-Vendor: Raiiiden, Huzai
+Specification-Version: 1
+Implementation-Title: Doomsday Decoration RE (neoforge 1.21.1)
+Implementation-Version: 1.2.2
+Implementation-Vendor: Raiiiden, Huzai
+Built-On-Minecraft: 1.21.1
+

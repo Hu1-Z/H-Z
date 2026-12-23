@@ -1,0 +1,26 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-api-base"
+      },
+      "version": {
+        "range": "[0.4.42+d1308ded19,)",
+        "artifactVersion": "0.4.42+d1308ded19"
+      },
+      "path": "META-INF/jars/fabric-api-base-0.4.42+d1308ded19.jar"
+    },
+    {
+      "identifier": {
+        "group": "org.sinytra.forgified-fabric-api",
+        "artifact": "fabric-networking-api-v1"
+      },
+      "version": {
+        "range": "[4.3.0+6db6dff919,)",
+        "artifactVersion": "4.3.0+6db6dff919"
+      },
+      "path": "META-INF/jars/fabric-networking-api-v1-4.3.0+6db6dff919.jar"
+    }
+  ]
+}

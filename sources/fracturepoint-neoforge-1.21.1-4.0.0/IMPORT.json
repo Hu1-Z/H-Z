@@ -1,0 +1,10 @@
+{
+  "jar": "fracturepoint-neoforge-1.21.1-4.0.0.jar",
+  "sha256": "74d62075fcfc6a731e54df3990b8634e310fad10e847cdcbe7ce971eb3339f31",
+  "classes": 282,
+  "source_files": 165,
+  "resource_files": 700,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

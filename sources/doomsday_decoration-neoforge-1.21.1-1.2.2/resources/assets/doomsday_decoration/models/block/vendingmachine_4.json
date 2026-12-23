@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "parent": "doomsday_decoration:custom/vending_machine",
+  "textures": {
+    "all": "doomsday_decoration:block/vending_machine4",
+    "particle": "doomsday_decoration:block/vending_machine4",
+    "1": "doomsday_decoration:block/vending_machine4",
+    "0": "doomsday_decoration:block/vending_machine4"
+  },
+  "render_type": "cutout_mipped"
+}

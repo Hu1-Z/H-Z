@@ -1,0 +1,15 @@
+type: simple
+properties:
+  components:
+  - water_loggable
+  - type: horizontal
+    oppose: true
+  - type: simple
+    shape_for_light_occlusion: true
+    properties:
+    - name: variant
+      values:
+      - normal
+      - steep
+  shape: xkdeco:roof_small_ridge_end
+  no_occlusion: true

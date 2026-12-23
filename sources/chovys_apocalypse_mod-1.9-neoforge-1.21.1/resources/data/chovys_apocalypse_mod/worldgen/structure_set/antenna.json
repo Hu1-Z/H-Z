@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "chovys_apocalypse_mod:antenna",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 35,
+    "separation": 20,
+    "salt": 837732468
+  }
+}

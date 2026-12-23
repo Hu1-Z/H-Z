@@ -1,0 +1,41 @@
+{
+	"criteria": {
+		"jeweling_hammer": {
+			"conditions": {
+				"items": [
+					{
+						"predicates": {
+							"minecraft:custom_data": {
+								"id": "vesture:jeweling_hammer"
+							}
+						}
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"sewing_needle": {
+			"conditions": {
+				"items": [
+					{
+						"predicates": {
+							"minecraft:custom_data": {
+								"id": "vesture:sewing_needle"
+							}
+						}
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		}
+	},
+	"requirements": [
+		[
+			"jeweling_hammer",
+			"sewing_needle"
+		]
+	],
+	"rewards": {
+		"function": "vesture:advancement/inventory_changed/settings"
+	}
+}

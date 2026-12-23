@@ -1,0 +1,33 @@
+{
+  "id": "glasses_6b34_cover",
+  "display_name": "6B34 Glasses Cover",
+  "creative_tab": "warborn_tab",
+  "kind": "glasses_cover",
+  "lore": [
+    "Protective cover for 6B34 glasses",
+    "Fits over 6B34 glasses already on a helmet"
+  ],
+  "model": "fracturepoint:geo/item/accessory/glasses_6b34_cover.geo.json",
+  "texture": "fracturepoint:textures/item/accessory/ratnik_accessories.png",
+  "icon": "fracturepoint:textures/item/icon/glasses_6b34_cover.png",
+  "mount_bone": "Head",
+  "item_offset": [
+    0,
+    30.9,
+    -5.4
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:leather"
+      },
+      {
+        "item": "minecraft:green_dye"
+      },
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "processTime": 100
+  }
+}

@@ -1,0 +1,6 @@
+{
+	"parent": "vesture:item/default_knuckle_in_hand",
+	"textures": {
+	  	"layer0": "vesture:item/netherite_knuckle_in_hand"
+	}
+}

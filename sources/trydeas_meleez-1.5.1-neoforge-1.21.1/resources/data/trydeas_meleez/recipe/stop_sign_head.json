@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    "WAW",
+    " W "
+  ],
+  "key": {
+    "A": { "item": "minecraft:red_dye" },
+    "W": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:stop_sign_head",
+    "count": 1
+  }
+}

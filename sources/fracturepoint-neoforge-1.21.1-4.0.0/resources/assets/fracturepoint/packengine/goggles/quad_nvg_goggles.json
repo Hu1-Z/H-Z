@@ -1,0 +1,32 @@
+{
+  "id": "quad_nvg_goggles",
+  "display_name": "Panoramic Quad-Tube Night Vision",
+  "creative_tab": "warborn_tab",
+  "vision": "quad_green",
+  "model": "fracturepoint:geo/item/goggles/quad_nvg.geo.json",
+  "texture": "fracturepoint:textures/item/goggles/quad_nvg.png",
+  "mount_bone": "bone2",
+  "tube_glow": { "lenses": [[-1.19, 27.5, -9.33],  [1.19, 27.5, -9.33],  [-3.54, 27.5, -8.87],  [3.54, 27.5, -8.87]], "size": 1.25 },
+  "icon": "fracturepoint:textures/item/icon/quad_nvg_goggles.png",
+  "battery_drain": 4,
+  "prefer_builtin": false,
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "fracturepoint:dual_nvg_goggles"
+      },
+      {
+        "item": "fracturepoint:nvg_goggles",
+        "count": 2
+      },
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 2
+      },
+      {
+        "item": "fracturepoint:composite_material"
+      }
+    ],
+    "processTime": 320
+  }
+}

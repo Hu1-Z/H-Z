@@ -1,0 +1,8 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/militaryknife",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/knife1",
+    "1": "chovys_apocalypse_mod:block/knife2",
+    "particle": "chovys_apocalypse_mod:item/militaryknifeitem"
+  }
+}

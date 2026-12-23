@@ -1,0 +1,37 @@
+[
+	{
+		"condition": "minecraft:entity_properties",
+		"entity": "this",
+		"predicate": {
+		  	"slots": {
+				"player.cursor": {
+			  		"predicates": {
+						"minecraft:custom_data": {
+							"custom_hat_data":{}
+						}
+			  		}
+				}
+		  	}
+		}
+	},
+	{
+		"condition": "minecraft:inverted",
+		"term": {
+		  	"condition": "minecraft:entity_properties",
+		  	"entity": "this",
+		  	"predicate": {
+				"slots": {
+			  		"player.cursor": {
+						"predicates": {
+				 		 	"minecraft:custom_data": {
+								"custom_hat_data":{
+									"wearing":false
+								}
+							}
+						}
+			  		}
+				}
+		  	}
+		}
+	}
+]

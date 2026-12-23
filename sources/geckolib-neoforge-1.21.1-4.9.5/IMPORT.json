@@ -1,0 +1,10 @@
+{
+  "jar": "geckolib-neoforge-1.21.1-4.9.5.jar",
+  "sha256": "a2d5340c5977a5fbfc74df12f6b43f9ed8f13960310b38863b87836775e3a6ca",
+  "classes": 264,
+  "source_files": 197,
+  "resource_files": 10,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

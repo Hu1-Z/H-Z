@@ -1,0 +1,60 @@
+package com.macatmovie.livingwind.mixin;
+
+import com.macatmovie.livingwind.client.AtmosphericsDustCompat;
+import com.macatmovie.livingwind.client.ParticleWindFilter;
+import com.macatmovie.livingwind.client.ParticularLeafCompat;
+import com.macatmovie.livingwind.client.SkyLandsParticleWindCompat;
+import com.macatmovie.livingwind.client.access.WindParticleAccess;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(ParticleEngine.class)
+public abstract class ParticleEngineMixin {
+   @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
+   private void livingwind$beginParticleCreate(
+      ParticleOptions options, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, CallbackInfoReturnable<Particle> cir
+   ) {
+      ResourceLocation id = BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType());
+      if (id != null && "eclipticseasons".equals(id.getNamespace()) && "fallen_leaves".equals(id.getPath()) && !ParticleWindFilter.shouldSpawnEclipticLeaves()) {
+         cir.setReturnValue(null);
+      } else if (!AtmosphericsDustCompat.shouldSpawn(id, x, y, z)) {
+         cir.setReturnValue(null);
+      } else {
+         if (!ParticularLeafCompat.beginCreate(options, x, y, z, xSpeed, ySpeed, zSpeed)) {
+            cir.setReturnValue(null);
+         }
+      }
+   }
+
+   @Inject(method = "add", at = @At("HEAD"), cancellable = true)
+   private void livingwind$particularLeafDensity(Particle particle, CallbackInfo ci) {
+      if (!ParticularLeafCompat.allowCurrentAdd()) {
+         ci.cancel();
+      }
+   }
+
+   @Inject(method = "createParticle", at = @At("RETURN"))
+   private void livingwind$captureParticleTypeAndFinishDensity(
+      ParticleOptions options, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, CallbackInfoReturnable<Particle> cir
+   ) {
+      Particle particle = (Particle)cir.getReturnValue();
+      if (particle instanceof WindParticleAccess access) {
+         ResourceLocation id = BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType());
+         access.livingwind$setParticleType(id);
+         access.livingwind$setScorchfulStormDust(ParticleWindFilter.isScorchfulStormParticleOptions(options, id));
+         if (SkyLandsParticleWindCompat.sourceAnchoredAtSpawn(id, x, y, z, xSpeed, ySpeed, zSpeed)) {
+            access.livingwind$setSkylandsSourceAnchored(true);
+         }
+      }
+
+      ParticularLeafCompat.finishCreate((ParticleEngine)this, particle);
+   }
+}

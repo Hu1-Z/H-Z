@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aa",
+    "bb",
+    "aa"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:iron_ingot"
+    },
+    "b": {
+      "tag": "forge:stained_glass_panes"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:riotshield",
+    "count": 1
+  }
+}

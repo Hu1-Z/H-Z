@@ -1,0 +1,10 @@
+{
+    "parent": "mdm:custom/couch-left-end",
+    "textures": {
+        "0": "mdm:block/couch-body-texture",
+        "1": "mdm:block/couch-pillows-texture",
+        "all": "mdm:block/couch-body-texture",
+        "particle": "mdm:block/couch-body-texture"
+    },
+    "render_type": "solid"
+}

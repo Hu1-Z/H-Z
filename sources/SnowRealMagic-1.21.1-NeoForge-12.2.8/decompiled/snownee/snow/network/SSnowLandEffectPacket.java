@@ -1,0 +1,84 @@
+package snownee.snow.network;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.SoundType;
+import snownee.kiwi.network.KPacketSender;
+import snownee.kiwi.network.KiwiPacket;
+import snownee.kiwi.network.PayloadContext;
+import snownee.kiwi.network.PlayPacketHandler;
+import snownee.snow.SnowRealMagic;
+
+@KiwiPacket
+public record SSnowLandEffectPacket(BlockPos pos, byte originLayers, byte layers) implements CustomPacketPayload {
+   public static final Type<SSnowLandEffectPacket> TYPE = new Type(SnowRealMagic.id("land_effect"));
+   private static final RandomSource RANDOM = RandomSource.create();
+
+   public void sendToAround(ServerLevel level) {
+      KPacketSender.sendToAround(this, level, null, this.pos, 16.0);
+   }
+
+   public Type<SSnowLandEffectPacket> type() {
+      return TYPE;
+   }
+
+   public static class Handler implements PlayPacketHandler<SSnowLandEffectPacket> {
+      public static final StreamCodec<RegistryFriendlyByteBuf, SSnowLandEffectPacket> STREAM_CODEC = StreamCodec.composite(
+         BlockPos.STREAM_CODEC,
+         SSnowLandEffectPacket::pos,
+         ByteBufCodecs.BYTE,
+         SSnowLandEffectPacket::originLayers,
+         ByteBufCodecs.BYTE,
+         SSnowLandEffectPacket::layers,
+         SSnowLandEffectPacket::new
+      );
+
+      public void handle(SSnowLandEffectPacket packet, PayloadContext payloadContext) {
+         payloadContext.execute(
+            () -> {
+               ClientLevel level = Minecraft.getInstance().level;
+               double offsetY = packet.originLayers / 8.0;
+               int times = packet.layers * 10;
+
+               for (int i = 0; i < times; i++) {
+                  double d0 = SSnowLandEffectPacket.RANDOM.nextGaussian() * 0.1;
+                  double d1 = SSnowLandEffectPacket.RANDOM.nextGaussian() * 0.02;
+                  double d2 = SSnowLandEffectPacket.RANDOM.nextGaussian() * 0.1;
+                  level.addParticle(
+                     ParticleTypes.SNOWFLAKE,
+                     packet.pos.getX() + SSnowLandEffectPacket.RANDOM.nextFloat(),
+                     packet.pos.getY() + offsetY,
+                     packet.pos.getZ() + SSnowLandEffectPacket.RANDOM.nextFloat(),
+                     d0,
+                     d1,
+                     d2
+                  );
+               }
+
+               level.playLocalSound(
+                  packet.pos,
+                  SoundType.SNOW.getPlaceSound(),
+                  SoundSource.BLOCKS,
+                  (SoundType.SNOW.getVolume() + 1.0F) / 2.0F,
+                  SoundType.SNOW.getPitch() * 0.8F,
+                  false
+               );
+            }
+         );
+      }
+
+      public StreamCodec<RegistryFriendlyByteBuf, SSnowLandEffectPacket> streamCodec() {
+         return STREAM_CODEC;
+      }
+   }
+}

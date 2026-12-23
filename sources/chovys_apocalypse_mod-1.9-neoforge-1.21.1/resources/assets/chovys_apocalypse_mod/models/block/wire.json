@@ -1,0 +1,10 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/barbedwire",
+  "textures": {
+    "all": "chovys_apocalypse_mod:block/barbedwire",
+    "particle": "chovys_apocalypse_mod:block/barbedwire",
+    "0": "chovys_apocalypse_mod:block/barbedwood",
+    "1": "chovys_apocalypse_mod:block/barbedwire"
+  },
+  "render_type": "cutout"
+}

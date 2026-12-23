@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "pigcart.particlerain.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    
+    "tint.TextureSheetParticleMixin",
+    "tint.DripParticleMixin",
+    "AbstractWidgetMixin",
+    "WeatherDataMixin",
+    "access.BlockDisplayAccessor",
+    "access.ClientLevelAccessor",
+    "access.DisplayAccessor",
+    "access.NativeImageAccessor",
+    "access.ParticleAccessor",
+    "access.ParticleEngineAccessor",
+    "access.SingleQuadParticleAccessor",
+    "render.ClientLevelMixin",
+    "render.ParticleEngineMixin",
+    "render.SpriteLoaderMixin",
+    "render.WeatherEffectRendererMixin",
+    "tint.WaterDropParticleMixin"
+  ],
+  "refmap": "particlerain.refmap.json"
+}

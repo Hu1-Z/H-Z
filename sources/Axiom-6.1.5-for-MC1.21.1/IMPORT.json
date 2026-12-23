@@ -1,0 +1,10 @@
+{
+  "jar": "Axiom-6.1.5-for-MC1.21.1.jar",
+  "sha256": "1486bd5092a2faf0d60bd58ce8b5e7a8e6be3754ca0efa7aa385cb534894a1df",
+  "classes": 5510,
+  "source_files": 4010,
+  "resource_files": 320,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

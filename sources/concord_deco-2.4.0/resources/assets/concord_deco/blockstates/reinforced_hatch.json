@@ -1,0 +1,548 @@
+{
+  "variants": {
+    "facing=east,join=both,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=both,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=both,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "y": 90
+    },
+    "facing=east,join=both,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "y": 90
+    },
+    "facing=east,join=both,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof",
+      "y": 90
+    },
+    "facing=east,join=both,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof_open",
+      "y": 90
+    },
+    "facing=east,join=both,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=both,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=left,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=left,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=left,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "y": 90
+    },
+    "facing=east,join=left,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "y": 90
+    },
+    "facing=east,join=left,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof",
+      "y": 90
+    },
+    "facing=east,join=left,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof_open",
+      "y": 90
+    },
+    "facing=east,join=left,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=left,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=none,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=none,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=none,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "y": 90
+    },
+    "facing=east,join=none,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "y": 90
+    },
+    "facing=east,join=none,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof",
+      "y": 90
+    },
+    "facing=east,join=none,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof_open",
+      "y": 90
+    },
+    "facing=east,join=none,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=none,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=right,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=right,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,join=right,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "y": 90
+    },
+    "facing=east,join=right,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "y": 90
+    },
+    "facing=east,join=right,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof",
+      "y": 90
+    },
+    "facing=east,join=right,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof_open",
+      "y": 90
+    },
+    "facing=east,join=right,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,join=right,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,join=both,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=both,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=both,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both"
+    },
+    "facing=north,join=both,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open"
+    },
+    "facing=north,join=both,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof"
+    },
+    "facing=north,join=both,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof_open"
+    },
+    "facing=north,join=both,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 90
+    },
+    "facing=north,join=both,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 90
+    },
+    "facing=north,join=left,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=left,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=left,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left"
+    },
+    "facing=north,join=left,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open"
+    },
+    "facing=north,join=left,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof"
+    },
+    "facing=north,join=left,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof_open"
+    },
+    "facing=north,join=left,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 90
+    },
+    "facing=north,join=left,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 90
+    },
+    "facing=north,join=none,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=none,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=none,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch"
+    },
+    "facing=north,join=none,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open"
+    },
+    "facing=north,join=none,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof"
+    },
+    "facing=north,join=none,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof_open"
+    },
+    "facing=north,join=none,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 90
+    },
+    "facing=north,join=none,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 90
+    },
+    "facing=north,join=right,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=right,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,join=right,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right"
+    },
+    "facing=north,join=right,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open"
+    },
+    "facing=north,join=right,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof"
+    },
+    "facing=north,join=right,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof_open"
+    },
+    "facing=north,join=right,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 90
+    },
+    "facing=north,join=right,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 90
+    },
+    "facing=south,join=both,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 180
+    },
+    "facing=south,join=both,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 180
+    },
+    "facing=south,join=both,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "y": 180
+    },
+    "facing=south,join=both,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "y": 180
+    },
+    "facing=south,join=both,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof",
+      "y": 180
+    },
+    "facing=south,join=both,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof_open",
+      "y": 180
+    },
+    "facing=south,join=both,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=both,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=left,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 180
+    },
+    "facing=south,join=left,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 180
+    },
+    "facing=south,join=left,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "y": 180
+    },
+    "facing=south,join=left,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "y": 180
+    },
+    "facing=south,join=left,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof",
+      "y": 180
+    },
+    "facing=south,join=left,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof_open",
+      "y": 180
+    },
+    "facing=south,join=left,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=left,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=none,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 180
+    },
+    "facing=south,join=none,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 180
+    },
+    "facing=south,join=none,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "y": 180
+    },
+    "facing=south,join=none,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "y": 180
+    },
+    "facing=south,join=none,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof",
+      "y": 180
+    },
+    "facing=south,join=none,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof_open",
+      "y": 180
+    },
+    "facing=south,join=none,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=none,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=right,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 180
+    },
+    "facing=south,join=right,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 180
+    },
+    "facing=south,join=right,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "y": 180
+    },
+    "facing=south,join=right,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "y": 180
+    },
+    "facing=south,join=right,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof",
+      "y": 180
+    },
+    "facing=south,join=right,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof_open",
+      "y": 180
+    },
+    "facing=south,join=right,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,join=right,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,join=both,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=both,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=both,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "y": 270
+    },
+    "facing=west,join=both,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "y": 270
+    },
+    "facing=west,join=both,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof",
+      "y": 270
+    },
+    "facing=west,join=both,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_roof_open",
+      "y": 270
+    },
+    "facing=west,join=both,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=both,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_both_open",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=left,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=left,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=left,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "y": 270
+    },
+    "facing=west,join=left,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "y": 270
+    },
+    "facing=west,join=left,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof",
+      "y": 270
+    },
+    "facing=west,join=left,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_roof_open",
+      "y": 270
+    },
+    "facing=west,join=left,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=left,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_left_open",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=none,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=none,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=none,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "y": 270
+    },
+    "facing=west,join=none,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "y": 270
+    },
+    "facing=west,join=none,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof",
+      "y": 270
+    },
+    "facing=west,join=none,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_roof_open",
+      "y": 270
+    },
+    "facing=west,join=none,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=none,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_open",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=right,mount=ceiling,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=right,mount=ceiling,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,join=right,mount=floor,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "y": 270
+    },
+    "facing=west,join=right,mount=floor,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "y": 270
+    },
+    "facing=west,join=right,mount=roof,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof",
+      "y": 270
+    },
+    "facing=west,join=right,mount=roof,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_roof_open",
+      "y": 270
+    },
+    "facing=west,join=right,mount=wall,open=false": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,join=right,mount=wall,open=true": {
+      "model": "concord_deco:block/fortifications/reinforced_hatch_right_open",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

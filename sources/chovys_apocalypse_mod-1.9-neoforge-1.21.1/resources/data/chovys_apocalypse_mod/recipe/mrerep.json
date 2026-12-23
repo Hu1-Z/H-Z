@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a ",
+    "bc"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:cooked_beef"
+    },
+    "b": {
+      "item": "minecraft:bread"
+    },
+    "c": {
+      "item": "chovys_apocalypse_mod:milkbottle"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:mre",
+    "count": 1
+  }
+}

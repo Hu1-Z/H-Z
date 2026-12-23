@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/policebaton",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/policebaton",
+    "particle": "chovys_apocalypse_mod:item/batonitem"
+  }
+}

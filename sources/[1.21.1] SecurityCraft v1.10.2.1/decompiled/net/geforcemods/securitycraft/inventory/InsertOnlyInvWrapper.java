@@ -1,0 +1,15 @@
+package net.geforcemods.securitycraft.inventory;
+
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+
+public class InsertOnlyInvWrapper extends InvWrapper {
+   public InsertOnlyInvWrapper(Container inv) {
+      super(inv);
+   }
+
+   public ItemStack extractItem(int slot, int amount, boolean simulate) {
+      return ItemStack.EMPTY;
+   }
+}

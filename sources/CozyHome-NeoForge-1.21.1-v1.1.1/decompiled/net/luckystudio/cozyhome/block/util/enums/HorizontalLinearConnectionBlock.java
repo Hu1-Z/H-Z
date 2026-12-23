@@ -1,0 +1,54 @@
+package net.luckystudio.cozyhome.block.util.enums;
+
+import net.luckystudio.cozyhome.block.util.interfaces.ConnectingBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+public enum HorizontalLinearConnectionBlock implements StringRepresentable {
+   SINGLE("single"),
+   LEFT("left"),
+   MIDDLE("middle"),
+   RIGHT("right");
+
+   private final String name;
+
+   HorizontalLinearConnectionBlock(final String name) {
+      this.name = name;
+   }
+
+   @Override
+   public String toString() {
+      return this.name;
+   }
+
+   public String getSerializedName() {
+      return this.name;
+   }
+
+   public static HorizontalLinearConnectionBlock setHorizontalConnection(BlockState state, LevelAccessor world, BlockPos pos) {
+      Direction facing = (Direction)state.getValue(HorizontalDirectionalBlock.FACING);
+      Direction left = facing.getClockWise();
+      Direction right = facing.getCounterClockWise();
+      BlockState stateLeft = world.getBlockState(pos.relative(left));
+      BlockState stateRight = world.getBlockState(pos.relative(right));
+      if (state.getBlock() instanceof ConnectingBlock connectingBlock) {
+         if (connectingBlock.isMatchingBlock(stateLeft) && connectingBlock.isMatchingBlock(stateRight)) {
+            return MIDDLE;
+         }
+
+         if (connectingBlock.isMatchingBlock(stateLeft)) {
+            return LEFT;
+         }
+
+         if (connectingBlock.isMatchingBlock(stateRight)) {
+            return RIGHT;
+         }
+      }
+
+      return SINGLE;
+   }
+}

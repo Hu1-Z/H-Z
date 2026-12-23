@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: fcp
+Specification-Vendor: Mado
+Specification-Version: 1
+Implementation-Title: fcp
+Implementation-Version: 2.0.0-neoforge
+Implementation-Vendor: Mado
+Implementation-Timestamp: 2026-11-14T15:05:09+0000
+

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "a ",
+    "bc"
+  ],
+  "key": {
+    "a": {
+      "item": "minecraft:wheat"
+    },
+    "b": {
+      "item": "minecraft:cocoa_beans"
+    },
+    "c": {
+      "item": "chovys_apocalypse_mod:milkbottle"
+    }
+  },
+  "result": {
+    "id": "chovys_apocalypse_mod:proteinbar",
+    "count": 1
+  }
+}

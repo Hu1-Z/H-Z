@@ -1,0 +1,301 @@
+{
+    "mappings": {
+        "dev/rilith/swinginglanterns/mixin/AbstractBlockStateMixin": {
+            "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+            "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/ShapeContext;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+            "hasBlockEntity": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;hasBlockEntity()Z"
+        },
+        "dev/rilith/swinginglanterns/mixin/BlockEntityTypeMixin": {
+            "supports": "Lnet/minecraft/world/level/block/entity/BlockEntityType;isValid(Lnet/minecraft/world/level/block/state/BlockState;)Z"
+        },
+        "dev/rilith/swinginglanterns/mixin/HolderTagBindingMixin": {
+            "setTags": "Lnet/minecraft/core/Holder$Reference;bindTags(Ljava/util/Collection;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/LanternBlockEntityRemovalMixin": {
+            "onStateReplaced(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Z)V": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onRemove(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/PlayerPoseFitMixin": {
+            "canChangeIntoPose": "Lnet/minecraft/world/entity/player/Player;canPlayerFitWithinBlocksAndEntitiesWhen(Lnet/minecraft/world/entity/Pose;)Z"
+        },
+        "dev/rilith/swinginglanterns/mixin/WorldChunkBlockEntityFactoryMixin": {
+            "Lnet/minecraft/block/BlockState;getBlock()Lnet/minecraft/block/Block;": "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;",
+            "createBlockEntity(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;createBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+            "loadBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;promotePendingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/AbstractBlockStateClientMixin": {
+            "onProjectileHit": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onProjectileHit(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/entity/projectile/Projectile;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherAccessor": {
+            "renderers": "renderers:Ljava/util/Map;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherMixin": {
+            "get": "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/BlockEventPacketMixin": {
+            "onBlockEvent(Lnet/minecraft/network/packet/s2c/play/BlockEventS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleBlockEvent(Lnet/minecraft/network/protocol/game/ClientboundBlockEventPacket;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/BlockModelRendererMixin": {
+            "render": "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/BlockRenderManagerMixin": {
+            "renderBlock": "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;renderBatched(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionAccessor": {
+            "world": "level:Lnet/minecraft/world/level/Level;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionMixin": {
+            "getBlockState": "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/CullFrustumAccessor": {
+            "frustumIntersection": "intersection:Lorg/joml/FrustumIntersection;",
+            "x": "camX:D",
+            "y": "camY:D",
+            "z": "camZ:D"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/ExplosionPacketMixin": {
+            "onExplosion(Lnet/minecraft/network/packet/s2c/play/ExplosionS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleExplosion(Lnet/minecraft/network/protocol/game/ClientboundExplodePacket;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/FreeChainBlockChangeMixin": {
+            "scheduleBlockRerenderIfNeeded(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/block/BlockState;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;setBlocksDirty(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/LanternParticleCaptureMixin": {
+            "Lnet/minecraft/block/Block;randomDisplayTick(Lnet/minecraft/block/BlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/random/Random;)V": "Lnet/minecraft/world/level/block/Block;animateTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V",
+            "randomBlockDisplayTick(IIIILnet/minecraft/util/math/random/Random;Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos$Mutable;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;doAnimateTick(IIIILnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos$MutableBlockPos;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/LanternParticleSpawnMixin": {
+            "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;": "Lnet/minecraft/client/particle/ParticleEngine;createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/PlayerAttackBlockMixin": {
+            "attackBlock(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z": "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/PlayerStartAttackMixin": {
+            "doAttack()Z": "Lnet/minecraft/client/Minecraft;startAttack()Z"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/ProjectileEntityMixin": {
+            "onCollision": "Lnet/minecraft/world/entity/projectile/Projectile;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/RemoteSwingPacketMixin": {
+            "onEntityAnimation(Lnet/minecraft/network/packet/s2c/play/EntityAnimationS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleAnimate(Lnet/minecraft/network/protocol/game/ClientboundAnimatePacket;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/SnowballEntityMixin": {
+            "onCollision": "Lnet/minecraft/world/entity/projectile/Snowball;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/ThrownEggMixin": {
+            "onCollision": "Lnet/minecraft/world/entity/projectile/ThrownEgg;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/WorldChunkMixin": {
+            "getBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/chunk/WorldChunk$CreationType;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;getBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk$EntityCreationType;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/WorldRendererAccessor": {
+            "blockBreakingProgressions": "destructionProgress:Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;",
+            "bufferBuilders": "renderBuffers:Lnet/minecraft/client/renderer/RenderBuffers;",
+            "capturedFrustum": "capturedFrustum:Lnet/minecraft/client/renderer/culling/Frustum;",
+            "frustum": "cullingFrustum:Lnet/minecraft/client/renderer/culling/Frustum;"
+        },
+        "dev/rilith/swinginglanterns/mixin/client/WorldRendererDrawCullMixin": {
+            "render": "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+            "setupFrustum": "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+            "setupTerrain": "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V"
+        }
+    },
+    "data": {
+        "named:official": {
+            "dev/rilith/swinginglanterns/mixin/AbstractBlockStateMixin": {
+                "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+                "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/ShapeContext;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+                "hasBlockEntity": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;hasBlockEntity()Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/BlockEntityTypeMixin": {
+                "supports": "Lnet/minecraft/world/level/block/entity/BlockEntityType;isValid(Lnet/minecraft/world/level/block/state/BlockState;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/HolderTagBindingMixin": {
+                "setTags": "Lnet/minecraft/core/Holder$Reference;bindTags(Ljava/util/Collection;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/LanternBlockEntityRemovalMixin": {
+                "onStateReplaced(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Z)V": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onRemove(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/PlayerPoseFitMixin": {
+                "canChangeIntoPose": "Lnet/minecraft/world/entity/player/Player;canPlayerFitWithinBlocksAndEntitiesWhen(Lnet/minecraft/world/entity/Pose;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/WorldChunkBlockEntityFactoryMixin": {
+                "Lnet/minecraft/block/BlockState;getBlock()Lnet/minecraft/block/Block;": "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;",
+                "createBlockEntity(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;createBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+                "loadBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;promotePendingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/AbstractBlockStateClientMixin": {
+                "onProjectileHit": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onProjectileHit(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/entity/projectile/Projectile;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherAccessor": {
+                "renderers": "renderers:Ljava/util/Map;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherMixin": {
+                "get": "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEventPacketMixin": {
+                "onBlockEvent(Lnet/minecraft/network/packet/s2c/play/BlockEventS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleBlockEvent(Lnet/minecraft/network/protocol/game/ClientboundBlockEventPacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockModelRendererMixin": {
+                "render": "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockRenderManagerMixin": {
+                "renderBlock": "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;renderBatched(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionAccessor": {
+                "world": "level:Lnet/minecraft/world/level/Level;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionMixin": {
+                "getBlockState": "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/CullFrustumAccessor": {
+                "frustumIntersection": "intersection:Lorg/joml/FrustumIntersection;",
+                "x": "camX:D",
+                "y": "camY:D",
+                "z": "camZ:D"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ExplosionPacketMixin": {
+                "onExplosion(Lnet/minecraft/network/packet/s2c/play/ExplosionS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleExplosion(Lnet/minecraft/network/protocol/game/ClientboundExplodePacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/FreeChainBlockChangeMixin": {
+                "scheduleBlockRerenderIfNeeded(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/block/BlockState;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;setBlocksDirty(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/LanternParticleCaptureMixin": {
+                "Lnet/minecraft/block/Block;randomDisplayTick(Lnet/minecraft/block/BlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/random/Random;)V": "Lnet/minecraft/world/level/block/Block;animateTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V",
+                "randomBlockDisplayTick(IIIILnet/minecraft/util/math/random/Random;Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos$Mutable;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;doAnimateTick(IIIILnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos$MutableBlockPos;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/LanternParticleSpawnMixin": {
+                "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;": "Lnet/minecraft/client/particle/ParticleEngine;createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/PlayerAttackBlockMixin": {
+                "attackBlock(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z": "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/PlayerStartAttackMixin": {
+                "doAttack()Z": "Lnet/minecraft/client/Minecraft;startAttack()Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ProjectileEntityMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/Projectile;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/RemoteSwingPacketMixin": {
+                "onEntityAnimation(Lnet/minecraft/network/packet/s2c/play/EntityAnimationS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleAnimate(Lnet/minecraft/network/protocol/game/ClientboundAnimatePacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/SnowballEntityMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/Snowball;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ThrownEggMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/ThrownEgg;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldChunkMixin": {
+                "getBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/chunk/WorldChunk$CreationType;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;getBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk$EntityCreationType;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldRendererAccessor": {
+                "blockBreakingProgressions": "destructionProgress:Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;",
+                "bufferBuilders": "renderBuffers:Lnet/minecraft/client/renderer/RenderBuffers;",
+                "capturedFrustum": "capturedFrustum:Lnet/minecraft/client/renderer/culling/Frustum;",
+                "frustum": "cullingFrustum:Lnet/minecraft/client/renderer/culling/Frustum;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldRendererDrawCullMixin": {
+                "render": "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                "setupFrustum": "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                "setupTerrain": "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V"
+            }
+        },
+        "named:mojang": {
+            "dev/rilith/swinginglanterns/mixin/AbstractBlockStateMixin": {
+                "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+                "getCollisionShape(Lnet/minecraft/world/BlockView;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/ShapeContext;)Lnet/minecraft/util/shape/VoxelShape;": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
+                "hasBlockEntity": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;hasBlockEntity()Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/BlockEntityTypeMixin": {
+                "supports": "Lnet/minecraft/world/level/block/entity/BlockEntityType;isValid(Lnet/minecraft/world/level/block/state/BlockState;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/HolderTagBindingMixin": {
+                "setTags": "Lnet/minecraft/core/Holder$Reference;bindTags(Ljava/util/Collection;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/LanternBlockEntityRemovalMixin": {
+                "onStateReplaced(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Z)V": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onRemove(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/PlayerPoseFitMixin": {
+                "canChangeIntoPose": "Lnet/minecraft/world/entity/player/Player;canPlayerFitWithinBlocksAndEntitiesWhen(Lnet/minecraft/world/entity/Pose;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/WorldChunkBlockEntityFactoryMixin": {
+                "Lnet/minecraft/block/BlockState;getBlock()Lnet/minecraft/block/Block;": "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;",
+                "createBlockEntity(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;createBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+                "loadBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;promotePendingBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/AbstractBlockStateClientMixin": {
+                "onProjectileHit": "Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase;onProjectileHit(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/phys/BlockHitResult;Lnet/minecraft/world/entity/projectile/Projectile;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherAccessor": {
+                "renderers": "renderers:Ljava/util/Map;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEntityRenderDispatcherMixin": {
+                "get": "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockEventPacketMixin": {
+                "onBlockEvent(Lnet/minecraft/network/packet/s2c/play/BlockEventS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleBlockEvent(Lnet/minecraft/network/protocol/game/ClientboundBlockEventPacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockModelRendererMixin": {
+                "render": "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/BlockRenderManagerMixin": {
+                "renderBlock": "Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;renderBatched(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionAccessor": {
+                "world": "level:Lnet/minecraft/world/level/Level;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ChunkRendererRegionMixin": {
+                "getBlockState": "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/CullFrustumAccessor": {
+                "frustumIntersection": "intersection:Lorg/joml/FrustumIntersection;",
+                "x": "camX:D",
+                "y": "camY:D",
+                "z": "camZ:D"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ExplosionPacketMixin": {
+                "onExplosion(Lnet/minecraft/network/packet/s2c/play/ExplosionS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleExplosion(Lnet/minecraft/network/protocol/game/ClientboundExplodePacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/FreeChainBlockChangeMixin": {
+                "scheduleBlockRerenderIfNeeded(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;Lnet/minecraft/block/BlockState;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;setBlocksDirty(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/LanternParticleCaptureMixin": {
+                "Lnet/minecraft/block/Block;randomDisplayTick(Lnet/minecraft/block/BlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/random/Random;)V": "Lnet/minecraft/world/level/block/Block;animateTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V",
+                "randomBlockDisplayTick(IIIILnet/minecraft/util/math/random/Random;Lnet/minecraft/block/Block;Lnet/minecraft/util/math/BlockPos$Mutable;)V": "Lnet/minecraft/client/multiplayer/ClientLevel;doAnimateTick(IIIILnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos$MutableBlockPos;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/LanternParticleSpawnMixin": {
+                "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;": "Lnet/minecraft/client/particle/ParticleEngine;createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/PlayerAttackBlockMixin": {
+                "attackBlock(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z": "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/PlayerStartAttackMixin": {
+                "doAttack()Z": "Lnet/minecraft/client/Minecraft;startAttack()Z"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ProjectileEntityMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/Projectile;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/RemoteSwingPacketMixin": {
+                "onEntityAnimation(Lnet/minecraft/network/packet/s2c/play/EntityAnimationS2CPacket;)V": "Lnet/minecraft/client/multiplayer/ClientPacketListener;handleAnimate(Lnet/minecraft/network/protocol/game/ClientboundAnimatePacket;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/SnowballEntityMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/Snowball;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/ThrownEggMixin": {
+                "onCollision": "Lnet/minecraft/world/entity/projectile/ThrownEgg;onHit(Lnet/minecraft/world/phys/HitResult;)V"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldChunkMixin": {
+                "getBlockEntity(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/world/chunk/WorldChunk$CreationType;)Lnet/minecraft/block/entity/BlockEntity;": "Lnet/minecraft/world/level/chunk/LevelChunk;getBlockEntity(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk$EntityCreationType;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldRendererAccessor": {
+                "blockBreakingProgressions": "destructionProgress:Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;",
+                "bufferBuilders": "renderBuffers:Lnet/minecraft/client/renderer/RenderBuffers;",
+                "capturedFrustum": "capturedFrustum:Lnet/minecraft/client/renderer/culling/Frustum;",
+                "frustum": "cullingFrustum:Lnet/minecraft/client/renderer/culling/Frustum;"
+            },
+            "dev/rilith/swinginglanterns/mixin/client/WorldRendererDrawCullMixin": {
+                "render": "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                "setupFrustum": "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                "setupTerrain": "Lnet/minecraft/client/renderer/LevelRenderer;setupRender(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;ZZ)V"
+            }
+        }
+    }
+}

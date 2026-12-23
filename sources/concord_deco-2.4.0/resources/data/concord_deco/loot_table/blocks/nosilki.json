@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "concord_deco:nosilki",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "cell": "0"
+              }
+            }
+          ],
+          "name": "concord_deco:nosilki"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "concord_deco:blocks/nosilki"
+}

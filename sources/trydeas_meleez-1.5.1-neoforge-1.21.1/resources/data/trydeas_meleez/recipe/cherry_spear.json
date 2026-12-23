@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  W",
+    " W ",
+    "W  "
+  ],
+  "key": {
+    "W": { "item": "minecraft:cherry_log" }
+  },
+  "result": {
+    "id": "trydeas_meleez:cherry_spear",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "trydeas_meleez:chromite"
+    },
+    {
+      "tag": "trydeas_meleez:hammers"
+    }
+  ],
+  "result": {
+    "id": "trydeas_meleez:refined_chromite",
+    "count": 1
+  }
+}

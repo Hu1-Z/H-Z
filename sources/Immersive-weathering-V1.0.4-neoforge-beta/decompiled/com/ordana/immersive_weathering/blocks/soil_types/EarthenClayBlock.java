@@ -1,0 +1,134 @@
+package com.ordana.immersive_weathering.blocks.soil_types;
+
+import com.ordana.immersive_weathering.reg.ModBlocks;
+import java.util.Objects;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+public class EarthenClayBlock extends Block implements SimpleWaterloggedBlock {
+   public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+
+   public EarthenClayBlock(Properties properties) {
+      super(properties);
+      this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(WATERLOGGED, false));
+   }
+
+   protected void createBlockStateDefinition(Builder<Block, BlockState> stateManager) {
+      stateManager.add(new Property[]{WATERLOGGED});
+   }
+
+   @Nullable
+   public BlockState getStateForPlacement(BlockPlaceContext context) {
+      FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
+      boolean bl = fluidState.getType() == Fluids.WATER;
+      return (BlockState)Objects.requireNonNull(super.getStateForPlacement(context)).setValue(WATERLOGGED, bl);
+   }
+
+   public BlockState updateShape(
+      BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
+   ) {
+      if ((Boolean)state.getValue(WATERLOGGED)) {
+         level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+      }
+
+      return state;
+   }
+
+   public FluidState getFluidState(BlockState state) {
+      return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+   }
+
+   public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+      if ((Boolean)state.getValue(WATERLOGGED) && random.nextInt(25) == 1) {
+         BlockPos blockpos = pos.below();
+         BlockState blockstate = level.getBlockState(blockpos);
+         if (!blockstate.canOcclude() || !blockstate.isFaceSturdy(level, blockpos, Direction.UP)) {
+            double d0 = pos.getX() + random.nextDouble();
+            double d1 = pos.getY() - 0.05;
+            double d2 = pos.getZ() + random.nextDouble();
+            level.addParticle(ParticleTypes.DRIPPING_WATER, d0, d1, d2, 0.0, 0.0, 0.0);
+         }
+      }
+   }
+
+   public static boolean isNearWater(LevelReader level, BlockPos pos) {
+      boolean isNear = false;
+
+      for (Direction dir : Direction.values()) {
+         BlockState relativeBlock = level.getBlockState(pos.relative(dir));
+         if (level.getFluidState(pos.relative(dir)).is(FluidTags.WATER)
+            && !relativeBlock.is(ModBlocks.EARTHEN_CLAY.get())
+            && !relativeBlock.is(ModBlocks.GRASSY_EARTHEN_CLAY.get())) {
+            isNear = true;
+         }
+      }
+
+      return isNear;
+   }
+
+   public boolean isRandomlyTicking(BlockState state) {
+      return true;
+   }
+
+   public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos pos, RandomSource randomSource) {
+      if (((Boolean)blockState.getValue(WATERLOGGED) || !serverLevel.isRainingAt(pos.above())) && !isNearWater(serverLevel, pos)) {
+         if ((Boolean)blockState.getValue(WATERLOGGED) && serverLevel.dimensionType().ultraWarm()) {
+            serverLevel.setBlock(pos, (BlockState)blockState.setValue(WATERLOGGED, false), 2);
+         }
+      } else {
+         serverLevel.setBlock(pos, (BlockState)blockState.setValue(WATERLOGGED, true), 2);
+      }
+   }
+
+   protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+      ItemStack stack = player.getItemInHand(player.getUsedItemHand());
+      Item item = stack.getItem();
+      if (item instanceof HoeItem) {
+         level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
+         if (player instanceof ServerPlayer) {
+            if ((Boolean)state.getValue(WATERLOGGED)) {
+               level.setBlockAndUpdate(pos, (BlockState)ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
+            } else {
+               level.setBlockAndUpdate(pos, ModBlocks.EARTHEN_CLAY_FARMLAND.get().defaultBlockState());
+            }
+
+            player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+         }
+
+         return InteractionResult.sidedSuccess(level.isClientSide);
+      } else {
+         return super.useWithoutItem(state, level, pos, player, hitResult);
+      }
+   }
+}

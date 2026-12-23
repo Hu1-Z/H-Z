@@ -1,0 +1,12 @@
+{
+	"condition": "minecraft:entity_properties",
+	"entity": "this",
+	"predicate": {
+	  "equipment": {
+		"head": {
+		  "items": "#data_api:compost/65"
+		}
+	  }
+	}
+  }
+  

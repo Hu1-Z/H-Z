@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Specification-Title: BiomesOPlenty
+Specification-Vendor: Adubbz, Forstride
+Specification-Version: 21.1.0.14
+Implementation-Title: NeoForge
+Implementation-Version: 21.1.0.14
+Implementation-Vendor: Adubbz, Forstride
+Implementation-Timestamp: 2026-06-20T17:56:17+0000
+Timestamp: 1781978177238
+Built-On-Java: 21.0.11+9-LTS-211 (Oracle Corporation)
+Build-On-Minecraft: 1.21.1
+MixinConfigs: biomesoplenty.mixins.json,biomesoplenty.neoforge.mixins.js
+ on
+

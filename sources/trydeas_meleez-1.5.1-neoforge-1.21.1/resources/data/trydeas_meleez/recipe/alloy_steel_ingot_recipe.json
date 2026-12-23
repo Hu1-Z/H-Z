@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "experience": 7,
+  "cookingtime": 400,
+  "ingredient": {
+    "item": "trydeas_meleez:raw_alloy_steel"
+  },
+  "result": {
+    "id": "trydeas_meleez:alloy_steel_ingot"
+    }
+  }

@@ -1,0 +1,10 @@
+{
+  "jar": "chovys_apocalypse_mod-1.9-neoforge-1.21.1.jar",
+  "sha256": "21a612e1972bd3e2858361c2ce804b82f3355195949f5a9180c631cba149626e",
+  "classes": 110,
+  "source_files": 83,
+  "resource_files": 391,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,235 @@
+package me.xjqsh.lrtactical.item;
+
+import com.tacz.guns.api.item.IAnimationItem;
+import java.util.Optional;
+import java.util.function.Consumer;
+import javax.annotation.ParametersAreNonnullByDefault;
+import me.xjqsh.lrtactical.api.event.ConsumableUseEvent;
+import me.xjqsh.lrtactical.api.item.IConsumable;
+import me.xjqsh.lrtactical.capability.CombatProperties;
+import me.xjqsh.lrtactical.capability.CustomItemCoolDowns;
+import me.xjqsh.lrtactical.client.renderer.item.ConsumableItemRenderer;
+import me.xjqsh.lrtactical.inventory.tooltip.ConsumableTooltip;
+import me.xjqsh.lrtactical.item.consumable.ConsumableData;
+import me.xjqsh.lrtactical.item.index.ConsumableIndex;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public class ConsumableItem extends Item implements IAnimationItem, IConsumable {
+   public ConsumableItem() {
+      super(new Properties().stacksTo(1));
+   }
+
+   public void verifyComponentsAfterLoad(ItemStack stack) {
+      super.verifyComponentsAfterLoad(stack);
+      this.getConsumableIndex(stack).ifPresent(index -> CustomItemComponents.apply(stack, index.getMaxStackSize(), index.getData().getMaxDurability()));
+   }
+
+   @Nullable
+   public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
+      return this.getConsumableIndex(stack).map(ConsumableIndex::getFoodProperties).orElse(null);
+   }
+
+   public int getMaxStackSize(ItemStack stack) {
+      return this.getConsumableIndex(stack).map(ConsumableIndex::getMaxStackSize).orElse(1);
+   }
+
+   public int getMaxDamage(ItemStack stack) {
+      return this.getConsumableIndex(stack).map(index -> index.getData().getMaxDurability()).orElse(0);
+   }
+
+   public boolean isDamageable(ItemStack stack) {
+      return this.getMaxDamage(stack) > 0;
+   }
+
+   public int getUseDuration(ItemStack stack, LivingEntity entity) {
+      return this.getConsumableIndex(stack).map(index -> index.getData().isToggleUse() ? 72000 : index.getData().getUseDuration()).orElse(0);
+   }
+
+   @NotNull
+   public UseAnim getUseAnimation(@NotNull ItemStack stack) {
+      return UseAnim.DRINK;
+   }
+
+   @NotNull
+   public SoundEvent getDrinkingSound() {
+      return SoundEvents.EMPTY;
+   }
+
+   @Override
+   public int getDrawTime(ItemStack stack) {
+      return this.getConsumableIndex(stack).map(index -> index.getData().getDrawTime()).orElse(0);
+   }
+
+   @Override
+   public int getPutAwayTime(ItemStack stack) {
+      return this.getConsumableIndex(stack).map(index -> index.getData().getPutAwayTime()).orElse(0);
+   }
+
+   public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+      consumer.accept(new IClientItemExtensions() {
+         private ConsumableItemRenderer renderer = null;
+
+         public ConsumableItemRenderer getCustomRenderer() {
+            if (this.renderer == null) {
+               this.renderer = new ConsumableItemRenderer();
+            }
+
+            return this.renderer;
+         }
+      });
+   }
+
+   @NotNull
+   public String getDescriptionId(@NotNull ItemStack stack) {
+      return this.getConsumableIndex(stack).map(ConsumableIndex::getDescriptionId).orElse(super.getDescriptionId(stack));
+   }
+
+   @ParametersAreNonnullByDefault
+   @NotNull
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+      if (usedHand == InteractionHand.OFF_HAND) {
+         return InteractionResultHolder.fail(player.getItemInHand(usedHand));
+      }
+
+      ItemStack stack = player.getItemInHand(usedHand);
+      boolean drawing = CombatProperties.get(player).map(cap -> cap.getCoolDownTick() > 0).orElse(false);
+      if (drawing) {
+         return InteractionResultHolder.fail(stack);
+      }
+
+      boolean onCooldown = this.getCoolDownId(stack).map(id -> CustomItemCoolDowns.get(player).map(cap -> cap.isOnCooldown(id)).orElse(false)).orElse(false);
+      if (onCooldown) {
+         return InteractionResultHolder.fail(stack);
+      }
+
+      player.startUsingItem(usedHand);
+      return InteractionResultHolder.consume(stack);
+   }
+
+   @ParametersAreNonnullByDefault
+   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+      return this.finishConsumableUse(stack, level, entity);
+   }
+
+   @ParametersAreNonnullByDefault
+   public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+      this.getConsumableIndex(stack).ifPresent(index -> {
+         if (index.getData().isToggleUse() && entity.getTicksUsingItem() >= index.getData().getUseDuration() && !level.isClientSide()) {
+            this.finishConsumableUse(stack, level, entity);
+            entity.stopUsingItem();
+         }
+      });
+   }
+
+   private ItemStack finishConsumableUse(ItemStack stack, Level level, LivingEntity entity) {
+      this.getConsumableIndex(stack).ifPresent(index -> {
+         if (!level.isClientSide()) {
+            this.applyEffects(entity, stack, index);
+            if (entity instanceof Player player) {
+               player.awardStat(Stats.ITEM_USED.get(this));
+               if (!player.getAbilities().instabuild) {
+                  this.consumeAfterUse(stack, entity, index);
+               }
+            } else {
+               this.consumeAfterUse(stack, entity, index);
+            }
+         }
+      });
+      return stack;
+   }
+
+   private void consumeAfterUse(ItemStack stack, LivingEntity entity, ConsumableIndex index) {
+      ConsumableData data = index.getData();
+      if (data.hasDurability()) {
+         stack.hurtAndBreak(data.getDurabilityDamage(), entity, EquipmentSlot.MAINHAND);
+      } else {
+         stack.shrink(1);
+      }
+   }
+
+   private void removeEffect(LivingEntity entity, ConsumableData.RemoveEffectSelector selector) {
+      if (selector.isCategory()) {
+         this.removeEffectsByCategory(entity, selector.getCategory());
+      } else {
+         MobEffect effect = (MobEffect)BuiltInRegistries.MOB_EFFECT.get(selector.getEffect());
+         if (effect != null) {
+            entity.removeEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
+         }
+      }
+   }
+
+   private void removeEffectsByCategory(LivingEntity entity, MobEffectCategory category) {
+      for (Holder<MobEffect> effect : entity.getActiveEffects()
+         .stream()
+         .<Holder>map(MobEffectInstance::getEffect)
+         .filter(effectx -> ((MobEffect)effectx.value()).getCategory() == category)
+         .toList()) {
+         entity.removeEffect(effect);
+      }
+   }
+
+   private void applyEffects(LivingEntity entity, ItemStack stack, ConsumableIndex index) {
+      ConsumableData data = index.getData();
+      if (data.getHeal() > 0.0F) {
+         entity.heal(data.getHeal());
+      }
+
+      for (ConsumableData.RemoveEffectSelector selector : data.getRemoveEffects()) {
+         this.removeEffect(entity, selector);
+      }
+
+      for (ConsumableData.EffectData effectData : data.getEffects()) {
+         if (!(entity.getRandom().nextFloat() > effectData.getChance())) {
+            MobEffectInstance effect = effectData.createInstance();
+            if (effect != null) {
+               entity.addEffect(effect);
+            }
+         }
+      }
+
+      if (entity instanceof Player player && (data.getFood() > 0 || data.getSaturation() > 0.0F)) {
+         FoodData foodData = player.getFoodData();
+         foodData.eat(data.getFood(), data.getSaturation());
+      }
+
+      NeoForge.EVENT_BUS.post(new ConsumableUseEvent(entity, stack.copy(), index.getId(), index));
+      ResourceLocation cooldownId = data.getCooldownCategory();
+      if (cooldownId != null && data.getCooldown() > 0) {
+         CustomItemCoolDowns.get(entity).ifPresent(cap -> cap.addCooldown(cooldownId, data.getCooldown()));
+      }
+   }
+
+   @Override
+   public boolean isSame(ItemStack stack1, ItemStack stack2) {
+      return IConsumable.super.isSame(stack1, stack2);
+   }
+
+   public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+      return this.getConsumableIndex(stack).isEmpty() ? Optional.empty() : Optional.of(new ConsumableTooltip(stack));
+   }
+}

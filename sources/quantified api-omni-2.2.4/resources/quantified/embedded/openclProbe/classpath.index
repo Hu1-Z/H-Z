@@ -1,0 +1,6 @@
+quantified-opencl-probe.jar
+lib/lwjgl-3.3.3-natives-linux-arm64.jar
+lib/lwjgl-3.3.3-natives-linux.jar
+lib/lwjgl-3.3.3-natives-windows.jar
+lib/lwjgl-3.3.3.jar
+lib/lwjgl-opencl-3.3.3.jar

@@ -1,0 +1,23 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        "Yrr",
+        "rrr",
+        "rSr"
+    ],
+    "key": {
+        "Y": {
+            "item": "minecraft:yellow_dye"
+        },
+        "r": {
+            "item": "minecraft:red_wool"
+        },
+        "S": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:china_flag"
+    }
+}

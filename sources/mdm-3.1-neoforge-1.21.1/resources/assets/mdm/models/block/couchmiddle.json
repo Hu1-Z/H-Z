@@ -1,0 +1,9 @@
+{
+    "parent": "mdm:custom/couch_middle",
+    "textures": {
+        "1": "mdm:block/couch_body_dark",
+        "all": "mdm:block/couch_body_dark",
+        "particle": "mdm:block/couch_body_dark"
+    },
+    "render_type": "solid"
+}

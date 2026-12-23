@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/redmachete",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/redmachete",
+    "particle": "chovys_apocalypse_mod:item/macheteitem"
+  }
+}

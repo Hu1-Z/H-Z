@@ -1,0 +1,17 @@
+{
+  "result": "trydeas_meleez:hockey_stick",
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:wool"
+      },
+      "count": 1
+    }
+  ]
+}

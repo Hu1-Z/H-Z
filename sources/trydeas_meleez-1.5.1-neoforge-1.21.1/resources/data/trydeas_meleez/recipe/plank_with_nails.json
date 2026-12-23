@@ -1,0 +1,17 @@
+{
+  "type": "trydeas_meleez:durability_shaped",
+  "pattern": [
+    " B ",
+    "BAB",
+    "   "
+  ],
+  "key": {
+    "A": { "item": "trydeas_meleez:plank" },
+    "B": { "item": "minecraft:iron_nugget" }
+  },
+  "result": {
+    "id": "trydeas_meleez:plank_with_nails",
+    "count": 1
+  }
+}
+

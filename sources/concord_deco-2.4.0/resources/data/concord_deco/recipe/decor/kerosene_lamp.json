@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " N ",
+        "PTP",
+        " I "
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget"
+        },
+        "P": {
+            "item": "minecraft:glass_pane"
+        },
+        "T": {
+            "item": "minecraft:torch"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:kerosene_lamp"
+    }
+}

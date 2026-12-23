@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/antibiotics",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/antibiotics",
+    "particle": "chovys_apocalypse_mod:item/antibioticsitem"
+  }
+}

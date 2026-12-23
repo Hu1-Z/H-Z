@@ -1,0 +1,37 @@
+{
+  "id": "glasses_6b34",
+  "display_name": "6B34 Ballistic Glasses",
+  "creative_tab": "warborn_tab",
+  "kind": "glasses",
+  "lore": [
+    "Ratnik ballistic eye protection"
+  ],
+  "model": "fracturepoint:geo/item/accessory/glasses_6b34.geo.json",
+  "texture": "fracturepoint:textures/item/accessory/ratnik_accessories.png",
+  "icon": "fracturepoint:textures/item/icon/glasses_6b34.png",
+  "mount_bone": "Head",
+  "item_offset": [
+    0.0,
+    27.887,
+    -4.093
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "minecraft:glass_pane",
+        "count": 2
+      },
+      {
+        "item": "minecraft:iron_nugget",
+        "count": 3
+      },
+      {
+        "item": "fracturepoint:polymer_compound"
+      },
+      {
+        "item": "minecraft:black_dye"
+      }
+    ],
+    "processTime": 100
+  }
+}

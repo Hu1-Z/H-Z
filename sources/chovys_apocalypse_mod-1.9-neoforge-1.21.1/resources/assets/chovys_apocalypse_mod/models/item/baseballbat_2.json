@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/baseballbat2",
+  "textures": {
+    "0": "chovys_apocalypse_mod:block/baseballbat2",
+    "particle": "chovys_apocalypse_mod:item/baseballbatitem"
+  }
+}

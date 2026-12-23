@@ -1,0 +1,144 @@
+package noppes.npcs.ai;
+
+import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.Goal.Flag;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
+import noppes.npcs.CustomNpcs;
+import noppes.npcs.ai.selector.NPCInteractSelector;
+import noppes.npcs.controllers.data.Line;
+import noppes.npcs.entity.EntityNPCInterface;
+
+public class EntityAIWander extends Goal {
+   private EntityNPCInterface entity;
+   public final NPCInteractSelector selector;
+   private double x;
+   private double y;
+   private double zPosition;
+   private EntityNPCInterface nearbyNPC;
+
+   public EntityAIWander(EntityNPCInterface npc) {
+      this.entity = npc;
+      this.setFlags(EnumSet.of(Flag.MOVE));
+      this.selector = new NPCInteractSelector(npc);
+   }
+
+   public boolean canUse() {
+      if (this.entity.getNoActionTime() < 100
+         && this.entity.getNavigation().isDone()
+         && !this.entity.isInteracting()
+         && !this.entity.isPassenger()
+         && (!this.entity.ais.movingPause || this.entity.getRandom().nextInt(80) == 0)) {
+         if (this.entity.ais.npcInteracting && this.entity.getRandom().nextInt(this.entity.ais.movingPause ? 6 : 16) == 1) {
+            this.nearbyNPC = this.getNearbyNPC();
+         }
+
+         if (this.nearbyNPC != null) {
+            this.x = Mth.floor(this.nearbyNPC.getX());
+            this.y = Mth.floor(this.nearbyNPC.getY());
+            this.zPosition = Mth.floor(this.nearbyNPC.getZ());
+            this.nearbyNPC.addInteract(this.entity);
+         } else {
+            Vec3 vec = this.getVec();
+            if (vec == null) {
+               return false;
+            }
+
+            this.x = vec.x;
+            this.y = vec.y;
+            if (this.entity.ais.movementType == 1) {
+               this.y = this.entity.getStartYPos() + this.entity.getRandom().nextFloat() * 0.75 * this.entity.ais.walkingRange;
+            }
+
+            this.zPosition = vec.z;
+         }
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   public void tick() {
+      if (this.nearbyNPC != null) {
+         this.nearbyNPC.getNavigation().stop();
+      }
+   }
+
+   private EntityNPCInterface getNearbyNPC() {
+      List<Entity> list = this.entity
+         .level()
+         .getEntities(
+            this.entity,
+            this.entity
+               .getBoundingBox()
+               .inflate(this.entity.ais.walkingRange, this.entity.ais.walkingRange > 7 ? 7.0 : this.entity.ais.walkingRange, this.entity.ais.walkingRange),
+            this.selector
+         );
+      Iterator<Entity> ita = list.iterator();
+
+      while (ita.hasNext()) {
+         EntityNPCInterface npc = (EntityNPCInterface)ita.next();
+         if (!npc.ais.stopAndInteract || npc.isAttacking() || !npc.isAlive() || this.entity.faction.isAggressiveToNpc(npc)) {
+            ita.remove();
+         }
+      }
+
+      return list.isEmpty() ? null : (EntityNPCInterface)list.get(this.entity.getRandom().nextInt(list.size()));
+   }
+
+   private Vec3 getVec() {
+      if (this.entity.ais.walkingRange > 0) {
+         BlockPos start = new BlockPos((int)this.entity.getStartXPos(), (int)this.entity.getStartYPos(), (int)this.entity.getStartZPos());
+         int distance = (int)Math.sqrt(this.entity.blockPosition().distSqr(start));
+         int range = Math.min(this.entity.ais.walkingRange, CustomNpcs.NpcNavRange);
+         if (range - distance < 4) {
+            Vec3 pos2 = new Vec3(
+               (this.entity.getX() + start.getX()) / 2.0, (this.entity.getY() + start.getY()) / 2.0, (this.entity.getZ() + start.getZ()) / 2.0
+            );
+            return DefaultRandomPos.getPosTowards(this.entity, range / 2, Math.min(range / 2, 7), pos2, Math.PI / 2);
+         } else {
+            return DefaultRandomPos.getPos(this.entity, range / 2, Math.min(range / 2, 7));
+         }
+      } else {
+         return DefaultRandomPos.getPos(this.entity, CustomNpcs.NpcNavRange, 7);
+      }
+   }
+
+   public boolean canContinueToUse() {
+      return this.nearbyNPC == null || this.selector.apply(this.nearbyNPC) && !this.entity.isInRange(this.nearbyNPC, this.entity.getBbWidth())
+         ? !this.entity.getNavigation().isDone() && this.entity.isAlive() && !this.entity.isInteracting()
+         : false;
+   }
+
+   public void start() {
+      this.entity.getNavigation().moveTo(this.entity.getNavigation().createPath(this.x, this.y, this.zPosition, 0), 1.0);
+   }
+
+   public void stop() {
+      if (this.nearbyNPC != null && this.entity.isInRange(this.nearbyNPC, 3.5)) {
+         EntityNPCInterface talk = this.entity;
+         if (this.entity.getRandom().nextBoolean()) {
+            talk = this.nearbyNPC;
+         }
+
+         Line line = talk.advanced.getNPCInteractLine();
+         if (line == null) {
+            line = new Line(".........");
+         }
+
+         line.setShowText(false);
+         talk.saySurrounding(line);
+         this.entity.addInteract(this.nearbyNPC);
+         this.nearbyNPC.addInteract(this.entity);
+      }
+
+      this.nearbyNPC = null;
+   }
+}

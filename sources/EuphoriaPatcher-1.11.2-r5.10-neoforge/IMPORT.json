@@ -1,0 +1,10 @@
+{
+  "jar": "EuphoriaPatcher-1.11.2-r5.10-neoforge.jar",
+  "sha256": "59a543081b180d4d5da54a30bdeb9aea39ff9394ff6a93918104f73aeecd9cab",
+  "classes": 1848,
+  "source_files": 898,
+  "resource_files": 202,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

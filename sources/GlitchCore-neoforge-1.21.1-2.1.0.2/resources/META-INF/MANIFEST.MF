@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Specification-Title: GlitchCore
+Specification-Vendor: Adubbz
+Specification-Version: 2.1.0.2
+Implementation-Title: NeoForge
+Implementation-Version: 2.1.0.2
+Implementation-Vendor: Adubbz
+Implementation-Timestamp: 2026-05-18T17:15:48+0000
+Timestamp: 1779124548574
+Built-On-Java: 21.0.11+9-LTS-211 (Oracle Corporation)
+Build-On-Minecraft: 1.21.1
+MixinConfigs: 
+

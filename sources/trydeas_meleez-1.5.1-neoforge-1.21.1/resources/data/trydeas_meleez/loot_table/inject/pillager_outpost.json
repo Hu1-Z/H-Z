@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:weapon_box",
+          "weight": 25
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:baseball_bat",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:spike_baseball_bat",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:machete",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trydeas_meleez:short_axe",
+          "weight": 5
+        }
+      ]
+    }
+  ]
+}

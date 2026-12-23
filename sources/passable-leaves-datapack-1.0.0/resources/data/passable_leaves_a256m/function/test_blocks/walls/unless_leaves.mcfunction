@@ -1,0 +1,1 @@
+return run execute unless block ^0.3 ^ ^0.31 #minecraft:leaves unless block ^-0.3 ^ ^0.31 #minecraft:leaves unless block ^0.3 ^0.9 ^0.31 #minecraft:leaves unless block ^-0.3 ^0.9 ^0.31 #minecraft:leaves anchored eyes unless block ^0.3 ^0.18 ^0.31 #minecraft:leaves unless block ^-0.3 ^0.18 ^0.31 #minecraft:leaves

@@ -1,0 +1,42 @@
+[
+	{
+	  	"function": "minecraft:set_components",
+	  	"components": {
+			"minecraft:food": {
+		  		"nutrition": 4,
+		  		"saturation": 9.6,
+		  		"can_always_eat": true,
+		  		"effects": [
+					{
+			  			"effect": {
+							"id": "minecraft:absorption",
+							"amplifier": 3,
+							"duration": 2400
+			  			}
+					},
+					{
+						"effect": {
+				  			"id": "minecraft:fire_resistance",
+				  			"amplifier": 0,
+				  			"duration": 6000
+						}
+					},
+					{
+						"effect": {
+				  			"id": "minecraft:regeneration",
+				  			"amplifier": 1,
+				  			"duration": 400
+						}
+					},
+					{
+						"effect": {
+				  			"id": "minecraft:resistance",
+				 			"amplifier": 0,
+				  			"duration": 6000
+						}
+					}
+		  		]
+			}
+	  	}
+	}
+]

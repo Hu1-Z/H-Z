@@ -1,0 +1,24 @@
+{
+  "id": "lamp_hand",
+  "display_name": "Lamp Hand",
+  "type": "equippable",
+  "lore": [
+    "Animation rig for switching a helmet lamp - not used directly"
+  ],
+  "model": "fracturepoint:geo/item/hand/lamp_hand.geo.json",
+  "texture": "fracturepoint:textures/item/hand/nvg_hand.png",
+  "animation": "fracturepoint:animations/item/hand/lamp_hand.animation.json",
+  "icon": "fracturepoint:textures/item/icon/nvg_goggles.png",
+  "extra_animations": [
+    {
+      "name": "lamp_left",
+      "animation": "animation.lamp_left"
+    },
+    {
+      "name": "lamp_right",
+      "animation": "animation.lamp_right"
+    }
+  ],
+  "camera_bone": "Camera",
+  "flip_arms": false
+}

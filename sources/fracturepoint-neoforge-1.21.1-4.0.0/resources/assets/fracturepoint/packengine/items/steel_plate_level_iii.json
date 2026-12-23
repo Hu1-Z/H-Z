@@ -1,0 +1,33 @@
+{
+  "id": "steel_plate_level_iii",
+  "display_name": "Steel Plate (Level III)",
+  "type": "consumable",
+  "stack_size": 2,
+  "model": "fracturepoint:geo/item/plate/steel_plate_level_iii.geo.json",
+  "texture": "fracturepoint:textures/item/plate/steel_plate_level_iii.png",
+  "animation": "fracturepoint:animations/item/plate/steel_plate_level_iii.animation.json",
+  "icon": "fracturepoint:textures/item/icon/steel_plate_level_iii.png",
+  "held_icon": "fracturepoint:textures/item/icon/steel_plate.png",
+  "third_person_animation": "fracturepoint:animations/item/plate/plate.third_person.animation.json",
+  "idle_animation": "animation.idle",
+  "use_animation": "animation.use",
+  "sounds": {
+    "use": "item.armor.warborn_plate_insert",
+    "remove": "item.armor.warborn_plate_remove"
+  },
+  "consume_tick": "end",
+  "use_events": [
+    {
+      "type": "fracturepoint:insert_plate",
+      "tier": "level_iii",
+      "material": "steel",
+      "tick": "end"
+    }
+  ],
+  "extra_animations": [
+    {
+      "name": "remove",
+      "animation": "animation.remove"
+    }
+  ]
+}

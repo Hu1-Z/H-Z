@@ -1,0 +1,63 @@
+{
+  "id": "beta7_nvg_helmet_slate",
+  "display_name": "Beta 7 NVG Helmet (Slate)",
+  "creative_tab": "legacy_armor_tab",
+  "slot": "head",
+  "model": "fracturepoint:geo/item/armor/beta7_nvg_slate.geo.json",
+  "texture": "fracturepoint:textures/item/armor/beta7_nvg_slate.png",
+  "animation": "fracturepoint:animations/item/armor/beta7_nvg_slate.animation.json",
+  "armor": 3,
+  "toughness": 3.0,
+  "knockback_resistance": 0.1,
+  "durability": 440,
+  "repair_ingredient": "minecraft:netherite_ingot",
+  "equip_sound": "fracturepoint:item.armor.warborn_equip",
+  "fracturepoint": {
+    "category": "helmet",
+    "toggle": {},
+    "goggles": {
+      "tube_glow": { "lenses": [[-1.22, 28.56, -9.52], [1.22, 28.56, -9.52], [-3.62, 28.56, -9.04], [3.62, 28.56, -9.04]], "size": 1.27 },
+      "show_bones": [
+        "bone5"
+      ],
+      "mount_bone": "goggle_socket",
+      "offset": [
+        -13.26,
+        0.4088,
+        -0.2565
+      ]
+    },
+    "overlay": {
+      "texture": "fracturepoint:textures/overlay/beta.png",
+      "hide_when_open": false,
+      "glass": true
+    },
+    "tags": [
+      "forge:armors/helmets"
+    ],
+    "recipe": {
+      "ingredients": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 3
+        },
+        {
+          "item": "fracturepoint:woven_kevlar",
+          "count": 2
+        },
+        {
+          "item": "fracturepoint:polymer_compound"
+        },
+        {
+          "item": "minecraft:gray_dye",
+          "count": 2
+        },
+        {
+          "item": "minecraft:glass",
+          "count": 2
+        }
+      ],
+      "processTime": 160
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "yuushya:pale_block"
+    },
+    {
+      "item": "minecraft:clay"
+    }
+  ],
+  "results": [
+    {
+      "count": 4,
+      "id": "yuushya:wore_lime_wall"
+    }
+  ]
+}

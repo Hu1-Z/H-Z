@@ -1,0 +1,10 @@
+{
+  "jar": "npcpathfindinglegacy-1.21.1Neo-2.0.7.jar",
+  "sha256": "25ea868c350c245c764565403ff06c6b08e871dbbb869cf2204c03496096752e",
+  "classes": 124,
+  "source_files": 88,
+  "resource_files": 6,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

@@ -1,0 +1,53 @@
+package net.lionarius.skinrestorer.util;
+
+import java.util.Map;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.PriorityBlockingQueue;
+import net.minecraft.server.MinecraftServer;
+import org.jetbrains.annotations.NotNull;
+
+public class TickedScheduler implements Runnable {
+   private final MinecraftServer server;
+   private final Queue<TickedScheduler.TickTask> queue = new PriorityBlockingQueue<>();
+   private final Map<Object, Integer> idMap = new ConcurrentHashMap<>();
+
+   public TickedScheduler(MinecraftServer server) {
+      this.server = server;
+   }
+
+   public void schedule(Runnable task, int delay) {
+      this.schedule(task, delay, task);
+   }
+
+   public void schedule(Runnable task, int delay, Object id) {
+      int serverTick = this.server.getTickCount();
+      this.idMap.merge(id, serverTick, Integer::max);
+      this.queue.add(new TickedScheduler.TickTask(serverTick, serverTick + delay, id, task));
+   }
+
+   public void cancel(Object id) {
+      this.idMap.remove(id);
+   }
+
+   @Override
+   public void run() {
+      TickedScheduler.TickTask nextTask;
+      while ((nextTask = this.queue.peek()) != null && nextTask.runOnTick() <= this.server.getTickCount()) {
+         TickedScheduler.TickTask tickTask = this.queue.remove();
+         Integer lastTaskScheduledOnTick = this.idMap.get(tickTask.id());
+         if (lastTaskScheduledOnTick != null && lastTaskScheduledOnTick <= tickTask.scheduledOnTick()) {
+            this.idMap.remove(tickTask.id());
+            if (tickTask.task() != null) {
+               tickTask.task().run();
+            }
+         }
+      }
+   }
+
+   private record TickTask(int scheduledOnTick, int runOnTick, Object id, Runnable task) implements Comparable<TickedScheduler.TickTask> {
+      public int compareTo(@NotNull TickedScheduler.TickTask other) {
+         return Integer.compare(this.runOnTick, other.runOnTick);
+      }
+   }
+}

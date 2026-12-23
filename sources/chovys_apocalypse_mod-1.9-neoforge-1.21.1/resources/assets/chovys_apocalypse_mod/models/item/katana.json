@@ -1,0 +1,7 @@
+{
+  "parent": "chovys_apocalypse_mod:custom/katana",
+  "textures": {
+    "1": "chovys_apocalypse_mod:block/katana",
+    "particle": "chovys_apocalypse_mod:item/katanaitem"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "jar": "doomsday_decoration-neoforge-1.21.1-1.2.2.jar",
+  "sha256": "e8ccbdb4316d6e62719ac70cd2ee061ecfa611d7a07501e73e83f183af6a5492",
+  "classes": 55,
+  "source_files": 46,
+  "resource_files": 7151,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

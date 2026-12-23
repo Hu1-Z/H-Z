@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "concord_deco:block/supplies/whiskey_box",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "concord_deco:block/supplies/whiskey_box"
+    },
+    "facing=south": {
+      "model": "concord_deco:block/supplies/whiskey_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "concord_deco:block/supplies/whiskey_box",
+      "y": 270
+    }
+  }
+}

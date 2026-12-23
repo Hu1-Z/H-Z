@@ -1,0 +1,20 @@
+{
+  "id": "dual_white",
+  "display_name": "Binocular Night Vision (White Phosphor)",
+  "type": "night_vision",
+  "post_effect": "fracturepoint:shaders/post/nvg-tubes.json",
+  "color": "#DDEEFF",
+  "uniforms": {
+    "TubeCount": 2.0,
+    "Phosphor": [
+      0.84,
+      0.92,
+      1.0
+    ],
+    "TubeRadius": 0.44,
+    "TubeSpread": 0.45,
+    "Gain": 1.35,
+    "NoiseAmount": 0.22,
+    "Halo": 0.55
+  }
+}

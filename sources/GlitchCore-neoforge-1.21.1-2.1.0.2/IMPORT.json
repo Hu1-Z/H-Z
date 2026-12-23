@@ -1,0 +1,10 @@
+{
+  "jar": "GlitchCore-neoforge-1.21.1-2.1.0.2.jar",
+  "sha256": "d9ea421e7449a35cf3adc41c9f740156342b7b17a08b1be843660608af7b60f9",
+  "classes": 80,
+  "source_files": 56,
+  "resource_files": 9,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}

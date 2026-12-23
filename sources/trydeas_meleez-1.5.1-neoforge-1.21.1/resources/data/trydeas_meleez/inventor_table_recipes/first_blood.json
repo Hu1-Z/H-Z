@@ -1,0 +1,23 @@
+{
+  "result": "trydeas_meleez:first_blood",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:green_wool"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "trydeas_meleez:alloy_steel_ingot"
+      },
+      "count": 4
+    }
+  ]
+}

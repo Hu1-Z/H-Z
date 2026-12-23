@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+	  	"layer0": "vesture:item/copper_hair_clip",
+		"layer1": "vesture:item/copper_hair_clip"
+	}
+}

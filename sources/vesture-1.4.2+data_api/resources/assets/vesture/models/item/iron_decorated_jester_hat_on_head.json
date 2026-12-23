@@ -1,0 +1,7 @@
+{
+	"parent": "vesture:item/default_decorated_jester_hat_on_head",
+	"textures": {
+	  	"layer0": "vesture:item/jester_hat_on_head",
+		"layer1": "vesture:item/jester_hat_overlay_iron_on_head"
+	}
+}

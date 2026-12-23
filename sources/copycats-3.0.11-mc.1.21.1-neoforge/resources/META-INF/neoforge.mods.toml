@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/copycats-plus/copycats/issues"
+[[mods]]
+   modId="copycats"
+   version="3.0.11+mc.1.21.1-neoforge"
+   displayName="Create: Copycats+"
+   updateJSONURL="https://raw.githubusercontent.com/copycats-plus/copycats/multiloader/update.json"
+   displayURL="https://github.com/copycats-plus/copycats"
+   logoFile="copycats_icon.png"
+   credits="The Create: Addon Hub Discord"
+   authors="Lysine, Bennyboy1695, Redcat_XVIII"
+   description='''All the copycats you've ever wanted, combined into a single mod!'''
+
+[[dependencies.copycats]]
+   modId="neoforge"
+   mandatory=true
+   versionRange="[21.1.200,)"
+   ordering="NONE"
+   side="BOTH"
+[[dependencies.copycats]]
+   modId="minecraft"
+   mandatory=true
+   versionRange="[1.21.1,1.22)"
+   ordering="NONE"
+   side="BOTH"
+[[dependencies.copycats]]
+   modId="create"
+   mandatory=true
+   versionRange="[6.0.8,)"
+   ordering="NONE"
+   side="BOTH"
+
+[[mixins]]
+config = "copycats-common.mixins.json"
+
+[[mixins]]
+config = "copycats-neoforge.mixins.json"

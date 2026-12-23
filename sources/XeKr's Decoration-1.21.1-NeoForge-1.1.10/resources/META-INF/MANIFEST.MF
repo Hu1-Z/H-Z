@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Specification-Title: xkdeco
+Specification-Version: 1
+Implementation-Title: XKDeco
+Implementation-Version: 1.1.10+neoforge
+Implementation-Timestamp: 2026-09-26T08:34:23+0800
+

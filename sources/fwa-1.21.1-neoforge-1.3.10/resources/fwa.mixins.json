@@ -1,0 +1,30 @@
+{
+	"required": true,
+	"package": "fr.madu59.fwa.mixin",
+	"plugin": "fr.madu59.fwa.compat.ModCompatPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ClientLevelMixin",
+		"BlockEntityRenderDispatcherMixin",
+		"SetSectionDirtyInvoker",
+		"GetContentHeightInvoker",
+		"LevelChunkMixin",
+		"RenderChunkRegionMixin",
+		"blockentity.ChestLidControllerMixin",
+		"blockentity.ShulkerBoxModelMixin",
+		"blockentity.renderer.bell.BellRendererMixin",
+		"blockentity.renderer.lectern.LecternRendererMixin",
+		"compat.sodium.BlockRendererMixin",
+		"compat.iris.ShadowRendererMixin",
+		"compat.scholar.ChiseledBookShelfBlockEntityMixin",
+		"compat.scholar.ColoredBookModelMixin",
+		"core.ResourceManagerMixin",
+		"blockentity.renderer.sign.AbstractSignRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

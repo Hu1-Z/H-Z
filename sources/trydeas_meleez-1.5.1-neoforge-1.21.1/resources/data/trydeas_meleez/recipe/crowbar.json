@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " WW",
+    " W ",
+    "WW "
+  ],
+  "key": {
+    "W": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "id": "trydeas_meleez:crowbar",
+    "count": 1
+  }
+}

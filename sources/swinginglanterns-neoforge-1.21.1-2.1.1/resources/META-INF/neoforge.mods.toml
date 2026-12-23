@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+issueTrackerURL = "https://github.com/Rilith/SwingingLanterns-Issues/issues"
+
+[[mods]]
+modId = "swinginglanterns"
+version = "1.21.1-2.1.1"
+displayName = "Swinging Lanterns"
+authors = "Rilith"
+description = '''
+Adds shader-like swinging animations to hanging lanterns.
+'''
+displayURL = "https://modrinth.com/mod/swinging-lanterns"
+logoFile = "icon.png"
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "swinginglanterns.mixins.json"
+
+[[mixins]]
+config = "swinginglanterns.client.mixins.json"
+
+[[mixins]]
+config = "swinginglanterns.sodium.mixins.json"
+
+[[mixins]]
+config = "swinginglanterns.neoforge.mixins.json"
+
+[[dependencies.swinginglanterns]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.swinginglanterns]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2-alpha)"
+ordering = "NONE"
+side = "BOTH"

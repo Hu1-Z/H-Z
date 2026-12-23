@@ -1,0 +1,51 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LGPLv3"
+issueTrackerURL="https://github.com/CagayakeGirls/litematica-neoforge/issues"
+
+[[mods]]
+modId="forgematica"
+version="0.4.3+mc1.21.1"
+displayName="Forgematica"
+displayURL="https://github.com/CagayakeGirls/litematica-neoforge"
+logoFile="icon.png"
+credits="masa"
+authors="TexTrue, CagayakeGirls"
+description='''
+Litematica unofficial NeoForge port. A modern schematic mod for NeoForge.
+'''
+
+[[mods]]
+modId="litematica"
+version="0.4.3+mc1.21.1"
+displayName="Litematica Stub"
+logoFile="assets/litematica/icon.png"
+credits="masa"
+authors="TexTrue, CagayakeGirls"
+description='''
+Litematica Stub.
+'''
+
+[[mixins]]
+config="mixins.litematica.json"
+
+[[dependencies."forgematica"]]
+modId="neoforge"
+type="required"
+versionRange="[21,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies."forgematica"]]
+modId="minecraft"
+type="required"
+versionRange="[1.21,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies."forgematica"]]
+modId="mafglib"
+type="required"
+versionRange="[0.4,)"
+ordering="NONE"
+side="BOTH"

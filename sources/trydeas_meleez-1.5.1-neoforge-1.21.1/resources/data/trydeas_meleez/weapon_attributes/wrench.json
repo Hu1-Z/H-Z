@@ -1,0 +1,28 @@
+{
+    "parent": "bettercombat:staff",
+     "attributes": {
+       "attack_range": 1.6,
+       "two_handed": false,
+       "attacks": [
+         {
+           "animation": "bettercombat:one_handed_slash_horizontal_right",
+           "swing_sound": {
+             "id": "bettercombat:mace_slash"
+           }
+         },
+
+         {
+           "animation": "bettercombat:one_handed_slash_horizontal_left",
+           "swing_sound": {
+             "id": "bettercombat:mace_slash"
+           }
+         },
+         {
+           "animation": "bettercombat:one_handed_slam",
+           "swing_sound": {
+             "id": "bettercombat:anchor_slam"
+           }
+         }
+       ]
+  }
+}

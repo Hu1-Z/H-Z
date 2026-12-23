@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Specification-Title: euphoria_patcher
+Specification-Vendor: SpacEagle17
+Specification-Version: 1
+Implementation-Title: Euphoria Patcher
+Implementation-Version: 1.11.2-r5.10-neoforge
+Implementation-Vendor: SpacEagle17
+Main-Class: com.euphoriapatches.euphoria_patcher.JarLauncher
+

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    " W ",
+    "   "
+  ],
+  "key": {
+    "A": { "item": "trydeas_meleez:alloy_steel_ingot" },
+    "W": { "tag": "minecraft:logs" }
+  },
+  "result": {
+    "id": "trydeas_meleez:sapper_shovel",
+    "count": 1
+  }
+}

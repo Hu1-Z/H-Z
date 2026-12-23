@@ -1,0 +1,20 @@
+package net.lionarius.skinrestorer.platform;
+
+import java.util.ServiceLoader;
+import net.lionarius.skinrestorer.SkinRestorer;
+import net.lionarius.skinrestorer.platform.services.CompatibilityHelper;
+import net.lionarius.skinrestorer.platform.services.PlatformHelper;
+
+public final class Services {
+   public static final PlatformHelper PLATFORM = load(PlatformHelper.class);
+   public static final CompatibilityHelper COMPATIBILITY = load(CompatibilityHelper.class);
+
+   private Services() {
+   }
+
+   private static <T> T load(Class<T> clazz) {
+      T loadedService = ServiceLoader.load(clazz).findFirst().orElseThrow(() -> new NullPointerException("Failed to load service for " + clazz.getName()));
+      SkinRestorer.LOGGER.debug("Loaded {} for service {}", loadedService, clazz);
+      return loadedService;
+   }
+}

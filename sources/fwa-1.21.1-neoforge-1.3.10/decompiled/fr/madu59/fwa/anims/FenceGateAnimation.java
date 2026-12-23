@@ -1,0 +1,164 @@
+package fr.madu59.fwa.anims;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
+import fr.madu59.fwa.config.SettingsManager;
+import fr.madu59.fwa.rendering.AnimationRenderer;
+import fr.madu59.fwa.rendering.AnimationRenderingContext;
+import fr.madu59.fwa.utils.Backport;
+import fr.madu59.fwa.utils.Curves;
+import fr.madu59.fwa.utils.ModelSplitHelper;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.joml.Vector3fc;
+
+public class FenceGateAnimation extends Animation {
+   private RandomSource random;
+   private BakedModel model;
+   private ModelSplitHelper.FenceGate fenceGate;
+   private Direction facing;
+
+   public FenceGateAnimation(BlockPos position, double startTick, boolean oldIsOpen, boolean newIsOpen, BlockState oldState, BlockState newState) {
+      super(position, startTick, oldIsOpen, newIsOpen, oldState, newState);
+   }
+
+   @Override
+   public void updateModel() {
+      this.random = RandomSource.create(this.defaultState.getSeed(this.position));
+      this.model = Minecraft.getInstance().getBlockRenderer().getBlockModel(this.defaultState);
+      this.facing = (Direction)this.defaultState.getValue(BlockStateProperties.HORIZONTAL_FACING);
+      List<BakedQuad> quads = new ArrayList<>();
+
+      for (Direction dir : Direction.values()) {
+         quads.addAll(this.model.getQuads(this.defaultState, dir, this.random));
+      }
+
+      quads.addAll(this.model.getQuads(this.defaultState, null, this.random));
+      this.fenceGate = this.splitFenceGateQuads(quads, this.facing);
+   }
+
+   @Override
+   public double getAnimDuration() {
+      return 10.0 / SettingsManager.FENCEGATE_SPEED.getValue();
+   }
+
+   @Override
+   public <T extends Enum<T>> T getCurve() {
+      return (T)SettingsManager.FENCEGATE_EASING.getValue();
+   }
+
+   @Override
+   public boolean isEnabled(BlockState state) {
+      return SettingsManager.FENCEGATE_STATE.getValue();
+   }
+
+   private double getStartAngle(boolean isOpen) {
+      return !isOpen ? 0.0 : 90.0;
+   }
+
+   private double getAngle(double nowTick, Direction facing) {
+      double angle1 = this.getStartAngle(this.oldIsOpen);
+      double angle2 = this.getStartAngle(this.newIsOpen);
+      double progress = Curves.ease(this.getProgress(nowTick), this.getCurve());
+      if (this.newIsOpen) {
+         progress += -1.0;
+      }
+
+      double finalAngle = angle1 + (angle2 - angle1) * progress;
+      if (facing == Direction.NORTH || facing == Direction.WEST) {
+         finalAngle = -finalAngle;
+      }
+
+      return finalAngle;
+   }
+
+   @Override
+   public void render(AnimationRenderingContext context) {
+      PoseStack poseStack = context.getPoseStack();
+      int light = this.getLight();
+      this.renderQuads(poseStack, this.fenceGate.postQuadList(), light);
+      boolean onAxisZ = this.facing.getAxis() == Axis.Z;
+      float leftPivotX = onAxisZ ? 0.0625F : 0.5F;
+      float leftPivotZ = onAxisZ ? 0.5F : 0.0625F;
+      float rightPivotX = onAxisZ ? 0.9375F : 0.5F;
+      float rightPivotZ = onAxisZ ? 0.5F : 0.9375F;
+      float angle = (float)this.getAngle(context.getNowTick(), this.facing);
+      float leftAngle = onAxisZ ? -angle : angle;
+      float rightAngle = onAxisZ ? angle : -angle;
+      poseStack.translate(leftPivotX, 0.0F, leftPivotZ);
+      poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(leftAngle));
+      poseStack.translate(-leftPivotX, 0.0F, -leftPivotZ);
+      this.renderQuads(poseStack, this.fenceGate.leftQuadList(), light);
+      poseStack.translate(leftPivotX, 0.0F, leftPivotZ);
+      poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-leftAngle));
+      poseStack.translate(-leftPivotX, 0.0F, -leftPivotZ);
+      poseStack.translate(rightPivotX, 0.0F, rightPivotZ);
+      poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(rightAngle));
+      poseStack.translate(-rightPivotX, 0.0F, -rightPivotZ);
+      this.renderQuads(poseStack, this.fenceGate.rightQuadList(), light);
+   }
+
+   private void renderQuads(PoseStack poseStack, List<BakedQuad> quads, int light) {
+      Pose pose = poseStack.last().copy();
+
+      for (BakedQuad quad : quads) {
+         AnimationRenderer.renderQuad(pose, quad, 1.0F, 1.0F, 1.0F, 1.0F, light, this.getAnimationBlockData());
+      }
+   }
+
+   public ModelSplitHelper.FenceGate splitFenceGateQuads(List<BakedQuad> quads, Direction facing) {
+      List<BakedQuad> post = new ArrayList<>();
+      List<BakedQuad> left = new ArrayList<>();
+      List<BakedQuad> right = new ArrayList<>();
+
+      for (BakedQuad quad : quads) {
+         Vector3fc pos1 = Backport.getPos(quad, 0);
+         Vector3fc pos2 = Backport.getPos(quad, 1);
+         Vector3fc pos3 = Backport.getPos(quad, 2);
+         Vector3fc pos4 = Backport.getPos(quad, 3);
+         float min;
+         float max;
+         float min2;
+         float max2;
+         if (facing.getAxis() == Axis.X) {
+            min = Math.min(pos1.z(), Math.min(pos2.z(), Math.min(pos3.z(), pos4.z())));
+            max = Math.max(pos1.z(), Math.max(pos2.z(), Math.max(pos3.z(), pos4.z())));
+            min2 = Math.min(pos1.x(), Math.min(pos2.x(), Math.min(pos3.x(), pos4.x())));
+            max2 = Math.max(pos1.x(), Math.max(pos2.x(), Math.max(pos3.x(), pos4.x())));
+         } else {
+            min = Math.min(pos1.x(), Math.min(pos2.x(), Math.min(pos3.x(), pos4.x())));
+            max = Math.max(pos1.x(), Math.max(pos2.x(), Math.max(pos3.x(), pos4.x())));
+            min2 = Math.min(pos1.z(), Math.min(pos2.z(), Math.min(pos3.z(), pos4.z())));
+            max2 = Math.max(pos1.z(), Math.max(pos2.z(), Math.max(pos3.z(), pos4.z())));
+         }
+
+         if (ModelSplitHelper.gte(max2, 0.5625F)
+            || ModelSplitHelper.lte(min2, 0.4375F)
+            || ModelSplitHelper.gte(min, 0.125F)
+               && ModelSplitHelper.lte(max, 0.875F)
+               && (!ModelSplitHelper.is(max, min) || !ModelSplitHelper.lte(max, 0.125F) && !ModelSplitHelper.gte(max, 0.875F))) {
+            if (ModelSplitHelper.is(min, 0.5F) && ModelSplitHelper.is(max, 0.5F)) {
+               right.add(quad);
+               left.add(quad);
+            } else if (ModelSplitHelper.gte(min, 0.5F) && ModelSplitHelper.gte(max, 0.5F)) {
+               right.add(quad);
+            } else {
+               left.add(quad);
+            }
+         } else {
+            post.add(quad);
+         }
+      }
+
+      return new ModelSplitHelper.FenceGate(post, left, right);
+   }
+}

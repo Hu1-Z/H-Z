@@ -1,0 +1,26 @@
+{
+    "type": "concord_deco:workbench_shaped",
+    "pattern": [
+        " S ",
+        "ICI",
+        "T T"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:spyglass"
+        },
+        "C": {
+            "item": "minecraft:compass"
+        },
+        "I": {
+            "item": "minecraft:iron_ingot"
+        },
+        "T": {
+            "item": "minecraft:stick"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "concord_deco:bussol"
+    }
+}

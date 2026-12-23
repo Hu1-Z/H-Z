@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "cold_ocean",
+    "deep_cold_ocean",
+    "ocean",
+    "frozen_ocean",
+    "deep_frozen_ocean"
+  ],
+  "spawners": {
+    "type": "chovys_apocalypse_mod:anchovy",
+    "weight": 20,
+    "minCount": 4,
+    "maxCount": 4
+  }
+}

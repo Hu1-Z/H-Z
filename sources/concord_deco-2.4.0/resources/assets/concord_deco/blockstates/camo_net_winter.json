@@ -1,0 +1,181 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "south": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "pattern": "1"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "pattern": "2"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_2",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "pattern": "3"
+      },
+      "apply": {
+        "model": "concord_deco:block/fortifications/camo_net_winter_3",
+        "x": 270
+      }
+    }
+  ]
+}

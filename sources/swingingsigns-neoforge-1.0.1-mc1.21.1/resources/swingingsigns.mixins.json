@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.swingingsigns.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"MinecraftTickMixin",
+		"HangingSignRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

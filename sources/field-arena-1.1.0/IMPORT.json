@@ -1,0 +1,10 @@
+{
+  "jar": "field-arena-1.1.0.jar",
+  "sha256": "551ae0b624bf5c7b8602869f2745f59fc28b52570459bb0e9c5113007bfdfbf8",
+  "classes": 15,
+  "source_files": 10,
+  "resource_files": 10,
+  "source_kind": "decompiled, not original",
+  "build_tested": false,
+  "rights": "confirmed by operator for this selection; retain upstream notices"
+}
