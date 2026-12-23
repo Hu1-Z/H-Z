@@ -11,6 +11,21 @@ Alpha 0.2.2 accepted by operator after single-player Spark tests; no multiplayer
 - Spatial chunk-key index (not block scan, no forced chunk load). Unclaimed command-placed hearths are inactive until a player claims them by interaction. Commands and placement validation server-side. SavedData and chunk NBT are separate files: abrupt crash can leave stale owner records; recovery tool not yet included.
 - Population command adds current-cell actual fullness, potential infection and depletion, with zero-target handling. Fixes remote query marking only when caller is actually within observation range and splits lines to avoid CR artifacts. No changes to recovery rates.
 
+## Next release plan — 0.4.0 (single combined modification)
+
+The operator explicitly requested that the former 0.4.0 Hearth polish and 0.4 Night Threat be merged into one release. Do not publish a separate Hearth-only 0.4.0 build.
+
+Part A — Hearth and FieldMedicine stove visual/UI polish:
+- Fix z-fighting/texture flicker on both the new Hearth model and the original FieldMedicine stove without changing FieldMedicine's source JAR.
+- Add a Hearth fuel GUI timer: current burn progress/remaining time and total fuel reserve. Update on fuel insertion/removal, burn ticks and extinguish. Server-authoritative; do not alter vanilla fuel burn durations.
+
+Part B — Night Threat:
+- Implement controlled day/night activity, sight and detection, last-known-player-position memory, search after losing a target, group alert propagation and gunshot/noise reactions.
+- Zombie Awareness remains responsible for sound/scent; integrate rather than duplicate. Check TACZ and Superb Warfare compatibility.
+- Bound AI update work: stagger expensive perception/search, cache where safe, never scan the world or force-load chunks, do not bypass population budgets or create reinforcements from nothing.
+
+Single artifact target: 0.4.0-alpha.1. One CI build, one Ilya delivery replacement and one integrated test gate. If AI fails performance or compatibility tests, keep working on the same 0.4.0 branch before publishing; do not split out Hearth polish.
+
 ## Tests
 1. Keep backup of alpha 0.2.2 world. Replace only H-Z Undead Rework; keep original FieldMedicine 1.8.0. Test client and dedicated server startup (mixin must apply successfully); test old region/population data.
 2. Craft/place hearth, test second placement and overlapping zones (including two players, unload/reload and vertical boundaries). Test unclaimed commands. Verify owner/trust and restart.
