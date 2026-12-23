@@ -36,7 +36,7 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
         String current=remaining>0?formatTime(remaining)+" / "+formatTime(duration):"нет";
         graphics.drawString(font,Component.literal("Горение: "+current),8,49,0xFF303030,false);
         graphics.drawString(font,Component.literal("Запас: "+formatTime(total)),8,72,0xFF303030,false);
-        graphics.drawString(font,inventoryTitle,8,87,0xFF404040,false);
+        graphics.drawString(font,Component.translatable("container.inventory"),8,87,0xFF404040,false);
     }
     private static String formatTime(int ticks){
         int seconds=Math.max(0,(ticks+19)/20),hours=seconds/3600,minutes=(seconds%3600)/60,secs=seconds%60;
