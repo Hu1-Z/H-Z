@@ -1,0 +1,13 @@
+{
+  "owner": "ilya",
+  "files": [
+    {
+      "file": "hz-undead-rework-0.1.0-alpha.1.jar",
+      "sha256": "0c3a471345595a929baf5ff125330250e545dd049fc14095282705b923a793a5",
+      "run_id": 51415491729,
+      "head_sha": "c5dff02c450e3dba1c6639f30207b70c84b24d9c",
+      "artifact": "hz-undead-rework-alpha",
+      "status": "0.1.0-alpha.1; CI compilation passed; Minecraft runtime tests pending"
+    }
+  ]
+}
