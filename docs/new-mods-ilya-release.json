@@ -1,8 +1,8 @@
 {
   "builds": [
     {
-      "run_id": 51434005573,
-      "head_sha": "9a2254a6f35613af4159f4b65e0a28a53d320914",
+      "run_id": 51434185808,
+      "head_sha": "5f74fa5fd125fc5dbd65d24972b8f57395fcbbff",
       "artifact": "hz-undead-rework-alpha",
       "status": "0.2.2-alpha.1; pending CI and in-game tests"
     }
