@@ -1,0 +1,7 @@
+{
+  "parent": "fieldmed:block/stove",
+  "textures": {
+    "band": "minecraft:block/cut_copper",
+    "hinge": "minecraft:block/iron_block"
+  }
+}

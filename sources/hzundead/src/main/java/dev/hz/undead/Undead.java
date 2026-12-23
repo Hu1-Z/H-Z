@@ -13,6 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -43,7 +44,9 @@ public final class Undead {
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
     private static boolean managedLevel(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
     private static int weight(Mob mob){return mob.getType().is(ELITE)?3:1;}
-    public Undead() {
+    public Undead(IEventBus modBus) {
+        Hearths.register(modBus);
+        NeoForge.EVENT_BUS.addListener(HearthCommands::register);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::spawn);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::join);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::despawnAttempt);
@@ -51,7 +54,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::damage);
         NeoForge.EVENT_BUS.addListener(RegionCommands::register);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();});
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -72,6 +75,7 @@ public final class Undead {
         PopulationData.Profile profile=PopulationData.profile(level,pos);
         Preset preset=profile.preset();int cap=profile.cap();
         if(cap<=0){deny(e);return;}
+        if(Hearths.activeAt(level,pos)){deny(e);return;}
         boolean elite=mob.getType().is(ELITE);
         if(elite && (preset.eliteChance==0 || level.random.nextInt(100)>=preset.eliteChance)){deny(e);return;}
         long time=Math.floorMod(level.getDayTime(),24000L),now=level.getGameTime();
@@ -106,6 +110,7 @@ public final class Undead {
         for(int a=x-1;a<=x+1;a++)for(int b=z-1;b<=z+1;b++)map.merge(PopulationData.grid(a,b),now+1200,Math::max);
     }
     private void damage(LivingDamageEvent.Post e){
+        Hearths.damage(e);
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
         if(e.getSource().getEntity() instanceof ServerPlayer attacker && attacker!=p){
             pause(l,p.blockPosition(),l.getGameTime());if(attacker.level()==l)pause(l,attacker.blockPosition(),l.getGameTime());
@@ -120,7 +125,7 @@ public final class Undead {
         boolean wasTracked=nbt.getBoolean(TRACKED);
         var data=PopulationData.get(l);var profile=PopulationData.profile(l,mob.blockPosition());long now=l.getGameTime();
         if(candidate && !e.loadedFromDisk() && !wasTracked){
-            if(blocked(l,mob.blockPosition(),now) || !data.admit(mob.getUUID(),profile,now,weight(mob))){e.setCanceled(true);return;}
+            if(Hearths.activeAt(l,mob.blockPosition()) || blocked(l,mob.blockPosition(),now) || !data.admit(mob.getUUID(),profile,now,weight(mob))){e.setCanceled(true);return;}
             natural=true;nbt.putBoolean(MANAGED,true);nbt.putBoolean(TRACKED,true);
         }else if(wasTracked || natural){
             data.reconcile(l,mob.getUUID(),profile,now,weight(mob),natural);

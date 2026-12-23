@@ -50,7 +50,9 @@ final class RegionCommands {
         })));
         region.then(Commands.literal("population").executes(c->{
             var s=c.getSource();ServerPlayer player=s.getEntity() instanceof ServerPlayer p?p:null;
-            return ok(s,PopulationData.get(s.getLevel()).info(s.getLevel(),BlockPos.containing(s.getPosition()),player));
+            String info=PopulationData.get(s.getLevel()).info(s.getLevel(),BlockPos.containing(s.getPosition()),player);
+            for(String line:info.split("\\R"))s.sendSuccess(()->Component.literal(line),false);
+            return 1;
         }));
         region.then(Commands.literal("list").executes(c->{
             var all=RegionData.get(c.getSource().getLevel()).all();
