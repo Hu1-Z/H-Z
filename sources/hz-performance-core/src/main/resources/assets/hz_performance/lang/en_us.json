@@ -1,0 +1,9 @@
+{
+  "hz_performance.options.page": "H-Z Graphics",
+  "hz_performance.options.group": "Weather effects",
+  "hz_performance.options.profile": "H-Z Preset",
+  "hz_performance.options.profile.quality": "Quality",
+  "hz_performance.options.profile.balanced": "Balanced",
+  "hz_performance.options.profile.performance": "Performance",
+  "hz_performance.options.profile.tooltip": "Quality preserves upstream settings. Balanced caps weather particles at 750 and radius at 12 blocks, disables windblown leaves and reduces extra snow. Performance caps particles at 250 and radius at 8, disables decorative leaves, streaks and extra snow. Combat particles are unchanged. Apply saves the preset; existing weather particles expire naturally."
+}

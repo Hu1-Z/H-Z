@@ -9,6 +9,7 @@ public enum Metrics {
     SECTIONS, SECTION_NS, VERTICES, PACK_NS, PARALLEL, MESH_HIT, MESH_MISS, EVICTIONS,
     REJECTED, STALE, VISIBILITY_SKIP, SPRITE_BATCH_SKIP, CURVE_HIT, CURVE_MISS,
     PARTICLE_SKIP, PARTICLE_LOOKUP, PARTICLE_FLIP, HEIGHT_QUERIES, HEIGHT_SKIPS,
+    PROFILE_RAIN_BLOCKED, PROFILE_LEAF_REMOVED, PROFILE_SNOW_BLOCKED,
     BONE_HIT, BONE_MISS, SQUAD_HIT, SQUAD_MISS, SNOW_DUPLICATE;
     public static final boolean ON = Boolean.getBoolean("hz.stats");
     private final LongAdder count = new LongAdder();
@@ -19,7 +20,7 @@ public enum Metrics {
         long now = System.nanoTime();
         if (now - last < 60_000_000_000L) return;
         last = now;
-        StringBuilder s = new StringBuilder("H-Z 0.2.0 totals");
+        StringBuilder s = new StringBuilder("H-Z 0.2.1 totals");
         for (Metrics m : values()) s.append(' ').append(m.name()).append('=').append(m.count.sum());
         LoggerFactory.getLogger("H-Z Performance").info(s.toString());
     }

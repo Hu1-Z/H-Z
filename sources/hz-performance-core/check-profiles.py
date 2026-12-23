@@ -25,7 +25,14 @@ with tempfile.TemporaryDirectory() as temp:
 rain = next(mods.glob("particlerain-*.jar"))
 lw = next(mods.glob("LivingWind-*.jar"))
 pw = next(mods.glob("primalwinter-*.jar"))
-require(rain, "pigcart.particlerain.ParticleSpawner", ["particleAmount:I", "particleStormDensity:F", "particleDistance:I", "tickBlockFX("], True)
+spawner = require(rain, "pigcart.particlerain.ParticleSpawner", ["particleAmount:I", "particleStormDensity:F", "particleDistance:I", "tickBlockFX("], True)
+for target, expected in {
+    "ConfigData$PerformanceOptions.particleAmount:I": 3,
+    "ConfigData$PerformanceOptions.particleDistance:I": 3,
+    "ConfigData$PerformanceOptions.particleStormDensity:F": 1,
+    "ParticleData$ParticleStyle.spawn:(Lnet/minecraft/client/multiplayer/ClientLevel;DDDLpigcart/particlerain/config/ParticleData;)V": 3,
+}.items():
+    assert spawner.count(target) == expected, (target, spawner.count(target), expected)
 require(rain, "pigcart.particlerain.config.ParticleData$SpawnPos", ["particleDistance:I", "renderDistance()"], True)
 require(lw, "com.macatmovie.livingwind.client.WindLeafSpawner", ["reset()", "tick(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.player.Player)"])
 require(lw, "com.macatmovie.livingwind.client.WindStreakSpawner", ["tick(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.world.entity.player.Player)"])
