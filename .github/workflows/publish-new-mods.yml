@@ -5,6 +5,10 @@ on:
     paths:
       - 'docs/new-mods-release.json'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['H-Z Performance Core CI']
+    branches: ['dev/hz-performance-foliage']
+    types: [completed]
 permissions:
   contents: write
   actions: read
@@ -20,12 +24,39 @@ jobs:
         with:
           ref: main
           lfs: false
+      - name: Check whether explicitly selected CI runs succeeded
+        id: readiness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          builds=json.loads(Path("docs/new-mods-release.json").read_text())["builds"]
+          event_id=os.environ.get("EVENT_RUN_ID","")
+          ready=bool(builds)
+          if event_id and not any(str(b["run_id"])==event_id for b in builds):
+              ready=False
+          if ready:
+              for b in builds:
+                  r=json.loads(subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{b['run_id']}"],text=True))
+                  if r["head_sha"]!=b["head_sha"]:
+                      raise ValueError("Selected CI SHA mismatch")
+                  if r["status"]!="completed" or r["conclusion"]!="success":
+                      ready=False
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("ready="+str(ready).lower(),file=out)
+          print("Publication ready:",ready)
+          PY
       - name: Download and validate approved build artifacts
+        if: steps.readiness.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 tools/publish_new_mods.py
       - name: Commit only the new mods delivery folder
+        if: steps.readiness.outputs.ready == 'true'
         run: |
           git lfs install --local
           git config user.name "github-actions[bot]"
