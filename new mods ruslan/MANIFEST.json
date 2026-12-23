@@ -1,0 +1,13 @@
+{
+  "owner": "ruslan",
+  "files": [
+    {
+      "file": "hz-performance-core-0.1.0-alpha.4.jar",
+      "sha256": "d5b2dbf98c2cf730a43c5a4c71b2de219d58fc56fb9da749b053a385107d78fc",
+      "run_id": 51409252407,
+      "head_sha": "c9706e702af118a260b581a7e38d2a5f50568ce6",
+      "artifact": "hz-performance-core-alpha",
+      "status": "alpha.4; Minecraft runtime not tested; successful CI required by publisher"
+    }
+  ]
+}
