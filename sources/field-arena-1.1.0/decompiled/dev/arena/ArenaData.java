@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import net.minecraft.core.BlockPos;
@@ -25,7 +27,7 @@ final class ArenaData extends SavedData {
    private final Map<UUID, CompoundTag> inventories = new LinkedHashMap<>();
 
    static ArenaData get(ServerLevel var0) {
-      return (ArenaData)var0.getDataStorage().computeIfAbsent(new Factory(ArenaData::new, ArenaData::load), "fieldarena");
+      return (ArenaData)var0.getDataStorage().computeIfAbsent(new Factory<>(ArenaData::new, ArenaData::load), "fieldarena");
    }
 
    private static ArenaData load(CompoundTag var0, Provider var1) {
@@ -132,6 +134,7 @@ final class ArenaData extends SavedData {
       }
       for (ServerPlayer player : participants) {
          player.closeContainer();
+         curios(player).handleInvalidStacks();
          CompoundTag backup = new CompoundTag();
          backup.put("inventory", player.getInventory().save(new ListTag()));
          backup.putInt("selected", player.getInventory().selected);
@@ -144,8 +147,8 @@ final class ArenaData extends SavedData {
       level.getDataStorage().save();
       for (ServerPlayer player : participants) {
          clearInventory(player);
-         level.getServer().getPlayerList().save(player);
       }
+      level.getServer().getPlayerList().saveAll();
       return true;
    }
 
@@ -185,14 +188,22 @@ final class ArenaData extends SavedData {
       if (backup != null) {
          if (CuriosApi.getCuriosInventory(player).isEmpty()) return false;
          ICuriosItemHandler handler = curios(player);
-         // Never consume an archive if a slot type disappeared after a configuration change.
-         for (Tag tag : backup.getList("curios", 10)) {
-            if (handler.getStacksHandler(((CompoundTag)tag).getString("Identifier")).isEmpty()) return false;
+         // Decode the entire archive before touching the current inventory.
+         ListTag savedCurios = backup.getList("curios", 10);
+         for (Tag tag : savedCurios) {
+            CompoundTag entry = (CompoundTag)tag;
+            decodeStacks(player, entry.getCompound("Stacks"));
+            decodeStacks(player, entry.getCompound("Cosmetics"));
          }
          clearInventory(player);
          player.getInventory().load(backup.getList("inventory", 10));
          player.getInventory().selected = backup.getInt("selected");
-         handler.loadInventory(backup.getList("curios", 10));
+         for (Tag tag : savedCurios) {
+            CompoundTag entry = (CompoundTag)tag;
+            var slots = handler.getStacksHandler(entry.getString("Identifier")).orElse(null);
+            restoreStacks(player, decodeStacks(player, entry.getCompound("Stacks")), slots == null ? null : slots.getStacks());
+            restoreStacks(player, decodeStacks(player, entry.getCompound("Cosmetics")), slots == null ? null : slots.getCosmeticStacks());
+         }
          player.getInventory().setChanged();
          player.inventoryMenu.broadcastChanges();
       }
@@ -201,12 +212,31 @@ final class ArenaData extends SavedData {
          player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0.0F);
          player.fallDistance = 0.0F;
       }
-      level.getServer().getPlayerList().save(player);
+      level.getServer().getPlayerList().saveAll();
       returns.remove(id);
       inventories.remove(id);
       setDirty();
       level.getDataStorage().save();
       return true;
+   }
+
+   private static ItemStackHandler decodeStacks(ServerPlayer player, CompoundTag data) {
+      ItemStackHandler decoded = new ItemStackHandler();
+      if (!data.isEmpty()) decoded.deserializeNBT(player.registryAccess(), data);
+      return decoded;
+   }
+
+   private static void restoreStacks(ServerPlayer player, ItemStackHandler saved, IItemHandlerModifiable target) {
+      for (int i = 0; i < saved.getSlots(); i++) {
+         ItemStack item = saved.getStackInSlot(i).copy();
+         if (item.isEmpty()) continue;
+         if (target != null && i < target.getSlots() && target.getStackInSlot(i).isEmpty()) {
+            target.setStackInSlot(i, item);
+         } else if (!player.addItem(item)) {
+            // Preserve originals if a Curios slot is no longer available.
+            player.drop(item, false);
+         }
+      }
    }
 
    void clearMarkers(ServerLevel level, Arena arena) {
