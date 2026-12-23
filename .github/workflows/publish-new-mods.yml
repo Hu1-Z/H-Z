@@ -1,9 +1,9 @@
-name: Publish latest new mods
+name: Publish latest new mods (Ruslan)
 on:
   push:
     branches: [main]
     paths:
-      - 'docs/new-mods-release.json'
+      - 'docs/new-mods-ruslan-release.json'
   workflow_dispatch:
   workflow_run:
     workflows: ['H-Z Performance Core CI']
@@ -33,7 +33,7 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess
           from pathlib import Path
-          builds=json.loads(Path("docs/new-mods-release.json").read_text())["builds"]
+          builds=json.loads(Path("docs/new-mods-ruslan-release.json").read_text())["builds"]
           event_id=os.environ.get("EVENT_RUN_ID","")
           ready=bool(builds)
           if event_id and not any(str(b["run_id"])==event_id for b in builds):
@@ -53,6 +53,7 @@ jobs:
         if: steps.readiness.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          DELIVERY_OWNER: ruslan
         run: |
           python3 tools/publish_new_mods.py
       - name: Commit only the new mods delivery folder
@@ -61,7 +62,7 @@ jobs:
           git lfs install --local
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- "new mods"
+          git add -A -- "new mods ruslan"
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish latest mod delivery"
+          git commit -m "Publish latest mod delivery (Ruslan)"
           git push origin HEAD:main

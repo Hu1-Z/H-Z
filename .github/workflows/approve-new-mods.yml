@@ -5,11 +5,18 @@ on:
     paths:
       - 'tools/approve_new_mods.py'
       - 'tools/test_approve_new_mods.py'
+      - 'tools/delivery_owner.py'
+      - 'tools/test_delivery_owner.py'
       - '.github/workflows/approve-new-mods.yml'
   workflow_dispatch:
     inputs:
+      delivery_owner:
+        description: "Whose delivery folder to approve"
+        required: true
+        type: choice
+        options: [ruslan, ilya]
       delivery_commit:
-        description: "Commit SHA of reviewed delivery in new mods (7-40 hex digits)"
+        description: "Commit SHA of reviewed delivery in selected folder (7-40 hex digits)"
         required: true
         type: string
       tested:
@@ -27,7 +34,7 @@ jobs:
         with:
           sparse-checkout: tools
           lfs: false
-      - run: python3 -m unittest discover -s tools -p 'test_approve_new_mods.py' -v
+      - run: python3 -m unittest discover -s tools -p 'test_*.py' -v
   approve:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.tested
     needs: test
@@ -44,11 +51,15 @@ jobs:
           fetch-depth: 0
           lfs: false
       - name: Fetch real JAR data (Git LFS)
+        env:
+          DELIVERY_OWNER: ${{ inputs.delivery_owner }}
         run: |
           git lfs install --local
-          git lfs pull --include="new mods/**,modpack/mods/**" --exclude=""
+          case "$DELIVERY_OWNER" in ruslan|ilya) ;; *) exit 1 ;; esac
+          git lfs pull --include="new mods $DELIVERY_OWNER/**,modpack/mods/**" --exclude=""
       - name: Validate approved delivery and replace by mod ID
         env:
+          DELIVERY_OWNER: ${{ inputs.delivery_owner }}
           DELIVERY_COMMIT: ${{ inputs.delivery_commit }}
           TESTED_CONFIRMED: ${{ inputs.tested }}
         run: python3 tools/approve_new_mods.py

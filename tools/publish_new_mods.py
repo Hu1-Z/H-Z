@@ -9,17 +9,20 @@ import subprocess
 import tempfile
 import zipfile
 
+from delivery_owner import delivery_name, plan_path
+
 ROOT = Path(__file__).resolve().parents[1]
 def gh(*args):
     return subprocess.check_output(["gh", *args], text=True, cwd=ROOT)
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
-    plan = json.loads((ROOT / "docs/new-mods-release.json").read_text(encoding="utf-8"))
+    owner = os.environ["DELIVERY_OWNER"]
+    plan = json.loads(plan_path(ROOT, owner).read_text(encoding="utf-8"))
     builds = plan["builds"]
     if not builds:
         raise ValueError("Empty delivery; refusing to clear previous JARs")
-    target = ROOT / "new mods"
+    target = ROOT / delivery_name(owner)
     with tempfile.TemporaryDirectory() as temp:
         temp = Path(temp)
         stage = temp / "stage"
@@ -61,7 +64,7 @@ def main():
                 old.unlink()
         for jar in stage.iterdir():
             shutil.copyfile(jar, target / jar.name)
-        (target / "MANIFEST.json").write_text(json.dumps({"files":entries}, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+        (target / "MANIFEST.json").write_text(json.dumps({"owner":owner,"files":entries}, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         print(f"Staged {len(entries)} validated JAR(s); previous delivery cleared locally.")
 
 if __name__ == "__main__":

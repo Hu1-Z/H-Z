@@ -10,6 +10,8 @@ import subprocess
 import tomllib
 import zipfile
 
+from delivery_owner import delivery_name
+
 ROOT = Path(__file__).resolve().parents[1]
 def sha256(p):
     with p.open("rb") as f:
@@ -82,10 +84,15 @@ def main():
     approved = git("rev-parse", "--verify", approved + "^{commit}")
     base = git("rev-parse", "HEAD")
     subprocess.run(["git", "merge-base", "--is-ancestor", approved, base], cwd=ROOT, check=True)
-    # Pin the entire manifest and every LFS pointer to the reviewed delivery.
-    if git("rev-parse", approved + ":new mods") != git("rev-parse", "HEAD:new mods"):
+    owner = os.environ["DELIVERY_OWNER"]
+    folder = delivery_name(owner)
+    # Pin only the selected owner\'s manifest and every LFS pointer to the reviewed delivery.
+    if git("rev-parse", approved + ":" + folder) != git("rev-parse", "HEAD:" + folder):
         raise ValueError("Delivery changed since review; download and test current files first")
-    delivery, installed = ROOT / "new mods", ROOT / "modpack" / "mods"
+    delivery, installed = ROOT / folder, ROOT / "modpack" / "mods"
+    manifest = json.loads((delivery / "MANIFEST.json").read_text(encoding="utf-8"))
+    if manifest.get("owner") != owner:
+        raise ValueError("Manifest owner mismatch")
     changes = plan_delivery(delivery, installed)
     for row in changes:
         dest = installed / row["file"]
@@ -94,7 +101,7 @@ def main():
         shutil.copyfile(delivery / row["file"], dest)
         if sha256(dest) != row["sha256"]:
             raise ValueError("Destination checksum mismatch")
-    record = {"approved_delivery_commit": approved, "previous_main": base,
+    record = {"delivery_owner": owner, "approved_delivery_commit": approved, "previous_main": base,
               "approved_by": os.environ["GITHUB_ACTOR"], "approval_run": os.environ["GITHUB_RUN_ID"],
               "manual_test_confirmed_by_operator": True, "files": changes}
     out = ROOT / "docs" / "mod-approvals"
