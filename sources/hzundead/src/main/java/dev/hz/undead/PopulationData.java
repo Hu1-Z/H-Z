@@ -82,9 +82,9 @@ final class PopulationData extends SavedData {
         c.credits=Math.min(c.credits,Math.max(0,p.cap-c.population)*SCALE);
         residents.put(id,new Resident(p.key,weight,false));setDirty();
     }
-    void reconcile(UUID id,Profile p,long now,int weight,boolean natural){
+    void reconcile(ServerLevel level,UUID id,Profile p,long now,int weight,boolean natural){
         Resident old=residents.get(id);
-        if(old!=null){move(id,p,now);return;}
+        if(old!=null){move(level,id,p,now);return;}
         Cell c=getCell(p,now);if(c==null)return;
         c.population+=weight;
         if(natural)c.credits=Math.max(0,c.credits-weight*SCALE);
@@ -92,13 +92,13 @@ final class PopulationData extends SavedData {
         c.reconciled++;
         residents.put(id,new Resident(p.key,weight,natural));setDirty();
     }
-    void move(UUID id,Profile p,long now){
+    void move(ServerLevel level,UUID id,Profile p,long now){
         Resident old=residents.get(id);if(old==null || old.key.equals(p.key))return;
         Cell src=cells.get(old.key),dest=getCell(p,now);if(dest==null)return;
         if(src!=null){
             src.population=Math.max(0,src.population-old.weight);
             if(old.natural){
-                int oldCap=currentForKey(old.key).cap;
+                int oldCap=current(level,old.key).cap;
                 src.credits=Math.min(Math.max(0,oldCap-src.population)*SCALE,src.credits+old.weight*SCALE);
             }
             src.migrationOut++;
@@ -107,12 +107,6 @@ final class PopulationData extends SavedData {
         dest.credits=Math.min(dest.credits,Math.max(0,p.cap-dest.population)*SCALE);
         dest.migrationIn++;
         residents.put(id,new Resident(p.key,old.weight,old.natural));setDirty();
-    }
-    private Profile currentForKey(Key key){
-        // Used only for migration source credit cap; caller's level-specific preset
-        // is supplied by the normal profile path on the next reconciliation.
-        if(key.region.isEmpty())return new Profile(key,Preset.FOREST,Preset.FOREST.density);
-        return new Profile(key,Preset.FOREST,Preset.FOREST.density);
     }
     boolean shouldRetain(UUID id,ServerLevel level){
         Resident resident=residents.get(id);if(resident==null)return false;
@@ -150,11 +144,11 @@ final class PopulationData extends SavedData {
         }
         setDirty();
     }
-    void rejectJoin(UUID id,long now){
+    void rejectJoin(ServerLevel level,UUID id,long now){
         Resident r=residents.remove(id);if(r==null)return;
         Cell c=cells.get(r.key);if(c!=null){
             c.population=Math.max(0,c.population-r.weight);
-            if(r.natural)c.credits=Math.min(Math.max(0,currentForKey(r.key).cap-c.population)*SCALE,c.credits+r.weight*SCALE);
+            if(r.natural)c.credits=Math.min(Math.max(0,current(level,r.key).cap-c.population)*SCALE,c.credits+r.weight*SCALE);
         }
         setDirty();
     }
