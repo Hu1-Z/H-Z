@@ -13,3 +13,8 @@ Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, за
 
 ## Инварианты
 Не менять Fresh Animations/TZP; не дублировать слух/запах; не увеличивать ванильный Mob Cap, не принудительно загружать чанки, не подменять игровых тестов компиляцией. Особые зараженные редки. Не копировать ресурсы Dying Light. Поставка только после успешного CI в актуальную папку соответствующего оператора. Числа предварительны и конфигурируемы по мере реализации.
+
+## Alpha 0.3 implementation notes
+- 0.2.2 accepted by Ilya following three single-player Spark profiles; no comparative or multiplayer load test claimed.
+- Hearth is implemented in hzundead as hzundead:hearth, using exact FieldMedicine 1.8.0 temperature mixin rather than rebuilding the original medical mod. One placed hearth per owner; 9 fuel slots; standard furnace burn time; 30-second proximity capture, interrupted by damage, departure or logout; trust cleared on capture. Geometry is rectangular ±32/±16 as agreed. Fuel burns on loaded ticking block entity; no forced chunk loading. Temperature step 600 units/s, toward 216000. These defaults are provisional. Current-cell infection indicator implements the approved formula.
+- See sources/hzundead/README.md for test plan and limitations.

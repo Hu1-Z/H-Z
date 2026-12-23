@@ -1,32 +1,22 @@
-# H-Z Undead Rework 0.2.2-alpha.1 — Population Optimization
+# H-Z Undead Rework 0.3.0-alpha.1 — Safehouse
 
-Builds on 0.2.1-alpha.1 and preserves the SavedData schema while extending it compatibly (schema 3).
+Alpha 0.2.2 accepted by operator after single-player Spark tests; no multiplayer or crash-recovery proof. This release adds a Hearth, not a second rebuilt FieldMedicine JAR. Requires the exact original FieldMedicine 1.8.0 (compile SHA-256 pinned in CI). Keep that mod and all its dependencies installed.
 
-## Changes
-- Track all infected entities in the Overworld, not only natural spawns. Natural spawns consume credits; spawner, egg, command and mod-created infected are counted as external residents and reduce free cell capacity without consuming credits. This lets the cell ledger replace a large AABB entity scan on every natural spawn attempt.
-- Remove the per-candidate 128x128x128 entity query. The 128x128 cell ledger is the authoritative population budget. External mobs loaded before/after upgrade are adopted on join; existing natural residents from 0.2.1 remain natural.
-- Throttle expensive natural-spawn candidate validation to one candidate per 10 game ticks per cell; the existing 5-second accepted-spawn cooldown remains.
-- Prevent random/normal despawn of tracked infected while an active survival/adventure player is within 128 blocks and the cell is not over its target. When no eligible player is within 128 blocks, vanilla despawn rules remain in force. This reduces short-lived 32–128 block spawn/despawn churn without forcing chunk loads or making mobs permanently persistent.
-- Distinguish natural vs external spawns/removals in diagnostics. Add migration and prevented-despawn counters.
-- Natural migration returns budget to source cell; destination cell count is updated. Existing natural despawn refunds only the natural entity's weight. Kills still never refund.
-- Compatibility: older residents with no natural flag are treated as natural, preserving 0.2.1 records.
+## Hearth
+- ID hzundead:hearth (owned by H-Z Undead Rework rather than modifying FieldMedicine's registry namespace). Recipe: FieldMedicine stove surrounded by 8 iron ingots. Reuses original stove geometry/textures with copper trim; no upstream resources redistributed.
+- Overworld only; one **placed** hearth per owner, whether lit or not. Rectangular 65x33x65 zone (±32 X/Z, ±16 Y); overlapping placed zones forbidden, including unloaded hearths. Owner UUID is saved in HearthData; trusted UUIDs and fuel stored in block entity.
+- 9 fuel slots, vanilla one-row screen; server only allows valid furnace fuel into slots. Standard burn duration (coal 80 s at 20 TPS); fuel burns while chunk is ticking. No offline/forced chunk ticking. Protection applies when hearth block entity is loaded and lit; loaded non-ticking chunks preserve remaining burn. Info reports current and total fuel in seconds.
+- Natural MONSTER spawn veto in burning zone, also checked at natural join before credits consumed. Existing zombies can enter; no PvP protection, no forced deletion, no block destruction protection. Command/egg/spawner/special mod paths remain unaffected. FieldMedicine temperature enabled: normalizes toward 36 C by 0.1 C per second (600 internal units), no overshoot, skips ordinary environmental exposure/belt consumption during comfort update. Existing medical effects/damage tick until conditions improve. No temperature changes outside zone or when temperature disabled.
+- Right-click to open as owner/trusted. Look at hearth and use /hearth info, /hearth trust <online player>, /hearth untrust <online player>. Enemy crouch + right-click or /hearth capture starts 30-second capture; stay within 4 blocks, alive, non-creative, no damage; /hearth cancel cancels. Captor cannot already own a hearth. Successful capture clears trust and preserves fuel. Any player with normal block-break permissions can destroy; fuel drops, ownership removed. Other protection mods may still restrict breaking.
+- Spatial chunk-key index (not block scan, no forced chunk load). Unclaimed command-placed hearths are inactive until a player claims them by interaction. Commands and placement validation server-side. SavedData and chunk NBT are separate files: abrupt crash can leave stale owner records; recovery tool not yet included.
+- Population command adds current-cell actual fullness, potential infection and depletion, with zero-target handling. Fixes remote query marking only when caller is actually within observation range and splits lines to avoid CR artifacts. No changes to recovery rates.
 
-## Important behavior
-- Tracked infected within 128 blocks of an active player may remain alive longer than vanilla's random despawn timer. They still use vanilla AI/ticking and still despawn under vanilla rules once no eligible player is within 128 blocks. Cell caps and vanilla global Monster Mob Cap remain active.
-- This is not a custom spawner and does not increase Mob Cap.
-- The cell ledger counts command/spawner/mod-created infected, but only natural entities consume respawn credits. Admin-created mobs can temporarily fill a cell and suppress natural spawns.
-- Spawn validation is throttled per cell. Dense multi-player scenarios must be tested to ensure this does not starve replenishment.
-- 128x128 cell boundaries remain the population budget boundaries; there is no per-city aggregate cap yet.
+## Tests
+1. Keep backup of alpha 0.2.2 world. Replace only H-Z Undead Rework; keep original FieldMedicine 1.8.0. Test client and dedicated server startup (mixin must apply successfully); test old region/population data.
+2. Craft/place hearth, test second placement and overlapping zones (including two players, unload/reload and vertical boundaries). Test unclaimed commands. Verify owner/trust and restart.
+3. Insert coal; confirm 80 seconds burning, light/smoke, protection within ±32 X/Z and ±16 Y; test outside boundaries and empty fuel. Compare natural spawn/counters; existing infected may enter, eggs/spawners allowed. No sudden refill when it goes out.
+4. Cold/hot FieldMedicine players converge toward 36 C; at normal stay normal; outside zone resume original climate and belt behavior. Verify network HUD and thermal toggle. Test full fuel exhaustion and restarting fuel.
+5. Capture with second account; check distance, damage, death/logout, other hearth restriction, trust cleared, old open menu closes, fuel retained; break with owner/enemy, verify no orphan zone or duplicate inventory. Test hopper behavior/other protection mods.
+6. Profile same three Spark scenarios plus multiple active hearths. No chunk loads caused by spatial lookup. Pure math tests run in CI; Minecraft runtime integration is not proven by Java compilation.
 
-## Required tests
-1. Upgrade a copy of the 0.2.1 world; verify existing region definitions, cells, credits and resident UUIDs load. Existing natural entities retain natural status.
-2. Summon a zombie and spawn one from a spawner/egg. Check externalSpawns increments, cell population rises, natural credits are not spent, and natural spawn attempts respect the cell cap.
-3. Observe a natural infected beyond 32 but within 128 blocks for 3+ minutes. It should not random-despawn while an eligible player is nearby. Move all eligible players beyond 128 and confirm vanilla despawn can occur and natural credit is refunded exactly once.
-4. Kill a tracked natural zombie: population decreases, kill counter increases, credits unchanged. Repeat with external zombie: externalKills increases, credits unchanged.
-5. Move a natural infected across a 128-block cell boundary: source migrationOut increments and source budget is refunded; destination migrationIn increments and its population rises. Check no duplicate resident UUID.
-6. Test two or more players, creative/spectator exclusions, safe zone, cell full/over-cap, MutantsZombies elites and third-party despawn listeners.
-7. Test /gamerule doMobSpawning false: natural spawn counter must stop increasing; external spawn counter identifies spawner/egg/command/mod sources. If natural counter still rises, inspect the originating mod/event.
-8. Profile MSPT and entity count with Spark during a stationary 10-minute session and a travel session. Compare to 0.2.1. No forced chunk loads.
-9. Abrupt shutdown and restart: compare resident UUID ledger with entities loaded from chunks; cross-file atomicity is not guaranteed.
-
-Do not deploy to production until CI and these runtime tests pass.
+Still pending: graphical map editor, NPC safe-zone ingress AI, noise hooks and elite overhaul. No independent multiplayer test yet.

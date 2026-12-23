@@ -181,7 +181,7 @@ final class PopulationData extends SavedData {
         Profile p=profile(level,pos);long now=level.getGameTime();Cell c=getCell(p,now);
         if(c==null)return "Не удалось создать запись ячейки: достигнут лимит "+MAX_CELLS+".";
         advance(c,p,now);
-        boolean observes=viewer!=null && viewer.isAlive() && !viewer.isSpectator() && !viewer.isCreative();
+        boolean observes=viewer!=null && viewer.level()==level && viewer.isAlive() && !viewer.isSpectator() && !viewer.isCreative() && distanceToCellSqr(viewer.getX(),viewer.getZ(),p.key.x,p.key.z)<=96*96;
         if(observes && c.lastSeen!=now){c.lastSeen=now;setDirty();}
         long unseen=Math.max(0,now-c.lastSeen);
         int max=Math.max(0,p.cap-c.population)*SCALE;
@@ -189,10 +189,12 @@ final class PopulationData extends SavedData {
         long nextRecovery=(p.preset.recoveryPercent<=0 || c.credits>=max)?-1:Math.max(0,first-now);
         long nextSpawn=Math.max(0,Math.max(c.blockedUntil,c.nextSpawn)-now);
         long entities=residents.values().stream().filter(r->r.key.equals(p.key)).count();
+        double actual=HearthMath.percent(c.population,0,p.cap),infection=HearthMath.percent(c.population,c.credits,p.cap);
+        String infectionText=p.cap==0?(p.preset==Preset.SAFE?"Безопасная зона":"Спавн отключён"):String.format(Locale.ROOT,"Заполненность %.2f%% | Заражение %.2f%% (%s) | Истощение %.2f%%",actual,infection,HearthMath.infectionLabel(infection),100.0-infection);
         return String.format(Locale.ROOT,
-            "Ячейка %d,%d | Регион: %s | Пресет: %s%nУчтено существ: %d (вес %d / цель %d)%nРезерв: %.2f / %.2f | Дефицит: %.2f%nНе наблюдалась: %.1f игровых ч. | Следующее восстановление: %s%nЗадержка спавна: %d сек.%nЗа время работы: появилось %d (естеств.), %d (внешн.), найдено при загрузке %d, убито %d, естественно исчезло %d, внешне удалено %d, циклов %d, миграций +%d/-%d, предотвращено despawn %d, рассинхронизаций %d",
+            "Ячейка %d,%d | Регион: %s | Пресет: %s%nУчтено существ: %d (вес %d / цель %d)%nРезерв: %.2f / %.2f | Дефицит: %.2f%n%s%nНе наблюдалась: %.1f игровых ч. | Следующее восстановление: %s%nЗадержка спавна: %d сек.%nЗа время работы: появилось %d (естеств.), %d (внешн.), найдено при загрузке %d, убито %d, естественно исчезло %d, внешне удалено %d, циклов %d, миграций +%d/-%d, предотвращено despawn %d, рассинхронизаций %d",
             p.key.x,p.key.z,p.key.region.isEmpty()?"по умолчанию":p.key.region,p.preset.name(),
-            entities,c.population,p.cap,c.credits/100.0,max/100.0,Math.max(0,max-c.credits)/100.0,
+            entities,c.population,p.cap,c.credits/100.0,max/100.0,Math.max(0,max-c.credits)/100.0,infectionText,
             unseen/1000.0,nextRecovery<0?"не требуется":String.format(Locale.ROOT,"через %.1f игровых ч.",nextRecovery/1000.0),
             nextSpawn/20,c.naturalSpawns,c.externalSpawns,c.externalAdopted,c.kills+c.externalKills,c.naturalDespawns,c.externalDespawns,
             c.recoveredCycles,c.migrationIn,c.migrationOut,c.despawnPrevented,c.reconciled);
