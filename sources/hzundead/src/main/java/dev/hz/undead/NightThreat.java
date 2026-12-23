@@ -20,6 +20,7 @@ final class NightThreat {
     private static final String MX="hzundead_memory_x",MY="hzundead_memory_y",MZ="hzundead_memory_z";
     private static final String MT="hzundead_memory_tick",MU="hzundead_memory_until";
     private static final String NEXT="hzundead_next_search",ATTEMPTS="hzundead_search_attempts";
+    private static final String SX="hzundead_search_x",SY="hzundead_search_y",SZ="hzundead_search_z";
     private static final String BROADCAST="hzundead_next_group_alert";
     private static final int MAX_ALERTED=96;
     private NightThreat(){}
@@ -28,7 +29,9 @@ final class NightThreat {
         if(!mob.isAlive()||mob.isNoAi()||!mob.getType().is(Undead.INFECTED))return;
         double night=NightThreatMath.nightFactor(level.getDayTime());
         var data=mob.getPersistentData();
-        if(mob.getTarget() instanceof ServerPlayer target && eligible(target)){
+        if(mob.getTarget() instanceof ServerPlayer target){
+            if(!eligible(target)){mob.setTarget(null);}
+            else {
             if(canSee(mob,target,night)){
                 remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
                 if(now>=data.getLong(BROADCAST)){
@@ -36,6 +39,7 @@ final class NightThreat {
                     alertGroup(level,mob,target,now,night);
                 }
                 return;
+            }
             }
             if(data.getLong(MT)==0L)remember(mob,target.position(),now,NightThreatMath.memoryTicks(night),target);
             if(now-data.getLong(MT)<=80L)return;
@@ -127,15 +131,19 @@ final class NightThreat {
         }
         if(now<data.getLong(NEXT))return;
         double x=data.getDouble(MX),y=data.getDouble(MY),z=data.getDouble(MZ);
-        double dx=mob.getX()-x,dy=mob.getY()-y,dz=mob.getZ()-z;
+        double goalX=data.contains(SX)?data.getDouble(SX):x;
+        double goalY=data.contains(SY)?data.getDouble(SY):y;
+        double goalZ=data.contains(SZ)?data.getDouble(SZ):z;
+        double dx=mob.getX()-goalX,dy=mob.getY()-goalY,dz=mob.getZ()-goalZ;
         double distanceSqr=dx*dx+dy*dy+dz*dz;
-        if(distanceSqr>16.0){
-            mob.getNavigation().moveTo(x,y,z,NightThreatMath.searchSpeed(night));
+        if(distanceSqr>4.0){
+            mob.getNavigation().moveTo(goalX,goalY,goalZ,NightThreatMath.searchSpeed(night));
         }else{
             int attempts=data.getInt(ATTEMPTS);
             if(attempts>=4){clearMemory(mob);return;}
             double searchX=x+mob.getRandom().nextInt(17)-8;
             double searchZ=z+mob.getRandom().nextInt(17)-8;
+            data.putDouble(SX,searchX);data.putDouble(SY,y);data.putDouble(SZ,searchZ);
             mob.getNavigation().moveTo(searchX,y,searchZ,NightThreatMath.searchSpeed(night));
             data.putInt(ATTEMPTS,attempts+1);
         }
@@ -145,7 +153,7 @@ final class NightThreat {
     private static void clearMemory(Mob mob){
         var data=mob.getPersistentData();
         data.remove(MX);data.remove(MY);data.remove(MZ);data.remove(MT);data.remove(MU);
-        data.remove(NEXT);data.remove(ATTEMPTS);data.remove("hzundead_memory_player");
+        data.remove(NEXT);data.remove(ATTEMPTS);data.remove(SX);data.remove(SY);data.remove(SZ);data.remove("hzundead_memory_player");
         if(mob.getTarget()==null)mob.getNavigation().stop();
     }
 
