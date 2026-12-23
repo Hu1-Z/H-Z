@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.2.1-alpha.1.jar",
-      "sha256": "ba1774fd9bd938ab89b669ab8b84b76076a86961dd34b58f029575f27ba497cb",
-      "run_id": 51426898755,
-      "head_sha": "dee538cd8c8ef578e79add15d78e0f4df38be2b4",
+      "file": "hz-undead-rework-0.2.2-alpha.1.jar",
+      "sha256": "7a04556847b2f79cb76df508091e0ad1b586bd37ebffbb0f3bc0e87e957fdafb",
+      "run_id": 51434317395,
+      "head_sha": "e90a7f8c5e50492e7fe3ad6a69266728a2a44d3a",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.2.1-alpha.1; pending CI and in-game tests"
+      "status": "0.2.2-alpha.1; pending CI and in-game tests"
     }
   ]
 }
