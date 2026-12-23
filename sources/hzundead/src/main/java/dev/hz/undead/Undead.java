@@ -140,7 +140,7 @@ public final class Undead {
         if(!mob.getPersistentData().getBoolean(TRACKED))return;
         PopulationData data=PopulationData.get(l);long now=l.getGameTime();
         if(data.shouldRetain(mob.getUUID(),l)){
-            ServerPlayer nearby=l.getNearestPlayer(mob.getX(),mob.getY(),mob.getZ(),128.0,
+            var nearby=l.getNearestPlayer(mob.getX(),mob.getY(),mob.getZ(),128.0,
                 entity->entity instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && !p.isCreative());
             if(nearby!=null){
                 e.setResult(MobDespawnEvent.Result.DENY);
