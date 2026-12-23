@@ -7,3 +7,6 @@ Initial target: MC2 Interactive Foliage 2.2.1, GpuFoliageRenderer.buildNearest. 
 Synthetic JS verification: 2,000 generated cases, identical chosen keys/scores; 940,541 baseline visibility calls vs 163,718 with pruning. This is a simulation, not an FPS result; real queues may have very different distributions. Java tests and CI workflow are included; not yet run at creation. Client/Mixin smoke tests and repeated benchmark are required before merging.
 
 Next targets: inspect per-frame allocations and queue budgets; profile again; investigate snapshot-based parallel work only after proving dependencies. Then Particle Rain, Xaero World Map, TaCZ and chunk generation. Avoid changing all systems at once.
+
+## Alpha.2
+User reported alpha.1: normal 50–70 FPS, shooting 40–60, chunk generation 50–70, chunks may lag behind fast flight. No controlled A/B attribution yet. Alpha.1 CI succeeded. Alpha.2 retains foliage optimization and adds a Particle Rain 4.0.4 early exit when collision animation is already active. No new threads, Rust, weather density changes, or map/weapon optimizations. Unit tests cover the predicate and callback equivalence for stable state; actual Mixin application and FPS require client tests. Original mod files unchanged. Do not approve the canonical modpack before user testing.

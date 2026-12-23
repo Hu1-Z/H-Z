@@ -4,7 +4,9 @@
   "package": "hz.performance.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "FoliageNearestMixin"
+    "FoliageNearestMixin",
+    "WeatherParticleAccessor",
+    "ParticleCollisionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
