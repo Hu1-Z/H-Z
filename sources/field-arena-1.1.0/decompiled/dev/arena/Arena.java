@@ -27,8 +27,8 @@ final class Arena {
    static final int RED = 1;
    static final int BLUE = 2;
    final BlockPos center;
-   final BlockPos redSpawn;
-   final BlockPos blueSpawn;
+   BlockPos redSpawn;
+   BlockPos blueSpawn;
    final boolean cp;
    final int radius;
    final int seconds;
@@ -45,8 +45,8 @@ final class Arena {
 
    Arena(CompoundTag var1) {
       this.center = BlockPos.of(var1.getLong("center"));
-      this.redSpawn = BlockPos.of(var1.getLong("redSpawn"));
-      this.blueSpawn = BlockPos.of(var1.getLong("blueSpawn"));
+      this.redSpawn = var1.contains("redSpawn") ? BlockPos.of(var1.getLong("redSpawn")) : null;
+      this.blueSpawn = var1.contains("blueSpawn") ? BlockPos.of(var1.getLong("blueSpawn")) : null;
       this.cp = var1.getBoolean("cp");
       this.radius = var1.getInt("radius");
       this.seconds = var1.getInt("seconds");
@@ -84,8 +84,8 @@ final class Arena {
    CompoundTag write() {
       CompoundTag var1 = new CompoundTag();
       var1.putLong("center", this.center.asLong());
-      var1.putLong("redSpawn", this.redSpawn.asLong());
-      var1.putLong("blueSpawn", this.blueSpawn.asLong());
+      if (this.redSpawn != null) var1.putLong("redSpawn", this.redSpawn.asLong());
+      if (this.blueSpawn != null) var1.putLong("blueSpawn", this.blueSpawn.asLong());
       var1.putBoolean("cp", this.cp);
       var1.putInt("radius", this.radius);
       var1.putInt("seconds", this.seconds);
@@ -118,7 +118,7 @@ final class Arena {
    }
 
    boolean validSpawn(ServerLevel var1, BlockPos var2) {
-      return this.contains(Vec3.atCenterOf(var2))
+      return var2 != null && var1.hasChunkAt(var2) && this.contains(Vec3.atCenterOf(var2))
          && var1.isInWorldBounds(var2.above())
          && var1.getWorldBorder().isWithinBounds(var2)
          && var1.getBlockState(var2.below()).isFaceSturdy(var1, var2.below(), Direction.UP)
@@ -127,7 +127,7 @@ final class Arena {
          && var1.getFluidState(var2).isEmpty();
    }
 
-   boolean valid(ServerLevel var1) {
+   boolean validSettings() {
       return this.radius >= 4
          && this.radius <= 2048
          && this.seconds >= 1
@@ -135,10 +135,15 @@ final class Arena {
          && this.points >= (this.cp ? 1 : 0)
          && this.points <= 10000000
          && this.reward >= 0
-         && this.reward <= 10000
-         && !this.redSpawn.equals(this.blueSpawn)
-         && this.validSpawn(var1, this.redSpawn)
-         && this.validSpawn(var1, this.blueSpawn);
+         && this.reward <= 10000;
+   }
+
+   boolean validMarker(ServerLevel level, BlockPos pos, int team) {
+      return validSpawn(level, pos) && level.getBlockState(pos).is(team == RED ? FieldArena.RED_SPAWN.get() : FieldArena.BLUE_SPAWN.get());
+   }
+
+   boolean valid(ServerLevel level) {
+      return validSettings() && validMarker(level, redSpawn, RED) && validMarker(level, blueSpawn, BLUE) && !redSpawn.equals(blueSpawn);
    }
 
    void addFlag(BlockPos var1) {
@@ -164,7 +169,7 @@ final class Arena {
    void assign(ServerLevel var1, boolean var2) {
       this.clear(var1);
       this.players.clear();
-      ArrayList var3 = new ArrayList<>(this.inside(var1));
+      ArrayList<ServerPlayer> var3 = new ArrayList<>(this.inside(var1));
       Collections.shuffle(var3);
       this.stage = var2 ? Arena.Stage.CHOOSING : Arena.Stage.READY;
 
@@ -183,30 +188,37 @@ final class Arena {
    void spawn(ServerPlayer var1, ServerLevel var2) {
       if (this.team(var1) != 0) {
          BlockPos var3 = this.team(var1) == 1 ? this.redSpawn : this.blueSpawn;
+         if (var3 == null) return;
          var1.stopRiding();
          var1.teleportTo(var2, var3.getX() + 0.5, var3.getY(), var3.getZ() + 0.5, var1.getYRot(), 0.0F);
          var1.fallDistance = 0.0F;
       }
    }
 
-   boolean start(ServerLevel var1) {
-      List var2 = this.inside(var1);
-      if (this.valid(var1)
-         && var2.size() == this.players.size()
-         && !var2.stream().anyMatch(var1x -> this.team(var1x) == 0)
-         && !var2.stream().noneMatch(var1x -> this.team(var1x) == 1)
-         && !var2.stream().noneMatch(var1x -> this.team(var1x) == 2)) {
-         if (!this.cp || !this.flags.isEmpty() && !this.flags.keySet().stream().anyMatch(var1x -> !var1.getBlockState(var1x).is((Block)FieldArena.FLAG.get()))) {
-            this.stage = Arena.Stage.RUNNING;
-            var2.forEach(var2x -> this.spawn(var2x, var1));
-            this.broadcast(var1);
-            return true;
-         } else {
-            return false;
-         }
-      } else {
-         return false;
+   boolean start(ServerLevel level) {
+      List<ServerPlayer> participants = inside(level);
+      if (!valid(level) || participants.isEmpty()) return false;
+      if (cp && (flags.isEmpty() || flags.keySet().stream().anyMatch(pos -> !level.getBlockState(pos).is(FieldArena.FLAG.get())))) return false;
+      // A lone player can start immediately, or retain their manually chosen side.
+      if (participants.size() == 1 && (players.size() != 1 || team(participants.getFirst()) == 0)) {
+         ServerPlayer p = participants.getFirst();
+         players.clear();
+         CompoundTag entry = new CompoundTag();
+         entry.putUUID("id", p.getUUID());
+         entry.putString("name", p.getGameProfile().getName());
+         entry.putInt("team", RED);
+         players.put(p.getUUID(), entry);
       }
+      if (participants.size() != players.size() || participants.stream().anyMatch(p -> team(p) == 0)) return false;
+      if (participants.size() > 1 && (participants.stream().noneMatch(p -> team(p) == RED) || participants.stream().noneMatch(p -> team(p) == BLUE))) return false;
+      ArenaData data = ArenaData.get(level);
+      if (!data.reserveInventories(level, participants)) return false;
+      stage = Stage.RUNNING;
+      data.setDirty();
+      level.getDataStorage().save();
+      participants.forEach(p -> spawn(p, level));
+      broadcast(level);
+      return true;
    }
 
    void award(int var1, int var2) {
@@ -246,7 +258,7 @@ final class Arena {
    }
 
    private void capture(ServerLevel var1) {
-      for (Entry var3 : this.flags.entrySet()) {
+      for (Entry<BlockPos, CompoundTag> var3 : this.flags.entrySet()) {
          CompoundTag var4 = (CompoundTag)var3.getValue();
          Vec3 var5 = Vec3.atCenterOf((Vec3i)var3.getKey());
          int var6 = 0;

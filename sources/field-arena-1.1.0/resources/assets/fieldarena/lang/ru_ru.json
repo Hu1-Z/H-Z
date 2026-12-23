@@ -1,4 +1,6 @@
 {
   "block.fieldarena.controller": "Пульт PvP-матча",
-  "block.fieldarena.flag": "Флаг контрольной точки"
+  "block.fieldarena.flag": "Флаг контрольной точки",
+  "block.fieldarena.red_spawn": "Красная плита спавна",
+  "block.fieldarena.blue_spawn": "Синяя плита спавна"
 }

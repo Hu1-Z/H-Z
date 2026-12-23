@@ -37,6 +37,8 @@ public final class FieldArena {
    private static final Items ITEMS = DeferredRegister.createItems("fieldarena");
    static final DeferredBlock<ArenaBlock> CONTROL = BLOCKS.register("controller", () -> new ArenaBlock(false));
    static final DeferredBlock<FlagBlock> FLAG = BLOCKS.register("flag", FlagBlock::new);
+   static final DeferredBlock<SpawnMarkerBlock> RED_SPAWN = BLOCKS.register("red_spawn", () -> new SpawnMarkerBlock(Arena.RED));
+   static final DeferredBlock<SpawnMarkerBlock> BLUE_SPAWN = BLOCKS.register("blue_spawn", () -> new SpawnMarkerBlock(Arena.BLUE));
    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "fieldarena");
    public static final Supplier<BlockEntityType<FlagEntity>> FLAG_ENTITY = ENTITIES.register(
       "flag", () -> Builder.of(FlagEntity::new, new Block[]{(Block)FLAG.get()}).build(null)
@@ -46,14 +48,18 @@ public final class FieldArena {
    public FieldArena(IEventBus var1) {
       DeferredItem var2 = ITEMS.registerSimpleBlockItem(CONTROL);
       DeferredItem var3 = ITEMS.registerSimpleBlockItem(FLAG);
+      ITEMS.registerSimpleBlockItem(RED_SPAWN);
+      ITEMS.registerSimpleBlockItem(BLUE_SPAWN);
       BLOCKS.register(var1);
       ENTITIES.register(var1);
       ITEMS.register(var1);
       var1.addListener(ArenaPackets::register);
-      var1.addListener(var2x -> {
+      var1.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent var2x) -> {
          if (var2x.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             var2x.accept(var2);
             var2x.accept(var3);
+            var2x.accept(RED_SPAWN.get());
+            var2x.accept(BLUE_SPAWN.get());
          }
       });
       IEventBus var4 = NeoForge.EVENT_BUS;
@@ -61,30 +67,30 @@ public final class FieldArena {
       var4.addListener(FieldArena::boundary);
       var4.addListener(EventPriority.LOWEST, FieldArena::death);
       var4.addListener(
-         var0 -> {
-            if ((var0.getState().is((Block)CONTROL.get()) || var0.getState().is((Block)FLAG.get()))
+         (net.neoforged.neoforge.event.level.BlockEvent.BreakEvent var0) -> {
+            if ((var0.getState().is((Block)CONTROL.get()) || var0.getState().is((Block)FLAG.get()) || var0.getState().is(RED_SPAWN.get()) || var0.getState().is(BLUE_SPAWN.get()))
                && var0.getPlayer() instanceof ServerPlayer var1x
                && !admin(var1x)) {
                var0.setCanceled(true);
             }
          }
       );
-      var4.addListener(var0 -> {
+      var4.addListener((net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent var0) -> {
          if (var0.getEntity() instanceof ServerPlayer var1x && !admin(var1x) && confined(var1x) != null && var1x.isAlive()) {
             var0.setCanceled(true);
          }
       });
-      var4.addListener(var0 -> {
+      var4.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent var0) -> {
          if (var0.getEntity() instanceof ServerPlayer var1x) {
             restore(var1x, true);
          }
       });
-      var4.addListener(var0 -> {
+      var4.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent var0) -> {
          if (var0.getEntity() instanceof ServerPlayer var1x) {
             restore(var1x, false);
          }
       });
-      var4.addListener(var0 -> {
+      var4.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent var0) -> {
          if (var0.getEntity() instanceof ServerPlayer var1x) {
             send(var1x, "clear", new CompoundTag());
          }
@@ -146,6 +152,11 @@ public final class FieldArena {
    }
 
    private static void boundary(Post var0) {
+      if (var0.getEntity() instanceof ServerPlayer player && player.isAlive()) {
+         for (ServerLevel world : player.serverLevel().getServer().getAllLevels()) {
+            if (ArenaData.get(world).returnPending(world, player)) { send(player, "clear", new CompoundTag()); return; }
+         }
+      }
       if (var0.getEntity() instanceof ServerPlayer var1 && var1.isAlive() && !admin(var1)) {
          Arena var5 = confined(var1);
          if (var5 == null) {
@@ -281,11 +292,15 @@ public final class FieldArena {
                menu(var0, var3, var5, var5 == null, "Настройки обновлены другим игроком");
             } else if (var6.equals("save")) {
                Arena var10 = new Arena(var1);
+               var10.redSpawn = var10.blueSpawn = null;
                if (var5 == null || var5.stage != Arena.Stage.RUNNING) {
-                  if (var10.valid(var2) && !var4.matches.values().stream().anyMatch(var2x -> var2x != var5 && var2x.overlaps(var10))) {
+                  if (var10.validSettings() && !var4.matches.values().stream().anyMatch(var2x -> var2x != var5 && var2x.overlaps(var10))) {
                      var10.revision = var5 == null ? 1L : var5.revision + 1L;
                      if (var5 != null) {
                         var5.clear(var2);
+                        if (var10.validMarker(var2, var5.redSpawn, Arena.RED)) { var10.redSpawn = var5.redSpawn; var5.redSpawn = null; }
+                        if (var10.validMarker(var2, var5.blueSpawn, Arena.BLUE)) { var10.blueSpawn = var5.blueSpawn; var5.blueSpawn = null; }
+                        var4.clearMarkers(var2, var5);
 
                         for (BlockPos var14 : new ArrayList<>(var5.flags.keySet())) {
                            var5.flags.remove(var14);
@@ -302,15 +317,7 @@ public final class FieldArena {
 
                      var4.clearDrafts(var3);
                      var4.matches.put(var3, var10);
-                     if (var10.cp) {
-                        var10.stage = Arena.Stage.FLAGS;
-                        if (var10.flags.isEmpty()) {
-                           ItemStack var13 = new ItemStack((ItemLike)FLAG.get(), 10);
-                           if (!var0.addItem(var13)) {
-                              var0.drop(var13, false);
-                           }
-                        }
-                     }
+                     var10.stage = Arena.Stage.FLAGS;
 
                      var4.setDirty();
                      menu(var0, var3, var10, false, "");
@@ -348,12 +355,19 @@ public final class FieldArena {
                   case "end":
                      var5.finish(var2);
                      break;
+                  case "placement":
+                     if (var5.stage != Arena.Stage.FLAGS) return;
+                     giveMarkers(var0, var5, var2);
+                     send(var0, "close", new CompoundTag());
+                     return;
                   case "confirm":
                      if (var5.stage != Arena.Stage.FLAGS) {
                         return;
                      }
 
-                     if (var5.flags.isEmpty()) {
+                     if (!var5.valid(var2)) {
+                        var7 = "Установите обе плиты спавна на безопасной поверхности";
+                     } else if (var5.cp && var5.flags.isEmpty()) {
                         var7 = "Сначала поставьте флаги";
                      } else {
                         var5.stage = Arena.Stage.READY;
@@ -397,6 +411,20 @@ public final class FieldArena {
                menu(var0, var3, var5, false, var7);
             }
          }
+      }
+   }
+
+   private static void giveMarkers(ServerPlayer player, Arena arena, ServerLevel level) {
+      if (!arena.validMarker(level, arena.redSpawn, Arena.RED)) giveMissing(player, RED_SPAWN.get(), 1);
+      if (!arena.validMarker(level, arena.blueSpawn, Arena.BLUE)) giveMissing(player, BLUE_SPAWN.get(), 1);
+      if (arena.cp) giveMissing(player, FLAG.get(), Math.max(0, 10 - arena.flags.size()));
+   }
+
+   private static void giveMissing(ServerPlayer player, Block block, int count) {
+      int missing = count - player.getInventory().countItem(block.asItem());
+      if (missing > 0) {
+         ItemStack stack = new ItemStack(block, missing);
+         if (!player.addItem(stack)) player.drop(stack, false);
       }
    }
 
