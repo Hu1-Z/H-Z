@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51415491729,
-      "head_sha": "c5dff02c450e3dba1c6639f30207b70c84b24d9c",
+      "run_id": 51419354618,
+      "head_sha": "e899c8ae404fbb7a615c0145ab0d27c1ee0040ec",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.1.0-alpha.1; CI compilation passed; Minecraft runtime tests pending"
+      "status": "0.2.0-alpha.1; CI compilation passed; Minecraft runtime tests pending"
     }
   ]
 }

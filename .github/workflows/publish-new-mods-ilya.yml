@@ -5,6 +5,10 @@ on:
     paths:
       - 'docs/new-mods-ilya-release.json'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['H-Z Undead Rework CI']
+    branches: ['undead/**']
+    types: [completed]
 permissions:
   contents: write
   actions: read
@@ -24,6 +28,7 @@ jobs:
         id: readiness
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess
