@@ -108,7 +108,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         int n=TacticalLayout.GEAR;
         cell(g,KitAccessorySlots.MASK,79,28,n,"mask","Маска");
         cell(g,5,136,28,n,"helmet","Голова");
-        cell(g,KitAccessorySlots.BACKPACK,22,67,n,"backpack","Рюкзак · ПКМ: открыть");
+        cell(g,KitAccessorySlots.BACKPACK,22,67,n,"backpack","Рюкзак");
         cell(g,KitAccessorySlots.UNIFORM,79,67,n,"jacket","Куртка");
         cell(g,6,136,67,n,"vest","Бронежилет");
         cell(g,45,22,106,n,"hand","Вторая рука");
@@ -160,7 +160,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         TacticalUi.icon(g,isLoot?"loot":"backpack",202,29,12,TacticalUi.MUTED);
         text(g,isLoot?"Трофеи":"Запас",217,31,TacticalUi.MUTED);
         button(g,299,26,20,16,"pockets","","vest");
-        for(int i=0;i<per&&page*per+i<count;i++)cell(g,200+i%5*24,44+i/5*24,TacticalLayout.LOOT,"","");
+        for(int i=0;i<per&&page*per+i<count;i++)cell(g,first+page*per+i,200+i%5*24,44+i/5*24,TacticalLayout.LOOT,"","");
         if(pages>1){
             button(g,202,216,24,15,"prev","‹","");
             text(g,(page+1)+"/"+pages,243,220,TacticalUi.MUTED);
@@ -203,7 +203,6 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         switch(action){
             case "health" -> {TacticalCursor.remember(this);onClose();minecraft.setScreen(new HealthScreen());}
             case "close" -> onClose();
-            case "pack" -> {onClose();KitClient.send("pack");}
             case "reserve" -> {reserve=!reserve;showPockets=false;page=0;craft=false;}
             case "storage" -> {showPockets=false;reserve=!menu.looting();page=0;}
             case "pockets" -> {showPockets=true;craft=false;page=0;}
@@ -296,7 +295,6 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             case "slot" -> {if(active(o.slot))click(o.slot,0,ClickType.PICKUP);}
             case "move" -> {if(active(o.slot))click(o.slot,0,ClickType.QUICK_MOVE);}
             case "drop" -> {if(active(o.slot)&&menu.getCarried().isEmpty())click(o.slot,0,ClickType.THROW);}
-            case "pack" -> action("pack");
             case "front","back" -> {onClose();TacticalGear.removePlate(o.action.equals("front"));}
             case "vision" -> {onClose();TacticalGear.toggleVision();}
             case "visor" -> {onClose();TacticalGear.toggleVisor();}
@@ -317,7 +315,6 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         }
         if(a.id<0){if(button==0)action(a.action);return true;}
         if(!a.enabled||!active(a.id))return true;
-        if(button==1&&a.id==KitAccessorySlots.BACKPACK&&!stack(a.id).isEmpty()&&menu.getCarried().isEmpty()){action("pack");return true;}
         if(button==2&&special(a.id)){openWheel(a);return true;}
         if(button==1&&special(a.id)&&menu.getCarried().isEmpty()){openWheel(a);return true;}
         if(button==0&&!hasShiftDown()&&menu.getCarried().isEmpty()&&(special(a.id)||!stack(a.id).isEmpty())){
