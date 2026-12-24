@@ -53,6 +53,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(Clinch::death);
         NeoForge.EVENT_BUS.addListener(Clinch::logout);
         NeoForge.EVENT_BUS.addListener(NightStalker::exposed);
+        NeoForge.EVENT_BUS.addListener(Vanguard::shield);
         NeoForge.EVENT_BUS.addListener(HearthCommands::register);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::spawn);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::join);

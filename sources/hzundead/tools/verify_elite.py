@@ -4,8 +4,10 @@ import json
 import struct
 import sys
 import zipfile
+import subprocess
+import re
 
-version = '0.5.1-alpha.1'
+version = '0.5.2-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -17,6 +19,7 @@ if archive:
     assert archive.testzip() is None
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
+                 'StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
                  'mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
@@ -41,11 +44,34 @@ for bone in model['bones']:
         x,y,z = cube['size']
         assert min(u,v)>=0 and min(x,y,z)>0 and u+2*(x+z)<=width and v+y+z<=height
 clips = data(base+'animations/night_stalker.animation.json')['animations']
-assert set(clips) == set('idle walk run crouch sprint climb pin flight land left right roar hurt death'.split())
+assert set(clips) == set('idle walk run crawl crouch sprint climb pin flight land left right roar hurt death'.split())
+assert clips['crawl']['loop'] and clips['crawl']['animation_length']==.5
+assert len(bones)==18 and set(clips['crawl']['bones'])<=bones
+assert struct.unpack('>II',read(base+'textures/entity/bile_pool.png')[16:24])==(256,64)
 assert clips['climb']['loop'] and clips['pin']['loop'] and clips['land']['animation_length'] == .2
 assert clips['left']['animation_length'] == clips['right']['animation_length'] == .4
 mixins = data('hzundead.mixins.json')
 assert 'AcidLimbMixin' in mixins['mixins'] and {'BruteArmsMixin','BruteEventMixin'} <= set(mixins['client'])
+assert 'MutantMotionMixin' in mixins['client']
+# Match each optional integration against the actual 1.3.1 model classes shipped in the pack.
+for kind in ['BlisterZombie','SplitHeadZombie','RottenMutant','Crawler','Spitter','MutantBrute','ZombieBrute']:
+    mixin=kind+'PoseMixin'
+    assert mixin in mixins['client']
+    if not archive:
+        continue
+    compiled=read('dev/hz/undead/mixin/'+mixin+'.class')
+    name='net.petemc.mutantszombies.client.model.'+kind+'Model'
+    dependency='../../modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar'
+    listing=subprocess.check_output(['javap','-p','-s','-classpath',dependency,name],text=True)
+    descriptor=re.search(rb'setupAnim(\(L[^;]+;FFFFF\)V)',compiled).group(1).decode()
+    assert 'descriptor: '+descriptor in listing,(name,descriptor)
+    src=Path('src/main/java/dev/hz/undead/mixin/'+mixin+'.java').read_text()
+    fields=re.findall(r'ModelPart (\w+);',src)
+    assert len(fields)>=3
+    for field in fields:
+        assert 'ModelPart '+field+';' in listing,(name,field)
+if archive:
+    print('All seven MutantsZombies 1.3.1 model method descriptors and fields passed')
 for effect in ['bile', 'infection']:
     icon = read(base+'textures/mob_effect/'+effect+'.png')
     assert struct.unpack('>II',icon[16:24])==(18,18)

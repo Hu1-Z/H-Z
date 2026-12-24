@@ -22,7 +22,7 @@ final class StalkerClimb extends Goal {
         return mob.level().getBlockCollisions(mob,box).iterator().hasNext();
     }
     @Override public boolean canUse() {
-        if (!mob.hunting() || now()<retry || mob.budget==null || mob.isPassenger()
+        if (mob.low() || !mob.hunting() || now()<retry || mob.budget==null || mob.isPassenger()
                 || mob.isInWaterOrBubble() || Clinch.busy(mob)) return false;
         retry=now()+4;
         var b=mob.budget.brains.get(mob.getUUID());

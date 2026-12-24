@@ -18,9 +18,8 @@ import org.joml.Vector3f;
 
 final class Bile {
     private static final DustParticleOptions FOAM = new DustParticleOptions(new Vector3f(.67f,.72f,.1f),1.25f);
-    private static final DustParticleOptions ACID = new DustParticleOptions(new Vector3f(.32f,.44f,.055f),1.75f);
     private static final Map<ServerLevel, ArrayDeque<Pool>> pools = new IdentityHashMap<>();
-    private record Pool(Vec3 center, long expires) {}
+    private record Pool(Vec3 center, long expires, AcidPatch patch) {}
 
     static final class Spray extends Goal {
         private final PathfinderMob mob;
@@ -50,6 +49,7 @@ final class Bile {
             end=now()+CombatMath.BILE_DURATION;
             ready=now()+CombatMath.BILE_REUSE;
             next=now();
+            mob.level().broadcastEntityEvent(mob,CombatMath.VOMIT);
             mob.getNavigation().stop();
             mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,1.05f,.66f);
             tick();
@@ -96,7 +96,7 @@ final class Bile {
     private static BlockHitResult clip(ServerLevel level, Entity source, Vec3 a, Vec3 b) {
         return level.clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,source));
     }
-    private static boolean clear(ServerLevel level, Entity source, Vec3 a, Vec3 b) {
+    static boolean clear(ServerLevel level, Entity source, Vec3 a, Vec3 b) {
         return NightVision.loaded(level,a,b) && clip(level,source,a,b).getType()==HitResult.Type.MISS;
     }
 
@@ -123,6 +123,13 @@ final class Bile {
         }
     }
 
+    static boolean support(ServerLevel level, Entity source, Vec3 point) {
+        if (!level.getFluidState(BlockPos.containing(point)).isEmpty()) return false;
+        var floor=clip(level,source,point,point.add(0,-.08,0));
+        return floor.getType()==HitResult.Type.BLOCK && floor.getDirection()==Direction.UP
+                && Math.abs(floor.getLocation().y-point.y+.045)<.01;
+    }
+
     private static void puddle(ServerLevel level, Entity source, Vec3 origin, Vec3 top) {
         if (!clear(level,source,origin,top)) return;
         var hit=clip(level,source,top,top.add(0,-4,0));
@@ -131,15 +138,18 @@ final class Bile {
         if (!level.getFluidState(BlockPos.containing(floor)).isEmpty()) return;
         var set=pools.computeIfAbsent(level,unused -> new ArrayDeque<>());
         for (var pool:set) if (pool.center.distanceToSqr(floor)<1.12) return;
-        if (set.size()>=CombatMath.MAX_POOLS) set.removeFirst();
-        set.addLast(new Pool(floor,level.getGameTime()+CombatMath.poolDuration(level.random.nextInt(101))));
+        var patch=new AcidPatch(StalkerTypes.ACID.get(),level);
+        patch.setPos(floor.x,floor.y,floor.z);
+        if (!patch.project(level) || !level.addFreshEntity(patch)) return;
+        if (set.size()>=CombatMath.MAX_POOLS) set.removeFirst().patch.discard();
+        set.addLast(new Pool(floor,level.getGameTime()+CombatMath.poolDuration(level.random.nextInt(101)),patch));
     }
 
     private static boolean inside(ServerLevel level, Pool pool, ServerPlayer p) {
         Vec3 feet=p.position().add(0,.14,0);
         return Math.abs(feet.y-pool.center.y)<.48
                 && feet.distanceToSqr(pool.center)<=CombatMath.POOL_RADIUS*CombatMath.POOL_RADIUS
-                && clear(level,p,pool.center,feet);
+                && !pool.patch.isRemoved() && pool.patch.covers(feet) && clear(level,p,pool.center,feet);
     }
     static boolean inPool(ServerPlayer p) {
         var level=p.serverLevel();
@@ -151,11 +161,14 @@ final class Bile {
     static void tick(ServerLevel level,long now) {
         var set=pools.get(level);
         if (set==null || now%5!=0) return;
-        set.removeIf(p -> p.expires<=now || !level.hasChunkAt(BlockPos.containing(p.center)));
+        set.removeIf(p -> {
+            boolean gone=p.expires<=now || p.patch.isRemoved() || !level.hasChunkAt(BlockPos.containing(p.center))
+                    || !support(level,p.patch,p.center);
+            if(gone && !p.patch.isRemoved())p.patch.discard();
+            return gone;
+        });
         for (var pool:set) {
             Vec3 v=pool.center;
-            level.sendParticles(ACID,v.x,v.y,v.z,22,.55,.013,.55,0);
-            level.sendParticles(FOAM,v.x,v.y+.075,v.z,6,.47,.03,.47,0);
             for (var p : players(level,v,1.6))
                 if (inside(level,pool,p)) Afflictions.splash(p,false);
         }

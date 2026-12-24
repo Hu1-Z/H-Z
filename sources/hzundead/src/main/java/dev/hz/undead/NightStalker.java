@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
@@ -22,11 +24,14 @@ import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class NightStalker extends Monster implements GeoEntity {
+    static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.89f).withEyeHeight(.58f);
+    private StalkerPassage passage;
     static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(NightStalker.class, EntityDataSerializers.BYTE);
     private static final Map<Byte, RawAnimation> ACTIONS = Map.of(
             CLIMB, loop("climb"), PIN, loop("pin"), FLIGHT, loop("flight"), LAND, once("land"),
             ROAR, once("roar"), LEFT, once("left"), RIGHT, once("right"));
+    private static final RawAnimation CRAWL=loop("crawl");
     private static final RawAnimation IDLE = loop("idle"), WALK = loop("walk"), RUN = loop("run"),
             HURT = once("hurt"), DEATH = once("death"),
             SPRINT = RawAnimation.begin().thenPlay("crouch").thenLoop("sprint");
@@ -47,9 +52,11 @@ public final class NightStalker extends Monster implements GeoEntity {
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new StalkerLeap(this));
+        passage=new StalkerPassage(this);
+        goalSelector.addGoal(0, passage);
         goalSelector.addGoal(0, new StalkerClimb(this));
         goalSelector.addGoal(0, new Shelter());
-        goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.18, null));
+        goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.43, null));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, .85) {
             @Override public boolean canUse() { return hunting() && super.canUse(); }
         });
@@ -57,6 +64,18 @@ public final class NightStalker extends Monster implements GeoEntity {
         // NightThreat owns visual acquisition. No independent nearest-player scan.
     }
 
+    @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return pose==Pose.SWIMMING ? LOW : super.getDefaultDimensions(pose);
+    }
+    boolean low() { return getPose()==Pose.SWIMMING; }
+    void riseIfClear() {
+        if (!low())return;
+        var box=getDefaultDimensions(Pose.STANDING).makeBoundingBox(position());
+        if (!level().getBlockCollisions(this,box.deflate(.001)).iterator().hasNext()) {
+            setPose(Pose.STANDING);
+            refreshDimensions();
+        }
+    }
     boolean hunting() { return EliteRules.darkHours(level().getDayTime()); }
     void pose(byte pose) { entityData.set(ACTION, pose); }
     private byte action() { return entityData.get(ACTION); }
@@ -70,16 +89,17 @@ public final class NightStalker extends Monster implements GeoEntity {
         roarReady = now + 400;
         actionEnd = now + 20;
         pose(ROAR);
-        playSound(StalkerTypes.CALL.get(), 2.5f, .94f + random.nextFloat() * .1f);
+        playSound(StalkerTypes.CALL.get(), 3.6f, .94f + random.nextFloat() * .1f);
         return true;
     }
     @Override public void tick() {
         super.tick();
         if (level().isClientSide) return;
         if (action() >= ROAR && action() != PIN && level().getGameTime() >= actionEnd) pose(NORMAL);
+        if (low() && !passage.running())riseIfClear();
         // Reuse the budgeted visual sample and never request an extra ray every tick.
         boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
-                && action() == NORMAL && hasRecentSight(p);
+                && !low() && action() == NORMAL && hasRecentSight(p);
         if (isSprinting() != chase) setSprinting(chase);
     }
     private boolean hasRecentSight(ServerPlayer player) {
@@ -95,13 +115,13 @@ public final class NightStalker extends Monster implements GeoEntity {
             case LAND -> "восстановление";
             case ROAR -> "рёв";
             case LEFT, RIGHT -> "удар";
-            default -> isSprinting() ? "спринт" : "обычное движение";
+            default -> low() ? "ползёт" : isSprinting() ? "спринт" : "обычное движение";
         } + " | прыжков " + leapCount + ", захватов " + pins + ", итог " + leapStatus + " | прыжок через " + Math.max(0, leapReady - now) + " т. | рёв через "
             + Math.max(0, roarReady - now) + " т.";
     }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return StalkerTypes.CALL.get(); }
     @Override protected SoundEvent getDeathSound() { return StalkerTypes.CALL.get(); }
-    @Override protected float getSoundVolume() { return .55f; }
+    @Override protected float getSoundVolume() { return .9f; }
 
     static void exposed(LivingDamageEvent.Pre event) {
         if (!(event.getEntity() instanceof NightStalker mob) || mob.level().isClientSide) return;
@@ -156,6 +176,7 @@ public final class NightStalker extends Monster implements GeoEntity {
         controllers.add(new AnimationController<>(this, "body", 2, state -> {
             RawAnimation clip = ACTIONS.get(action());
             if (isDeadOrDying()) clip = DEATH;
+            else if (low()) clip=CRAWL;
             else if (clip == null && hurtTime > 0) clip = HURT;
             else if (clip == null) clip = !state.isMoving() ? IDLE : isSprinting() ? SPRINT
                     : getDeltaMovement().horizontalDistanceSqr() > .055 ? RUN : WALK;

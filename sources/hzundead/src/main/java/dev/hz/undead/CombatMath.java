@@ -5,6 +5,17 @@ final class CombatMath {
     static final int PIN_TICKS = 40, LIFT_TICKS = 14, GRACE = 100;
     static final int BILE_DURATION = 30, BILE_REUSE = 160, MAX_POOLS = 48;
     static final double REACH = 7, POOL_RADIUS = 1.28;
+    static final double THROW_UP = .88;
+    static final int LOW_TUNNEL_STEPS = 14;
+    static final byte LEFT = -90, RIGHT = -91, VOMIT = -92, DASH = -93, RAM = -94, SWEEP = -95, GUARD = -96;
+    static int phase(double fraction) { return fraction <= .30 ? 2 : fraction <= .65 ? 1 : 0; }
+    static double beastSpeed(int phase) { return phase==2 ? .60 : phase==1 ? .24 : 0; }
+    static float frontal(double dot) { return dot >= .5 ? .45f : 1f; }
+    static double splitSpeed(long age) { return age < 4 ? 1.08 : .87; }
+    static double pressure(double t) {
+        double p = Math.clamp(t,0,1);
+        return p < .16 ? Math.sin(p*Math.PI/.32) : .5+.5*Math.cos((p-.16)*Math.PI/.84);
+    }
     private CombatMath() {}
     static double ramSpeed(long elapsed) { return Math.min(.82, .34 + .045 * Math.max(0,elapsed)); }
     static boolean inJet(double along, double lateralSquared) {

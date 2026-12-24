@@ -1,6 +1,9 @@
 package dev.hz.undead;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.cache.object.GeoBone;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -11,7 +14,20 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 @EventBusSubscriber(modid="hzundead", bus=EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class StalkerClient {
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(StalkerTypes.ACID.get(), AcidPatchRenderer::new);
         event.registerEntityRenderer(StalkerTypes.STALKER.get(), context -> new GeoEntityRenderer<NightStalker>(context, new Model()) {
+            @Override public void renderCubesOfBone(PoseStack stack,GeoBone bone,VertexConsumer buffer,
+                                                    int light,int overlay,int colour) {
+                if (bone.isHidden() || buffer==null) return;
+                var vertices=StalkerMesh.PARTS.get(bone.getName());
+                if (vertices==null) return;
+                var pose=stack.last();
+                for(var v:vertices) {
+                    buffer.addVertex(pose,v.x(),v.y(),v.z()).setColor(colour)
+                            .setUv(v.u(),v.v()).setOverlay(overlay).setLight(light)
+                            .setNormal(pose,v.nx(),v.ny(),v.nz());
+                }
+            }
             @Override protected float getDeathMaxRotation(NightStalker entity) { return 0; }
         });
     }

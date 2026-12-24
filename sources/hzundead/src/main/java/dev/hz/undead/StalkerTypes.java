@@ -20,6 +20,10 @@ final class StalkerTypes {
     static final Supplier<EntityType<NightStalker>> STALKER = TYPES.register("night_stalker", () ->
             EntityType.Builder.of(NightStalker::new, MobCategory.MONSTER).sized(.88f, 2.1f)
                     .clientTrackingRange(10).updateInterval(2).build("hzundead:night_stalker"));
+    static final Supplier<EntityType<AcidPatch>> ACID = TYPES.register("bile_pool", () ->
+            EntityType.Builder.<AcidPatch>of(AcidPatch::new, MobCategory.MISC).sized(2.56f,.06f)
+                    .noSave().noSummon().fireImmune().clientTrackingRange(5).updateInterval(100)
+                    .build("hzundead:bile_pool"));
     static final Supplier<SoundEvent> CALL = SOUNDS.register("stalker_call", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("hzundead", "stalker_call")));
 

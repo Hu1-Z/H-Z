@@ -73,6 +73,7 @@ final class EliteCombat {
         private final int interval;
         private long ready, lastTick = Long.MIN_VALUE;
         private int combo;
+        private boolean left;
 
         Strike(PathfinderMob mob, double speed, EliteRules.Mutant role) {
             super(mob, speed, false);
@@ -114,12 +115,18 @@ final class EliteCombat {
         boolean hit(LivingEntity target, boolean ram) {
             long now = mob.level().getGameTime();
             if (now < ready || !inReach(target)) return false;
-            ready = now + interval;
+            boolean beast = role == EliteRules.Mutant.MUTANT_BRUTE;
+            ready = now + (beast && Vanguard.phase(mob)==2 ? 12 : interval);
             if (!ram && role == EliteRules.Mutant.BRUTE && target instanceof ServerPlayer player
                     && Clinch.tryLift(mob, player)) return true;
             if (mob instanceof NightStalker stalker) stalker.strike();
+            else {
+                left = !left;
+                mob.level().broadcastEntityEvent(mob,beast ? CombatMath.SWEEP : left ? CombatMath.LEFT : CombatMath.RIGHT);
+            }
             mob.swing(InteractionHand.MAIN_HAND);
             boolean landed = mob.doHurtTarget(target);
+            if (beast && target instanceof ServerPlayer player) Vanguard.sweep(mob,player);
             if (role == EliteRules.Mutant.SPLIT && ++combo == 3) {
                 combo = 0;
                 ready = now + 18;

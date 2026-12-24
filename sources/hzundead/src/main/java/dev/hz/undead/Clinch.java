@@ -121,7 +121,7 @@ final class Clinch {
             if (launch) {
                 mob.level().broadcastEntityEvent(mob,(byte)4);
                 player.hurt(mob.damageSources().mobAttack(mob), 6f);
-                player.setDeltaMovement(axis.scale(1.14).add(0,.52,0));
+                player.setDeltaMovement(axis.scale(1.14).add(0,CombatMath.THROW_UP,0));
                 player.hurtMarked = true;
             }
         }

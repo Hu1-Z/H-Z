@@ -12,6 +12,14 @@
   },
   "client": [
     "BruteEventMixin",
-    "BruteArmsMixin"
+    "BruteArmsMixin",
+    "MutantMotionMixin",
+    "BlisterZombiePoseMixin",
+    "SplitHeadZombiePoseMixin",
+    "CrawlerPoseMixin",
+    "RottenMutantPoseMixin",
+    "SpitterPoseMixin",
+    "ZombieBrutePoseMixin",
+    "MutantBrutePoseMixin"
   ]
 }
