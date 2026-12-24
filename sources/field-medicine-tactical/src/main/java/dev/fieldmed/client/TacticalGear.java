@@ -30,7 +30,7 @@ final class TacticalGear {
         TacticalUi.plateGauge(g,x+w+gap,y,w,h,Bridge.integrity(armor,false),"B");
     }
     static void plateHud(GuiGraphics g,Player player){
-        if(!Pockets.FP||player==null||player.isCreative()||player.isSpectator()||!Bridge.hudEnabled())return;
+        if(!Pockets.FP||player==null||player.isSpectator()||!Bridge.hudEnabled())return;
         int offhand=player.getOffhandItem().isEmpty()?0:30;
         int x=Math.max(2,g.guiWidth()/2-91-offhand-34),y=g.guiHeight()-20;
         plateIndicators(g,player.getItemBySlot(EquipmentSlot.CHEST),x,y,13,18,3);
