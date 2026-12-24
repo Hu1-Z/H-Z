@@ -48,6 +48,10 @@ public final class Undead {
     public Undead(IEventBus modBus) {
         Hearths.register(modBus);
         StalkerTypes.register(modBus);
+        Afflictions.register(modBus);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Bile::burst);
+        NeoForge.EVENT_BUS.addListener(Clinch::death);
+        NeoForge.EVENT_BUS.addListener(Clinch::logout);
         NeoForge.EVENT_BUS.addListener(NightStalker::exposed);
         NeoForge.EVENT_BUS.addListener(HearthCommands::register);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::spawn);
@@ -60,7 +64,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);
         NeoForge.EVENT_BUS.addListener(threat::commands);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();threat.clear();});
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();threat.clear();Clinch.clear();Bile.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -121,6 +125,7 @@ public final class Undead {
     private void damage(LivingDamageEvent.Post e){
         Hearths.damage(e);
         threat.damage(e);
+        Clinch.damage(e);
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
         if(e.getSource().getEntity() instanceof ServerPlayer attacker && attacker!=p){
             pause(l,p.blockPosition(),l.getGameTime());if(attacker.level()==l)pause(l,attacker.blockPosition(),l.getGameTime());
@@ -169,6 +174,7 @@ public final class Undead {
         rt(l).despawnAttempts.put(mob.getUUID(),now);
     }
     private void leave(EntityLeaveLevelEvent e){
+        Clinch.leave(e);
         if(!(e.getLevel() instanceof ServerLevel l) || !managedLevel(l) || !(e.getEntity() instanceof Mob mob))return;
         threat.leave(l,mob);
         Runtime r=runtime.get(l);Long despawnTick=null;
@@ -203,6 +209,8 @@ public final class Undead {
         }
         r.despawnAttempts.entrySet().removeIf(entry->entry.getValue()<now);
         threat.tick(l,now);
+        Clinch.tick(l,now);
+        Bile.tick(l,now);
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);
         r.nextCandidateCheck.values().removeIf(t->t<=now);

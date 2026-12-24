@@ -1,5 +1,8 @@
 {
   "block.hzundead.hearth": "Очаг",
   "entity.hzundead.night_stalker": "Прыгун",
-  "subtitles.hzundead.stalker_call": "Прыгун рычит"
+  "subtitles.hzundead.stalker_call": "Прыгун рычит",
+  "effect.hzundead.bile": "Едкая желчь",
+  "effect.hzundead.infection": "Заражение",
+  "hint.hzundead.escape": "Нажимай приседание несколько раз, чтобы вырваться!"
 }

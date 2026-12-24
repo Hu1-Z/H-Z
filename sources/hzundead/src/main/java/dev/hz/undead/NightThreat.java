@@ -49,6 +49,8 @@ final class NightThreat {
         final Mob mob;
         final Context context;
         final NightSearchGoal goal;
+        final EliteRules.Mutant role;
+        long lastWound;
         Vec3 memory,waypoint,lastPathStart;
         Kind kind;
         long expires,lastSight=Long.MIN_VALUE/2,nextUpdate,nextAlert,nextPath,revengeUntil;
@@ -58,6 +60,7 @@ final class NightThreat {
         int attempts,failures,lastEntityTick=-1;
         double speedBonus=Double.NaN,damageBonus=Double.NaN,night;
         Brain(Mob mob,Context context){
+            role=EliteCombat.role(mob);lastWound=mob.level().getGameTime();
             this.mob=mob;this.context=context;goal=new NightSearchGoal(this);
         }
         void remember(Vec3 pos,Kind kind,long now){
@@ -120,6 +123,8 @@ final class NightThreat {
     }
     private void update(ServerLevel level,Brain b,long now){
         Mob mob=b.mob;
+        if(b.role==EliteRules.Mutant.ROTTEN && CombatMath.regen(now-b.lastWound,mob.getHealth(),mob.getMaxHealth()))mob.heal(4f);
+        if(Clinch.busy(mob))return;
         b.night=NightThreatMath.nightFactor(level.getDayTime());
         double speed=NightThreatMath.speedBonus(b.night),damage=NightThreatMath.damageBonus(b.night);
         if(speed!=b.speedBonus){modifier(mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,speed);b.speedBonus=speed;}
@@ -132,6 +137,13 @@ final class NightThreat {
         if(mob.getTarget() instanceof ServerPlayer p){
             if(NightVision.eligible(p)&&p.level()==level){
                 if(NightVision.canSee(mob,p,b.night,false)){
+                    if(b.role==EliteRules.Mutant.BLISTER && Afflictions.infected(p)){
+                        var next=NightVision.find(level,mob,b.night,b.role);
+                        if(next!=null&&!Afflictions.infected(next)){
+                            setTarget(b,next);
+                            if(mob.getTarget()==next){b.sight(next,now);group(level,b,next,now);return;}
+                        }
+                    }
                     b.sight(p,now);group(level,b,p,now);return;
                 }
                 // Never refresh visual memory from a hidden player's live coordinates.
@@ -142,7 +154,7 @@ final class NightThreat {
         }else if(mob.getTarget()!=null){
             return; // NPC/animal/other non-player target belongs to its own AI.
         }
-        ServerPlayer visible=NightVision.find(level,mob,b.night);
+        ServerPlayer visible=NightVision.find(level,mob,b.night,b.role);
         if(visible!=null){
             setTarget(b,visible);
             if(mob.getTarget()==visible){b.sight(visible,now);group(level,b,visible,now);return;}
@@ -172,10 +184,12 @@ final class NightThreat {
         else{b.night=NightThreatMath.nightFactor(l.getDayTime());b.sight(p,now);}
     }
     void damage(LivingDamageEvent.Post event){
-        if(event.getNewDamage()<=0||!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l)
-            ||!(event.getSource().getEntity() instanceof ServerPlayer p)||!NightVision.eligible(p)||p.level()!=l)return;
+        if(event.getNewDamage()<=0||!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l))return;
         Context c=levels.get(l);Brain b=c==null?null:c.brains.get(mob.getUUID());if(b==null)return;
-        long now=l.getGameTime();b.revengePlayer=p.getUUID();b.revengeUntil=now+GRACE;
+        long now=l.getGameTime();
+        b.lastWound=now;
+        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!NightVision.eligible(p)||p.level()!=l)return;
+        b.revengePlayer=p.getUUID();b.revengeUntil=now+GRACE;
         if(NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),false))b.sight(p,now);
     }
     private void group(ServerLevel level,Brain b,ServerPlayer p,long now){
