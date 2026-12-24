@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.4.1-alpha.1.jar",
-      "sha256": "1628ea1f7de9af886d110494be2f79c50dd7da3719257e48dcabb90b8877f332",
-      "run_id": 51466359981,
-      "head_sha": "9aceaa219792f71694bf1b4a1013f3aba3c42139",
+      "file": "hz-undead-rework-0.5.0-alpha.1.jar",
+      "sha256": "9d087a1bcea002f1857c3dcd650374db2d1f4a1af25dbcd7270b718b2b9f4a7e",
+      "run_id": 51475306072,
+      "head_sha": "88ddb7372fb9cd3ff3795e09b0d9dff9a5d93af3",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.4.1-alpha.1; publish only after successful CI and compiled hook gate; runtime tests pending"
+      "status": "0.5.0-alpha.1 Elite Infected & Weapon Noise Balance, CI, NBT, bytecode and packaged asset checks passed, in-game and Spark tests pending"
     }
   ]
 }
