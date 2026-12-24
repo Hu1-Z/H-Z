@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.5.1-alpha.1.jar",
-      "sha256": "6c9f7bee8943e96c26a2454f027f81abbba0d7388b0ccab20656ce71e738541a",
-      "run_id": 51554157255,
-      "head_sha": "896f9bb61a1d1aab18f3b73811fd8bcd9cf47f1d",
+      "file": "hz-undead-rework-0.5.2-alpha.1.jar",
+      "sha256": "08b13f0c35f161fd7cca7345123778190a030b8718a74fb0ca01615f34459b03",
+      "run_id": 51563505705,
+      "head_sha": "3461ed0692c22043ab1818ecc92369ff07022ac4",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.1-alpha.1 Mutant Combat, CI, NBT, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.2-alpha.1 Mutant Animations, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
