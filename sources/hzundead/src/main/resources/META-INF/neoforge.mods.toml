@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzundead"
-version="0.5.3-alpha.1"
+version="0.5.4-alpha.1"
 displayName="H-Z Undead Rework"
 description="Regional infected population control for H-Z."
 [[dependencies.hzundead]]
