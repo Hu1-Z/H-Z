@@ -18,12 +18,16 @@ jobs:
           sparse-checkout: |
             /sources/hzundead/
             /modpack/mods/field-medicine-1.8.0.jar
+            /modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar
+            /modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
           sparse-checkout-cone-mode: false
           lfs: false
-      - name: Fetch exact FieldMedicine compile dependency
+      - name: Verify pinned compile dependencies
         run: |
-          git lfs pull --include="modpack/mods/field-medicine-1.8.0.jar" --exclude=""
+          git lfs pull --include="modpack/mods/field-medicine-1.8.0.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar" --exclude=""
           echo "f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac  modpack/mods/field-medicine-1.8.0.jar" | sha256sum -c -
+          echo "a2d5340c5977a5fbfc74df12f6b43f9ed8f13960310b38863b87836775e3a6ca  modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar" | sha256sum -c -
+          echo "f07dc9cab8c3baa27bbbb740e38c30512cae38972d5d4792a3c0d21bc82ad601  modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar" | sha256sum -c -
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -41,9 +45,14 @@ jobs:
           for method in join leave tick projectile damage target explosion commands clear; do
             grep -F "dev/hz/undead/NightThreat.$method:" /tmp/undead-bytecode.txt >/dev/null
           done
-          echo "Night Threat integration call sites found in compiled Undead class"
+          for hook in StalkerTypes.register EliteCombat.apply NightStalker.exposed; do
+            grep -F "dev/hz/undead/$hook:" /tmp/undead-bytecode.txt >/dev/null
+          done
+          javap -p -c -classpath build/classes/java/main dev.hz.undead.NightThreat > /tmp/threat.txt
+          grep -F "dev/hz/undead/WeaponNoise.inspect:" /tmp/threat.txt >/dev/null
+          grep -F "dev/hz/undead/NightStalker.call:" /tmp/threat.txt >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-0.4.1-alpha.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-0.5.0-alpha.1.jar
           if-no-files-found: error

@@ -32,6 +32,7 @@
     {
       "id": "mutantszombies:mutant_brute",
       "required": false
-    }
+    },
+    "hzundead:night_stalker"
   ]
 }

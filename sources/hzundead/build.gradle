@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '0.4.1-alpha.1'
+version = '0.5.0-alpha.1'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -12,7 +12,11 @@ neoForge {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-dependencies { compileOnly files('../../modpack/mods/field-medicine-1.8.0.jar') }
+dependencies {
+    compileOnly files('../../modpack/mods/field-medicine-1.8.0.jar')
+    compileOnly files('../../modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar')
+    compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
+}
 tasks.register('verifyHearthMath', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath

@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzundead"
-version="0.4.1-alpha.1"
+version="0.5.0-alpha.1"
 displayName="H-Z Undead Rework"
 description="Regional infected population control for H-Z."
 [[dependencies.hzundead]]
@@ -25,5 +25,12 @@ config="hzundead.mixins.json"
 modId="fieldmed"
 type="required"
 versionRange="[1.8.0]"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.hzundead]]
+modId="geckolib"
+type="required"
+versionRange="[4.9.5,5)"
 ordering="AFTER"
 side="BOTH"

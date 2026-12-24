@@ -1,0 +1,45 @@
+package dev.hz.undead;
+
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+final class StalkerTypes {
+    private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, "hzundead");
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, "hzundead");
+    static final Supplier<EntityType<NightStalker>> STALKER = TYPES.register("night_stalker", () ->
+            EntityType.Builder.of(NightStalker::new, MobCategory.MONSTER).sized(.88f, 2.1f)
+                    .clientTrackingRange(10).updateInterval(2).build("hzundead:night_stalker"));
+    static final Supplier<SoundEvent> CALL = SOUNDS.register("stalker_call", () ->
+            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("hzundead", "stalker_call")));
+
+    static void register(IEventBus bus) {
+        TYPES.register(bus);
+        SOUNDS.register(bus);
+        bus.addListener(StalkerTypes::attributes);
+        bus.addListener(StalkerTypes::placement);
+    }
+    private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(STALKER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 160)
+                .add(Attributes.ATTACK_DAMAGE, 14).add(Attributes.MOVEMENT_SPEED, .285)
+                .add(Attributes.FOLLOW_RANGE, 44).add(Attributes.STEP_HEIGHT, 1)
+                .add(Attributes.KNOCKBACK_RESISTANCE, .35).build());
+    }
+    private static void placement(RegisterSpawnPlacementsEvent event) {
+        event.register(STALKER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, world, reason, pos, random) -> world.getLevel().dimension().equals(Level.OVERWORLD)
+                        && EliteRules.darkHours(world.getLevel().getDayTime())
+                        && Monster.checkMonsterSpawnRules(type, world, reason, pos, random),
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+}

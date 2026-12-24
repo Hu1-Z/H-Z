@@ -1,3 +1,5 @@
 {
-  "block.hzundead.hearth": "Hearth"
+  "block.hzundead.hearth": "Hearth",
+  "entity.hzundead.night_stalker": "Night Stalker",
+  "subtitles.hzundead.stalker_call": "Night Stalker growls"
 }
