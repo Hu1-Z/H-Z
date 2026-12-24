@@ -1,8 +1,8 @@
 package dev.hz.undead;
 
-import java.util.EnumSet;
+import net.minecraft.server.level.ServerLevel;
 import java.util.Map;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,10 +26,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class NightStalker extends Monster implements GeoEntity {
     static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.89f).withEyeHeight(.58f);
     private StalkerPassage passage;
-    static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7;
+    private StalkerSurvival instinct;
+    static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7, REST = 8;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(NightStalker.class, EntityDataSerializers.BYTE);
     private static final Map<Byte, RawAnimation> ACTIONS = Map.of(
-            CLIMB, loop("climb"), PIN, loop("pin"), FLIGHT, loop("flight"), LAND, once("land"),
+            REST, loop("rest"), CLIMB, loop("climb"), PIN, loop("pin"), FLIGHT, loop("flight"), LAND, once("land"),
             ROAR, once("roar"), LEFT, once("left"), RIGHT, once("right"));
     private static final RawAnimation CRAWL=loop("crawl");
     private static final RawAnimation IDLE = loop("idle"), WALK = loop("walk"), RUN = loop("run"),
@@ -55,7 +56,8 @@ public final class NightStalker extends Monster implements GeoEntity {
         passage=new StalkerPassage(this);
         goalSelector.addGoal(0, passage);
         goalSelector.addGoal(0, new StalkerClimb(this));
-        goalSelector.addGoal(0, new Shelter());
+        instinct=new StalkerSurvival(this);
+        goalSelector.addGoal(1, instinct);
         goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.43, null));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, .85) {
             @Override public boolean canUse() { return hunting() && super.canUse(); }
@@ -76,7 +78,11 @@ public final class NightStalker extends Monster implements GeoEntity {
             refreshDimensions();
         }
     }
-    boolean hunting() { return EliteRules.darkHours(level().getDayTime()); }
+    boolean hunting() { return EliteRules.darkHours(level().getDayTime()) && !escaping(); }
+    boolean escaping(){return instinct!=null && instinct.fleeing();}
+    Vec3 fleePoint(){return instinct==null ? null : instinct.destination();}
+    void seen(Vec3 pos){if(instinct!=null)instinct.seen(pos);}
+    void wounded(long now,LivingEntity enemy){if(instinct!=null)instinct.hit(now,enemy);}
     void pose(byte pose) { entityData.set(ACTION, pose); }
     private byte action() { return entityData.get(ACTION); }
     void strike() {
@@ -93,13 +99,15 @@ public final class NightStalker extends Monster implements GeoEntity {
         return true;
     }
     @Override public void tick() {
+        if(level() instanceof ServerLevel l && instinct!=null)instinct.step(l);
         super.tick();
         if (level().isClientSide) return;
-        if (action() >= ROAR && action() != PIN && level().getGameTime() >= actionEnd) pose(NORMAL);
+        if (action() >= ROAR && action() != PIN && action() != REST && level().getGameTime() >= actionEnd) pose(NORMAL);
         if (low() && !passage.running())riseIfClear();
         // Reuse the budgeted visual sample and never request an extra ray every tick.
         boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
                 && !low() && action() == NORMAL && hasRecentSight(p);
+        chase |= instinct!=null && instinct.running() && !low();
         if (isSprinting() != chase) setSprinting(chase);
     }
     private boolean hasRecentSight(ServerPlayer player) {
@@ -108,7 +116,8 @@ public final class NightStalker extends Monster implements GeoEntity {
                 && level().getGameTime() - brain.lastSight <= 25;
     }
     String diagnostic(long now) {
-        return "Прыгун | " + (hunting() ? "охота" : "укрытие") + " | " + switch (action()) {
+        return "Прыгун | " + (instinct==null ? "ожидание" : instinct.state()) + " | " + switch (action()) {
+            case REST -> "отдых";
             case CLIMB -> "лазание";
             case PIN -> "удержание";
             case FLIGHT -> "прыжок";
@@ -131,42 +140,15 @@ public final class NightStalker extends Monster implements GeoEntity {
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if(instinct!=null)instinct.save(tag);
         tag.putLong("HzNextLeap", leapReady);
         tag.putLong("HzNextRoar", roarReady);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if(instinct!=null)instinct.load(tag);
         leapReady = tag.getLong("HzNextLeap");
         roarReady = tag.getLong("HzNextRoar");
-    }
-
-    private final class Shelter extends Goal {
-        private long retry, until;
-        private BlockPos cover;
-        Shelter() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() {
-            long now = level().getGameTime();
-            if (hunting() || now < retry || budget == null || !onGround()) return false;
-            retry = now + 40 + random.nextInt(20);
-            if (!level().canSeeSky(blockPosition())) return false;
-            for (int i = 0; i < 10; i++) {
-                BlockPos pos = blockPosition().offset(random.nextInt(21)-10, random.nextInt(5)-2, random.nextInt(21)-10);
-                if (!NightVision.loaded(level(), position(), Vec3.atBottomCenterOf(pos)) || level().canSeeSky(pos)
-                        || !level().isEmptyBlock(pos) || !level().isEmptyBlock(pos.above())
-                        || !level().isEmptyBlock(pos.above(2)) || !level().getBlockState(pos.below()).isSolid()) continue;
-                cover = pos;
-                return budget.reservePath(now);
-            }
-            return false;
-        }
-        @Override public void start() {
-            until = level().getGameTime() + 80;
-            getNavigation().moveTo(cover.getX()+.5, cover.getY(), cover.getZ()+.5, 1.1);
-        }
-        @Override public boolean canContinueToUse() {
-            return !hunting() && level().getGameTime() < until && !getNavigation().isDone() && level().canSeeSky(blockPosition());
-        }
-        @Override public void stop() { getNavigation().stop(); }
     }
 
     private static RawAnimation once(String name) { return RawAnimation.begin().thenPlayAndHold(name); }

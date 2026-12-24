@@ -42,7 +42,7 @@ final class NightVision {
         double distance=mob.distanceToSqr(p);
         if(distance>45*45)return false;
         Vec3 from=mob.getEyePosition(),to=p.getEyePosition(),delta=to.subtract(from);
-        if(cone&&distance>2.5*2.5&&delta.lengthSqr()>0.01&&mob.getLookAngle().dot(delta.normalize())<0.12)return false;
+        if(cone&&distance>2.5*2.5&&delta.lengthSqr()>0.01&&Vec3.directionFromRotation(mob.getXRot(),mob.getYHeadRot()).dot(delta.normalize())<0.12)return false;
         if(!loaded(mob.level(),from,to))return false;
         Level l=mob.level();
         boolean hidden=cover(l.getBlockState(p.blockPosition()))||cover(l.getBlockState(BlockPos.containing(to)));

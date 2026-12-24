@@ -5,5 +5,7 @@
   "effect.hzundead.bile": "Едкая желчь",
   "effect.hzundead.infection": "Заражение",
   "hint.hzundead.escape": "Нажимай приседание несколько раз, чтобы вырваться!",
-  "entity.hzundead.bile_pool": "Кислотная лужа"
+  "entity.hzundead.bile_pool": "Кислотная лужа",
+  "entity.hzundead.brute_crown": "Голова Мутанта-зверя",
+  "entity.hzundead.brute_secondary": "Вторая голова Мутанта-зверя"
 }

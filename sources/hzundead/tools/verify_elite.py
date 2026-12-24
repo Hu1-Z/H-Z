@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.5.2-alpha.1'
+version = '0.5.3-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -19,7 +19,7 @@ if archive:
     assert archive.testzip() is None
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
-                 'StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
+                 'StalkerSurvival','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
                  'mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
@@ -44,7 +44,9 @@ for bone in model['bones']:
         x,y,z = cube['size']
         assert min(u,v)>=0 and min(x,y,z)>0 and u+2*(x+z)<=width and v+y+z<=height
 clips = data(base+'animations/night_stalker.animation.json')['animations']
-assert set(clips) == set('idle walk run crawl crouch sprint climb pin flight land left right roar hurt death'.split())
+assert set(clips) == set('idle walk run crawl crouch sprint climb pin rest flight land left right roar hurt death'.split())
+assert clips['rest']['loop'] and clips['rest']['animation_length']==3.2
+assert 'position' in clips['rest']['bones']['hips']
 assert clips['crawl']['loop'] and clips['crawl']['animation_length']==.5
 assert len(bones)==18 and set(clips['crawl']['bones'])<=bones
 assert struct.unpack('>II',read(base+'textures/entity/bile_pool.png')[16:24])==(256,64)
@@ -90,6 +92,7 @@ ogg = read(base+'sounds/stalker_call.ogg')
 assert ogg.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in ogg[:64]
 for lang in ('ru_ru','en_us'):
     strings = data(base+'lang/'+lang+'.json')
+    assert strings['entity.hzundead.brute_crown'] and strings['entity.hzundead.brute_secondary']
     assert strings['hint.hzundead.escape'] and strings['effect.hzundead.bile'] and strings['effect.hzundead.infection']
     assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']]
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')

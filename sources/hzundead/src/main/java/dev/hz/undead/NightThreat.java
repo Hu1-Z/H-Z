@@ -50,7 +50,9 @@ final class NightThreat {
         final Context context;
         final NightSearchGoal goal;
         final EliteRules.Mutant role;
-        long lastWound;
+        long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch;
+        float face,body,pitch,yaw;
+        boolean settled;
         Vanguard guard;
         Vec3 memory,waypoint,lastPathStart;
         Kind kind;
@@ -69,6 +71,7 @@ final class NightThreat {
             waypoint=null;lastPathStart=null;searching=false;attempts=0;failures=0;nextPath=now;
         }
         void sight(ServerPlayer player,long now){
+            if(mob instanceof NightStalker s)s.seen(player.position());
             if(kind!=Kind.SIGHT||memory==null||!player.getUUID().equals(seenPlayer)
                 ||memory.distanceToSqr(player.position())>4||searching)remember(player.position(),Kind.SIGHT,now);
             else{memory=player.position();expires=now+1200;}
@@ -100,7 +103,7 @@ final class NightThreat {
     private static void remove(Context c,Brain b){
         c.brains.remove(b.mob.getUUID(),b);c.schedule.remove(b);
         b.mob.goalSelector.removeGoal(b.goal);
-        if(b.guard!=null)b.mob.goalSelector.removeGoal(b.guard);
+        if(b.guard!=null){b.mob.goalSelector.removeGoal(b.guard);b.guard.detach();}
         if(b.mob instanceof NightStalker stalker)stalker.budget=null;
         modifier(b.mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,0);
         modifier(b.mob.getAttribute(Attributes.ATTACK_DAMAGE),DAMAGE,0);
@@ -178,8 +181,12 @@ final class NightThreat {
     }
     /** Gate new player targets from vanilla and external AI, not light/scent navigation. */
     void target(LivingChangeTargetEvent event){
-        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l)||!overworld(l)
-            ||!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p)||!NightVision.applicable(mob))return;
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l)||!overworld(l))return;
+        if (mob instanceof NightStalker s && !s.hunting() && event.getNewAboutToBeSetTarget()!=null) {
+            event.setCanceled(true);
+            return;
+        }
+        if(!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p)||!NightVision.applicable(mob))return;
         Context c=levels.get(l);Brain b=c==null?null:c.brains.get(mob.getUUID());
         if(b==null)return;
         if(!NightVision.eligible(p)||p.level()!=l||(mob instanceof NightStalker stalker && !stalker.hunting())){event.setCanceled(true);c.denied++;return;}
@@ -194,11 +201,45 @@ final class NightThreat {
         if(!b.cacheVisible){event.setCanceled(true);c.denied++;}
         else{b.night=NightThreatMath.nightFactor(l.getDayTime());b.sight(p,now);}
     }
+    void incoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event){
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
+        var ctx=levels.get(level);
+        var b=ctx==null?null:ctx.brains.get(mob.getUUID());
+        if(b!=null&&b.guard!=null&&b.mob==mob)b.guard.shield(event);
+    }
+
+    /** Clamp the shortest turn once per server tick. Combat never inherits the idle turn limit. */
+    void turn(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event){
+        if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
+        var ctx=levels.get(level);
+        var b=ctx==null?null:ctx.brains.get(mob.getUUID());
+        if(b==null||b.mob!=mob)return;
+        long now=level.getGameTime();
+        if(b.guard!=null&&b.lastTurn!=now)b.guard.follow(level,now);
+        boolean calm=mob.getTarget()==null&&NightVision.applicable(mob)&&!mob.isPassenger()
+                && !(mob instanceof NightStalker s && s.escaping());
+        if(b.settled&&calm){
+            float step=now==b.lastTurn?0:1;
+            boolean moving=mob.getDeltaMovement().horizontalDistanceSqr()>.002;
+            mob.setYHeadRot(CombatMath.turn(b.face,mob.getYHeadRot(),step*(moving?9:5)));
+            mob.setYBodyRot(CombatMath.turn(b.body,mob.yBodyRot,step*(moving?7:3)));
+            mob.setXRot(CombatMath.turn(b.pitch,mob.getXRot(),step*4));
+            if(!moving)mob.setYRot(CombatMath.turn(b.yaw,mob.getYRot(),step*5));
+        }
+        b.lastTurn=now;
+        b.face=mob.getYHeadRot();b.body=mob.yBodyRot;b.pitch=mob.getXRot();b.yaw=mob.getYRot();
+        b.settled=calm;
+    }
+
     void damage(LivingDamageEvent.Post event){
         if(event.getNewDamage()<=0||!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l))return;
         Context c=levels.get(l);Brain b=c==null?null:c.brains.get(mob.getUUID());if(b==null)return;
         long now=l.getGameTime();
         b.lastWound=now;
+        if(mob instanceof NightStalker s)s.wounded(now,event.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity enemy ? enemy : null);
+        if (b.role!=null && mob.isAlive() && now>=b.nextFlinch && Vanguard.ranged(event.getSource())) {
+            l.broadcastEntityEvent(mob,CombatMath.HIT); b.nextFlinch=now+4;
+        }
         if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!NightVision.eligible(p)||p.level()!=l)return;
         b.revengePlayer=p.getUUID();b.revengeUntil=now+GRACE;
         if(NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),false)){

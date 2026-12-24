@@ -7,7 +7,32 @@ final class EliteRulesTest {
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
     }
+    private static double range(double dx,double dy) {
+        double y=1.14,x=0;
+        for(int i=0;i<60 && y>0;i++){x+=dx;y+=dy;dx*=.91;dy=(dy-.08)*.98;}
+        return x;
+    }
+    private static void recoveryCycle() {
+        // 80 HP. Wounded again just before the first heal, then dawn before reaching cover.
+        int hp=80,lastHit=0,lastHeal=-20;
+        boolean retreat=false;
+        for(int t=0;t<=850;t++){
+            if(t==239){hp-=5;lastHit=t;}
+            boolean day=t>=470 && t<650;
+            if(CombatMath.heal(t-lastHit,t-lastHeal,day,t>=500) && hp<160){
+                lastHeal=t;
+                hp=Math.min(160,hp+5);
+            }
+            retreat=CombatMath.retreat(retreat,hp/160.0);
+            if(t==499)check(hp==75 && retreat,"daylight blocks exposed regeneration");
+            if(t==500)check(hp==80 && retreat,"first heal in shade");
+            if(t==659)check(hp==115 && retreat,"retreat until 75 percent");
+            if(t==660)check(hp==120 && !retreat,"search resumes at 75 percent");
+        }
+        check(hp==160 && !retreat,"healing continues through search");
+    }
     static void run() {
+        recoveryCycle();
         check(EliteRules.ammo("22wmr") == SMALL && EliteRules.ammo("9mm") == SIDEARM
                 && EliteRules.ammo("556x45") == RIFLE && EliteRules.ammo("50bmg") == HEAVY, "TACZ profiles");
         check(EliteRules.ammo(null) == UNKNOWN && EliteRules.ammo("custom") == UNKNOWN
@@ -59,12 +84,28 @@ final class EliteRulesTest {
                 && CombatMath.GRACE>CombatMath.PIN_TICKS && CombatMath.GRACE>CombatMath.LIFT_TICKS, "grab bounds");
         check(CombatMath.phase(.6501)==0 && CombatMath.phase(.65)==1 && CombatMath.phase(.3001)==1
                 && CombatMath.phase(.3)==2 && CombatMath.beastSpeed(2)>CombatMath.beastSpeed(1), "rage thresholds");
-        check(CombatMath.frontal(.5)==.45f && CombatMath.frontal(.49999)==1 && CombatMath.frontal(-1)==1, "shield angle");
+        check(CombatMath.CRIT==3 && CombatMath.BLAST==1.5f,"head and blast multipliers");
+        check(!CombatMath.retreat(false,.5001) && CombatMath.retreat(false,.5)
+                && CombatMath.retreat(true,.7499) && !CombatMath.retreat(true,.75),"retreat hysteresis");
+        check(CombatMath.rage(.2) && !CombatMath.rage(.2001),"rage");
+        check(!CombatMath.heal(239,300,false,true) && CombatMath.heal(240,300,false,false)
+                && !CombatMath.heal(259,19,false,true) && CombatMath.heal(260,20,false,false)
+                && !CombatMath.heal(260,20,true,false) && CombatMath.heal(260,20,true,true),"regen after damage and at dawn");
+        check(Math.abs(CombatMath.turn(0,180,5))==5 && CombatMath.turn(179,-179,5)==181
+                && CombatMath.turn(-179,179,5)==-181 && CombatMath.turn(12,80,0)==12,"shortest idle turn");
+        check(CombatMath.radiusFactor(0)==.14f && CombatMath.radiusFactor(7)==1
+                && CombatMath.opacity(16)==1 && CombatMath.opacity(8)==.5f && CombatMath.opacity(-1)==0,"pool growth/fade");
+        for(int i=0;i<20;i++)check(CombatMath.radiusFactor(i)<=CombatMath.radiusFactor(i+1)
+                && CombatMath.opacity(i)<=CombatMath.opacity(i+1),"monotonic sprite");
         check(CombatMath.splitSpeed(0)>1 && CombatMath.splitSpeed(6)>.68 && CombatMath.splitSpeed(6)<CombatMath.splitSpeed(0), "dash");
         check(CombatMath.pressure(0)==0 && CombatMath.pressure(.16)>.99 && CombatMath.pressure(1)==0, "pose envelope");
         double y=1.14,peakY=y,vy=CombatMath.THROW_UP;
         for(int i=0;i<60 && y>0;i++){ y+=vy; peakY=Math.max(peakY,y); vy=(vy-.08)*.98; }
-        check(y<=0 && peakY>5 && peakY<7, "clear-floor throw apex");
+        check(y<=0 && peakY>7 && peakY<8, "clear-floor throw apex");
+        double old=range(1.14,.88), current=range(CombatMath.THROW_FORWARD,CombatMath.THROW_UP);
+        double impulse=Math.hypot(CombatMath.THROW_FORWARD,CombatMath.THROW_UP)/Math.hypot(1.14,.88);
+        check(current/old>=2 && current/old<=2.5 && impulse>=2 && impulse<=2.5,"throw strength and range");
+        System.out.println("Level ground reference: "+old+" -> "+current+", impulse x"+impulse);
         int vertices=0;
         for(var part:StalkerMesh.PARTS.entrySet()){
             check(part.getValue().length>0 && part.getValue().length%4==0, "mesh topology "+part.getKey());
@@ -75,7 +116,7 @@ final class EliteRulesTest {
             }
         }
         check(StalkerMesh.PARTS.size()==17 && vertices/4<2000, "articulated mesh budget");
-        System.out.println("Shield, dash, pose timing, throw and "+vertices/4+" mesh quads passed");
+        System.out.println("Retreat, regeneration, pool, turn, dash, pose timing, throw and "+vertices/4+" mesh quads passed");
         System.out.println("Elite profiles, noise, weights, spawn, 45 leap arcs, low arc, bile, regen, ram and grab rules passed");
     }
 }

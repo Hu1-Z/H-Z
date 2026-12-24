@@ -51,11 +51,15 @@ final class Bile {
             next=now();
             mob.level().broadcastEntityEvent(mob,CombatMath.VOMIT);
             mob.getNavigation().stop();
-            mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,1.05f,.66f);
+            mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_SQUISH,1.45f,.56f);
+            mob.playSound(net.minecraft.sounds.SoundEvents.HONEY_BLOCK_SLIDE,1.15f,.78f);
             tick();
         }
         @Override public void tick() {
             if (now()<next || now()>=end || !(mob.level() instanceof ServerLevel level)) return;
+            int elapsed=(int)(now()-(end-CombatMath.BILE_DURATION));
+            if(elapsed==3 || elapsed==15)mob.playSound(net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,1.26f,elapsed==3?.74f:.91f);
+            if(elapsed==24)mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,.9f,.63f);
             next=now()+3;
             // Keep the last heading if sight breaks. Do not follow a hidden player around a corner.
             if (mob.getTarget() instanceof ServerPlayer p && visible(p))
@@ -140,15 +144,18 @@ final class Bile {
         for (var pool:set) if (pool.center.distanceToSqr(floor)<1.12) return;
         var patch=new AcidPatch(StalkerTypes.ACID.get(),level);
         patch.setPos(floor.x,floor.y,floor.z);
+        long expires=level.getGameTime()+CombatMath.poolDuration(level.random.nextInt(101));
+        patch.lifetime(level.getGameTime(),expires);
         if (!patch.project(level) || !level.addFreshEntity(patch)) return;
         if (set.size()>=CombatMath.MAX_POOLS) set.removeFirst().patch.discard();
-        set.addLast(new Pool(floor,level.getGameTime()+CombatMath.poolDuration(level.random.nextInt(101)),patch));
+        set.addLast(new Pool(floor,expires,patch));
     }
 
     private static boolean inside(ServerLevel level, Pool pool, ServerPlayer p) {
         Vec3 feet=p.position().add(0,.14,0);
-        return Math.abs(feet.y-pool.center.y)<.48
-                && feet.distanceToSqr(pool.center)<=CombatMath.POOL_RADIUS*CombatMath.POOL_RADIUS
+        double r=CombatMath.POOL_RADIUS*pool.patch.factor(0);
+        return pool.patch.opacity(0)>.05 && Math.abs(feet.y-pool.center.y)<.48
+                && feet.subtract(pool.center).horizontalDistanceSqr()<=r*r
                 && !pool.patch.isRemoved() && pool.patch.covers(feet) && clear(level,p,pool.center,feet);
     }
     static boolean inPool(ServerPlayer p) {

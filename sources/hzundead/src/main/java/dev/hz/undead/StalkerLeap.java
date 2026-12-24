@@ -78,7 +78,7 @@ final class StalkerLeap extends Goal {
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public boolean canContinueToUse() {
-        return mob.isAlive() && (flying || Clinch.busy(mob) || now()<deadline);
+        return mob.hunting() && mob.isAlive() && (flying || Clinch.busy(mob) || now()<deadline);
     }
     @Override public void start() {
         mob.getNavigation().stop();
@@ -97,7 +97,7 @@ final class StalkerLeap extends Goal {
         caught=false;
     }
     @Override public void tick() {
-        if (!flying || now()==launched) return;
+        if (!mob.hunting() || !flying || now()==launched) return;
         mob.getNavigation().stop();
         // Catch on actual contact during descent as well as landing, before the victim can leave the old aim point.
         if (mob.getTarget()==prey && mob.getDeltaMovement().y<=.04

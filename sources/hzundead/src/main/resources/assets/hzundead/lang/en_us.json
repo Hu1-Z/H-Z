@@ -5,5 +5,7 @@
   "effect.hzundead.bile": "Caustic bile",
   "effect.hzundead.infection": "Infection",
   "hint.hzundead.escape": "Tap sneak repeatedly to break free!",
-  "entity.hzundead.bile_pool": "Bile pool"
+  "entity.hzundead.bile_pool": "Bile pool",
+  "entity.hzundead.brute_crown": "Mutant Brute Head",
+  "entity.hzundead.brute_secondary": "Mutant Brute Secondary Head"
 }

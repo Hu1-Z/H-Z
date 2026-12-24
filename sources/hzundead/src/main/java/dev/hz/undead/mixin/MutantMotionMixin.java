@@ -15,7 +15,7 @@ abstract class MutantMotionMixin {
             at=@At("TAIL"),remap=false,require=1)
     private void hzundead$onEvent(ClientboundEntityEventPacket packet,CallbackInfo ci) {
         byte id=packet.getEventId();
-        if(id < -96 || id > -90)return;
+        if(id < -96 || id > -89)return;
         var level=Minecraft.getInstance().level;
         if(level!=null) AttackVisual.play(packet.getEntity(level),id);
     }

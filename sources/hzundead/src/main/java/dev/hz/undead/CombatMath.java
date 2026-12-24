@@ -5,12 +5,26 @@ final class CombatMath {
     static final int PIN_TICKS = 40, LIFT_TICKS = 14, GRACE = 100;
     static final int BILE_DURATION = 30, BILE_REUSE = 160, MAX_POOLS = 48;
     static final double REACH = 7, POOL_RADIUS = 1.28;
-    static final double THROW_UP = .88;
+    static final double THROW_FORWARD=2.68, THROW_UP=1.06;
+    static final float CRIT=3f, BLAST=1.5f;
+    static final int GROW=7, FADE=16, QUIET=240;
+    static final byte HIT=-89;
+    static float ease(float t) { t=Math.clamp(t,0f,1f);return t*t*(3f-2f*t); }
+    static float radiusFactor(float age) { return .14f+.86f*ease(age/GROW); }
+    static float opacity(float left) { return ease(left/FADE); }
+    static boolean retreat(boolean running, double hp) { return running ? hp<.75 : hp<=.50; }
+    static boolean rage(double hp) { return hp<=.20; }
+    static float turn(float start,float goal,float limit) {
+        float d=((goal-start)%360+540)%360-180;
+        return start+Math.clamp(d,-limit,limit);
+    }
+    static boolean heal(long elapsed, long sinceHeal, boolean day,boolean safe){
+        return elapsed>=QUIET && sinceHeal>=20 && (!day||safe);
+    }
     static final int LOW_TUNNEL_STEPS = 14;
     static final byte LEFT = -90, RIGHT = -91, VOMIT = -92, DASH = -93, RAM = -94, SWEEP = -95, GUARD = -96;
     static int phase(double fraction) { return fraction <= .30 ? 2 : fraction <= .65 ? 1 : 0; }
     static double beastSpeed(int phase) { return phase==2 ? .60 : phase==1 ? .24 : 0; }
-    static float frontal(double dot) { return dot >= .5 ? .45f : 1f; }
     static double splitSpeed(long age) { return age < 4 ? 1.08 : .87; }
     static double pressure(double t) {
         double p = Math.clamp(t,0,1);
