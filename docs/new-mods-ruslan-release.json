@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51659471550,
-      "head_sha": "f0a02d4621bf523aad621918c86322abb88c18ca",
+      "run_id": 51665625885,
+      "head_sha": "d15e9bd951fead1b9d0f2044275436eb41b92ae3",
       "artifact": "field-medicine-tactical-alpha",
-      "status": "1.9.0-alpha.5; CI success; Minecraft runtime not tested"
+      "status": "1.9.0-alpha.6; CI success; Minecraft runtime not tested"
     }
   ]
 }
