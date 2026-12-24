@@ -1,40 +1,52 @@
-# H-Z Undead Rework 0.5.0-alpha.1
+# H-Z Undead Rework 0.5.1-alpha.1
 
-This candidate builds on accepted 0.4.1 (branch `undead/night-threat-fix-041`, commit `0d22826`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
+This candidate builds on 0.5.0-alpha.1 (branch `undead/elite-infected-050`, commit `88ddb73`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
 
 ## Audit and implementation order
 
 Version and API checks used the project's imported, decompiled dependency snapshots and the pinned compile JARs. No third-party source, models or audio were copied. No third-party JAR was changed.
 
 1. Keep the existing Overworld admission, credit, sight and search gates. Add weight 5 to the saved resident validator before adding a new monster. Keep the individual mutants at 3 to preserve existing saves.
-2. Apply per-ID modifiers and targeted goal changes for MutantsZombies 1.3.1. Its stock melee goals hit without a windup. Its Spitter ranged goal used a three-block radius. Leave the Crawler navigation, leap, brute impact events and the native Spitter projectile intact.
+2. Apply per-ID modifiers and targeted goal changes for MutantsZombies 1.3.1. Its stock melee goals hit without a windup. Its Spitter ranged goal used a three-block radius. Keep the Crawler navigation, leap and brute impact events. Replace the Spitter projectile goal.
 3. Classify new projectile joins once. TACZ 1.2.0-hotfix exposes the ammunition ID on EntityKineticBullet and the effective silence flag on the shooter's attachment cache. Keep explosions separate. Superb Warfare 0.8.9.2-hotfix has different projectile types and no equivalent verified attachment read here.
-4. Register the Stalker, its sound, placement, attributes and GeckoLib 4.9.5 client renderer. Integrate its hunt with the existing Night Threat queue. Use server time for windups, cooldowns and recovery because Sped Up Mobs 1.0.0 may tick goals multiple times per game tick.
+4. Register the Stalker, its sound, placement, attributes and GeckoLib 4.9.5 client renderer. Integrate its hunt with the existing Night Threat queue. Use server time for strike intervals, cooldowns and recovery because Sped Up Mobs 1.0.0 may tick goals multiple times per game tick.
 5. Test the rules, NBT persistence and packaged resources, then inspect compiled call sites. Run the in-game checklist and Spark before treating balance or compatibility as verified.
 
 ## Provisional mutant tuning
 
-Values assume unmodified imported base attributes before time-of-day and other mods. Health uses a named persistent base multiplier and retains the current health fraction on conversion. Damage and movement use transient base multipliers. Goals replace only exact vanilla classes on the seven recognized types. The mod keeps original mutant models and animations. A swing and particles give a warning, with range and visibility checked again on impact.
+Values assume unmodified imported base attributes before time-of-day and other mods. Health uses a named persistent base multiplier and retains the current health fraction on conversion. Damage and movement use transient base multipliers. Goals replace only exact vanilla classes on the seven recognized types. The intervals separate successive hits. All seven mutants and the Stalker strike on contact with line of sight. Cosmetic arm motion runs concurrently. There is no warning phase or deliberate pause before a hit.
 
-| MutantsZombies ID | Role | HP | Melee | Speed | Windup, ticks |
+| MutantsZombies ID | Behaviour | HP | Melee | Speed | Interval in ticks |
 | --- | --- | ---: | ---: | ---: | ---: |
-| crawler | Climbing flanker | 18 | 4 | .34 | 4 |
-| blister_zombie | Close pressure | 40 | 6 | .28 | 6 |
-| split_head_zombie | Pursuer | 46 | 8 | .245 | 7 |
-| rotten_mutant | Slow blocker | 70 | 10 | .18 | 10 |
-| spitter | Area denial | 64 | 4 | .22 | 6 |
-| zombie_brute | Heavy melee | 125 | 14 | .195 | 12 |
-| mutant_brute | Armoured heavy | 180 | 18 | .175 | 16 |
+| crawler | Alternating lateral bursts and close rush | 32 | 5 | .405 | 12 |
+| blister_zombie | Rush, .90 knockback resistance, infection on hit | 68 | 6 | .325 | 14 |
+| split_head_zombie | Lateral dash, three blows then an 18-tick gap | 72 | 8 | .29 | 11 |
+| rotten_mutant | Heals 4 per scheduled update after 80 ticks without damage | 108 | 10 | .20 | 16 |
+| spitter | Pressurized bile jet and pools | 84 | 4 | .235 | 16 |
+| zombie_brute | Accelerating straight ram, close grab and throw | 200 | 14 | .255 | 16 |
+| mutant_brute | Armoured melee, no extra special attack yet | 180 | 18 | .175 | 18 |
 
-Spit uses a 12-tick warning, 4–14 block window and 50 ticks between starts. The original projectile's base damage of 3 and poison for 200 ticks are independent of the night melee bonus. Existing block-breaking options in the third-party mod remain under its own config. This release adds no siege mechanics.
+Blister infection lasts 25 seconds, lowers attack damage by 2 and deals 1 magic damage every four seconds while health exceeds 1. The Blister favours visible uninfected players. This effect is local to H-Z. No conversion or permanent disease. No changes to weapon noise or third-party block breaking.
+
+## Bile and Field Medicine
+
+A 1.5-second burst sends ten widening pulses up to seven blocks. Each pulse traces solid obstacles, steers partway toward a visible target and samples the floor. Direct hits apply nausea and a six-second corrosive effect. Death produces a player-only splash and impulse within 4.5 blocks and scatters pools. The attack leaves terrain intact. Pools last 5–10 seconds, radius 1.28, maximum 48 per level. Their particle footprint is approximate. They disappear on chunk unload or restart.
+
+Only survival-like players receive acid. Poll pools every five ticks. One effect handles all overlaps, with a three-second residue from stepping in a pool. Once per second it deals 2 base magic damage to a leg while standing in acid, otherwise 1 to a randomly chosen arm or leg. Field Medicine 1.8.0 processes ordinary health scaling, injury probability and sync. The body-part mixin only handles our acid source. Bile increases priority in the existing visual search. Cover and sight still apply.
+
+## Grabs
+
+The Zombie Brute accelerates along its original heading up to .82 blocks per tick. Its separate close grab lifts for 14 ticks, then throws with 6 base damage. Reuse takes nine seconds. Two distinct sneak presses or 12 damage to the holder release the player. Optional client hooks raise the arms on the MutantsZombies 1.3.1 model. A standard brute event animates release.
+
+A Stalker pin lasts up to 40 ticks. The player lies prone and receives 6 initial damage and two 3-damage hits. Three sneak presses or 7 damage to the holder end the pin early. Both holds clear on invalidation, removal, logout and death. They use transient movement and jump modifiers, no mount or teleport. Five seconds of immunity to both holds follow release. Test alongside Field Medicine prone and incapacitation on two clients.
 
 ## Night Stalker
 
 `hzundead:night_stalker` is an Overworld monster. Natural spawn uses weight 4 in the biome pool with group size 1, then the normal CITY/MILITARY/OUTBREAK elite roll at 13000–22999 ticks, darkness, visibility, Hearth, combat and ledger checks. Population weight 5 is distinct from the biome draw weight. No forced spawns. Commands and eggs still count as external residents.
 
-Base 160 HP, 14 attack, .285 movement speed. Visual acquisition and memory use Night Threat. The roar shares one existing group alert and has a 400-tick cooldown. Its reach follows the ordinary group radius. At dawn the Stalker disengages and samples up to ten nearby cover locations per attempt. No new damage from sunlight or artificial light. The original rig has 18 bones and 13 clips. The roar is an original generated effect, converted to mono Vorbis. Charge, hurt and death reuse the call.
+Base 160 HP, 14 attack, .285 movement speed. Visual acquisition and memory use Night Threat. The roar shares one existing group alert and has a 400-tick cooldown. Its reach follows the ordinary group radius. At dawn the Stalker disengages and samples up to ten nearby cover locations per attempt. No new damage from sunlight or artificial light. The original rig has 18 bones and 14 clips. The roar is an original generated effect, converted to mono Vorbis. Hurt and death reuse the call.
 
-The leap locks a visible player's position, warns for 14 ticks and rechecks line of sight, headroom, support and the full body corridor. Flat ground range 5–8, raised landings up to 3 blocks, drops up to 2. Ballistic velocity is applied once, with no homing or teleport. Real collision, terrain, movement effects and knockback can change the landing. The target can dodge. Recovery lasts 16 ticks, cooldown 160–240 ticks from windup. Incoming damage is increased by 25% while charging or recovering. Both cooldowns persist. Normal pursuit steps up one block. There is no wall climbing.
+Melee recurs every ten ticks. At night the Stalker tries to leap immediately from 2.25–10 blocks away with a rise of at most 3 or drop of 2. It checks the floor below a jumping target, tries a bounded lead then the present position, and tries a low arc if needed. The body sweep checks blocks, liquids, loaded chunks and world border. Ballistic movement can miss. Contact on descent can pin a grounded player. Recovery takes four ticks, leap reuse 80–120 ticks. Incoming damage increases by 25% during recovery and pinning. Leap and roar cooldowns persist. A nearby wall towards a visible or last seen ledge allows a climb at .38 blocks/tick for up to ten blocks. Overhangs stop the ascent.
 
 ## Weapon alerts
 
@@ -53,9 +65,9 @@ The cooldown groups pellets by source chunk and radius for 8 ticks so quiet shot
 ## Acceptance checks on a copy of the pack
 
 1. Join both a single-player world and a dedicated server with matching JARs. Reload resources. Check for renderer errors, missing texture/audio, and verify two clients see the same action. Inspect a pre-existing Hearth, temperature and region ledger.
-2. In survival use `/time set midnight` and have an operator run `/summon hzundead:night_stalker ~ ~ ~7`. Inspect `/hzundead ai info @e[type=hzundead:night_stalker,sort=nearest,limit=1]`. Test stationary targets, sidestepping the telegraph, interrupted sight, stairs, low ceilings, a wall, water, a cliff and sunrise. Check that roar count advances without extra spawns. Verify both stance changes and the recovery damage window.
+2. In survival use `/time set midnight` and have an operator run `/summon hzundead:night_stalker ~ ~ ~7`. Inspect `/hzundead ai info @e[type=hzundead:night_stalker,sort=nearest,limit=1]`. Test stationary targets, sidestepping in flight, jumping targets, pins, escape, four-block and nine-block climbs, interrupted sight, stairs, low ceilings, a wall, water, a cliff and sunrise. Check that roar count advances without extra spawns. Verify both stance changes and the recovery damage window.
 3. Use `/hzundead region population` before and after spawning, crossing a cell boundary, unloading and restarting. Verify delta 5 for one Stalker, 3 per mutant. A summon bypasses natural spawn conditions. Check natural restrictions separately with marked regions, a fueled Hearth, and players out of sight.
-4. Summon each mutant separately and test warning, dodge, pursuit and daytime vs midnight values. Check climbing and poison. Save with an injured brute and verify it stays injured on reload.
+4. Summon each mutant separately and test immediate strikes, dodge, pursuit and daytime vs midnight values. Test grabs under low ceilings, death, disconnect, escape and re-grab. Check a wall between a splash and a bystander, overlapping pools, limb damage and zombie immunity. Confirm wound interruption of Rotten healing. Save with an injured brute and verify it stays injured on reload.
 5. Compare `/hzundead ai stats` before and after individual shots spaced at least eight ticks apart. Verify last class, radius, suppressed counter, shotgun pellet grouping, rockets and detonation center. Test unknown packs, Superb Warfare and repeated alerts with Zombie Awareness active. Check dropped alerts and MSPT.
 6. Repeat the 0.4.1 tests below. Record separate 300-second Spark runs at rest, in travel, combat, repeated alerts and group hunts, with matching player counts and settings. Compare to the same 0.4.1 setup. Do not use old 0.2.2 timings as this build's baseline.
 

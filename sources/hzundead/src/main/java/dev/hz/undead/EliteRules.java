@@ -4,8 +4,8 @@ package dev.hz.undead;
 final class EliteRules {
     private EliteRules() {}
     static final int STALKER_WEIGHT = 5;
-    static final int WINDUP = 14, RECOVERY = 16;
-    static final double MAX_RISE = 3, MAX_RANGE = 8;
+    static final int RECOVERY = 4;
+    static final double MAX_RISE = 3, MAX_RANGE = 10;
 
     static boolean validWeight(int weight) {
         return weight == 1 || weight == 3 || weight == STALKER_WEIGHT;
@@ -41,23 +41,23 @@ final class EliteRules {
 
     // Relative multipliers against the imported mutant attributes. Keep third-party buffs.
     enum Mutant {
-        CRAWLER(18, 6, 4, 3, .34, .35, 1.20, 4),
-        BLISTER(40, 24, 6, 5, .28, .28, 1.20, 6),
-        SPLIT(46, 24, 8, 6, .245, .20, 1.20, 7),
-        ROTTEN(70, 30, 10, 7, .18, .18, 1.10, 10),
-        SPITTER(64, 75, 4, 4, .22, .20, 1.10, 6),
-        BRUTE(125, 100, 14, 16, .195, .21, 1.10, 12),
-        MUTANT_BRUTE(180, 120, 18, 18, .175, .20, 1.10, 16);
+        CRAWLER(32, 6, 5, 3, .405, .35, 1.22, 12),
+        BLISTER(68, 24, 6, 5, .325, .28, 1.24, 14),
+        SPLIT(72, 24, 8, 6, .29, .20, 1.23, 11),
+        ROTTEN(108, 30, 10, 7, .20, .18, 1.13, 16),
+        SPITTER(84, 75, 4, 4, .235, .20, 1.12, 16),
+        BRUTE(200, 100, 14, 16, .255, .21, 1.17, 16),
+        MUTANT_BRUTE(180, 120, 18, 18, .175, .20, 1.10, 18);
 
         final double health, damage, speed, pursuit;
-        final int warning;
+        final int interval;
         Mutant(double hp, double baseHp, double hit, double baseHit, double walk, double baseWalk,
-               double pursuit, int warning) {
+               double pursuit, int interval) {
             this.health = hp / baseHp - 1;
             this.damage = hit / baseHit - 1;
             this.speed = walk / baseWalk - 1;
             this.pursuit = pursuit;
-            this.warning = warning;
+            this.interval = interval;
         }
     }
 

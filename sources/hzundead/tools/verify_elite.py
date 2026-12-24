@@ -5,7 +5,7 @@ import struct
 import sys
 import zipfile
 
-version = '0.5.0-alpha.1'
+version = '0.5.1-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -15,7 +15,9 @@ def data(path):
 
 if archive:
     assert archive.testzip() is None
-    for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz']:
+    for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
+                 'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
+                 'mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
@@ -39,8 +41,14 @@ for bone in model['bones']:
         x,y,z = cube['size']
         assert min(u,v)>=0 and min(x,y,z)>0 and u+2*(x+z)<=width and v+y+z<=height
 clips = data(base+'animations/night_stalker.animation.json')['animations']
-assert set(clips) == set('idle walk run crouch sprint charge flight land left right roar hurt death'.split())
-assert clips['charge']['animation_length'] == .7 and clips['land']['animation_length'] == .8
+assert set(clips) == set('idle walk run crouch sprint climb pin flight land left right roar hurt death'.split())
+assert clips['climb']['loop'] and clips['pin']['loop'] and clips['land']['animation_length'] == .2
+assert clips['left']['animation_length'] == clips['right']['animation_length'] == .4
+mixins = data('hzundead.mixins.json')
+assert 'AcidLimbMixin' in mixins['mixins'] and {'BruteArmsMixin','BruteEventMixin'} <= set(mixins['client'])
+for effect in ['bile', 'infection']:
+    icon = read(base+'textures/mob_effect/'+effect+'.png')
+    assert struct.unpack('>II',icon[16:24])==(18,18)
 for name,clip in clips.items():
     assert set(clip['bones']) <= bones and clip['animation_length'] > 0
     for channels in clip['bones'].values():
@@ -56,5 +64,6 @@ ogg = read(base+'sounds/stalker_call.ogg')
 assert ogg.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in ogg[:64]
 for lang in ('ru_ru','en_us'):
     strings = data(base+'lang/'+lang+'.json')
+    assert strings['hint.hzundead.escape'] and strings['effect.hzundead.bile'] and strings['effect.hzundead.infection']
     assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']]
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')

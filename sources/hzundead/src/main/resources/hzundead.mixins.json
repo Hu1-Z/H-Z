@@ -4,9 +4,14 @@
   "package": "dev.hz.undead.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "TemperatureHearthMixin"
+    "TemperatureHearthMixin",
+    "AcidLimbMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "BruteEventMixin",
+    "BruteArmsMixin"
+  ]
 }

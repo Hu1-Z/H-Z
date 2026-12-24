@@ -9,9 +9,9 @@ import net.minecraft.world.phys.Vec3;
 final class StalkerLeap extends Goal {
     private final NightStalker mob;
     private ServerPlayer prey;
-    private Vec3 aim;
-    private long nextCheck, deadline;
-    private int phase;
+    private Vec3 impulse;
+    private long nextCheck, deadline, launched;
+    private boolean flying, caught;
 
     StalkerLeap(NightStalker mob) {
         this.mob = mob;
@@ -20,87 +20,108 @@ final class StalkerLeap extends Goal {
     private long now() { return mob.level().getGameTime(); }
     private boolean visible(ServerPlayer p) {
         return NightVision.eligible(p) && p.level() == mob.level() && mob.canAttack(p)
-                && NightVision.canSee(mob, p, NightThreatMath.nightFactor(mob.level().getDayTime()), false);
+                && NightVision.loaded(mob.level(),mob.position(),p.position()) && mob.getSensing().hasLineOfSight(p);
     }
+    private boolean reject(String why) { mob.leapStatus = why; return false; }
     @Override public boolean canUse() {
-        if (now() < nextCheck || now() < mob.leapReady || !mob.hunting() || !mob.onGround()
-                || mob.isInWaterOrBubble() || mob.isPassenger() || !(mob.getTarget() instanceof ServerPlayer p)) return false;
-        nextCheck = now() + 10;
-        if (mob.distanceToSqr(p) > 73 || !p.onGround() || !visible(p)) return false;
-        aim = p.position();
-        if (trajectory() == null) return false;
-        prey = p;
+        if (now()<nextCheck || now()<mob.leapReady) return false;
+        if (!mob.hunting()) return reject("день");
+        if (!(mob.getTarget() instanceof ServerPlayer p)) return reject("нет цели");
+        if (!mob.onGround() || mob.isInWaterOrBubble() || mob.isPassenger()) return reject("нет опоры");
+        nextCheck = now()+2;
+        Vec3 delta=p.position().subtract(mob.position());
+        if (!CombatMath.canLeap(delta.horizontalDistance(),delta.y)) return reject("вне дистанции");
+        if (!visible(p)) return reject("цель скрыта");
+        // Resolve an actual landing surface even when the target is jumping.
+        Vec3 foot=p.position();
+        Vec3 lead=new Vec3(p.getX()-p.xo,0,p.getZ()-p.zo).scale(5);
+        if (lead.lengthSqr()>1.44) lead=lead.normalize().scale(1.2);
+        impulse=lead.lengthSqr()>.04 ? trajectory(foot.add(lead)) : null;
+        if (impulse==null) impulse=trajectory(foot);
+        if (impulse==null) { nextCheck=now()+5; return false; }
+        prey=p;
         return true;
     }
 
-    private Vec3 trajectory() {
-        Vec3 delta = aim.subtract(mob.position());
-        double distance = delta.horizontalDistance();
-        LeapArc arc = LeapArc.solve(distance, delta.y);
-        if (arc == null) return null;
-        var level = mob.level();
-        AABB corridor = mob.getBoundingBox().expandTowards(delta).inflate(2);
-        if (!NightVision.loaded(level, new Vec3(corridor.minX, 0, corridor.minZ),
-                new Vec3(corridor.maxX, 0, corridor.maxZ))) return null;
-        Vec3 direction = new Vec3(delta.x / distance, 0, delta.z / distance);
-        AABB box = mob.getBoundingBox().deflate(.015);
-        if (!level.getBlockCollisions(mob, box.move(delta).move(0, -.15, 0)).iterator().hasNext()) return null;
-        // Sweep the full body, not an eye ray. Ground and landing lips get a small rounding tolerance.
-        Vec3 previous = Vec3.ZERO;
-        for (int i = 1; i <= arc.ticks(); i++) {
-            Vec3 point = direction.scale(arc.forward(i)).add(0, arc.up(i), 0);
-            AABB swept = box.move(previous).expandTowards(point.subtract(previous));
-            if (!level.getWorldBorder().isWithinBounds(swept) ||
-                    level.getBlockCollisions(mob, swept).iterator().hasNext() || level.containsAnyLiquid(swept)) return null;
-            previous = point;
+    private Vec3 trajectory(Vec3 aim) {
+        var level=mob.level();
+        AABB corridor=mob.getBoundingBox().expandTowards(aim.subtract(mob.position())).inflate(2);
+        if (!NightVision.loaded(level,new Vec3(corridor.minX,0,corridor.minZ),new Vec3(corridor.maxX,0,corridor.maxZ))) {
+            reject("граница чанков"); return null;
         }
-        return direction.scale(arc.horizontal()).add(0, arc.vertical(), 0);
+        var ground=level.clip(new net.minecraft.world.level.ClipContext(aim.add(0,.25,0),aim.add(0,-2.25,0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,mob));
+        if (ground.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK) { reject("нет площадки"); return null; }
+        Vec3 delta=ground.getLocation().subtract(mob.position());
+        double distance=delta.horizontalDistance();
+        LeapArc arc=LeapArc.solve(distance,delta.y);
+        if (arc==null) { reject("высота или дальность"); return null; }
+        Vec3 direction=new Vec3(delta.x/distance,0,delta.z/distance);
+        if (!clear(arc,direction)) {
+            arc=LeapArc.low(distance,delta.y);
+            if (arc==null || !clear(arc,direction)) { reject("препятствие"); return null; }
+        }
+        return direction.scale(arc.horizontal()).add(0,arc.vertical(),0);
     }
-
+    private boolean clear(LeapArc arc, Vec3 direction) {
+        var level=mob.level();
+        AABB box=mob.getBoundingBox().deflate(.015);
+        Vec3 previous=Vec3.ZERO;
+        for (int i=1;i<=arc.ticks();i++) {
+            Vec3 point=direction.scale(arc.forward(i)).add(0,arc.up(i),0);
+            AABB swept=box.move(previous).expandTowards(point.subtract(previous));
+            if (!level.getWorldBorder().isWithinBounds(swept)
+                    || level.getBlockCollisions(mob,swept).iterator().hasNext() || level.containsAnyLiquid(swept)) return false;
+            previous=point;
+        }
+        return true;
+    }
     @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public boolean canContinueToUse() { return phase != 0 && mob.isAlive(); }
+    @Override public boolean canContinueToUse() {
+        return mob.isAlive() && (flying || Clinch.busy(mob) || now()<deadline);
+    }
     @Override public void start() {
-        phase = 1;
-        deadline = now() + EliteRules.WINDUP;
-        mob.leapReady = now() + 160 + mob.getRandom().nextInt(81);
         mob.getNavigation().stop();
-        mob.pose(NightStalker.CHARGE);
-        mob.playSound(StalkerTypes.CALL.get(), .6f, 1.7f);
+        mob.setOnGround(false);
+        mob.setDeltaMovement(impulse);
+        mob.hasImpulse=true;
+        mob.pose(NightStalker.FLIGHT);
+        launched=now();
+        mob.leapReady=launched+80+mob.getRandom().nextInt(41);
+        mob.leapCount++;
+        mob.leapStatus="в полёте";
+        deadline=launched+32;
+        flying=true;
+        caught=false;
     }
     @Override public void tick() {
+        if (!flying || now()==launched) return;
         mob.getNavigation().stop();
-        if (phase == 1) {
-            mob.getLookControl().setLookAt(aim.x, aim.y + 1, aim.z, 60, 40);
-            if (now() < deadline) return;
-            Vec3 velocity = trajectory();
-            if (velocity == null || !mob.onGround() || !mob.hunting() || mob.getTarget() != prey || !visible(prey)) {
-                recover();
-                return;
-            }
-            mob.setOnGround(false);
-            mob.setDeltaMovement(velocity);
-            mob.hasImpulse = true;
-            mob.pose(NightStalker.FLIGHT);
-            phase = 2;
-            deadline = now() + 32;
-        } else if (phase == 2 && (mob.onGround() || now() >= deadline || mob.isInWaterOrBubble())) {
-            if (mob.onGround() && mob.getTarget() == prey && mob.isWithinMeleeAttackRange(prey) && visible(prey))
+        // Catch on actual contact during descent as well as landing, before the victim can leave the old aim point.
+        if (mob.getTarget()==prey && mob.getDeltaMovement().y<=.04
+                && mob.getBoundingBox().inflate(.45,.25,.45).intersects(prey.getBoundingBox()) && visible(prey)) {
+            caught=Clinch.pin(mob,prey);
+            mob.setDeltaMovement(0,Math.min(0,mob.getDeltaMovement().y),0);
+            if (caught) {
+                mob.leapStatus="прижал";
+                mob.pins++;
+                prey.hurt(mob.damageSources().mobAttack(mob),6f);
+            } else {
+                mob.leapStatus="контакт";
                 mob.doHurtTarget(prey);
-            recover();
-        } else if (phase == 3 && now() >= deadline) {
-            phase = 0;
-            mob.pose(NightStalker.NORMAL);
+            }
+            flying=false;
+            deadline=now()+EliteRules.RECOVERY;
+            if (!caught) mob.pose(NightStalker.LAND);
+        } else if (mob.onGround() || now()>=deadline || mob.isInWaterOrBubble()) {
+            flying=false;
+            mob.leapStatus="промах";
+            deadline=now()+EliteRules.RECOVERY;
+            mob.pose(NightStalker.LAND);
         }
     }
-    private void recover() {
-        phase = 3;
-        deadline = now() + EliteRules.RECOVERY;
-        mob.pose(NightStalker.LAND);
-    }
     @Override public void stop() {
-        phase = 0;
-        prey = null;
-        aim = null;
-        mob.pose(NightStalker.NORMAL);
+        flying=false; prey=null; impulse=null;
+        if (!Clinch.busy(mob)) mob.pose(NightStalker.NORMAL);
     }
 }

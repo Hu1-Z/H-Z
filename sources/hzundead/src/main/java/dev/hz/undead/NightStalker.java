@@ -22,10 +22,10 @@ import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class NightStalker extends Monster implements GeoEntity {
-    static final byte NORMAL = 0, CHARGE = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6;
+    static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(NightStalker.class, EntityDataSerializers.BYTE);
     private static final Map<Byte, RawAnimation> ACTIONS = Map.of(
-            CHARGE, once("charge"), FLIGHT, loop("flight"), LAND, once("land"),
+            CLIMB, loop("climb"), PIN, loop("pin"), FLIGHT, loop("flight"), LAND, once("land"),
             ROAR, once("roar"), LEFT, once("left"), RIGHT, once("right"));
     private static final RawAnimation IDLE = loop("idle"), WALK = loop("walk"), RUN = loop("run"),
             HURT = once("hurt"), DEATH = once("death"),
@@ -33,6 +33,9 @@ public final class NightStalker extends Monster implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private long actionEnd, roarReady;
     long leapReady;
+    int leapCount, pins;
+    private boolean right;
+    String leapStatus = "ожидание";
     NightThreat.Context budget;
 
     public NightStalker(EntityType<? extends NightStalker> type, Level level) { super(type, level); }
@@ -44,8 +47,9 @@ public final class NightStalker extends Monster implements GeoEntity {
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new StalkerLeap(this));
+        goalSelector.addGoal(0, new StalkerClimb(this));
         goalSelector.addGoal(0, new Shelter());
-        goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.12, 7));
+        goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.18, null));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, .85) {
             @Override public boolean canUse() { return hunting() && super.canUse(); }
         });
@@ -56,9 +60,10 @@ public final class NightStalker extends Monster implements GeoEntity {
     boolean hunting() { return EliteRules.darkHours(level().getDayTime()); }
     void pose(byte pose) { entityData.set(ACTION, pose); }
     private byte action() { return entityData.get(ACTION); }
-    void windUpStrike() {
-        pose(random.nextBoolean() ? LEFT : RIGHT);
-        actionEnd = level().getGameTime() + 12;
+    void strike() {
+        right = !right;
+        pose(right ? RIGHT : LEFT);
+        actionEnd = level().getGameTime() + 9;
     }
     boolean call(long now) {
         if (now < roarReady || !hunting() || action() != NORMAL) return false;
@@ -71,7 +76,7 @@ public final class NightStalker extends Monster implements GeoEntity {
     @Override public void tick() {
         super.tick();
         if (level().isClientSide) return;
-        if (action() >= ROAR && level().getGameTime() >= actionEnd) pose(NORMAL);
+        if (action() >= ROAR && action() != PIN && level().getGameTime() >= actionEnd) pose(NORMAL);
         // Reuse the budgeted visual sample and never request an extra ray every tick.
         boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
                 && action() == NORMAL && hasRecentSight(p);
@@ -84,13 +89,14 @@ public final class NightStalker extends Monster implements GeoEntity {
     }
     String diagnostic(long now) {
         return "Прыгун | " + (hunting() ? "охота" : "укрытие") + " | " + switch (action()) {
-            case CHARGE -> "подготовка";
+            case CLIMB -> "лазание";
+            case PIN -> "удержание";
             case FLIGHT -> "прыжок";
             case LAND -> "восстановление";
             case ROAR -> "рёв";
             case LEFT, RIGHT -> "удар";
             default -> isSprinting() ? "спринт" : "обычное движение";
-        } + " | прыжок через " + Math.max(0, leapReady - now) + " т. | рёв через "
+        } + " | прыжков " + leapCount + ", захватов " + pins + ", итог " + leapStatus + " | прыжок через " + Math.max(0, leapReady - now) + " т. | рёв через "
             + Math.max(0, roarReady - now) + " т.";
     }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return StalkerTypes.CALL.get(); }
@@ -99,7 +105,7 @@ public final class NightStalker extends Monster implements GeoEntity {
 
     static void exposed(LivingDamageEvent.Pre event) {
         if (!(event.getEntity() instanceof NightStalker mob) || mob.level().isClientSide) return;
-        if (mob.action() == CHARGE || mob.action() == LAND)
+        if (mob.action() == LAND || mob.action() == PIN)
             event.setNewDamage(event.getNewDamage() * 1.25f);
     }
 

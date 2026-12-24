@@ -1,5 +1,8 @@
 {
   "block.hzundead.hearth": "Hearth",
   "entity.hzundead.night_stalker": "Night Stalker",
-  "subtitles.hzundead.stalker_call": "Night Stalker growls"
+  "subtitles.hzundead.stalker_call": "Night Stalker growls",
+  "effect.hzundead.bile": "Caustic bile",
+  "effect.hzundead.infection": "Infection",
+  "hint.hzundead.escape": "Tap sneak repeatedly to break free!"
 }

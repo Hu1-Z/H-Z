@@ -20,12 +20,18 @@ final class NightVision {
     private NightVision(){}
     static boolean eligible(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&!p.isCreative();}
     static boolean applicable(Mob m){return m.isAlive()&&!m.isRemoved()&&!m.isNoAi()&&m.getType().is(Undead.INFECTED);}
-    static ServerPlayer find(ServerLevel level,Mob mob,double night){
+    private static double rank(Mob mob,ServerPlayer p,EliteRules.Mutant role){
+        double cost=mob.distanceToSqr(p);
+        if(role==EliteRules.Mutant.BLISTER && Afflictions.infected(p))cost+=2500;
+        else if(Afflictions.marked(p))cost*=.125;
+        return cost;
+    }
+    static ServerPlayer find(ServerLevel level,Mob mob,double night,EliteRules.Mutant role){
         ArrayList<ServerPlayer> candidates=new ArrayList<>(4);
         for(ServerPlayer p:level.players()){
             if(!eligible(p)||mob.distanceToSqr(p)>45*45)continue;
-            int i=0;
-            while(i<candidates.size()&&mob.distanceToSqr(candidates.get(i))<=mob.distanceToSqr(p))i++;
+            int i=0;double cost=rank(mob,p,role);
+            while(i<candidates.size()&&rank(mob,candidates.get(i),role)<=cost)i++;
             if(i<3){candidates.add(i,p);if(candidates.size()>3)candidates.remove(3);}
         }
         for(ServerPlayer p:candidates)if(canSee(mob,p,night,true))return p;

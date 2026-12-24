@@ -6,9 +6,14 @@ record LeapArc(int ticks, double horizontal, double vertical) {
     private static double series(double drag, int steps) { return (1 - Math.pow(drag, steps)) / (1 - drag); }
 
     static LeapArc solve(double distance, double rise) {
-        if (!Double.isFinite(distance) || !Double.isFinite(rise) || rise < -2 || rise > EliteRules.MAX_RISE
-                || distance > EliteRules.MAX_RANGE || distance < (rise > 1 ? 2.5 : 5)) return null;
-        int ticks = rise > 2 ? 11 : rise > 1 ? 13 : 15;
+        if (!CombatMath.canLeap(distance,rise)) return null;
+        return solve(distance,rise,rise > 2 ? 11 : rise > 1 ? 13 : distance < 5 ? 10 : 15);
+    }
+    static LeapArc low(double distance, double rise) {
+        if (!CombatMath.canLeap(distance,rise) || distance>7 || rise>1 || rise<-.5) return null;
+        return solve(distance,rise,8);
+    }
+    private static LeapArc solve(double distance, double rise, int ticks) {
         double sum = series(VERTICAL_DRAG, ticks);
         double vy = (rise + GRAVITY * VERTICAL_DRAG / (1 - VERTICAL_DRAG) * (ticks - sum)) / sum;
         return new LeapArc(ticks, distance / series(DRAG, ticks), vy);
