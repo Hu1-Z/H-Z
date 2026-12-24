@@ -51,6 +51,7 @@ final class Bile {
             ready=now()+CombatMath.BILE_REUSE;
             next=now();
             mob.getNavigation().stop();
+            mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,1.05f,.66f);
             tick();
         }
         @Override public void tick() {
@@ -64,6 +65,12 @@ final class Bile {
             mob.getLookControl().setLookAt(tip.x,tip.y,tip.z,45,45);
             Vec3 hit=clip(level,mob,mouth,tip).getLocation();
             double length=mouth.distanceTo(hit);
+            // Zero-count packets carry a velocity, giving the narrow core a forward spray.
+            for (int i=0;i<3 && length>.4;i++) {
+                Vec3 at=mouth.add(direction.scale(.14*i));
+                level.sendParticles(ParticleTypes.SNEEZE,at.x,at.y,at.z,0,
+                        direction.x,direction.y,direction.z,Math.min(.64+.08*i,length*.14));
+            }
             for (double t=.25;t<length;t+=.63) {
                 Vec3 at=mouth.add(direction.scale(t));
                 double width=.04+t*.063;

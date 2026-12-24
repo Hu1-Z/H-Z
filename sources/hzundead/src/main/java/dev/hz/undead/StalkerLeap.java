@@ -82,6 +82,8 @@ final class StalkerLeap extends Goal {
     }
     @Override public void start() {
         mob.getNavigation().stop();
+        mob.lookAt(prey,180,60);
+        mob.setYBodyRot(mob.getYRot());
         mob.setOnGround(false);
         mob.setDeltaMovement(impulse);
         mob.hasImpulse=true;
