@@ -8,7 +8,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.5"
+VERSION="1.9.0-alpha.6"
 
 def protocol9(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -42,7 +42,8 @@ def main():
         raise SystemExit("Field Medicine base SHA-256 mismatch; refusing to patch another build")
     compiled={p.relative_to(classes).as_posix():p for p in classes.rglob("*.class")}
     required={"dev/fieldmed/KitMenu.class","dev/fieldmed/client/KitScreen.class","dev/fieldmed/client/HealthScreen.class",
-              "dev/fieldmed/client/KitClient.class","dev/fieldmed/client/HealthHud.class","dev/fieldmed/client/VitalGauges.class"}
+              "dev/fieldmed/client/KitClient.class","dev/fieldmed/client/HealthHud.class","dev/fieldmed/client/VitalGauges.class",
+              "dev/fieldmed/client/GunPreview.class","dev/fieldmed/KitEquipmentRouting.class"}
     if not required<=compiled.keys():raise SystemExit("required compiled replacement classes are missing")
     roots={p[:-6].split("$",1)[0] for p in compiled}
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -69,7 +70,7 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.5"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="1.9.0-alpha.6"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"9-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue

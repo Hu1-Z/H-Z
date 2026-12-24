@@ -84,14 +84,14 @@ final class TacticalNpcScreens {
         }
         @Override public void render(GuiGraphics g,int x,int y,float partial){
             mx=TacticalLayout.local(x,left,scale);my=TacticalLayout.local(y,top,scale);
-            g.fill(0,0,width,height,0x90030506);
+            g.fill(0,0,width,height,TacticalUi.DIM);
             g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
             TacticalUi.tabs(g,0,0,tab,mx,my);
-            TacticalUi.close(g,306,1,inside(306,1,18,18));
-            TacticalUi.panel(g,0,23,TacticalLayout.WIDTH,panelHeight-23);
+            TacticalUi.close(g,TacticalLayout.WIDTH-18,1,inside(TacticalLayout.WIDTH-18,1,18,18));
+            TacticalUi.panel(g,0,23,TacticalLayout.WIDTH,TacticalLayout.PANEL_BOTTOM-23);
             if(unavailable){
-                g.drawCenteredString(font,"Данные недоступны",162,118,TacticalUi.MUTED);
-                btn(g,112,134,100,18,"Оригинал",true);
+                g.drawCenteredString(font,"Данные недоступны",200,118,TacticalUi.MUTED);
+                btn(g,150,134,100,18,"Оригинал",true);
             }
             else if(tab==2)drawFactions(g);
             else {
@@ -100,26 +100,26 @@ final class TacticalNpcScreens {
             }
             g.pose().popPose();
         }
-        private int factionPages(){return Math.max(1,(factions.size()+4)/5);}
+        private int factionPages(){return Math.max(1,(factions.size()+5)/6);}
         private void drawFactions(GuiGraphics g){
             if(factions.isEmpty()){
-                g.drawCenteredString(font,Component.translatable("faction.nostanding"),162,115,TacticalUi.MUTED);return;
+                g.drawCenteredString(font,Component.translatable("faction.nostanding"),200,115,TacticalUi.MUTED);return;
             }
             page=Math.max(0,Math.min(page,factionPages()-1));
-            for(int i=0;i<5&&page*5+i<factions.size();i++){
-                Standing st=factions.get(page*5+i);Faction f=st.faction;int points=st.points,y=32+i*36;
-                TacticalUi.cell(g,9,y,306,32,inside(9,y,306,32),false,true);
+            for(int i=0;i<6&&page*6+i<factions.size();i++){
+                Standing st=factions.get(page*6+i);Faction f=st.faction;int points=st.points,y=32+i*36;
+                TacticalUi.cell(g,9,y,382,32,inside(9,y,382,32),false,true);
                 TacticalUi.icon(g,"factions",14,y+7,18,TacticalUi.GHOST);
-                text(g,Component.translatable(f.name).getString(),38,y+5,267,TacticalUi.INK);
+                text(g,Component.translatable(f.name).getString(),38,y+5,343,TacticalUi.INK);
                 String key;int grade,threshold;
                 if(points<f.neutralPoints){key="faction.unfriendly";grade=TacticalUi.RED;threshold=f.neutralPoints;}
                 else if(points<f.friendlyPoints){key="faction.neutral";grade=0xFFC6AB6E;threshold=f.friendlyPoints;}
                 else{key="faction.friendly";grade=TacticalUi.ACCENT;threshold=0;}
                 text(g,Component.translatable(key).getString(),38,y+19,190,grade);
                 String score=points+" / "+(threshold==0?"—":threshold);
-                text(g,score,309-font.width(score),y+19,100,TacticalUi.MUTED);
+                text(g,score,385-font.width(score),y+19,100,TacticalUi.MUTED);
             }
-            pager(g,114,panelHeight-23,page,factionPages());
+            pager(g,152,TacticalLayout.PANEL_BOTTOM-23,page,factionPages());
         }
         private int questPages(){return Math.max(1,(quests.size()+6)/7);}
         private int detailPages(){return details==null?1:Math.max(1,(details.lines.size()+7)/8);}
@@ -127,76 +127,76 @@ final class TacticalNpcScreens {
             List<net.minecraft.util.FormattedCharSequence> lines=new ArrayList<>();
             if(selected==null)return lines;
             for(IQuestObjective objective:selected.questInterface.getObjectives(minecraft.player))
-                lines.addAll(font.split(Component.literal("• ").append(objective.getMCText()),164));
+                lines.addAll(font.split(Component.literal("• ").append(objective.getMCText()),211));
             return lines;
         }
-        private int objectiveCapacity(){return Math.max(1,(panelHeight-47-176)/10);}
+        private int objectiveCapacity(){return Math.max(1,(TacticalLayout.PANEL_BOTTOM-47-176)/10);}
         private int objectivePages(int lines){return Math.max(1,(lines+objectiveCapacity()-1)/objectiveCapacity());}
         private void drawQuests(GuiGraphics g){
             if(categories.isEmpty()){
-                g.drawCenteredString(font,Component.translatable("quest.noquests"),162,115,TacticalUi.MUTED);return;
+                g.drawCenteredString(font,Component.translatable("quest.noquests"),200,115,TacticalUi.MUTED);return;
             }
             btn(g,8,30,18,18,"‹",categoryIndex>0);
-            btn(g,112,30,18,18,"›",categoryIndex+1<categories.size());
-            text(g,Component.translatable(category).getString(),29,35,80,TacticalUi.INK);
+            btn(g,139,30,18,18,"›",categoryIndex+1<categories.size());
+            text(g,Component.translatable(category).getString(),29,35,106,TacticalUi.INK);
             page=Math.max(0,Math.min(page,questPages()-1));
             for(int i=0;i<7&&page*7+i<quests.size();i++){
                 Quest q=quests.get(page*7+i);int y=52+i*22;
-                TacticalUi.cell(g,8,y,122,20,inside(8,y,122,20),q==selected,true);
+                TacticalUi.cell(g,8,y,149,20,inside(8,y,149,20),q==selected,true);
                 TacticalUi.icon(g,"quests",11,y+4,12,q==selected?TacticalUi.ACCENT:TacticalUi.MUTED);
-                text(g,Component.translatable(q.title).getString(),26,y+6,100,TacticalUi.INK);
+                text(g,Component.translatable(q.title).getString(),26,y+6,127,TacticalUi.INK);
             }
-            pager(g,20,panelHeight-23,page,questPages());
-            TacticalUi.cell(g,136,30,180,panelHeight-60,false,false,true);
-            if(selected==null){text(g,"Выберите квест",146,42,164,TacticalUi.MUTED);return;}
-            text(g,Component.translatable(selected.title).getString(),143,38,165,TacticalUi.ACCENT);
-            g.fill(143,50,309,51,TacticalUi.EDGE);
+            pager(g,35,TacticalLayout.PANEL_BOTTOM-23,page,questPages());
+            TacticalUi.cell(g,165,30,227,TacticalLayout.PANEL_BOTTOM-60,false,false,true);
+            if(selected==null){text(g,"Выберите квест",173,42,211,TacticalUi.MUTED);return;}
+            text(g,Component.translatable(selected.title).getString(),173,38,211,TacticalUi.ACCENT);
+            g.fill(173,50,384,51,TacticalUi.EDGE);
             detailPage=Math.max(0,Math.min(detailPage,detailPages()-1));
             if(details!=null)for(int i=0;i<8;i++){
                 int index=detailPage*8+i;
-                if(index<details.lines.size())text(g,details.lines.get(index).getString(),143,56+i*10,164,TacticalUi.INK);
+                if(index<details.lines.size())text(g,details.lines.get(index).getString(),173,56+i*10,211,TacticalUi.INK);
             }
-            pager(g,178,137,detailPage,detailPages());
-            text(g,Component.translatable("quest.objectives").getString(),143,160,104,TacticalUi.ACCENT);
+            pager(g,230,137,detailPage,detailPages());
+            text(g,Component.translatable("quest.objectives").getString(),173,160,145,TacticalUi.ACCENT);
             List<net.minecraft.util.FormattedCharSequence> objectives=objectiveLines();
             int pages=objectivePages(objectives.size()),capacity=objectiveCapacity();
             objectivePage=Math.max(0,Math.min(objectivePage,pages-1));
             if(pages>1){
-                btn(g,254,155,15,15,"‹",objectivePage>0);
-                g.drawCenteredString(font,(objectivePage+1)+"/"+pages,282,159,TacticalUi.MUTED);
-                btn(g,297,155,15,15,"›",objectivePage+1<pages);
+                btn(g,329,155,15,15,"‹",objectivePage>0);
+                g.drawCenteredString(font,(objectivePage+1)+"/"+pages,351,159,TacticalUi.MUTED);
+                btn(g,370,155,15,15,"›",objectivePage+1<pages);
             }
-            g.fill(143,171,309,172,TacticalUi.EDGE);
+            g.fill(173,171,384,172,TacticalUi.EDGE);
             for(int i=0;i<capacity&&objectivePage*capacity+i<objectives.size();i++)
-                g.drawString(font,objectives.get(objectivePage*capacity+i),143,176+i*10,TacticalUi.INK,false);
+                g.drawString(font,objectives.get(objectivePage*capacity+i),173,176+i*10,TacticalUi.INK,false);
             String npc=selected.getNpcName();
-            if(npc!=null&&!npc.isBlank())text(g,Component.translatable("quest.completewith",npc).getString(),143,panelHeight-44,164,TacticalUi.MUTED);
+            if(npc!=null&&!npc.isBlank())text(g,Component.translatable("quest.completewith",npc).getString(),173,TacticalLayout.PANEL_BOTTOM-44,211,TacticalUi.MUTED);
         }
         @Override public boolean mouseClicked(double x,double y,int button){
             if(button!=0)return false;
             mx=TacticalLayout.local(x,left,scale);my=TacticalLayout.local(y,top,scale);
             int picked=TacticalLayout.tabAt(mx,my,tab);
             if(picked>=0){if(picked!=tab)TacticalUi.navigate(picked,this);return true;}
-            if(inside(306,1,18,18)){onClose();return true;}
+            if(inside(TacticalLayout.WIDTH-18,1,18,18)){onClose();return true;}
             if(unavailable){
-                if(inside(112,134,100,18))Links.open(tab==2?"factions":"quests");
+                if(inside(150,134,100,18))Links.open(tab==2?"factions":"quests");
                 return true;
             }
             if(tab==2){
-                if(inside(114,panelHeight-23,18,16))page=Math.max(0,page-1);
-                if(inside(192,panelHeight-23,18,16))page=Math.min(factionPages()-1,page+1);
+                if(inside(152,TacticalLayout.PANEL_BOTTOM-23,18,16))page=Math.max(0,page-1);
+                if(inside(230,TacticalLayout.PANEL_BOTTOM-23,18,16))page=Math.min(factionPages()-1,page+1);
             }else if(!categories.isEmpty()){
                 if(inside(8,30,18,18)){categoryIndex--;updateCategory();return true;}
-                if(inside(112,30,18,18)){categoryIndex++;updateCategory();return true;}
-                if(inside(20,panelHeight-23,18,16))page=Math.max(0,page-1);
-                if(inside(98,panelHeight-23,18,16))page=Math.min(questPages()-1,page+1);
-                if(inside(178,137,18,16))detailPage=Math.max(0,detailPage-1);
-                if(inside(256,137,18,16))detailPage=Math.min(detailPages()-1,detailPage+1);
-                if(selected!=null&&inside(254,155,15,15))objectivePage=Math.max(0,objectivePage-1);
-                if(selected!=null&&inside(297,155,15,15))objectivePage=Math.min(objectivePages(objectiveLines().size())-1,objectivePage+1);
-                for(int i=0;i<7&&page*7+i<quests.size();i++)if(inside(8,52+i*22,122,20)){
+                if(inside(139,30,18,18)){categoryIndex++;updateCategory();return true;}
+                if(inside(35,TacticalLayout.PANEL_BOTTOM-23,18,16))page=Math.max(0,page-1);
+                if(inside(113,TacticalLayout.PANEL_BOTTOM-23,18,16))page=Math.min(questPages()-1,page+1);
+                if(inside(230,137,18,16))detailPage=Math.max(0,detailPage-1);
+                if(inside(308,137,18,16))detailPage=Math.min(detailPages()-1,detailPage+1);
+                if(selected!=null&&inside(329,155,15,15))objectivePage=Math.max(0,objectivePage-1);
+                if(selected!=null&&inside(370,155,15,15))objectivePage=Math.min(objectivePages(objectiveLines().size())-1,objectivePage+1);
+                for(int i=0;i<7&&page*7+i<quests.size();i++)if(inside(8,52+i*22,149,20)){
                     selected=quests.get(page*7+i);detailPage=0;objectivePage=0;
-                    details=new TextBlockClient(selected.getLogText(),164,true,minecraft.player);break;
+                    details=new TextBlockClient(selected.getLogText(),211,true,minecraft.player);break;
                 }
             }
             return true;

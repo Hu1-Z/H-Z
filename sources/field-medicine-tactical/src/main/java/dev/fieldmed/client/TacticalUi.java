@@ -16,9 +16,11 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 final class TacticalUi {
-    static final int PANEL=0xFF11231E, WELL=0xFF182F2A, EDGE=0xFF58766E, DARK=0xFF0C1A17,
-        HOVER=0xFF203A32, ACCENT=0xFF8DAEA4, INK=0xFFD4DEDA, MUTED=0xFF8CA8A0,
-        GHOST=0xFF8BA59B, WEAPON_GHOST=0xFFB2C7BF, RED=0xFFC66865;
+    // Operator-approved steel / graphite palette. Status colors remain semantic.
+    static final int PANEL=0xFF161B21, WELL=0xFF222A31, EDGE=0xFF45525B, DARK=0xFF0B0E12,
+        HOVER=0xFF303A43, ACCENT=0xFF7F9FB1, INK=0xFFE4E8EC, MUTED=0xFFA6B1BA,
+        GHOST=0xFFA6B1BA, WEAPON_GHOST=0xFFD1D8DE, RED=0xFFA24A4A;
+    static final int DIM=0x900B0E12, DISABLED=0xFF303840;
     static final String[] TAB_ICONS={"backpack","health","factions","quests","craft"};
     static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты","Создание"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
@@ -41,18 +43,18 @@ final class TacticalUi {
     }
     static void panel(GuiGraphics g,int x,int y,int w,int h){
         g.fill(x,y,x+w,y+h,DARK);
-        g.fillGradient(x+1,y+1,x+w-1,y+h-1,0xFF1A2E29,PANEL);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,0xFF222A31,PANEL);
         g.renderOutline(x,y,w,h,EDGE);
-        g.renderOutline(x+2,y+2,w-4,h-4,0xFF334B43);
+        g.renderOutline(x+2,y+2,w-4,h-4,0xFF303840);
     }
     static void cell(GuiGraphics g,int x,int y,int w,int h,boolean hover,boolean selected,boolean active){
-        int border=selected?ACCENT:hover&&active?0xFF78968C:EDGE;
+        int border=selected?ACCENT:hover&&active?0xFF7F9FB1:EDGE;
         g.fill(x,y,x+w,y+h,DARK);
-        g.fillGradient(x+1,y+1,x+w-1,y+h-1,active?(hover?HOVER:WELL):0xFF172C26,
-                active?(hover?0xFF1B312A:0xFF10241F):0xFF10221D);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,active?(hover?HOVER:WELL):0xFF181E24,
+                active?(hover?0xFF242D35:0xFF161B21):0xFF10151A);
         g.renderOutline(x,y,w,h,border);
         if(w>=30&&h>=26){
-            int detail=selected?ACCENT:0xFF58736A;
+            int detail=selected?ACCENT:0xFF56636D;
             g.hLine(x+2,x+6,y+2,detail);g.vLine(x+2,y+2,y+6,detail);
             g.hLine(x+w-7,x+w-3,y+2,detail);g.vLine(x+w-3,y+2,y+6,detail);
             g.hLine(x+2,x+6,y+h-3,detail);g.vLine(x+2,y+h-7,y+h-3,detail);
@@ -64,8 +66,8 @@ final class TacticalUi {
             int tx=x+TacticalLayout.tabX(i,selected),w=TacticalLayout.tabWidth(i,selected);
             boolean hover=mx>=tx&&mx<tx+w&&my>=y&&my<y+20;
             cell(g,tx,y,w,20,hover,i==selected,true);
-            icon(g,TAB_ICONS[i],tx+3,y+3,14,i==selected?ACCENT:MUTED);
-            if(i==selected)g.drawString(font(),font().plainSubstrByWidth(TAB_NAMES[i],w-23),tx+21,y+6,INK,false);
+            icon(g,TAB_ICONS[i],tx+3,y+4,12,i==selected?ACCENT:MUTED);
+            g.drawString(font(),font().plainSubstrByWidth(TAB_NAMES[i],w-18),tx+17,y+6,i==selected?INK:MUTED,false);
         }
     }
     static void close(GuiGraphics g,int x,int y,boolean hover){
@@ -73,10 +75,10 @@ final class TacticalUi {
         icon(g,"close",x+3,y+3,12,INK);
     }
     static void outlinedIcon(GuiGraphics g,String name,int x,int y,int size,int color){
-        icon(g,name,x-1,y,size,0xFF080E0B);
-        icon(g,name,x+1,y,size,0xFF080E0B);
-        icon(g,name,x,y-1,size,0xFF080E0B);
-        icon(g,name,x,y+1,size,0xFF080E0B);
+        icon(g,name,x-1,y,size,0xFF0B0E12);
+        icon(g,name,x+1,y,size,0xFF0B0E12);
+        icon(g,name,x,y-1,size,0xFF0B0E12);
+        icon(g,name,x,y+1,size,0xFF0B0E12);
         icon(g,name,x,y,size,color);
     }
     static void item(GuiGraphics g,ItemStack stack,int x,int y,int size){
@@ -125,7 +127,23 @@ final class TacticalUi {
             }
         }
     }
-    static int panelHeight(){return FieldMedicineClient.condition().getBoolean("expanded")?TacticalLayout.EXPANDED_HEIGHT:TacticalLayout.HEIGHT;}
+    /** Front and rear integrity use the real FP plate values, not armor-item damage. */
+    static void plateGauge(GuiGraphics g,int x,int y,int w,int h,float integrity){
+        if(!Float.isFinite(integrity))return;
+        float ratio=Math.clamp(integrity,0f,1f);
+        int color=ratio<=.25f?RED:ACCENT;
+        int filled=Math.round(ratio*(h-2));
+        for(int row=0;row<h;row++){
+            int inset=row<3?3-row:row>=h-2?row-(h-3):0;
+            int l=x+inset,r=x+w-inset;
+            g.fill(l,y+row,r,y+row+1,EDGE);
+            if(row>0&&row<h-1&&r-l>2){
+                int inside=row>=h-1-filled?color:DARK;
+                g.fill(l+1,y+row,r-1,y+row+1,inside);
+            }
+        }
+    }
+    static int panelHeight(){return TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){
         Minecraft mc=Minecraft.getInstance();
         TacticalCursor.remember(current);

@@ -215,36 +215,36 @@ def make_hotbar(out):
     def box(d,b,c):
         x,y,X,Y=b
         d.rectangle((x*S,y*S,X*S-1,Y*S-1),fill=c)
-    def frame(d,x,y,w,h,body,edge=(61,81,77,255)):
-        box(d,(x,y,x+w,y+h),(6,11,11,255))
+    def frame(d,x,y,w,h,body,edge=(69,82,91,255)):
+        box(d,(x,y,x+w,y+h),(11,14,18,255))
         box(d,(x+1,y+1,x+w-1,y+h-1),edge)
         box(d,(x+2,y+2,x+w-2,y+h-2),body)
-        box(d,(x+2,y+2,x+w-2,y+3),(29,43,39,255))
-        box(d,(x+2,y+h-3,x+w-2,y+h-2),(7,14,13,255))
+        box(d,(x+2,y+2,x+w-2,y+3),(34,42,49,255))
+        box(d,(x+2,y+h-3,x+w-2,y+h-2),(16,21,26,255))
     im=canvas(182,22);d=ImageDraw.Draw(im)
-    frame(d,0,0,182,22,(8,14,13,255))
-    for j in range(9):frame(d,1+j*20,1,20,20,(15,24,22,255))
+    frame(d,0,0,182,22,(22,27,33,255))
+    for j in range(9):frame(d,1+j*20,1,20,20,(34,42,49,255))
     im.save(out/"hotbar.png")
     im=canvas(24,24);d=ImageDraw.Draw(im)
     for b in [(0,0,24,2),(0,22,24,24),(0,2,2,22),(22,2,24,22)]:
-        box(d,b,(15,27,20,255))
+        box(d,b,(22,27,33,255))
     for b in [(1,1,23,2),(1,22,23,23),(1,2,2,22),(22,2,23,22)]:
-        box(d,b,(105,145,128,255))
+        box(d,b,(127,159,177,255))
     for b in [(2,2,7,3),(17,2,22,3),(2,21,7,22),(17,21,22,22),(2,3,3,7),(21,3,22,7),(2,17,3,21),(21,17,22,21)]:
-        box(d,b,(128,164,147,255))
+        box(d,b,(166,177,186,255))
     im.save(out/"hotbar_selection.png")
     for side in ("left","right"):
         im=canvas(29,24);d=ImageDraw.Draw(im)
         x=1 if side=="left" else 7
-        frame(d,x,1,21,22,(15,24,22,255))
-        if side=="left":box(d,(22,8,28,16),(45,64,69,255));box(d,(23,9,28,15),(17,27,31,255))
-        else:box(d,(1,8,7,16),(45,64,69,255));box(d,(1,9,6,15),(17,27,31,255))
+        frame(d,x,1,21,22,(34,42,49,255))
+        if side=="left":box(d,(22,8,28,16),(69,82,91,255));box(d,(23,9,28,15),(22,27,33,255))
+        else:box(d,(1,8,7,16),(69,82,91,255));box(d,(1,9,6,15),(22,27,33,255))
         im.save(out/("hotbar_offhand_"+side+".png"))
     for kind in ("background","progress"):
         im=canvas(182,5);d=ImageDraw.Draw(im)
-        box(d,(0,0,182,5),(8,15,18,255))
-        box(d,(1,1,181,4),(43,58,61,255) if kind=="background" else (104,151,133,255))
-        for j in range(1,9):box(d,(1+j*20,1,2+j*20,4),(16,25,28,255))
+        box(d,(0,0,182,5),(11,14,18,255))
+        box(d,(1,1,181,4),(69,82,91,255) if kind=="background" else (127,159,177,255))
+        for j in range(1,9):box(d,(1+j*20,1,2+j*20,4),(22,27,33,255))
         im.save(out/("experience_bar_"+kind+".png"))
 
 def build(root):

@@ -4,15 +4,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Keep the real vanilla armor storage and equip hooks; filter FP backpacks out of chest. */
+/** Adapter over real native armor slots, retaining storage and equip hooks. */
 final class KitChestSlot extends Slot {
     private final Slot original;
-    KitChestSlot(Slot original){
+    private final int equipmentIndex;
+    KitChestSlot(Slot original,int equipmentIndex){
         super(original.container,original.getContainerSlot(),original.x,original.y);
         this.original=original;
+        this.equipmentIndex=equipmentIndex;
     }
     @Override public boolean mayPlace(ItemStack stack){
-        return KitEquipmentRules.acceptsChestGroup(Pockets.group(stack))&&original.mayPlace(stack);
+        return KitEquipmentRules.accepts(equipmentIndex,KitEquipmentRouting.target(stack))&&original.mayPlace(stack);
     }
     @Override public boolean mayPickup(Player player){return original.mayPickup(player);}
     @Override public boolean isActive(){return original.isActive();}

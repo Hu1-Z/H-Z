@@ -59,8 +59,14 @@ public final class KitClient {
             }
         });
         game.addListener((RenderGuiLayerEvent.Pre event)->{
-            if(enabled()&&(event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)||event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)))
+            if(!enabled())return;
+            if(event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)||event.getName().equals(VanillaGuiLayers.FOOD_LEVEL))
                 event.setCanceled(true);
+            else if(Pockets.FP&&event.getName().equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fracturepoint","plates"))){
+                event.setCanceled(true);
+                Minecraft mc=Minecraft.getInstance();
+                if(!mc.options.hideGui)TacticalGear.plateHud(event.getGuiGraphics(),mc.player);
+            }
         });
         game.addListener((ClientTickEvent.Post event)->{
             Minecraft mc=Minecraft.getInstance();

@@ -45,7 +45,7 @@ public final class KitMenu extends AbstractContainerMenu {
 
       for (int var7 = 0; var7 <= 8; var7++) {
          Slot nativeSlot=this.owner.inventoryMenu.getSlot(var7);
-         this.addSlot(var7==6?new KitChestSlot(nativeSlot):nativeSlot);
+         this.addSlot(var7>=5?new KitChestSlot(nativeSlot,var7):nativeSlot);
       }
 
       for (int var9 = 0; var9 < 27; var9++) {
@@ -197,21 +197,18 @@ public final class KitMenu extends AbstractContainerMenu {
 
    public ItemStack quickMoveStack(Player var1, int var2) {
       Slot var3 = this.getSlot(var2);
-      if (var3.hasItem() && var3.mayPickup(var1)) {
+      if (var3.isActive() && var3.hasItem() && var3.mayPickup(var1)) {
          ItemStack var4 = var3.getItem();
          ItemStack var5 = var4.copy();
          boolean var6 = false;
-         if (var2 != KitAccessorySlots.BACKPACK && Pockets.group(var4)==3) {
-            Slot backpack=this.getSlot(KitAccessorySlots.BACKPACK);
-            if(backpack.isActive()&&!backpack.hasItem()&&backpack.mayPlace(var4))
-               var6=this.moveItemStackTo(var4,KitAccessorySlots.BACKPACK,KitAccessorySlots.BACKPACK+1,false);
-         }
-         if (!var6 && var2 >= 9 && var2 < KitAccessorySlots.MASK) {
-            for (int var7 = 5; var7 <= 8; var7++) {
-               if (!this.getSlot(var7).hasItem() && this.getSlot(var7).mayPlace(var4)) {
-                  var6 = this.moveItemStackTo(var4, var7, var7 + 1, false);
-                  break;
-               }
+         // Prefer the actual equipment slot; never displace worn gear.
+         if (!KitEquipmentRules.isEquipment(var2)) {
+            int target=KitEquipmentRouting.target(var4);
+            if(target>=0){
+               var6=this.tryEquip(var4,target);
+            }else if(target==KitEquipmentRules.UNKNOWN){
+               for(int i=KitAccessorySlots.MASK;i<=KitAccessorySlots.DOGTAG&&!var6;i++)var6=this.tryEquip(var4,i);
+               for(int i=5;i<=8&&!var6;i++)var6=this.tryEquip(var4,i);
             }
          }
 
@@ -248,6 +245,12 @@ public final class KitMenu extends AbstractContainerMenu {
       } else {
          return ItemStack.EMPTY;
       }
+   }
+
+   private boolean tryEquip(ItemStack stack,int id){
+      Slot destination=this.getSlot(id);
+      return destination.isActive()&&!destination.hasItem()&&destination.mayPlace(stack)
+         &&this.moveItemStackTo(stack,id,id+1,false);
    }
 
    public void removed(Player var1) {

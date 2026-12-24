@@ -49,7 +49,7 @@ public final class KitAccessorySlots {
                     &&!bound.getActiveStates().isEmpty()&&bound.getActiveStates().get(0);
             }
             @Override public ItemStack getItem(){return isActive()?super.getItem():ItemStack.EMPTY;}
-            @Override public boolean mayPlace(ItemStack stack){return isActive()&&super.mayPlace(stack);}
+            @Override public boolean mayPlace(ItemStack stack){return isActive()&&KitEquipmentRules.accepts(KitEquipmentRules.targetForCurio(id),KitEquipmentRouting.target(stack))&&super.mayPlace(stack);}
             @Override public boolean mayPickup(Player player){return player==wearer&&isActive()&&super.mayPickup(player);}
             @Override public void set(ItemStack stack){if(isActive())super.set(stack);}
             @Override public ItemStack remove(int count){return isActive()?super.remove(count):ItemStack.EMPTY;}
