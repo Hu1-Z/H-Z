@@ -1,0 +1,60 @@
+"""Validate the packaged 0.5 resources using only the Python standard library."""
+from pathlib import Path
+import json
+import struct
+import sys
+import zipfile
+
+version = '0.5.0-alpha.1'
+root = Path('src/main/resources')
+archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
+def read(path):
+    return archive.read(path) if archive else (root / path).read_bytes()
+def data(path):
+    return json.loads(read(path))
+
+if archive:
+    assert archive.testzip() is None
+    for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz']:
+        assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
+    assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
+assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
+base = 'assets/hzundead/'
+entity = 'hzundead:night_stalker'
+for tag in ['infected', 'elite']:
+    assert data(f'data/hzundead/tags/entity_type/{tag}.json')['values'].count(entity) == 1
+spawn = data('data/hzundead/neoforge/biome_modifier/stalker.json')['spawners']
+assert spawn['type'] == entity and spawn['minCount'] == spawn['maxCount'] == 1
+model = data(base+'geo/night_stalker.geo.json')['minecraft:geometry'][0]
+texture = read(base+'textures/entity/night_stalker.png')
+assert texture[:8] == b'\x89PNG\r\n\x1a\n'
+width, height = struct.unpack('>II',texture[16:24])
+assert (width, height) == tuple(model['description']['texture_'+dim] for dim in ('width', 'height'))
+bones = set()
+for bone in model['bones']:
+    assert bone['name'] not in bones and ('parent' not in bone or bone['parent'] in bones)
+    bones.add(bone['name'])
+    for cube in bone.get('cubes', []):
+        u,v = cube['uv']
+        x,y,z = cube['size']
+        assert min(u,v)>=0 and min(x,y,z)>0 and u+2*(x+z)<=width and v+y+z<=height
+clips = data(base+'animations/night_stalker.animation.json')['animations']
+assert set(clips) == set('idle walk run crouch sprint charge flight land left right roar hurt death'.split())
+assert clips['charge']['animation_length'] == .7 and clips['land']['animation_length'] == .8
+for name,clip in clips.items():
+    assert set(clip['bones']) <= bones and clip['animation_length'] > 0
+    for channels in clip['bones'].values():
+        for keys in channels.values():
+            if isinstance(keys,dict):
+                times = list(map(float,keys))
+                assert times == sorted(times) and 0 <= times[0] <= times[-1] <= clip['animation_length'], name
+                if clip['loop']:
+                    assert list(keys.values())[0] == list(keys.values())[-1], name
+sound = data(base+'sounds.json')['stalker_call']
+assert sound['sounds'] == ['hzundead:stalker_call']
+ogg = read(base+'sounds/stalker_call.ogg')
+assert ogg.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in ogg[:64]
+for lang in ('ru_ru','en_us'):
+    strings = data(base+'lang/'+lang+'.json')
+    assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']]
+print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')

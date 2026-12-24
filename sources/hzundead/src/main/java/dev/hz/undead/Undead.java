@@ -44,9 +44,11 @@ public final class Undead {
     private final NightThreat threat=new NightThreat();
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
     private static boolean managedLevel(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
-    private static int weight(Mob mob){return mob.getType().is(ELITE)?3:1;}
+    private static int weight(Mob mob){return mob instanceof NightStalker ? EliteRules.STALKER_WEIGHT : mob.getType().is(ELITE)?3:1;}
     public Undead(IEventBus modBus) {
         Hearths.register(modBus);
+        StalkerTypes.register(modBus);
+        NeoForge.EVENT_BUS.addListener(NightStalker::exposed);
         NeoForge.EVENT_BUS.addListener(HearthCommands::register);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::spawn);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::join);
@@ -80,7 +82,10 @@ public final class Undead {
         Preset preset=profile.preset();int cap=profile.cap();
         if(cap<=0){deny(e);return;}
         if(Hearths.activeAt(level,pos)){deny(e);return;}
-        boolean elite=mob.getType().is(ELITE);
+        if(mob instanceof NightStalker && (!EliteRules.stalkerRegion(preset) || !EliteRules.darkHours(level.getDayTime()))){
+            deny(e);return;
+        }
+        boolean elite=mob instanceof NightStalker || mob.getType().is(ELITE);
         if(elite && (preset.eliteChance==0 || level.random.nextInt(100)>=preset.eliteChance)){deny(e);return;}
         long time=Math.floorMod(level.getDayTime(),24000L),now=level.getGameTime();
         if((time<12000 || time>=23000) && level.random.nextInt(5)!=0){deny(e);return;}
@@ -143,6 +148,7 @@ public final class Undead {
             nbt.putBoolean(TRACKED,true);
         }
         rt(l).loaded.put(mob.getUUID(),mob);
+        EliteCombat.apply(mob);
         threat.join(l,mob);
         if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now));
     }

@@ -27,7 +27,7 @@ final class NightThreat {
     private static final int MAX_UPDATES=32,MAX_ALERTED=96,MAX_QUEUE=32,GRACE=80;
     enum Kind { SIGHT, GROUP, SHOT, EXPLOSION }
     private record Noise(Vec3 center,Vec3 memory,int radius,Kind kind){}
-    private record NoiseKey(int x,int z,Kind kind){}
+    private record NoiseKey(int x,int z,Kind kind,int radius){}
     private final Map<ServerLevel,Context> levels=new IdentityHashMap<>();
     private Context context(ServerLevel level){return levels.computeIfAbsent(level,l->new Context());}
     static final class Context {
@@ -37,6 +37,8 @@ final class NightThreat {
         final Map<NoiseKey,Long> cooldown=new HashMap<>();
         long pathTick=Long.MIN_VALUE,updates,shots,explosions,groups,alerts,paths,denied,dropped;
         int pathCount;
+        long quiet,roars;
+        String lastShot="-";
         boolean reservePath(long now){
             if(pathTick!=now){pathTick=now;pathCount=0;}
             if(pathCount>=8)return false;
@@ -76,6 +78,7 @@ final class NightThreat {
         Brain old=c.brains.get(mob.getUUID());
         if(old!=null&&old.mob==mob)return;
         if(old!=null)remove(c,old);
+        if(mob instanceof NightStalker stalker)stalker.budget=c;
         Brain b=new Brain(mob,c);
         b.nextUpdate=level.getGameTime()+Math.floorMod(mob.getUUID().hashCode(),20);
         c.brains.put(mob.getUUID(),b);c.schedule.add(b);
@@ -89,6 +92,7 @@ final class NightThreat {
     private static void remove(Context c,Brain b){
         c.brains.remove(b.mob.getUUID(),b);c.schedule.remove(b);
         b.mob.goalSelector.removeGoal(b.goal);
+        if(b.mob instanceof NightStalker stalker)stalker.budget=null;
         modifier(b.mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,0);
         modifier(b.mob.getAttribute(Attributes.ATTACK_DAMAGE),DAMAGE,0);
     }
@@ -120,6 +124,11 @@ final class NightThreat {
         double speed=NightThreatMath.speedBonus(b.night),damage=NightThreatMath.damageBonus(b.night);
         if(speed!=b.speedBonus){modifier(mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,speed);b.speedBonus=speed;}
         if(damage!=b.damageBonus){modifier(mob.getAttribute(Attributes.ATTACK_DAMAGE),DAMAGE,damage);b.damageBonus=damage;}
+        if(mob instanceof NightStalker stalker && !stalker.hunting()){
+            if(mob.getTarget()!=null)setTarget(b,null);
+            b.clear();
+            return;
+        }
         if(mob.getTarget() instanceof ServerPlayer p){
             if(NightVision.eligible(p)&&p.level()==level){
                 if(NightVision.canSee(mob,p,b.night,false)){
@@ -150,7 +159,7 @@ final class NightThreat {
             ||!(event.getNewAboutToBeSetTarget() instanceof ServerPlayer p)||!NightVision.applicable(mob))return;
         Context c=levels.get(l);Brain b=c==null?null:c.brains.get(mob.getUUID());
         if(b==null)return;
-        if(!NightVision.eligible(p)||p.level()!=l){event.setCanceled(true);c.denied++;return;}
+        if(!NightVision.eligible(p)||p.level()!=l||(mob instanceof NightStalker stalker && !stalker.hunting())){event.setCanceled(true);c.denied++;return;}
         if(b.settingTarget||mob.getTarget()==p)return;
         long now=l.getGameTime();
         if((now<b.revengeUntil&&p.getUUID().equals(b.revengePlayer))||
@@ -172,13 +181,17 @@ final class NightThreat {
     private void group(ServerLevel level,Brain b,ServerPlayer p,long now){
         if(now<b.nextAlert)return;
         b.nextAlert=now+100;
-        queue(level,new Noise(b.mob.position(),p.position(),NightThreatMath.alertRadius(b.night),Kind.GROUP),now,40);
+        if(queue(level,new Noise(b.mob.position(),p.position(),NightThreatMath.alertRadius(b.night),Kind.GROUP),now,40)
+                && b.mob instanceof NightStalker stalker && stalker.call(now))b.context.roars++;
     }
     void projectile(ServerLevel level,Entity entity){
-        String name=entity.getClass().getName().toLowerCase(Locale.ROOT);
-        if(!name.equals("com.tacz.guns.entity.entitykineticbullet")&&
-            !(name.contains("superbwarfare")&&(name.contains("bullet")||name.contains("projectile")||name.contains("rocket")||name.contains("missile"))))return;
-        queue(level,new Noise(entity.position(),entity.position(),80,Kind.SHOT),level.getGameTime(),8);
+        WeaponNoise shot=WeaponNoise.inspect(entity);
+        if(shot==null)return;
+        Context c=context(level);
+        if(queue(level,new Noise(entity.position(),entity.position(),shot.radius(),Kind.SHOT),level.getGameTime(),8)){
+            c.lastShot=shot.category()+" "+shot.radius()+" blocks"+(shot.suppressed()?" suppressed":"");
+            if(shot.suppressed())c.quiet++;
+        }
     }
     void explosion(ExplosionEvent.Detonate event){
         if(!(event.getLevel() instanceof ServerLevel level)||!overworld(level))return;
@@ -187,18 +200,19 @@ final class NightThreat {
         Vec3 pos=event.getExplosion().center();
         queue(level,new Noise(pos,pos,range,Kind.EXPLOSION),level.getGameTime(),4);
     }
-    private void queue(ServerLevel level,Noise noise,long now,int delay){
+    private boolean queue(ServerLevel level,Noise noise,long now,int delay){
         Context c=context(level);
         int x=Math.floorDiv((int)Math.floor(noise.center.x),16),z=Math.floorDiv((int)Math.floor(noise.center.z),16);
-        NoiseKey key=new NoiseKey(x,z,noise.kind);
-        if(c.cooldown.getOrDefault(key,0L)>now)return;
+        NoiseKey key=new NoiseKey(x,z,noise.kind,noise.kind==Kind.SHOT?noise.radius:0);
+        if(c.cooldown.getOrDefault(key,0L)>now)return false;
         c.cooldown.put(key,now+delay);
         if(c.noises.size()>=MAX_QUEUE){
-            if(noise.kind!=Kind.EXPLOSION){c.dropped++;return;}
+            if(noise.kind!=Kind.EXPLOSION){c.dropped++;return false;}
             c.noises.removeLast();c.dropped++;
         }
         if(noise.kind==Kind.EXPLOSION){c.explosions++;c.noises.addFirst(noise);}
         else{if(noise.kind==Kind.SHOT)c.shots++;else c.groups++;c.noises.addLast(noise);}
+        return true;
     }
     private static void dispatch(ServerLevel l,Context c,Noise n,long now){
         Vec3 p=n.center;int r=n.radius;double vertical=Math.min(48,r);
@@ -209,6 +223,7 @@ final class NightThreat {
             if(count++>=MAX_ALERTED)break;
             Brain b=c.brains.get(mob.getUUID());
             if(b==null||mob.getTarget()!=null||now-b.lastSight<=GRACE)continue;
+            if(mob instanceof NightStalker stalker && !stalker.hunting())continue;
             if(b.active(now)&&b.memory.distanceToSqr(n.memory)<64&&n.kind!=Kind.EXPLOSION)continue;
             b.remember(n.memory,n.kind,now);c.alerts++;
         }
@@ -220,6 +235,7 @@ final class NightThreat {
             Context ctx=levels.get(s.getLevel());Brain b=ctx==null?null:ctx.brains.get(e.getUUID());
             if(b==null){s.sendFailure(Component.literal("Night Threat: заражённый не зарегистрирован."));return 0;}
             long now=s.getLevel().getGameTime();
+            if(e instanceof NightStalker stalker)s.sendSuccess(()->Component.literal(stalker.diagnostic(now)),false);
             String phase=b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
             s.sendSuccess(()->Component.literal("Night Threat | "+phase+" | источник: "+b.kind+
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);
@@ -232,8 +248,8 @@ final class NightThreat {
         ai.then(Commands.literal("stats").executes(c->{
             var s=c.getSource();Context ctx=levels.get(s.getLevel());
             String msg=ctx==null?"Night Threat: нет активного контекста":String.format(Locale.ROOT,
-                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d",
-                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size());
+                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d",
+                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars);
             s.sendSuccess(()->Component.literal(msg),false);return 1;
         }));
         event.getDispatcher().register(Commands.literal("hzundead").requires(s->s.hasPermission(2)).then(ai));

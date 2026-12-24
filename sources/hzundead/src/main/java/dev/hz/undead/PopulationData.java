@@ -219,7 +219,7 @@ final class PopulationData extends SavedData {
             CompoundTag t=rs.getCompound(i);if(!t.hasUUID("id"))continue;
             Key k=readKey(t);Cell c=d.cells.get(k);int w=t.getInt("weight");UUID id=t.getUUID("id");
             boolean natural=!t.contains("natural") || t.getBoolean("natural");
-            if(c!=null && (w==1||w==3) && d.residents.putIfAbsent(id,new Resident(k,w,natural))==null)c.population+=w;
+            if(c!=null && EliteRules.validWeight(w) && d.residents.putIfAbsent(id,new Resident(k,w,natural))==null)c.population+=w;
         }
         return d;
     }

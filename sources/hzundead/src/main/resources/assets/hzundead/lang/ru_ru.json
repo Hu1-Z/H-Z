@@ -1,3 +1,5 @@
 {
-  "block.hzundead.hearth": "Очаг"
+  "block.hzundead.hearth": "Очаг",
+  "entity.hzundead.night_stalker": "Прыгун",
+  "subtitles.hzundead.stalker_call": "Прыгун рычит"
 }

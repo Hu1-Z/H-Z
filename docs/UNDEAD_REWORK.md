@@ -41,3 +41,11 @@ Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, за
 - Revised search goal, distinct angular waypoints and bounded path budget; target acquisition filter adds crouch/vegetation/stillness while leaving ordinary light/scent movement to Zombie Awareness when not actively searching; no invisible live coordinate refresh. Night speed +35% and attribute damage +15%, local search budget 15–40 s, radii 8–16. Actual detonation alert uses NeoForge event, TACZ imported source invokes it. Parameters provisional pending in-game tests.
 - See sources/hzundead/README.md for exact limits, commands and test gate.
 - Operator accepted published 0.4.1-alpha.1 (CI run 51466359981, source 9aceaa219792f71694bf1b4a1013f3aba3c42139) with the report that everything works well. Requested suppressor/ammunition-class noise tuning for a subsequent alpha, not a hotfix to 0.4.1. No independent runtime or multiplayer test coverage inferred; no modpack installation authorized.
+
+## Alpha 0.5.0-alpha.1 — Elite Infected & Weapon Noise Balance
+
+- База разработки `undead/night-threat-fix-041` на коммите `0d22826`. Версия предназначена для испытаний. Установка в основную сборку проходит отдельно.
+- Для семи типов MutantsZombies добавлены профили и предупреждения перед атакой. Вес 3 сохранён. Плевок использует штатный снаряд с ядом. Ночное усиление обычной атаки не умножает яд.
+- Прыгун весит 5. У него отдельные регистрация, оригинальная модель, анимации GeckoLib и звук, физический прыжок, ограниченное преодоление препятствий, групповая тревога и поиск укрытия на рассвете. На этапе подготовки и восстановления он получает на 25% больше урона. Параметры предварительные.
+- Радиусы шума TACZ по игровым категориям составляют 32, 48, 72 и 96 блоков. Неизвестный патрон даёт 80. Активный признак глушителя уменьшает радиус вдвое. Для Superb Warfare используется ограниченный набор классов снарядов. Взрывы учитываются отдельно.
+- Подробный аудит, таблицы параметров, ограничения и порядок игровых проверок находятся в `sources/hzundead/README.md`. Публикация относится только к папке Ильи. Тесты в игре и профилирование Spark ещё нужны.
