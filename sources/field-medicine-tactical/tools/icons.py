@@ -1,8 +1,8 @@
-"""Original 64x64 antialiased pictograms and native-sized Minecraft HUD sprites."""
+"""Original 128x128 antialiased pictograms and native-sized Minecraft HUD sprites."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
-S=2
+S=4
 N=64
 WHITE=(255,255,255,255)
 
@@ -15,18 +15,18 @@ class Icon:
     def box(self,b):return tuple(round(x*S) for x in b)
     def line(self,p,w=3,closed=False):
         if closed:p=[*p,p[0]]
-        self.d.line(self.pts(p),fill=WHITE,width=round(w*S),joint="curve")
+        self.d.line(self.pts(p),fill=WHITE,width=max(1,round(w*S*.65)),joint="curve")
     def rect(self,b,r=3,w=3):
-        self.d.rounded_rectangle(self.box(b),radius=round(r*S),outline=WHITE,width=round(w*S))
+        self.d.rounded_rectangle(self.box(b),radius=round(r*S),outline=WHITE,width=max(1,round(w*S*.65)))
     def ellipse(self,b,w=3):
-        self.d.ellipse(self.box(b),outline=WHITE,width=round(w*S))
+        self.d.ellipse(self.box(b),outline=WHITE,width=max(1,round(w*S*.65)))
     def fill(self,b):
         self.d.rectangle(self.box(b),fill=WHITE)
     def polygon(self,p,w=3):self.line(p,w,True)
     def arc(self,b,a,z,w=3):
-        self.d.arc(self.box(b),a,z,fill=WHITE,width=round(w*S))
+        self.d.arc(self.box(b),a,z,fill=WHITE,width=max(1,round(w*S*.65)))
     def save(self,path):
-        self.im.resize((N,N),Image.Resampling.LANCZOS).save(path)
+        self.im.resize((128,128),Image.Resampling.LANCZOS).save(path)
 
 def make_icons(out):
     out.mkdir(parents=True,exist_ok=True)
@@ -75,16 +75,17 @@ def make_icons(out):
     def health(i):
         i.polygon([(24,6),(40,6),(40,24),(58,24),(58,40),(40,40),(40,58),(24,58),(24,40),(6,40),(6,24),(24,24)])
     def rifle(i):
-        i.polygon([(3,27),(13,27),(19,23),(35,23),(36,25),(45,25),(49,27),(58,27),(58,23),(60,23),(60,30),(36,30),(34,33),(33,37),(38,45),(34,47),(28,40),(26,34),(23,34),(20,41),(16,40),(19,32),(14,32),(3,37)],2)
-        i.line([(20,26),(35,26),(35,29),(20,29)],1.4)
-        i.line([(38,27),(45,27),(45,30)],1.4)
-        i.line([(24,33),(24,37),(28,37)],1.4)
+        i.polygon([(3,27),(13,28),(18,25),(24,25),(24,23),(34,23),(35,25),(44,25),(47,27),(56,27),(56,24),(58,24),(58,27),(61,27),(61,30),(44,30),(44,32),(35,32),(33,35),(34,39),(38,43),(35,45),(30,42),(27,35),(24,34),(21,40),(18,39),(20,32),(15,32),(3,37)],2)
+        i.line([(18,28),(35,28),(35,31),(18,31)],1.5)
+        i.line([(36,26),(44,26),(44,30),(36,30)],1.3)
+        i.line([(23,34),(23,37),(27,37)],1.2)
+        i.line([(29,36),(31,40),(34,43)],1.2)
     def pistol(i):
-        i.polygon([(8,17),(55,17),(55,28),(36,28),(33,34),(27,48),(25,53),(13,53),(17,35),(19,29),(8,29)],3)
-        i.line([(10,22),(53,22)],2)
-        i.line([(35,29),(35,36),(30,39),(26,38)],2)
-        i.line([(20,32),(15,48),(23,48),(29,32)],2)
-        i.line([(48,17),(48,14),(53,14),(53,17)],2)
+        i.polygon([(9,17),(53,17),(55,20),(55,27),(36,27),(33,31),(28,49),(25,52),(12,52),(15,39),(20,29),(9,29)],2.3)
+        i.line([(10,21),(53,21)],1.5)
+        i.line([(35,28),(37,31),(36,36),(31,39),(28,38)],2)
+        i.line([(20,33),(16,47),(24,47),(29,33)],1.5)
+        i.line([(13,17),(13,14),(17,14),(17,17)],1.7)
     def hand(i):
         i.polygon([(17,51),(10,32),(14,27),(22,37),(22,10),(28,8),(32,11),(32,29),(34,7),(40,8),(40,29),(44,14),(50,16),(48,36),(54,24),(58,27),(54,44),(45,56),(22,56)])
     def plate(i):i.polygon([(17,9),(47,9),(53,19),(53,48),(45,56),(19,56),(11,48),(11,19)]);i.line([(18,17),(46,17)],2);i.ellipse((17,47,21,51),2);i.ellipse((43,47,47,51),2)
@@ -144,7 +145,7 @@ def make_icons(out):
             poly([(32,5),(49,28),(54,40),(52,49),(45,56),(32,59),(19,56),(12,49),(10,40),(15,28)])
         else:
             rect((26,6,38,42),6);ellipse((17,31,47,59))
-        inner=mask.filter(ImageFilter.MinFilter(13))
+        inner=mask.filter(ImageFilter.MinFilter(17))
         for level in range(levels+1):
             im=Image.new("RGBA",mask.size);pix=im.load();outer=mask.load();inside=inner.load()
             yfill=(59-53*level/levels)*S
@@ -153,9 +154,11 @@ def make_icons(out):
                     if outer[x,y]:
                         alpha=255 if not inside[x,y] else (215 if y>=yfill and level else 44)
                         pix[x,y]=(255,255,255,alpha)
-            im.resize((64,64),Image.Resampling.LANCZOS).save(out/(name+"_"+str(level)+".png"))
+            im.resize((128,128),Image.Resampling.LANCZOS).save(out/(name+"_"+str(level)+".png"))
     for name in ("food","health","blood"):gauge(name,name,20)
     gauge("temperature","temperature",4)
+    for png in out.glob("*.png"):
+        png.with_suffix(".png.mcmeta").write_text('{"texture":{"blur":true,"clamp":true}}',encoding="utf-8")
 
 def make_hotbar(out):
     out.mkdir(parents=True,exist_ok=True)
@@ -164,28 +167,28 @@ def make_hotbar(out):
     def box(d,b,c):
         x,y,X,Y=b
         d.rectangle((x*S,y*S,X*S-1,Y*S-1),fill=c)
-    def frame(d,x,y,w,h,body,edge=(67,89,77,255)):
-        box(d,(x,y,x+w,y+h),(7,13,9,255))
+    def frame(d,x,y,w,h,body,edge=(61,81,77,255)):
+        box(d,(x,y,x+w,y+h),(6,11,11,255))
         box(d,(x+1,y+1,x+w-1,y+h-1),edge)
         box(d,(x+2,y+2,x+w-2,y+h-2),body)
-        box(d,(x+2,y+2,x+w-2,y+3),(36,53,42,255))
-        box(d,(x+2,y+h-3,x+w-2,y+h-2),(8,16,11,255))
+        box(d,(x+2,y+2,x+w-2,y+3),(29,43,39,255))
+        box(d,(x+2,y+h-3,x+w-2,y+h-2),(7,14,13,255))
     im=canvas(182,22);d=ImageDraw.Draw(im)
-    frame(d,0,0,182,22,(12,21,15,255))
-    for j in range(9):frame(d,1+j*20,1,20,20,(19,32,24,255))
+    frame(d,0,0,182,22,(8,14,13,255))
+    for j in range(9):frame(d,1+j*20,1,20,20,(15,24,22,255))
     im.save(out/"hotbar.png")
     im=canvas(24,24);d=ImageDraw.Draw(im)
     for b in [(0,0,24,2),(0,22,24,24),(0,2,2,22),(22,2,24,22)]:
         box(d,b,(15,27,20,255))
     for b in [(1,1,23,2),(1,22,23,23),(1,2,2,22),(22,2,23,22)]:
-        box(d,b,(114,170,139,255))
+        box(d,b,(105,145,128,255))
     for b in [(2,2,7,3),(17,2,22,3),(2,21,7,22),(17,21,22,22),(2,3,3,7),(21,3,22,7),(2,17,3,21),(21,17,22,21)]:
-        box(d,b,(161,195,167,255))
+        box(d,b,(128,164,147,255))
     im.save(out/"hotbar_selection.png")
     for side in ("left","right"):
         im=canvas(29,24);d=ImageDraw.Draw(im)
         x=1 if side=="left" else 7
-        frame(d,x,1,21,22,(19,32,24,255))
+        frame(d,x,1,21,22,(15,24,22,255))
         if side=="left":box(d,(22,8,28,16),(45,64,69,255));box(d,(23,9,28,15),(17,27,31,255))
         else:box(d,(1,8,7,16),(45,64,69,255));box(d,(1,9,6,15),(17,27,31,255))
         im.save(out/("hotbar_offhand_"+side+".png"))

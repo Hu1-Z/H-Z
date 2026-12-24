@@ -53,7 +53,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: field-medicine-tactical-alpha
-          path: sources/field-medicine-tactical/build/libs/field-medicine-1.9.0-alpha.2.jar
+          path: sources/field-medicine-tactical/build/libs/field-medicine-1.9.0-alpha.3.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

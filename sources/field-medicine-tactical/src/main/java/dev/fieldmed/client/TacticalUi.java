@@ -10,41 +10,54 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 final class TacticalUi {
-    static final int PANEL=0xF20A1411, WELL=0xFF13201A, EDGE=0xFF435950, DARK=0xFF080F0C,
-        HOVER=0xFF21362A, ACCENT=0xFF80B59B, INK=0xFFD0DAD3, MUTED=0xFF82958A,
-        GHOST=0xFF536F60, RED=0xFFC66865;
+    static final int PANEL=0xFF080E0D, WELL=0xFF111C1A, EDGE=0xFF3D514D, DARK=0xFF060B0B,
+        HOVER=0xFF192923, ACCENT=0xFF729C8B, INK=0xFFC5CECA, MUTED=0xFF889A92,
+        GHOST=0xFF617770, RED=0xFFC66865;
     static final String[] TAB_ICONS={"backpack","health","factions","quests","craft"};
     static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты","Создание"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
     private TacticalUi() {}
     static Font font(){ return Minecraft.getInstance().font; }
-    static void icon(GuiGraphics g,String name,int x,int y,int size,int color){
+    private static void image(GuiGraphics g,String name,int x,int y,int w,int h,int u,int v,int sw,int sh,int color){
         ResourceLocation id=ICONS.computeIfAbsent(name,k->FieldMedicine.id("textures/gui/tactical/"+k+".png"));
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         g.setColor(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,((color>>>24)&255)/255f);
-        try {g.blit(id,x,y,size,size,0f,0f,64,64,64,64);}
-        finally {g.setColor(1f,1f,1f,1f);}
+        try{g.blit(id,x,y,w,h,(float)u,(float)v,sw,sh,128,128);}
+        finally{g.setColor(1f,1f,1f,1f);RenderSystem.disableBlend();}
+    }
+    static void icon(GuiGraphics g,String name,int x,int y,int size,int color){
+        image(g,name,x,y,size,size,0,0,128,128,color);
     }
     static void wideIcon(GuiGraphics g,String name,int x,int y,int w,int h,int color){
-        ResourceLocation id=ICONS.computeIfAbsent(name,k->FieldMedicine.id("textures/gui/tactical/"+k+".png"));
-        g.setColor(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,1f);
-        try{g.blit(id,x,y,w,h,0f,16f,64,32,64,64);}
-        finally{g.setColor(1f,1f,1f,1f);}
+        image(g,name,x,y,w,h,0,36,128,56,color);
     }
     static void panel(GuiGraphics g,int x,int y,int w,int h){
-        g.fillGradient(x,y,x+w,y+h,0xF015241C,PANEL);
+        g.fill(x,y,x+w,y+h,DARK);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,0xFF101A18,PANEL);
         g.renderOutline(x,y,w,h,EDGE);
-        g.fill(x+2,y+2,x+w-2,y+3,0xFF263C30);
-        g.fill(x+2,y+h-3,x+w-2,y+h-2,DARK);
+        g.renderOutline(x+2,y+2,w-4,h-4,0xFF172321);
     }
     static void cell(GuiGraphics g,int x,int y,int w,int h,boolean hover,boolean selected,boolean active){
-        g.fillGradient(x,y,x+w,y+h,active?(hover?HOVER:WELL):0xFF111B15,active?(hover?0xFF14271C:0xFF0C1710):DARK);
-        g.renderOutline(x,y,w,h,selected||hover&&active?ACCENT:EDGE);
-        g.fill(x+1,y+h-2,x+w-1,y+h-1,DARK);
+        int border=selected?ACCENT:hover&&active?0xFF607D70:EDGE;
+        g.fill(x,y,x+w,y+h,DARK);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,active?(hover?HOVER:WELL):0xFF0D1514,
+                active?(hover?0xFF101E19:0xFF0A1211):0xFF080F0E);
+        g.renderOutline(x,y,w,h,border);
+        if(w>=30&&h>=26){
+            int detail=selected?ACCENT:0xFF344741;
+            g.hLine(x+2,x+6,y+2,detail);g.vLine(x+2,y+2,y+6,detail);
+            g.hLine(x+w-7,x+w-3,y+2,detail);g.vLine(x+w-3,y+2,y+6,detail);
+            g.hLine(x+2,x+6,y+h-3,detail);g.vLine(x+2,y+h-7,y+h-3,detail);
+            g.hLine(x+w-7,x+w-3,y+h-3,detail);g.vLine(x+w-3,y+h-7,y+h-3,detail);
+        }
     }
     static void tabs(GuiGraphics g,int x,int y,int selected,int mx,int my){
         for(int i=0;i<5;i++){

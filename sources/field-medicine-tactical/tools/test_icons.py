@@ -16,8 +16,9 @@ class IconTests(unittest.TestCase):
             self.assertEqual(names,{p.stem for p in path.glob("*.png")})
             for name in names:
                 with Image.open(path/(name+".png")) as image:
-                    self.assertEqual((64,64),image.size)
+                    self.assertEqual((128,128),image.size)
                     self.assertEqual("RGBA",image.mode)
+                    self.assertIn('"blur":true',(path/(name+".png.mcmeta")).read_text())
                     self.assertEqual(0,image.getpixel((0,0))[3])
                     self.assertGreater(image.getchannel("A").getextrema()[1],0)
             for name in ("food","health","blood"):

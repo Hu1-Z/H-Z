@@ -14,6 +14,16 @@ class TacticalLayoutTest {
         assertEquals(9,TacticalLayout.pocketIndex(2,0));
         assertEquals(35,TacticalLayout.pocketIndex(0,8));
     }
+    @Test void pocketsFitWithoutOverlap(){
+        for(int group=0;group<3;group++)for(int i=0;i<9;i++){
+            int x=TacticalLayout.pocketX(i),y=TacticalLayout.pocketY(group,i);
+            assertTrue(x>=162&&x+18<=324&&y>=23&&y+18<=248);
+            for(int j=0;j<i;j++){
+                int xx=TacticalLayout.pocketX(j),yy=TacticalLayout.pocketY(group,j);
+                assertTrue(x>=xx+18||xx>=x+18||y>=yy+18||yy>=y+18);
+            }
+        }
+    }
     @Test void wheelHitAndDeadZone() {
         assertEquals(-1,TacticalLayout.sector(0,0,3,45));
         assertEquals(-1,TacticalLayout.sector(46,0,3,45));

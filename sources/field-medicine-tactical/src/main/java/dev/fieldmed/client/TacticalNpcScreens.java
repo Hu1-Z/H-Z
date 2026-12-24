@@ -35,6 +35,7 @@ final class TacticalNpcScreens {
         private boolean unavailable;
         NpcScreen(int tab){super(Component.literal(TacticalUi.TAB_NAMES[tab]));this.tab=tab;}
         @Override public boolean isPauseScreen(){return false;}
+    @Override public boolean shouldCloseOnEsc(){return false;}
         @Override protected void init(){
             panelHeight=TacticalUi.panelHeight();
             scale=TacticalLayout.scale(width,height,panelHeight);
@@ -83,7 +84,7 @@ final class TacticalNpcScreens {
         }
         @Override public void render(GuiGraphics g,int x,int y,float partial){
             mx=TacticalLayout.local(x,left,scale);my=TacticalLayout.local(y,top,scale);
-            g.fill(0,0,width,height,0x70060B0D);
+            g.fill(0,0,width,height,0x90030506);
             g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
             TacticalUi.tabs(g,0,0,tab,mx,my);
             TacticalUi.close(g,306,1,inside(306,1,18,18));

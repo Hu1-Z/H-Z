@@ -2,7 +2,7 @@ package dev.fieldmed.client;
 
 /** All dimensions are Minecraft GUI units; normal inventory cells are exactly 18x18. */
 public final class TacticalLayout {
-    public static final int WIDTH=324, HEIGHT=252, EXPANDED_HEIGHT=290, CELL=18, TAB=22, ACTIVE_TAB=96, HUD_SPACE=30, GEAR=34, LOOT=22;
+    public static final int WIDTH=324, HEIGHT=252, EXPANDED_HEIGHT=290, CELL=18, TAB=22, ACTIVE_TAB=96, HUD_SPACE=30, GEAR=32, LOOT=22;
     private TacticalLayout() {}
     public static float scale(int width,int height,int panelHeight) {
         return Math.max(.01f, Math.min(1f,Math.min((width-8f)/WIDTH,(height-8f)/(panelHeight+HUD_SPACE))));
@@ -18,6 +18,8 @@ public final class TacticalLayout {
         return -1;
     }
     public static int hudY(int screenHeight,int top,float scale){return (int)Math.floor((screenHeight-top)/scale)-22;}
+    public static int pocketX(int cell){return 190+(cell%5)*23;}
+    public static int pocketY(int group,int cell){return 47+group*70+(cell/5)*23;}
     public static boolean wheelSlot(int id){return id==5||id==6||id==181;}
     public static int pocketIndex(int visualGroup,int cell) {
         if(visualGroup<0||visualGroup>2||cell<0||cell>=9) throw new IllegalArgumentException();

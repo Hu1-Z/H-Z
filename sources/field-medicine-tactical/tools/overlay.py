@@ -8,7 +8,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.2"
+VERSION="1.9.0-alpha.3"
 
 def protocol9(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -48,7 +48,7 @@ def main():
     target.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         assets=Path(td);build_icons(assets)
-        generated={p.relative_to(assets).as_posix():p for p in assets.rglob("*.png")}
+        generated={p.relative_to(assets).as_posix():p for p in assets.rglob("*") if p.is_file()}
         with zipfile.ZipFile(source) as old,zipfile.ZipFile(target,"w",compression=zipfile.ZIP_DEFLATED) as new:
             if len(old.namelist())!=len(set(old.namelist())):raise ValueError("duplicate base entries")
             if any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF",".RSA",".DSA",".EC")) for n in old.namelist()):
@@ -69,7 +69,7 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.2"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="1.9.0-alpha.3"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"9-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue

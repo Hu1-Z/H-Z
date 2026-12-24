@@ -32,6 +32,7 @@ final class HealthScreen extends Screen {
     HealthScreen(){super(Component.translatable("fieldmed.screen.title"));}
     private boolean expanded(){return FieldMedicineClient.condition().getBoolean("expanded");}
     @Override public boolean isPauseScreen(){return false;}
+    @Override public boolean shouldCloseOnEsc(){return false;}
     @Override protected void init(){
         panelHeight=TacticalUi.panelHeight();
         scale=TacticalLayout.scale(width,height,panelHeight);
@@ -75,7 +76,7 @@ final class HealthScreen extends Screen {
     }
     private void drawBody(GuiGraphics g,CompoundTag state){
         g.fill(111,60,213,187,TacticalUi.DARK);
-        for(int x=114;x<213;x+=8)g.fill(x,60,x+1,187,0xFF203033);
+        for(int x=114;x<213;x+=8)g.fill(x,60,x+1,187,0xFF1A2924);
         for(int y=62;y<187;y+=8)g.fill(111,y,213,y+1,0xFF203033);
         for(BodyPart part:BodyPart.ALL){
             if(part.extra()&&!expanded())continue;
@@ -128,7 +129,7 @@ final class HealthScreen extends Screen {
         if(panelHeight!=TacticalUi.panelHeight())init();
         mouse(x,y);
         CompoundTag state=FieldMedicineClient.condition();
-        g.fill(0,0,width,height,0x70060B0D);
+        g.fill(0,0,width,height,0x90030506);
         g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
         TacticalUi.tabs(g,0,0,1,mx,my);
         TacticalUi.close(g,306,1,inside(306,1,18,18));
