@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51635952525,
-      "head_sha": "82134b57ea61af97db4b936fd6801a89ef46450d",
+      "run_id": 51640127662,
+      "head_sha": "67a97f419052087d5c414310fdf2fbb1ff964861",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.4-alpha.1 Stalker Shelter, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.5-alpha.1 Hunter Senses, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
