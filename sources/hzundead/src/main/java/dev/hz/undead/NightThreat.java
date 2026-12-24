@@ -25,12 +25,14 @@ final class NightThreat {
     private static final ResourceLocation SPEED=ResourceLocation.fromNamespaceAndPath("hzundead","night_speed");
     private static final ResourceLocation DAMAGE=ResourceLocation.fromNamespaceAndPath("hzundead","night_damage");
     private static final int MAX_UPDATES=32,MAX_ALERTED=96,MAX_QUEUE=32,GRACE=80;
-    enum Kind { SIGHT, GROUP, SHOT, EXPLOSION }
+    enum Kind { SIGHT, GROUP, SHOT, EXPLOSION, STEP, SCENT }
     private record Noise(Vec3 center,Vec3 memory,int radius,Kind kind){}
     private record NoiseKey(int x,int z,Kind kind,int radius){}
     private final Map<ServerLevel,Context> levels=new IdentityHashMap<>();
     private Context context(ServerLevel level){return levels.computeIfAbsent(level,l->new Context());}
     static final class Context {
+        final HunterTrail trail=new HunterTrail();
+        int hunters;
         final Map<UUID,Brain> brains=new HashMap<>();
         final LinkedHashSet<Brain> schedule=new LinkedHashSet<>();
         final ArrayDeque<Noise> noises=new ArrayDeque<>();
@@ -50,7 +52,11 @@ final class NightThreat {
         final Context context;
         final NightSearchGoal goal;
         final EliteRules.Mutant role;
-        long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch;
+        long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch,nextRegen;
+        long rememberedAt,nextSniff,lastClue=Long.MIN_VALUE;
+        boolean hunter(){ return role!=null || mob instanceof NightStalker; }
+        boolean clue(){ return kind==Kind.STEP || kind==Kind.SCENT; }
+        int interval(){ return mob instanceof NightStalker?5:role!=null?10:20; }
         float face,body,pitch,yaw;
         boolean settled;
         Vanguard guard;
@@ -67,7 +73,8 @@ final class NightThreat {
             this.mob=mob;this.context=context;goal=new NightSearchGoal(this);
         }
         void remember(Vec3 pos,Kind kind,long now){
-            memory=pos;this.kind=kind;expires=now+1200;
+            memory=pos;this.kind=kind;rememberedAt=now;
+            expires=now+(clue()?(mob instanceof NightStalker?180:100):1200);
             waypoint=null;lastPathStart=null;searching=false;attempts=0;failures=0;nextPath=now;
         }
         void sight(ServerPlayer player,long now){
@@ -87,7 +94,8 @@ final class NightThreat {
         if(old!=null)remove(c,old);
         if(mob instanceof NightStalker stalker)stalker.budget=c;
         Brain b=new Brain(mob,c);
-        b.nextUpdate=level.getGameTime()+Math.floorMod(mob.getUUID().hashCode(),20);
+        if(b.hunter())c.hunters++;
+        b.nextUpdate=level.getGameTime()+Math.floorMod(mob.getUUID().hashCode(),b.interval());
         if(b.role==EliteRules.Mutant.MUTANT_BRUTE) {
             b.guard=new Vanguard(mob,c);
             mob.goalSelector.addGoal(1,b.guard);
@@ -101,6 +109,7 @@ final class NightThreat {
         if(b!=null&&b.mob==mob)remove(c,b);
     }
     private static void remove(Context c,Brain b){
+        if(b.hunter() && --c.hunters==0)c.trail.clear();
         c.brains.remove(b.mob.getUUID(),b);c.schedule.remove(b);
         b.mob.goalSelector.removeGoal(b.goal);
         if(b.guard!=null){b.mob.goalSelector.removeGoal(b.guard);b.guard.detach();}
@@ -117,6 +126,7 @@ final class NightThreat {
     }
     void tick(ServerLevel level,long now){
         Context c=levels.get(level);if(c==null)return;
+        if(c.hunters>0)c.trail.sample(level,now);
         // Fair rotation; cap work at high entity counts instead of a catch-up spike.
         int count=Math.min(c.schedule.size(),MAX_UPDATES);
         for(int i=0;i<count;i++){
@@ -124,7 +134,7 @@ final class NightThreat {
             if(b.mob.isRemoved()){remove(c,b);continue;}
             c.schedule.add(b);
             if(now<b.nextUpdate||b.lastEntityTick==b.mob.tickCount)continue;
-            b.nextUpdate=now+20;b.lastEntityTick=b.mob.tickCount;
+            b.nextUpdate=now+b.interval();b.lastEntityTick=b.mob.tickCount;
             if(NightVision.applicable(b.mob)){update(level,b,now);c.updates++;}
         }
         Noise noise=c.noises.pollFirst();if(noise!=null)dispatch(level,c,noise,now);
@@ -132,7 +142,11 @@ final class NightThreat {
     }
     private void update(ServerLevel level,Brain b,long now){
         Mob mob=b.mob;
-        if(b.role==EliteRules.Mutant.ROTTEN && CombatMath.regen(now-b.lastWound,mob.getHealth(),mob.getMaxHealth()))mob.heal(4f);
+        if(b.role==EliteRules.Mutant.ROTTEN && now>=b.nextRegen &&
+                CombatMath.regen(now-b.lastWound,mob.getHealth(),mob.getMaxHealth())){
+            mob.heal(4f);
+            b.nextRegen=now+20;
+        }
         if(Clinch.busy(mob))return;
         b.night=NightThreatMath.nightFactor(level.getDayTime());
         double speed=NightThreatMath.speedBonus(b.night),damage=NightThreatMath.damageBonus(b.night);
@@ -161,8 +175,10 @@ final class NightThreat {
                     b.sight(p,now);group(level,b,p,now);return;
                 }
                 // Never refresh visual memory from a hidden player's live coordinates.
-                if(b.memory!=null&&now-b.lastSight<=GRACE&&p.getUUID().equals(b.seenPlayer))return;
-                if(now<b.revengeUntil&&p.getUUID().equals(b.revengePlayer))return;
+                if(!b.hunter()){
+                    if(b.memory!=null&&now-b.lastSight<=GRACE&&p.getUUID().equals(b.seenPlayer))return;
+                    if(now<b.revengeUntil&&p.getUUID().equals(b.revengePlayer))return;
+                }
             }
             setTarget(b,null);
         }else if(mob.getTarget()!=null){
@@ -174,6 +190,7 @@ final class NightThreat {
             if(mob.getTarget()==visible){b.sight(visible,now);group(level,b,visible,now);return;}
         }
         if(!b.active(now)&&b.memory!=null)b.clear();
+        if(b.hunter() && mob.getTarget()==null)b.context.trail.investigate(level,b,now);
     }
     private static void setTarget(Brain b,ServerPlayer p){
         b.settingTarget=true;
@@ -193,8 +210,11 @@ final class NightThreat {
         if(b.settingTarget||mob.getTarget()==p)return;
         long now=l.getGameTime();
         if((now<b.revengeUntil&&p.getUUID().equals(b.revengePlayer))||
-           (mob.getLastHurtByMob()==p&&mob.tickCount-mob.getLastHurtByMobTimestamp()<=GRACE))return;
-        if(!p.getUUID().equals(b.cachedPlayer)||now-b.cacheTick>=5){
+           (mob.getLastHurtByMob()==p&&mob.tickCount-mob.getLastHurtByMobTimestamp()<=GRACE)){
+            if(!b.hunter() || NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),false))return;
+            event.setCanceled(true);c.denied++;return;
+        }
+        if(b.hunter() || !p.getUUID().equals(b.cachedPlayer)||now-b.cacheTick>=5){
             b.cachedPlayer=p.getUUID();b.cacheTick=now;
             b.cacheVisible=NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),true);
         }

@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 final class EliteCombat {
     private static final ResourceLocation PROFILE = ResourceLocation.fromNamespaceAndPath("hzundead", "elite_profile");
 
+    private static final ResourceLocation SENSES = ResourceLocation.fromNamespaceAndPath("hzundead", "hunter_range");
     static EliteRules.Mutant role(Mob mob) {
         var id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         return id.getNamespace().equals("mutantszombies") ? EliteRules.mutant(id.getPath()) : null;
@@ -30,6 +31,12 @@ final class EliteCombat {
         if (!(entity instanceof PathfinderMob mob)) return;
         var profile = role(mob);
         if (profile == null) return;
+        var follow=mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if(follow!=null){
+            follow.removeModifier(SENSES);
+            double extra=HunterRules.MUTANT_RANGE-follow.getValue();
+            if(extra>0)follow.addTransientModifier(new AttributeModifier(SENSES,extra,AttributeModifier.Operation.ADD_VALUE));
+        }
         float fraction = mob.getHealth() / Math.max(1f, mob.getMaxHealth());
         // Store the HP modifier with the mob. Otherwise loading Health before join clamps it to vanilla HP.
         if (adjust(mob.getAttribute(Attributes.MAX_HEALTH), profile.health, true))
@@ -81,9 +88,17 @@ final class EliteCombat {
             this.interval = role == null ? 10 : role.interval;
         }
 
+        private boolean active;
+        @Override public void start() { super.start(); active=true; }
+        @Override public void stop() { active=false; super.stop(); }
+        void afterTravel(LivingEntity target) {
+            if (active && mob.level().getGameTime()>=ready && hit(target,false))
+                mob.getLookControl().setLookAt(target,75,45);
+        }
         private boolean inReach(LivingEntity target) {
-            if (target == null || !target.isAlive() || !mob.canAttack(target) || !mob.isWithinMeleeAttackRange(target))
-                return false;
+            if (target == null || !target.isAlive() || !mob.canAttack(target)) return false;
+            if (mob instanceof NightStalker stalker) return stalker.canClaw(target);
+            if (!mob.isWithinMeleeAttackRange(target)) return false;
             return NightVision.loaded(mob.level(), mob.position(), target.position())
                     && mob.getSensing().hasLineOfSight(target);
         }
@@ -121,7 +136,11 @@ final class EliteCombat {
             ready = now + (beast && Vanguard.phase(mob)==2 ? 12 : interval);
             if (!ram && role == EliteRules.Mutant.BRUTE && target instanceof ServerPlayer player
                     && Clinch.tryLift(mob, player)) return true;
-            if (mob instanceof NightStalker stalker) stalker.strike();
+            if (mob instanceof NightStalker stalker) {
+                stalker.lookAt(target,90,55);
+                stalker.setYBodyRot(stalker.getYRot());
+                stalker.strike();
+            }
             else {
                 left = !left;
                 mob.level().broadcastEntityEvent(mob,beast ? CombatMath.SWEEP : left ? CombatMath.LEFT : CombatMath.RIGHT);

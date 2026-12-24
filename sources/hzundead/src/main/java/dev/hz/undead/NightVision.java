@@ -26,13 +26,29 @@ final class NightVision {
         else if(Afflictions.marked(p))cost*=.125;
         return cost;
     }
+    // A fleeing hunter may look back, but never acquires an attack target here.
+    static ServerPlayer observer(ServerLevel level,NightStalker mob){
+        double night=NightThreatMath.nightFactor(level.getDayTime());
+        ServerPlayer nearest=null;
+        double best=56*56;
+        for(var player:level.players()){
+            double d=mob.distanceToSqr(player);
+            if(d<=best && eligible(player) && canSee(mob,player,night,false)){
+                best=d;
+                nearest=player;
+            }
+        }
+        return nearest;
+    }
     static ServerPlayer find(ServerLevel level,Mob mob,double night,EliteRules.Mutant role){
-        ArrayList<ServerPlayer> candidates=new ArrayList<>(4);
+        int limit=mob instanceof NightStalker?HunterRules.STALKER_RANGE:role!=null?HunterRules.MUTANT_RANGE:45;
+        int count=mob instanceof NightStalker?6:role!=null?4:3;
+        ArrayList<ServerPlayer> candidates=new ArrayList<>(count+1);
         for(ServerPlayer p:level.players()){
-            if(!eligible(p)||mob.distanceToSqr(p)>45*45)continue;
+            if(!eligible(p)||mob.distanceToSqr(p)>limit*limit)continue;
             int i=0;double cost=rank(mob,p,role);
             while(i<candidates.size()&&rank(mob,candidates.get(i),role)<=cost)i++;
-            if(i<3){candidates.add(i,p);if(candidates.size()>3)candidates.remove(3);}
+            if(i<count){candidates.add(i,p);if(candidates.size()>count)candidates.remove(count);}
         }
         for(ServerPlayer p:candidates)if(canSee(mob,p,night,true))return p;
         return null;
@@ -40,9 +56,15 @@ final class NightVision {
     private static boolean cover(BlockState state){return state.is(COVER)||state.is(BlockTags.LEAVES);}
     static boolean canSee(Mob mob,ServerPlayer p,double night,boolean cone){
         double distance=mob.distanceToSqr(p);
-        if(distance>45*45)return false;
+        boolean stalker=mob instanceof NightStalker;
+        boolean enhanced=stalker || EliteCombat.role(mob)!=null;
+        int limit=stalker?HunterRules.STALKER_RANGE:enhanced?HunterRules.MUTANT_RANGE:45;
+        if(distance>limit*limit)return false;
         Vec3 from=mob.getEyePosition(),to=p.getEyePosition(),delta=to.subtract(from);
-        if(cone&&distance>2.5*2.5&&delta.lengthSqr()>0.01&&Vec3.directionFromRotation(mob.getXRot(),mob.getYHeadRot()).dot(delta.normalize())<0.12)return false;
+        if(cone && delta.lengthSqr()>.01){
+            double dot=Vec3.directionFromRotation(mob.getXRot(),mob.getYHeadRot()).dot(delta.normalize());
+            if(enhanced ? !HunterRules.inView(stalker,distance,dot) : distance>6.25 && dot<.12)return false;
+        }
         if(!loaded(mob.level(),from,to))return false;
         Level l=mob.level();
         boolean hidden=cover(l.getBlockState(p.blockPosition()))||cover(l.getBlockState(BlockPos.containing(to)));
@@ -54,7 +76,9 @@ final class NightVision {
         }
         double dx=p.getX()-p.xo,dz=p.getZ()-p.zo;
         boolean still=dx*dx+dz*dz<0.0025&&!p.isSprinting();
-        double range=NightThreatMath.detectionRange(night,p.isCrouching(),p.isSprinting(),p.hasEffect(MobEffects.INVISIBILITY),hidden,still);
+        boolean invisible=p.hasEffect(MobEffects.INVISIBILITY);
+        double range=enhanced?HunterRules.sight(stalker,night,p.isCrouching(),p.isSprinting(),invisible,hidden,still)
+                :NightThreatMath.detectionRange(night,p.isCrouching(),p.isSprinting(),invisible,hidden,still);
         return distance<=range*range&&mob.getSensing().hasLineOfSight(p);
     }
     static boolean loaded(Level l,Vec3 from,Vec3 to){

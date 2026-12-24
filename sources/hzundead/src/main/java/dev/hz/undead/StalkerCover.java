@@ -21,7 +21,7 @@ final class StalkerCover {
     private int cursor;
     private long resume, retry, skipUntil, openingUntil;
     private Spot fallback;
-    private boolean usedFallback;
+    private boolean usedFallback, breakingAway;
 
     StalkerCover(NightStalker mob) { this.mob = mob; }
 
@@ -31,7 +31,7 @@ final class StalkerCover {
         center = opening = null;
         cursor = 0;
         resume = retry = 0;
-        usedFallback = false;
+        usedFallback = breakingAway = false;
     }
 
     void reject(Vec3 point, long now) {
@@ -51,13 +51,29 @@ final class StalkerCover {
         return !level.canSeeSky(head) && level.getBrightness(LightLayer.BLOCK,head) <= 7;
     }
 
+    boolean breakingAway() { return breakingAway; }
+
+    private boolean blocked(ServerLevel level, Vec3 from, Vec3 to) {
+        var hit = level.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mob));
+        // Transparent glass or a rail alone must not qualify as a hiding place.
+        return hit.getType()==HitResult.Type.BLOCK && level.getBlockState(hit.getBlockPos()).canOcclude();
+    }
+
+    private boolean concealedFrom(ServerLevel level, Vec3 point, Vec3 eyes) {
+        if (!StalkerRules.separated(point.x-eyes.x,point.z-eyes.z)) return false;
+        if (!NightVision.loaded(level,eyes,point)) return false;
+        return blocked(level,eyes,point.add(0,1.9,0)) && blocked(level,eyes,point.add(0,.98,0))
+                && blocked(level,eyes,point.add(0,.25,0));
+    }
+
+    // Observers can veto a spot, never become combat targets through this test.
+    // Use eye positions, independent of which way either party is currently facing.
     boolean screened(ServerLevel level, Vec3 point, Vec3 danger) {
-        if (danger == null) return false;
-        var eye = point.add(0,1.35,0);
-        if (eye.distanceToSqr(danger) < 36) return false;
-        if (eye.distanceToSqr(danger) > 128*128 || !NightVision.loaded(level,eye,danger)) return true;
-        return level.clip(new ClipContext(eye,danger,ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE,mob)).getType() == HitResult.Type.BLOCK;
+        for (var player:level.players()) {
+            if (!NightVision.eligible(player) || player.distanceToSqr(point)>56*56) continue;
+            if (!concealedFrom(level,point,player.getEyePosition())) return false;
+        }
+        return danger==null || danger.distanceToSqr(point)>64*64 || concealedFrom(level,point,danger);
     }
 
     private void scan(ServerLevel level, Vec3 anchor, Vec3 danger, boolean day, boolean pressure, long now) {
@@ -79,20 +95,22 @@ final class StalkerCover {
                         (now<skipUntil && failed.distanceToSqr(point)<4)) continue;
                 boolean shade = shaded(level,point);
                 double away = danger == null ? 0 : point.distanceTo(danger) - current;
-                boolean escape = pressure && current < 12 && !usedFallback && away >= 3 && away <= 12;
+                boolean escape = pressure && current < StalkerRules.HIDE_DISTANCE && !usedFallback
+                        && away >= 3 && away <= 12;
                 if (day && !shade && !escape) continue;
                 var box = mob.getBoundingBox().deflate(.002).move(point.subtract(mob.position()));
                 if (level.getBlockCollisions(mob,box).iterator().hasNext() || level.containsAnyLiquid(box)) continue;
                 double distance = point.distanceTo(mob.position());
-                boolean hidden = (!day || (shade && pressure)) && screened(level,point,danger);
-                if ((day ? shade : (danger == null ? shade : hidden)) &&
-                        (!pressure || hidden || (day && away >= 2))) {
-                    double cost = distance - Math.clamp(away,-8,8)*.45 - (hidden?8:0);
-                    if (shade && dark(level,point)) cost -= 4;
-                    options.add(new Spot(pos,cost));
-                } else if (escape) {
+                if (escape) {
                     double cost = distance - away*2;
                     if (fallback==null || cost<fallback.cost()) fallback = new Spot(pos,cost);
+                }
+                // Do the expensive visibility checks only on a bounded batch of finalists.
+                if ((shade || (!day && danger!=null)) &&
+                        (danger==null || StalkerRules.separated(point.x-danger.x,point.z-danger.z))) {
+                    double cost = distance - Math.clamp(away,-8,8)*.45;
+                    if (shade && dark(level,point)) cost -= 4;
+                    options.add(new Spot(pos,cost));
                 }
                 break;
             }
@@ -103,24 +121,28 @@ final class StalkerCover {
         long now = level.getGameTime();
         if (now<resume || now<retry) return null;
         if (options.isEmpty()) scan(level,anchor,danger,day,pressure,now);
-        if (options.isEmpty() && fallback!=null && !usedFallback && pressure && cursor>=144) {
-            options.add(fallback);
-            usedFallback = true;
+        var targets = new LinkedHashSet<BlockPos>();
+        for (int n=0; n<12 && !options.isEmpty() && targets.size()<8; n++) {
+            BlockPos pos = options.remove().pos();
+            Vec3 point = Vec3.atBottomCenterOf(pos);
+            if (NightVision.loaded(level,mob.position(),point) && (!day || shaded(level,point))
+                    && screened(level,point,danger)) targets.add(pos);
         }
-        if (options.isEmpty()) {
-            if (cursor>=StalkerRules.COLUMNS.size()) {
+        boolean leg = targets.isEmpty() && fallback!=null && !usedFallback && pressure && cursor>=144;
+        if (leg && NightVision.loaded(level,mob.position(),Vec3.atBottomCenterOf(fallback.pos())))
+            targets.add(fallback.pos());
+        if (targets.isEmpty()) {
+            if (options.isEmpty() && cursor>=StalkerRules.COLUMNS.size()) {
                 reset();
                 resume = now + 40;
             }
             return null;
         }
-        if (!mob.budget.reservePath(now)) return null;
-        var targets = new LinkedHashSet<BlockPos>();
-        while (!options.isEmpty() && targets.size()<8) {
-            BlockPos pos = options.remove().pos();
-            if (NightVision.loaded(level,mob.position(),Vec3.atBottomCenterOf(pos))) targets.add(pos);
+        if (!mob.budget.reservePath(now)) {
+            if (!leg) for (var pos:targets) options.add(new Spot(pos,-100));
+            return null;
         }
-        if (targets.isEmpty()) return null;
+        if (leg) usedFallback=true;
         retry = now + 3;
         var nav = mob.getNavigation();
         var path = nav.createPath(targets,0);
@@ -128,6 +150,7 @@ final class StalkerCover {
                 && nav.moveTo(path,speed)) {
             Vec3 chosen = Vec3.atBottomCenterOf(path.getTarget());
             reset();
+            breakingAway = leg;
             return chosen;
         }
         // A low passage can be traversable by the crawl goal but not by standing navigation.
