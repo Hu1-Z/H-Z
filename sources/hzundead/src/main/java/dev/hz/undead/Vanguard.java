@@ -11,7 +11,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 
 /** Turn to meet visible gunfire. Step into a line of fire only when a nearby ally is behind us. */
 final class Vanguard extends Goal {
@@ -30,16 +32,42 @@ final class Vanguard extends Goal {
                 && (source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile);
     }
     private static Vec3 flat(Vec3 v) { return v.multiply(1,0,1).normalize(); }
-    static void shield(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide
-                || !mob.level().dimension().equals(Level.OVERWORLD) || !ranged(event.getSource())
-                || EliteCombat.role(mob)!=EliteRules.Mutant.MUTANT_BRUTE) return;
+    private BruteHead crown,second;
+    private long retryHead;
+    Entity bullet;
+    long bulletTick;
+    DamageSource direct;
+    void follow(ServerLevel level,long now){
+        if (!mob.isAlive() || mob.isRemoved()) { detach();return; }
+        if (now>=retryHead && (crown==null||crown.isRemoved()||second==null||second.isRemoved())) {
+            retryHead=now+20;
+            if (crown==null||crown.isRemoved())crown=BruteHead.spawn(level,mob,this,false);
+            if (second==null||second.isRemoved())second=BruteHead.spawn(level,mob,this,true);
+        }
+        if(crown!=null)crown.follow();
+        if(second!=null)second.follow();
+        if(now>bulletTick)bullet=null;
+    }
+    void detach(){
+        if (crown!=null&&!crown.isRemoved())crown.discard();
+        if (second!=null&&!second.isRemoved())second.discard();
+        crown=second=null; bullet=null;
+    }
+    void shield(LivingIncomingDamageEvent event) {
         var source=event.getSource();
-        Vec3 point=source.getEntity()!=null ? source.getEntity().position() : source.getSourcePosition();
-        if (point==null) return;
-        Vec3 facing=Vec3.directionFromRotation(0,mob.yBodyRot);
-        double dot=facing.dot(flat(point.subtract(mob.position())));
-        event.setNewDamage(event.getNewDamage()*CombatMath.frontal(dot));
+        if (source.is(DamageTypes.GENERIC_KILL)||source.is(DamageTypes.FELL_OUT_OF_WORLD))return;
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            event.setAmount(event.getAmount()*CombatMath.BLAST);
+            return;
+        }
+        if (source==direct || (bullet!=null && source.getDirectEntity()==bullet && mob.level().getGameTime()==bulletTick))return;
+        event.setCanceled(true);
+        if (source.getEntity() instanceof ServerPlayer p && mob.level() instanceof ServerLevel level
+                && NightVision.eligible(p) && mob.canAttack(p) && p.level()==level
+                && NightVision.canSee(mob,p,NightThreatMath.nightFactor(level.getDayTime()),false)){
+            mob.setTarget(p);
+            if (mob.getTarget()==p && ranged(source))intercept(level,p,level.getGameTime());
+        }
     }
     void intercept(ServerLevel level,ServerPlayer p,long now) {
         if (now<ready || mob.distanceToSqr(p)<16 || mob.isNoAi()) return;

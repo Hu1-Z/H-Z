@@ -1,69 +1,124 @@
-# H-Z Undead Rework — утвержденная концепция
+# H-Z Undead Rework 0.5.3-alpha.1
 
-Minecraft 1.21.1 / NeoForge / Java 21. PvP — главная угроза, зараженные — контролируемая экологическая угроза. Готовая карта (например Черноруссия), не генерация новых поселений.
+This candidate builds on 0.5.2-alpha.1 (branch `undead/mutant-animations-052`, commit `3461ed0`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
 
-## Этапы
+## Audit and implementation order
 
-- 0.1: естественный спавн только тематических зараженных, ручные прямоугольные регионы, дефолт Лес; шесть пресетов Safe/Forest/Village/City/Military/Outbreak. Админский инструмент выделения и редактор; первый прототип использует OP-команды.
-- 0.2: сохраненная региональная популяция, медленное восстановление после отсутствия игроков (72/48/48/36/24 игровых часов соответственно для зараженных пресетов), 10/15/15/20/25% дефицита за игровые сутки, учет выгрузки/миграции, без появления в видимости. Запас восстановления не должен создавать волны во время PvP. Безопасные зоны NPC не допускают зараженных; PvP защита отдельно.
-- 0.3: Очаг fieldmed:hearth, отдельный блок на основе буржуйки FieldMedicine. Топливо обязательно, горизонтальный радиус 32, вертикальный +/-16, один активный на владельца, без пересечений; доверенные игроки, уничтожение и захват противником. Пока горит, блокирует естественный спавн, не вход зараженных; температура игрока постепенно стремится к 36 C (216000 внутренних единиц FieldMedicine) даже при экстремальном климате. Индекс очагов, не сканировать куб 65x33x65. Нет защиты от PvP. Alpha 0.3.0-alpha.1 принята с двумя небольшими замечаниями, перенесенными в объединенный 0.4.0.
-- **0.4.0 (единый релиз): Hearth Polish + Night Threat.** Это одна модификация и одна поставка, не отдельные версии 0.4.0 и 0.4. Включает оба направления:
-  1. Hearth Polish: исправить z-fighting/мерцание геометрии у нового Очага и оригинальной буржуйки FieldMedicine; добавить в GUI Очага визуальный прогресс текущей порции топлива и числовой/понятный общий запас топлива. Индикаторы обновляются при горении, вставке/изъятии топлива и погасании; сервер остается авторитетным, без изменения скорости сгорания.
-  2. Night Threat: плавная дневная/ночная активность, зрение и обнаружение, память последней позиции игрока, поиск потерянной цели, коллективная тревога и реакция на шум. Zombie Awareness остается базой слуха/запаха; не дублировать её механики. Проверить взаимодействие с TACZ и Superb Warfare. AI должен работать с ограниченным бюджетом обновлений, не выполнять дорогие проверки для каждого моба каждый тик, не сканировать мир и не загружать чанки. Ночные усиления не должны порождать подкрепления из воздуха или отменять популяционные лимиты.
-  3. Единая поставка 0.4.0-alpha.1 проходит сборку и общий набор тестов: визуальная проверка обеих печей, fuel GUI, FieldMedicine temperature, single-player и multiplayer AI, несколько зараженных одновременно, Spark профили статики/перемещения/боя и сравнение MSPT. Если Night Threat не проходит критерии производительности, оптимизировать его внутри той же ветки/версии до выпуска; не выносить Hearth Polish в отдельный релиз.
-- 0.5: редкие элитные противники MutantsZombies, ребаланс против оружия, читаемые атаки и анимации. Новый Прыгун hzundead:night_stalker: оригинальные модель/текстуры/звуки, GeckoLib, ночная охота, движение на двух/четырех конечностях, физический прыжок с подготовкой и восстановлением, ограниченный паркур, уязвимые места, избегание солнца, редкий спавн в городе/военной зоне/очаге, не создавать подкрепления из воздуха.
-- В Alpha 0.5 (или ближайшем подходящем последующем выпуске) включить баланс внутриигрового шума оружия: учитывать установленные глушители и категории калибров/боеприпасов TACZ; меньший игровой калибр дает меньшую базовую дальность привлечения зараженных, глушитель дополнительно снижает ее, но не устраняет шум полностью. Сохранять отдельную реакцию на детонацию. По возможности использовать игровые метаданные выстрела, а не названия оружия; предусмотреть безопасный игровой fallback для неизвестного оружия и проверить Superb Warfare. Согласовать влияние с Zombie Awareness, исключить дублирующие тревоги и не повышать лимиты спавна. Точные игровые коэффициенты определить при реализации и тестировании.
-- 0.6: ограниченное разрушение препятствий, осада и групповой захват.
-- Beta: проверка на готовой карте, PvP баланс, профилирование.
+Version and API checks used the project's imported, decompiled dependency snapshots and the pinned compile JARs. No third-party source, models or audio were copied. No third-party JAR was changed.
 
-## Инварианты
+1. Keep the existing Overworld admission, credit, sight and search gates. Add weight 5 to the saved resident validator before adding a new monster. Keep the individual mutants at 3 to preserve existing saves.
+2. Apply per-ID modifiers and targeted goal changes for MutantsZombies 1.3.1. Its stock melee goals hit without a windup. Its Spitter ranged goal used a three-block radius. Keep the Crawler navigation, leap and brute impact events. Replace the Spitter projectile goal.
+3. Classify new projectile joins once. TACZ 1.2.0-hotfix exposes the ammunition ID on EntityKineticBullet and the effective silence flag on the shooter's attachment cache. Keep explosions separate. Superb Warfare 0.8.9.2-hotfix has different projectile types and no equivalent verified attachment read here.
+4. Register the Stalker, its sound, placement, attributes and GeckoLib 4.9.5 client renderer. Integrate its hunt with the existing Night Threat queue. Use server time for strike intervals, cooldowns and recovery because Sped Up Mobs 1.0.0 may tick goals multiple times per game tick.
+5. Test the rules, NBT persistence and packaged resources, then inspect compiled call sites. Run the in-game checklist and Spark before treating balance or compatibility as verified.
 
-Не менять Fresh Animations/TZP; не дублировать слух/запах; не увеличивать ванильный Mob Cap, не принудительно загружать чанки, не подменять игровых тестов компиляцией. Особые зараженные редки. Не копировать ресурсы Dying Light. Поставка только после успешного CI в актуальную папку соответствующего оператора. Числа предварительны и конфигурируемы по мере реализации.
+## Provisional mutant tuning
 
-## Alpha 0.3 implementation notes
+Values assume unmodified imported base attributes before time-of-day and other mods. Health uses a named persistent base multiplier and retains the current health fraction on conversion. Damage and movement use transient base multipliers. Goals replace only exact vanilla classes on the seven recognized types. The intervals separate successive hits. All seven mutants and the Stalker strike on contact with line of sight. Cosmetic arm motion runs concurrently. There is no warning phase or deliberate pause before a hit.
 
-- 0.2.2 accepted by Ilya following three single-player Spark profiles; no comparative or multiplayer load test claimed.
-- Hearth is implemented in hzundead as hzundead:hearth, using exact FieldMedicine 1.8.0 temperature mixin rather than rebuilding the original medical mod. One placed hearth per owner; 9 fuel slots; standard furnace burn time; 30-second proximity capture, interrupted by damage, departure or logout; trust cleared on capture. Geometry is rectangular +/-32 X/Z and +/-16 Y. Fuel burns on loaded ticking block entity; no forced chunk loading. Temperature step 600 units/s, toward 216000. Current-cell infection indicator implements the approved formula.
-- Operator accepted 0.3.0-alpha.1; reported only two non-blocking issues: visual texture flicker on the Hearth and FieldMedicine stove, and missing fuel timer UI. Both are explicitly assigned to the single combined 0.4.0 release.
-- See sources/hzundead/README.md for the 0.3 test plan and limitations.
+| MutantsZombies ID | Behaviour | HP | Melee | Speed | Interval in ticks |
+| --- | --- | ---: | ---: | ---: | ---: |
+| crawler | Alternating lateral bursts and close rush | 32 | 5 | .405 | 12 |
+| blister_zombie | Rush, .90 knockback resistance, infection on hit | 68 | 6 | .325 | 14 |
+| split_head_zombie | Lateral dash, three blows then an 18-tick gap | 72 | 8 | .29 | 11 |
+| rotten_mutant | Heals 4 per scheduled update after 80 ticks without damage | 108 | 10 | .20 | 16 |
+| spitter | Pressurized bile jet and pools | 84 | 4 | .235 | 16 |
+| zombie_brute | Accelerating straight ram, close grab and throw | 200 | 14 | .255 | 16 |
+| mutant_brute | Two vulnerable heads, blast vulnerability, interception, sweeping attack and rage | 180 | 18 | .175 | 18 |
 
+Blister infection lasts 25 seconds, lowers attack damage by 2 and deals 1 magic damage every four seconds while health exceeds 1. The Blister favours visible uninfected players. This effect is local to H-Z. No conversion or permanent disease. No changes to weapon noise or third-party block breaking.
 
-## Alpha 0.4.0 implementation notes
-- Operator started the unified 0.4.0 milestone: Hearth Polish and Night Threat are explicitly one JAR and one delivery.
-- Hearth GUI uses a custom menu/screen with server-synced remaining burn ticks, current fuel duration, total queued fuel and progress bar. Legacy 0.3 saves migrate by using remaining ticks as duration if the old duration field is absent.
-- FieldMedicine stove and Hearth model flicker fix uses H-Z resource overrides that remove hidden coplanar internal faces; FieldMedicine source JAR is unchanged. Actual resource-pack priority must be checked in game.
-- Night Threat processes loaded infected in four staggered UUID buckets (one update per mob per 20 ticks), with time-of-day perception, crouch/sprint/invisibility modifiers, LOS, last-known-position search, local group alerts, and firearm entity-join hooks. Zombie Awareness remains responsible for general sound/scent. TACZ uses the known EntityKineticBullet class; Superb Warfare integration is a guarded class-name heuristic pending runtime confirmation.
-- No CI or runtime result should be claimed until the 0.4.0 workflow finishes and game tests pass.
+## Animation pass and Mutant Brute
 
-## Alpha 0.4.1 — Night Threat Fix & Balance
-- 0.4.0 rejected after runtime feedback. Exact published 5e3d520 had no NightThreat calls in Undead; independent class compiled but was inert. Added explicit join/leave/tick/target/damage/projectile/detonation/command/stop hooks and a compiled-bytecode CI gate.
-- Operator confirmed Axiom 6.2.1 works; no compatibility addon or third-party jar changes.
-- Revised search goal, distinct angular waypoints and bounded path budget; target acquisition filter adds crouch/vegetation/stillness while leaving ordinary light/scent movement to Zombie Awareness when not actively searching; no invisible live coordinate refresh. Night speed +35% and attribute damage +15%, local search budget 15–40 s, radii 8–16. Actual detonation alert uses NeoForge event, TACZ imported source invokes it. Parameters provisional pending in-game tests.
-- See sources/hzundead/README.md for exact limits, commands and test gate.
-- Operator accepted published 0.4.1-alpha.1 (CI run 51466359981, source 9aceaa219792f71694bf1b4a1013f3aba3c42139) with the report that everything works well. Requested suppressor/ammunition-class noise tuning for a subsequent alpha, not a hotfix to 0.4.1. No independent runtime or multiplayer test coverage inferred; no modpack installation authorized.
+The seven optional model hooks use MutantsZombies 1.3.1. Server entity events trigger client poses at attack time. The Blister reaches and bites, the Rotten brings both arms down, and the Split alternates independent heads. The Crawler swipes low. The Spitter contracts during the spray. The two brutes retain their original release and impact events, plus a lean into the charge, raised guard and wide sweep. The Split now moves at up to 1.08 blocks/tick for four ticks then .87. Starts are 20 ticks apart. Keep the same versions on client and server.
 
-## Alpha 0.5.0-alpha.1 — Elite Infected & Weapon Noise Balance
+Outside combat, standing infected can change head direction by 5 degrees and body direction by 3 degrees per world tick. Movement allows 9 and 7 respectively. The stealth cone follows the head. Shared model hooks blend shoulder and head motion, recoil and distinct death poses. The Rotten alternates an overhead blow with a hook. The Zombie Brute tracks the lift with both hands.
 
-- База разработки `undead/night-threat-fix-041` на коммите `0d22826`. Версия предназначена для испытаний. Установка в основную сборку проходит отдельно.
-- Для семи типов MutantsZombies добавлены профили и предупреждения перед атакой. Вес 3 сохранён. Плевок использует штатный снаряд с ядом. Ночное усиление обычной атаки не умножает яд.
-- Прыгун весит 5. У него отдельные регистрация, оригинальная модель, анимации GeckoLib и звук, физический прыжок, ограниченное преодоление препятствий, групповая тревога и поиск укрытия на рассвете. На этапе подготовки и восстановления он получает на 25% больше урона. Параметры предварительные.
-- Радиусы шума TACZ по игровым категориям составляют 32, 48, 72 и 96 блоков. Неизвестный патрон даёт 80. Активный признак глушителя уменьшает радиус вдвое. Для Superb Warfare используется ограниченный набор классов снарядов. Взрывы учитываются отдельно.
-- Подробный аудит, таблицы параметров, ограничения и порядок игровых проверок находятся в `sources/hzundead/README.md`. Публикация относится только к папке Ильи. Тесты в игре и профилирование Spark ещё нужны.
+The Mutant Brute ignores body hits. Two non-persistent attackable entities follow the large and small head. Direct projectile and melee impacts here receive a ×3 multiplier before mitigation. TaCZ opens only the current impact for its two damage components. Explosions hit the body once at ×1.5. Void and administrative kills still work. When the shooter is visible it can turn and move to screen a nearby infected ally. Attempts are at least 40 ticks apart and use the shared path budget. At 65% health its movement bonus gains 24 percentage points. At 30% the bonus reaches 60 points, melee gains 20 points and the hit interval drops to 12 ticks. A sweep can hit up to three other visible survival players in the front arc within 3.8 blocks for 55% of melee damage.
 
-## Alpha 0.5.1-alpha.1 — бой с мутантами
+## Bile and Field Medicine
 
-- По результатам первой проверки убраны предупреждения и остановки перед атаками. Интервалы после контакта отсчитываются по серверному времени. Профили оружия, глушители и логика звуковых тревог сохранены.
-- Ползун чередует стороны захода. Волдырь прорывается к видимым незаражённым целям и накладывает временную инфекцию. Расколотый делает рывок и серию ударов. Гнилой восстанавливает здоровье после четырёх секунд без урона.
-- Плеватель извергает желчь до семи блоков, при гибели разбрасывает кислоту на 4,5 блока. Лужи живут 5–10 секунд. Только игроки получают периодический урон с выбором конечности в Field Medicine. Вероятность ранения и масштабирование задаёт медицинский мод.
-- Зверозомби разгоняется по прямой, вблизи поднимает и бросает игрока. Сброс захвата требует двух нажатий приседания или 12 урона по нему. Специальный приём Мутанта-зверя пока на обсуждении.
-- Прыгун прыгает с 2,25–10 блоков и может прижать цель на две секунды. Для освобождения нужны три нажатия приседания или 7 урона по Прыгуну. После любого захвата игрок защищён от обоих видов захвата пять секунд. У Прыгуна обновлены модель и палитра, есть лазание по стене и отдельные анимации.
-- Перед приёмкой нужны одиночные и сетевые испытания на сборке, проверка захватов с Field Medicine, проверка геометрии прыжка и замеры Spark. Подробные условия и команды в `sources/hzundead/README.md`.
+A 1.5-second burst sends ten widening pulses up to seven blocks. Each pulse traces solid obstacles, steers partway toward a visible target and samples the floor. Direct hits apply nausea and a six-second corrosive effect. Death produces a player-only splash and impulse within 4.5 blocks and scatters pools. The attack leaves terrain intact. Pools last 5–10 seconds, radius 1.28, maximum 48 per level. The four-frame sprite grows from 14% to full radius in 7 ticks and fades over the last 16 ticks. Contact range grows with it. The attack layers vanilla slime, honey and splash sounds. Server and client share an 8×8 support mask sampled on placement. The outer pixel edge is decorative. A pool uses a stationary, non-persistent display entity and expires if its centre loses support. They disappear on chunk unload or restart.
 
-## Alpha 0.5.2-alpha.1 — анимации, кислотные лужи и преследование
+Only survival-like players receive acid. Poll pools every five ticks. One effect handles all overlaps, with a three-second residue from stepping in a pool. Once per second it deals 2 base magic damage to a leg while standing in acid, otherwise 1 to a randomly chosen arm or leg. Field Medicine 1.8.0 processes ordinary health scaling, injury probability and sync. The body-part mixin only handles our acid source. Bile increases priority in the existing visual search. Cover and sight still apply.
 
-- По результатам проверки 0.5.1 сохранены поведение Ползуна, расчёт прыжка и скорость лазания. Шум оружия без изменений.
-- Клиентские позы для семи типов MutantsZombies привязаны к событиям с сервера. Для Расколотого использованы обе головы. Начальная скорость рывка выросла с 0,68 до 1,08 блока за тик. Зверозомби подбрасывает игрока выше, урон после приземления рассчитывает игра.
-- У Плевателя появился четырёхкадровый спрайт лужи. Границы, опора и урон рассчитываются на сервере. Срок жизни 5–10 секунд сохранён.
-- Мутант-зверь прикрывает заражённых, снижает урон обычных снарядов спереди на 55%, ускоряется при 65% здоровья и входит в ярость при 30%. Широкий удар задевает до трёх дополнительных игроков в секторе перед ним.
-- Новая модель Прыгуна использует поперечные сечения переменного радиуса и прежний скелет. Громкость рыка и скорость преследования увеличены. Добавлены низкий проход с проверкой свободного выхода и преодоление невысокой стенки.
-- Нужны проверка в игре с реальными моделями, запись броска и низкого прохода с двух сторон, многопользовательский бой и замеры Spark. Порядок испытаний указан в `sources/hzundead/README.md`.
+## Grabs
+
+The Zombie Brute accelerates along its original heading up to .82 blocks per tick. Its separate close grab lifts for 14 ticks, then throws with 6 base damage and 2.68 forward / 1.06 upward velocity. A reference trajectory over level ground from 1.14 blocks gives 27.44 blocks of travel versus 11.35 in 0.5.2. Additional damage uses normal landing physics, including water, ceilings and fall protection. There is no second forced hit on landing. Reuse takes nine seconds. Two distinct sneak presses or 12 damage to the holder release the player. Optional client hooks raise the arms on the MutantsZombies 1.3.1 model. A standard brute event animates release.
+
+A Stalker pin lasts up to 40 ticks. The player lies prone and receives 6 initial damage and two 3-damage hits. Three sneak presses or 7 damage to the holder end the pin early. Both holds clear on invalidation, removal, logout and death. They use transient movement and jump modifiers, no mount or teleport. Five seconds of immunity to both holds follow release. Test alongside Field Medicine prone and incapacitation on two clients.
+
+## Night Stalker
+
+`hzundead:night_stalker` is an Overworld monster. Natural spawn uses weight 4 in the biome pool with group size 1, then the normal CITY/MILITARY/OUTBREAK elite roll at 13000–22999 ticks, darkness, visibility, Hearth, combat and ledger checks. Population weight 5 is distinct from the biome draw weight. No forced spawns. Commands and eggs still count as external residents.
+
+Base 160 HP, 14 attack, .285 movement speed. Visual acquisition and memory use Night Threat. The roar shares one existing group alert and has a 400-tick cooldown. Its reach follows the ordinary group radius. At dawn it drops any target, breaks holds and looks for shade with block light ≤7 and no direct sky. It rests with a looping folded posture and breathing. A new wound restarts the quiet period. Daytime regeneration requires cover. No new damage from sunlight or artificial light. The original rig has 18 bones and 16 clips. The roar is an original generated effect, converted to mono Vorbis. Hurt and death reuse the call.
+
+At ≤80/160 HP the Stalker retreats at a path speed factor of 1.78, sampling 18 locations per attempt within 32 blocks of the retreat origin in loaded chunks. It prefers cover blocking the last known threat. After 240 ticks without damage, it heals 5 HP every 20 ticks. At ≥120 HP during the night it returns to the last seen position and searches while continuing to heal. At ≤32 HP rage changes base movement to .40 and melee to 16 before global bonuses. A cornered Stalker can retaliate at night. Rage never suspends the retreat. Retreat, damage and healing times, last sight and threat positions persist in NBT.
+
+Melee recurs every ten ticks. At night the Stalker tries to leap immediately from 2.25–10 blocks away with a rise of at most 3 or drop of 2. It checks the floor below a jumping target, tries a bounded lead then the present position, and tries a low arc if needed. The body sweep checks blocks, liquids, loaded chunks and world border. Ballistic movement can miss. Contact on descent can pin a grounded player. Recovery takes four ticks, leap reuse 80–120 ticks. Incoming damage increases by 25% during recovery and pinning. Leap and roar cooldowns persist. A nearby wall towards a visible or last seen ledge allows a climb at .38 blocks/tick for up to ten blocks. Overhangs stop the ascent.
+
+The model uses a new mesh with 1,764 quads attached directly to the GeckoLib rig. The geo JSON now supplies pivots and hierarchy. StalkerMesh bakes the tapered body, bone plates, ribs and talons once. A model viewer that only reads the rig JSON will not show the mesh. The mono call has been amplified and peak-limited. Its playback volume is 3.6. Pursuit uses a 1.43 path speed factor (previously 1.18). A straight supported low passage can trigger a .78 × .89 crawl at .43 blocks per tick. The planner probes up to 4.48 blocks including exit clearance and can vault a one-block step under an open ceiling. A blocked exit prevents standing up. A successful crawl caches both ends for 60 seconds. On losing sight, it can line up with the opening and recheck clearance for the return. Low mobs probe nearby supported exits if the passage changes. No changes to the leap solver or the wall-climb velocity.
+
+## Weapon alerts
+
+| Gameplay profile | Examples of ammo paths | Normal radius | Suppressed radius |
+| --- | --- | ---: | ---: |
+| Small | 22wmr, 22lr | 32 | 16 |
+| Sidearm | 9mm, 45acp | 48 | 24 |
+| Rifle | 556x45, 762x39, 12g | 72 | 36 |
+| Heavy | 50bmg, 338, 40mm | 96 | 48 |
+| Unknown | Custom or missing ammo | 80 | 40 |
+
+These are game balance values in blocks. A missing attachment cache defaults to unsuppressed. Superb Warfare uses a guarded projectile class fallback for bullets and heavy shells, guns firing grenades, rockets and missiles. Hand grenades and medical kits do not trigger shot alerts. No claim of full weapon or suppressor coverage for Superb Warfare. Detonations retain the 112/128/144 block tiers when they fire the NeoForge event.
+
+The cooldown groups pellets by source chunk and radius for 8 ticks so quiet shots do not mask loud ones. No raw sound listener is added. Zombie Awareness 1.13.2 retains its own hearing and scent. Its default sound profiles include generic explosions, so test overlapping reactions. H-Z does not issue a second alert based on explosion sound. The AI caps remain 32 scheduled entries, eight search/shelter path reservations and one alert per level tick, with 32 queued alerts and up to 96 recipients per dispatch.
+
+## Acceptance checks on a copy of the pack
+
+Check rage at 32 HP, retreat at 80 HP and return to last sight at 120 HP. Move behind a wall after breaking sight. Record the 12-second quiet period with and without a further hit. Repeat across reload, at dawn during a pin, and beside an NPC. Test shade, a closed house, a tree, and open ground without cover. Observe idle head and body turns from behind a second mob during a stealth approach.
+
+Check 0.5.3 on flat terrain and in an actual building. Record side and three-quarter views from both clients. Verify head and arm reset between two mobs sharing a model, camera-facing yaw and hit timing, solid ground and water landings, pool clipping at slabs and walls, removal on expiry, and crawling through a one-block-high doorway with full-height space beyond. Repeat with a solid wall and a blocked exit. Compare shots into both heads from the front and side, body hits from every angle and one TNT blast on the Mutant Brute, then test a three-player sweep, the two health thresholds and an ally behind it. Check client frame times and server MSPT with multiple pools. Keep the existing checks below.
+
+1. Join both a single-player world and a dedicated server with matching JARs. Reload resources. Check for renderer errors, missing texture/audio, and verify two clients see the same action. Inspect a pre-existing Hearth, temperature and region ledger.
+2. In survival use `/time set midnight` and have an operator run `/summon hzundead:night_stalker ~ ~ ~7 {Rotation:[180f,0f]}`. Inspect `/hzundead ai info @e[type=hzundead:night_stalker,sort=nearest,limit=1]`. Test stationary targets, sidestepping in flight, jumping targets, pins, escape, four-block and nine-block climbs, interrupted sight, stairs, low ceilings, a wall, water, a cliff and sunrise. Check that roar count advances without extra spawns. Verify both stance changes and the recovery damage window.
+3. Use `/hzundead region population` before and after spawning, crossing a cell boundary, unloading and restarting. Verify delta 5 for one Stalker, 3 per mutant. A summon bypasses natural spawn conditions. Check natural restrictions separately with marked regions, a fueled Hearth, and players out of sight.
+4. Summon each mutant separately and test immediate strikes, dodge, pursuit and daytime vs midnight values. Test grabs under low ceilings, death, disconnect, escape and re-grab. Check a wall between a splash and a bystander, overlapping pools, limb damage and zombie immunity. Confirm wound interruption of Rotten healing. Save with an injured brute and verify it stays injured on reload.
+5. Compare `/hzundead ai stats` before and after individual shots spaced at least eight ticks apart. Verify last class, radius, suppressed counter, shotgun pellet grouping, rockets and detonation center. Test unknown packs, Superb Warfare and repeated alerts with Zombie Awareness active. Check dropped alerts and MSPT.
+6. Repeat the 0.4.1 tests below. Record separate 300-second Spark runs at rest, in travel, combat, repeated alerts and group hunts, with matching player counts and settings. Compare to the same 0.4.1 setup. Do not use old 0.2.2 timings as this build's baseline.
+
+## Historical 0.4.1 baseline and regression checklist
+
+The fixed shot radius and earlier weapon limitations below describe 0.4.1. See the current profile table above for 0.5.
+
+## H-Z Undead Rework 0.4.1-alpha.1 — Night Threat Fix & Balance
+
+Replaces 0.4.0-alpha.1. Operator confirmed Axiom 6.2.1 resolved the previous client crash; no Axiom/Create/FieldMedicine modifications. 0.4.0 is not accepted: audit of exact published commit 5e3d520 proved NightThreat was not connected to Undead. This patch explicitly wires events and ledger hooks and adds a CI bytecode call-site check, plus math tests. Successful CI is not evidence of in-game behavior.
+
+### Changes
+- Track each accepted loaded infected by UUID in its server-level context; attach MOVE/LOOK search goal with priority 1, active only without combat target and with valid investigation memory. Remove on leave/rejected join; ephemeral AI state resets on unload/restart. No change to natural spawn, population ledger, Hearth or other mods.
+- Rotating perception queue: up to 32 entries checked per tick; nominal per-infected update interval 20 ticks, may increase at high load. Up to 8 new search path budget reservations per tick across this level and one queued local alert per tick; max 96 candidate recipients per alert, max 32 queued alerts. No explicit chunk loading. Search checks already-loaded corridor; vanilla navigation and other mods still require profiling.
+- Remember last visible position; do not refresh it with an unseen player's live coordinates. Lose target after up to 4 s of last sight at normal update frequency; respect recent retaliation. Search last location or vicinity if unreachable, then individual angular search waypoints (8–16 block search radius, up to 8 attempts); 15–40 s local search budget after arrival, up to 60 s approach. Noise memories search 20/30 s. Actual pathability and third-party goal conflicts need runtime tests.
+- New target event checks player line of sight, facing cone, crouching (50%), sprint (125%), invisibility (40%), nearby vegetation (50%) and stillness (75%). Base visual range noon/midnight 16/36 blocks, minimum 2.5 blocks. Cover is a data tag of common vanilla vegetation plus leaves; modded plants can be added in a datapack. Gate affects vanilla and third-party direct player target acquisition; light/scent navigation remains delegated to Zombie Awareness when not actively investigating. Recent retaliation exempt. ZA omniscient targeting is deliberately not allowed to bypass this gate; existing non-player targets untouched.
+- Night bonuses smoothly vary from 0 to +35% movement speed and +15% attack damage using named transient attribute modifiers, not replacing base stats or other mods' modifiers. Special attacks using fixed damage values may not inherit the damage bonus.
+- Gunfire: known TACZ bullet class and guarded Superb Warfare projectile class heuristic queue an 80-block alert; no shooter required. Raw bullet hook does not distinguish silencers. Explosions: NeoForge ExplosionEvent.Detonate at the detonation center, 112/128/144 block range selected by actual explosion radius, no source-player targeting through walls. TACZ ProjectileExplosion invokes EventHooks.onExplosionDetonate in the imported 1.2.0-hotfix code. Mod explosions not firing this event remain unverified. Separate per-cell cooldown for group/shot/explosion; no additional mobs created.
+- OP commands: /hzundead ai stats, /hzundead ai info @e[type=minecraft:zombie,sort=nearest,limit=1]. Stats are runtime counters for accepted queued alerts, recipient updates, path-budget reservations, denied target events and processed perception; not persistent and not proof of effective behavior.
+
+### Test gate
+1. Backup the world. Replace only hzundead. Confirm startup and old hearths/regions/population. Run ai stats twice with infected loaded: mobs > 0 and updates must increase. Verify 0.4.0 GUI and models remain as before.
+2. On clear flat ground test a normal zombie in survival at noon and midnight, then crouch, stand still, use tall grass, opaque walls. Use ai info on the same infected to compare CHASE / INVESTIGATE / SEARCH / IDLE, speed/damage bonuses. Keep light/scent/noise as controlled as possible; noisy hiding can still attract ZA. Test close range and direct retaliation.
+3. Break sight around a corner, then hide behind cover. Watch movement toward last known location, then different search points for a group. Verify unseen live player coordinates are not repeatedly copied. Check return to idle and reaction to ZA light/sound when no search is active.
+4. Fire ordinary TACZ shots and explosive ammo, throw grenades, test RPG and Superb Warfare. Compare ai stats shots and explosions before/after; explosions must increment when an event is fired and nearby infected should investigate the actual detonation location. Test no nearby player, no shooter, repeated blasts; report any specific weapon failing to emit an event.
+5. Multiplayer and MutantsZombies: check no unintended targeting, no fixed special-attack stat claims, no forced spawns. Spark profiles at static/travel/combat and multi-infected search/explosion. Check MSPT and goal conflicts with Zombie Awareness and Sped Up Mobs.
+6. CI verifies pure formulas and compiled hook call sites; actual goal scheduling, rendering, detection, modifiers, event coverage and performance require game tests. No production installation until accepted.
+
+## 0.5.3-alpha.1 — отступление, укрытия и уязвимые зоны
+
+Основа — 0.5.2-alpha.1, коммит `3461ed0`. Изменения в `sources/hzundead/` и проверках `.github/workflows/build-undead.yml`.
+
+- Прыгун отступает при 80 из 160 HP, ищет укрытие в радиусе 32 блоков и запоминает проходы высотой в блок. Через 12 секунд без урона восстанавливает 5 HP в секунду. Ночью при 120 HP возвращается к последнему месту встречи и ищет цель. При 32 HP ярость даёт базовые 0,40 скорости и 16 урона. Днём прерывает бой и отдыхает в тени.
+- У Мутанта-зверя две отдельные зоны попадания по головам с множителем ×3. Взрывы наносят ×1,5 по телу. Прочий боевой урон в корпус заблокирован.
+- Начальный импульс броска Зверозомби вырос вдвое. Расчётная дальность на ровной площадке выросла в 2,42 раза. Урон при посадке рассчитывает игра.
+- Лужа Плевателя растёт 7 тиков и плавно исчезает за последние 16 тиков. Струя сопровождается наложенными штатными звуками. Настройки шума оружия сохранены.
+- Вне боя ограничена скорость разворота головы и корпуса заражённых. Добавлены реакции на попадания, движение плеч, позы смерти, вариации атак и синхронизация захвата.
+- Правила, ресурсы и интеграция проверяются автоматическими тестами. Проверка в игре с TaCZ, Field Medicine, двумя клиентами и замеры Spark остаются в плане испытаний.

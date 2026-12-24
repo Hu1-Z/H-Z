@@ -33,7 +33,8 @@ final class Clinch {
         this.player = player;
         this.pin = pin;
         start = mob.level().getGameTime();
-        axis = player.position().subtract(mob.position()).multiply(1,0,1).normalize();
+        Vec3 line=player.position().subtract(mob.position()).multiply(1,0,1);
+        axis=line.lengthSqr()<.001 ? Vec3.directionFromRotation(0,mob.yBodyRot) : line.normalize();
         crouching = player.isShiftKeyDown();
     }
 
@@ -61,7 +62,11 @@ final class Clinch {
             p.setForcedPose(Pose.SWIMMING);
             p.setPose(Pose.SWIMMING);
             ((NightStalker)mob).pose(NightStalker.PIN);
-        } else mob.level().broadcastEntityEvent(mob, (byte)-97);
+        } else {
+            mob.lookAt(p,180,45);
+            mob.setYBodyRot(mob.getYRot());
+            mob.level().broadcastEntityEvent(mob, (byte)-97);
+        }
         p.displayClientMessage(net.minecraft.network.chat.Component.translatable("hint.hzundead.escape"), true);
         return true;
     }
@@ -100,7 +105,8 @@ final class Clinch {
             if (age == 14 || age == 28) player.hurt(mob.damageSources().mobAttack(mob), 3f);
         } else {
             // Lift towards the hands with a bounded velocity. Collision always wins.
-            Vec3 delta = mob.position().add(axis.scale(1.48)).add(0,1.14,0).subtract(player.position());
+            float t=CombatMath.ease(age/11f);
+            Vec3 delta = mob.position().add(axis.scale(1.72-.26*t)).add(0,.31+1.05*t,0).subtract(player.position());
             Vec3 lift = delta.scale(.46);
             if (lift.length() > .33) lift=lift.normalize().scale(.33);
             if (!player.level().noCollision(player,player.getBoundingBox().expandTowards(lift))) { release(false); return; }
@@ -121,7 +127,7 @@ final class Clinch {
             if (launch) {
                 mob.level().broadcastEntityEvent(mob,(byte)4);
                 player.hurt(mob.damageSources().mobAttack(mob), 6f);
-                player.setDeltaMovement(axis.scale(1.14).add(0,CombatMath.THROW_UP,0));
+                player.setDeltaMovement(axis.scale(CombatMath.THROW_FORWARD).add(0,CombatMath.THROW_UP,0));
                 player.hurtMarked = true;
             }
         }
@@ -141,5 +147,6 @@ final class Clinch {
     static void leave(EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide() && !holders.isEmpty()) cancel(e.getEntity()); }
     static void death(LivingDeathEvent e) { if (!e.getEntity().level().isClientSide) cancel(e.getEntity()); }
     static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (!e.getEntity().level().isClientSide) cancel(e.getEntity()); }
+    static void interrupt(Mob mob) { cancel(mob); }
     static void clear() { for (Clinch c : List.copyOf(holders.values())) c.release(false); }
 }

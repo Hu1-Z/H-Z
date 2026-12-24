@@ -10,11 +10,24 @@ import static dev.hz.undead.CombatMath.*;
 public final class AttackVisual {
     private record Motion(byte code,long tick) {}
     private static final WeakHashMap<Entity,Motion> playing=new WeakHashMap<>();
+    private static final WeakHashMap<Entity,Long> hits=new WeakHashMap<>();
     private AttackVisual() {}
 
     public static void play(Entity entity, byte code) {
-        if (entity instanceof Mob mob && EliteCombat.role(mob)!=null && code>=GUARD && code<=LEFT)
-            playing.put(entity,new Motion(code,entity.level().getGameTime()));
+        if (!(entity instanceof Mob mob) || EliteCombat.role(mob)==null)return;
+        long now=entity.level().getGameTime();
+        if(code==HIT)hits.put(entity,now);
+        else if(code>=GUARD && code<=LEFT)playing.put(entity,new Motion(code,now));
+    }
+    private static float recoil(Entity entity,float age) {
+        Long tick=hits.get(entity);
+        if(tick==null)return 0;
+        float dt=entity.level().getGameTime()-tick+Math.clamp(age-entity.tickCount,0f,1f);
+        if(dt>=5 || dt<0){hits.remove(entity);return 0;}
+        return (float)pressure(dt/5f);
+    }
+    private static float collapse(Mob mob,float age) {
+        return ease((mob.deathTime+Math.clamp(age-mob.tickCount,0f,1f))/16f);
     }
     private static float weight(Motion m,Entity entity,float age,float duration) {
         if (m==null) return 0;
@@ -24,7 +37,7 @@ public final class AttackVisual {
             return 0;
         }
         // An immediate visible contact pose, followed by the follow-through.
-        return (float)pressure(.11+.89*dt/duration);
+        return (float)pressure(.025+.975*dt/duration);
     }
     private static void arm(ModelPart part) {
         float walk=part.xRot;
@@ -45,6 +58,18 @@ public final class AttackVisual {
     /** The split model has two independent jaws and no arm joints. */
     public static void jaws(Entity entity,float age,ModelPart trunk,ModelPart a,ModelPart b) {
         trunk.resetPose(); head(a); head(b);
+        if(!(entity instanceof Mob mob))return;
+        if(mob.isDeadOrDying()){
+            float t=collapse(mob,age);
+            a.zRot+=.8f*t;b.zRot-=.7f*t;
+            a.xRot+=.7f*t;b.xRot+=.34f*t;trunk.xRot+=.23f*t;
+            return;
+        }
+        float hit=recoil(entity,age);
+        float swing=(float)Math.sin(age*.22)*.05f;
+        a.yRot+=swing+.2f*hit;b.yRot-=swing+.19f*hit;
+        a.xRot-=.13f*hit;b.zRot+=.17f*hit;
+        trunk.xRot-=.095f*hit;
         var m=playing.get(entity);
         if (m==null) return;
         float w=weight(m,entity,age,m.code==DASH ? 9 : 8);
@@ -66,10 +91,53 @@ public final class AttackVisual {
     public static void pose(Entity entity,float age,ModelPart trunk,ModelPart skull,ModelPart left,ModelPart right) {
         // setupAnim writes pitch but leaves roll, yaw and translations in the shared model.
         arm(left); arm(right); head(skull); trunk.resetPose();
-        var m=playing.get(entity);
-        if (m==null || !(entity instanceof Mob mob)) return;
+        if (!(entity instanceof Mob mob)) return;
         var role=EliteCombat.role(mob);
         if (role==null) return;
+        if(mob.isDeadOrDying()){
+            float t=collapse(mob,age);
+            float tilt=switch(role){
+                case CRAWLER -> -.34f;
+                case ROTTEN -> .58f;
+                case BRUTE -> -.46f;
+                case MUTANT_BRUTE -> .31f;
+                case SPITTER -> -.62f;
+                default -> .42f;
+            };
+            trunk.zRot+=tilt*t*.37f;
+            trunk.xRot+=(role==EliteRules.Mutant.SPITTER?-.3f:.28f)*t;
+            skull.zRot-=tilt*t;
+            skull.xRot+=(role==EliteRules.Mutant.BLISTER?-.62f:.53f)*t;
+            reach(left,t,tilt-.35f,.21f,.44f+tilt);
+            reach(right,t,-tilt-.35f,-.21f,-.44f+tilt);
+            return;
+        }
+        float hit=recoil(entity,age);
+        float pace=Math.min(1,(float)mob.getDeltaMovement().horizontalDistance()*5);
+        float gait=(float)Math.sin(age*.51)*pace;
+        float breath=(float)Math.sin(age*.16)*(1-pace);
+        trunk.yRot+=.072f*gait;
+        trunk.xRot+=.018f*breath-.13f*hit;
+        skull.yRot-=.047f*gait;
+        skull.xRot-=.025f*breath+.18f*hit;
+        skull.zRot+=.11f*hit;
+        left.y-=.24f*gait+.13f*breath+.62f*hit;
+        right.y+=.24f*gait-.13f*breath-.46f*hit;
+        left.z+=.34f*gait+.75f*hit;
+        right.z-=.34f*gait-.75f*hit;
+        if(role==EliteRules.Mutant.BRUTE){
+            float lift=GripVisual.angle(entity,Math.clamp(age-entity.tickCount,0f,1f));
+            if(Float.isFinite(lift)){
+                float t=(-lift-.75f)/1.24f;
+                left.xRot=right.xRot=lift;
+                left.yRot=-.24f;right.yRot=.24f;
+                left.y-=.6f*t;right.y-=.6f*t;
+                trunk.xRot+=.11f-.2f*t;skull.xRot+=.16f-.36f*t;
+                return;
+            }
+        }
+        var m=playing.get(entity);
+        if(m==null)return;
         float length=switch(m.code) {
             case VOMIT -> 30;
             case GUARD -> 16;
@@ -84,7 +152,7 @@ public final class AttackVisual {
         switch(role) {
             case CRAWLER -> {
                 reach(lead,w,-1.62f,-.41f*side,-.2f*side);
-                lead.z-=2*w; skull.xRot+=.27f*w;
+                lead.z-=2*w; skull.xRot+=.27f*w;trunk.yRot+=side*.17f*w;
             }
             case BLISTER -> {
                 reach(lead,w,-1.67f,-.35f*side,.23f*side);
@@ -92,6 +160,12 @@ public final class AttackVisual {
                 skull.z-=2.2f*w; skull.xRot+=.32f*w; trunk.xRot+=.15f*w;
             }
             case ROTTEN -> {
+                if(m.code==RIGHT){
+                    reach(lead,w,-1.36f,.78f,-.42f);
+                    reach(back,w,-.62f,-.26f,.3f);
+                    trunk.yRot-=.31f*w;skull.yRot+=.17f*w;
+                    break;
+                }
                 float smash=-.46f-1.6f*w;
                 reach(left,w,smash,-.22f,.33f);
                 reach(right,w,smash,.22f,-.33f);
@@ -115,7 +189,7 @@ public final class AttackVisual {
                     reach(right,w,-1.18f,.31f,-.34f);
                     reach(left,w,-.67f,-.24f,.43f);
                 } else {
-                    lead.zRot+=side*.22f*w; trunk.yRot+=side*.11f*w;
+                    reach(lead,w,-1.68f,-.25f*side,side*.22f); trunk.yRot+=side*.11f*w;
                 }
             }
             case MUTANT_BRUTE -> {
@@ -124,7 +198,7 @@ public final class AttackVisual {
                     reach(right,w,-1.25f,.71f,-.27f);
                     skull.xRot+=.18f*w;
                 } else {
-                    float cross=(float)Math.sin((entity.level().getGameTime()-m.tick)*.36-.98);
+                    float cross=(float)Math.sin((entity.level().getGameTime()-m.tick+Math.clamp(age-entity.tickCount,0f,1f))*.36-.98);
                     reach(right,w,-1.38f,cross*1.04f,-.77f);
                     reach(left,w,-1.0f,-.66f,.66f);
                     trunk.yRot+=w*.24f*cross;

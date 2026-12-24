@@ -14,6 +14,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 @EventBusSubscriber(modid="hzundead", bus=EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class StalkerClient {
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(StalkerTypes.CROWN.get(),net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(StalkerTypes.SECOND.get(),net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(StalkerTypes.ACID.get(), AcidPatchRenderer::new);
         event.registerEntityRenderer(StalkerTypes.STALKER.get(), context -> new GeoEntityRenderer<NightStalker>(context, new Model()) {
             @Override public void renderCubesOfBone(PoseStack stack,GeoBone bone,VertexConsumer buffer,

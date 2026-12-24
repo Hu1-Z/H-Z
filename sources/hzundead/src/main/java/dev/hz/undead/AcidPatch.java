@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 /** Stationary, nonpersistent decal. The server sends one clipped footprint to all tracking clients. */
 final class AcidPatch extends Entity {
     private static final EntityDataAccessor<Long> FLOOR = SynchedEntityData.defineId(AcidPatch.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> BORN=SynchedEntityData.defineId(AcidPatch.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> END=SynchedEntityData.defineId(AcidPatch.class,EntityDataSerializers.LONG);
     static final int GRID=8;
     static final double STEP=2*CombatMath.POOL_RADIUS/GRID;
     AcidPatch(EntityType<? extends AcidPatch> type,Level level) {
@@ -20,11 +22,14 @@ final class AcidPatch extends Entity {
         noPhysics=true;
         setNoGravity(true);
     }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(FLOOR,0L); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(FLOOR,0L); data.define(BORN,0L); data.define(END,0L); }
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}
     @Override public boolean isAttackable() { return false; }
     @Override public void tick() {} // Bile owns expiry. No gravity, movement or ambient effects.
+    void lifetime(long start,long expires) { entityData.set(BORN,start);entityData.set(END,expires); }
+    float factor(float partial) { return CombatMath.radiusFactor((level().getGameTime()-entityData.get(BORN))+partial); }
+    float opacity(float partial) { return CombatMath.opacity((entityData.get(END)-level().getGameTime())-partial); }
     long mask() { return entityData.get(FLOOR); }
     boolean project(ServerLevel level) {
         Vec3 center=position();

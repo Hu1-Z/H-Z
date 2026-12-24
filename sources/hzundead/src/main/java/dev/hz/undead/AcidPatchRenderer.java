@@ -16,7 +16,11 @@ final class AcidPatchRenderer extends EntityRenderer<AcidPatch> {
     @Override public ResourceLocation getTextureLocation(AcidPatch patch) { return ATLAS; }
     @Override public void render(AcidPatch patch,float yaw,float partial,PoseStack matrices,MultiBufferSource buffers,int light) {
         long mask=patch.mask();
-        if(mask==0)return;
+        int alpha=Math.round(240*patch.opacity(partial));
+        if(mask==0 || alpha==0)return;
+        float radius=patch.factor(partial);
+        matrices.pushPose();
+        matrices.scale(radius,1,radius);
         var out=buffers.getBuffer(RenderType.entityTranslucent(ATLAS));
         int id=patch.getId(),frame=(int)((patch.level().getGameTime()/5+id)&3);
         float y=-.034f+(id&15)*.00053f;
@@ -26,18 +30,19 @@ final class AcidPatchRenderer extends EntityRenderer<AcidPatch> {
                 if ((bits&(1<<x))==0) { x++; continue; }
                 int from=x;
                 do { x++; } while (x<8 && (bits&(1<<x))!=0);
-                point(out,matrices.last(),from,z,y,frame,id,light);
-                point(out,matrices.last(),from,z+1,y,frame,id,light);
-                point(out,matrices.last(),x,z+1,y,frame,id,light);
-                point(out,matrices.last(),x,z,y,frame,id,light);
+                point(out,matrices.last(),from,z,y,frame,id,light,alpha);
+                point(out,matrices.last(),from,z+1,y,frame,id,light,alpha);
+                point(out,matrices.last(),x,z+1,y,frame,id,light,alpha);
+                point(out,matrices.last(),x,z,y,frame,id,light,alpha);
             }
         }
+        matrices.popPose();
     }
-    private static void point(VertexConsumer out,PoseStack.Pose pose,int x,int z,float y,int frame,int id,int light) {
+    private static void point(VertexConsumer out,PoseStack.Pose pose,int x,int z,float y,int frame,int id,int light,int alpha) {
         float step=(float)AcidPatch.STEP;
         float u=((id&1)==0 ? x : 8-x)/8f;
         float v=((id&2)==0 ? z : 8-z)/8f;
-        out.addVertex(pose,(x-4)*step,y,(z-4)*step).setColor(255,255,255,240)
+        out.addVertex(pose,(x-4)*step,y,(z-4)*step).setColor(255,255,255,alpha)
                 .setUv((frame+.009f+u*.982f)*.25f,v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal(pose,0,1,0);
     }

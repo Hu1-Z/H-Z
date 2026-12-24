@@ -20,6 +20,13 @@ final class StalkerTypes {
     static final Supplier<EntityType<NightStalker>> STALKER = TYPES.register("night_stalker", () ->
             EntityType.Builder.of(NightStalker::new, MobCategory.MONSTER).sized(.88f, 2.1f)
                     .clientTrackingRange(10).updateInterval(2).build("hzundead:night_stalker"));
+    static final Supplier<EntityType<BruteHead>> CROWN=head("brute_crown",1.13f,.94f);
+    static final Supplier<EntityType<BruteHead>> SECOND=head("brute_secondary",.60f,.61f);
+    private static Supplier<EntityType<BruteHead>> head(String name,float width,float height) {
+        return TYPES.register(name,()->EntityType.Builder.<BruteHead>of(BruteHead::new,MobCategory.MISC)
+                .sized(width,height).noSave().noSummon().fireImmune().clientTrackingRange(6)
+                .updateInterval(1).build("hzundead:"+name));
+    }
     static final Supplier<EntityType<AcidPatch>> ACID = TYPES.register("bile_pool", () ->
             EntityType.Builder.<AcidPatch>of(AcidPatch::new, MobCategory.MISC).sized(2.56f,.06f)
                     .noSave().noSummon().fireImmune().clientTrackingRange(5).updateInterval(100)

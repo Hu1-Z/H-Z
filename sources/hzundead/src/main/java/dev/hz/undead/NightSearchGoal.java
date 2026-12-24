@@ -13,7 +13,7 @@ final class NightSearchGoal extends Goal {
     private final NightThreat.Brain b;
     private Path ownedPath;
     NightSearchGoal(NightThreat.Brain b){this.b=b;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-    @Override public boolean canUse(){return NightVision.applicable(b.mob)&&b.mob.getTarget()==null&&b.active(b.mob.level().getGameTime());}
+    @Override public boolean canUse(){return (!(b.mob instanceof NightStalker stalker)||stalker.hunting())&&NightVision.applicable(b.mob)&&b.mob.getTarget()==null&&b.active(b.mob.level().getGameTime());}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void start(){b.nextPath=b.mob.level().getGameTime();}
     @Override public void stop(){
@@ -49,7 +49,7 @@ final class NightSearchGoal extends Goal {
         if(!path.canReach()&&stalled){failed(now);return;}
         if(!mob.getNavigation().moveTo(path,1.0)){failed(now);return;}
         ownedPath=path;b.lastPathStart=pos;b.failures=0;
-        mob.getLookControl().setLookAt(desired.x,desired.y+1,desired.z,30,30);
+        mob.getLookControl().setLookAt(desired.x,desired.y+1,desired.z,7,5);
     }
     private void beginSearch(long now){
         b.searching=true;b.waypoint=null;b.lastPathStart=null;b.attempts=0;b.failures=0;

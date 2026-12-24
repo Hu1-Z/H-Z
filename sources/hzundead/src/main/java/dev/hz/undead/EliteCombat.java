@@ -90,15 +90,17 @@ final class EliteCombat {
 
         // Vanilla path creation can fail at point-blank range even on flat ground.
         @Override public boolean canUse() {
+            if(mob instanceof NightStalker stalker && !stalker.hunting()) return false;
             return inReach(mob.getTarget()) || super.canUse();
         }
         @Override public boolean canContinueToUse() {
+            if(mob instanceof NightStalker stalker && !stalker.hunting()) return false;
             return inReach(mob.getTarget()) || super.canContinueToUse();
         }
 
         @Override public void tick() {
             long now = mob.level().getGameTime();
-            if (now == lastTick || Clinch.busy(mob)) return;
+            if (now == lastTick || Clinch.busy(mob) || mob instanceof NightStalker s && !s.hunting()) return;
             lastTick = now;
             LivingEntity target = mob.getTarget();
             if (target == null) return;
