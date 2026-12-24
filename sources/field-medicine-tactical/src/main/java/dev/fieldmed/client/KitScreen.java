@@ -108,6 +108,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     private void gear(GuiGraphics g){
         TacticalUi.panel(g,0,23,TacticalLayout.GEAR_PANEL_WIDTH,TacticalLayout.PANEL_BOTTOM-23);
         int n=TacticalLayout.GEAR;
+        cell(g,KitAccessorySlots.DOGTAG,22,30,n,"dogtag","Жетон");
         cell(g,KitAccessorySlots.MASK,69,30,n,"mask","Маска");
         cell(g,5,128,30,n,"helmet","Голова");
         cell(g,KitAccessorySlots.BACKPACK,22,71,n,"backpack","Рюкзак");
@@ -141,6 +142,31 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         }
         if(menu.looting()||overflow()||!menu.restricted())button(g,WIDTH-25,26,20,16,"storage","","loot");
     }
+    /** Real inventory slots beneath the crafting grid, sharing the same menu.
+     * No duplicated container or changed capacity. */
+    private void craftInventory(GuiGraphics g){
+        boolean useReserve=!menu.restricted()||reserve;
+        if(menu.restricted()&&overflow())button(g,WIDTH-25,28,20,16,"craftStorage","",reserve?"vest":"backpack");
+        if(useReserve){
+            TacticalUi.icon(g,"backpack",223,90,12,TacticalUi.MUTED);
+            text(g,"Запас",239,92,TacticalUi.INK);
+            for(int i=0;i<27;i++)cell(g,154+i,230+i%5*24,108+i/5*24,18,"","");
+            return;
+        }
+        String[] icons={"vest","jacket","pants"};
+        String[] hints={"Бронежилет","Куртка","Штаны"};
+        for(int group=0;group<3;group++){
+            int y=88+group*60;
+            TacticalUi.icon(g,icons[group],223,y,12,TacticalUi.MUTED);
+            text(g,hints[group],239,y+2,TacticalUi.INK);
+            for(int i=0;i<9;i++){
+                int id=TacticalLayout.pocketIndex(group,i),x=238+i%5*24,yy=y+15+i/5*21;
+                if(menu.available(2-group))cell(g,id,x,yy,18,"","");
+                else TacticalUi.cell(g,x,yy,18,18,false,false,false);
+            }
+            if(group<2)g.fill(223,y+57,390,y+58,TacticalUi.EDGE);
+        }
+    }
     private boolean overflow(){
         for(int i=154;i<181;i++)if(slot(i).hasItem())return true;
         return false;
@@ -150,9 +176,11 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         TacticalUi.panel(g,TacticalLayout.STORAGE_X,23,WIDTH-TacticalLayout.STORAGE_X,TacticalLayout.PANEL_BOTTOM-23);
         if(craft&&!menu.looting()){
             TacticalUi.icon(g,"craft",218,31,14,TacticalUi.ACCENT);
-            for(int i=0;i<4;i++)cell(g,i+1,254+i%2*20,56+i/2*20,18,"","");
-            text(g,"→",300,67,TacticalUi.MUTED);
-            cell(g,0,322,65,18,"","");
+            for(int i=0;i<4;i++)cell(g,i+1,254+i%2*20,36+i/2*20,18,"","");
+            text(g,"→",300,47,TacticalUi.MUTED);
+            cell(g,0,322,45,18,"","");
+            g.fill(221,81,390,82,TacticalUi.EDGE);
+            craftInventory(g);
             return;
         }
         boolean isLoot=menu.looting()&&!reserve;
@@ -206,6 +234,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             case "health" -> {TacticalCursor.remember(this);onClose();minecraft.setScreen(new HealthScreen());}
             case "close" -> onClose();
             case "reserve" -> {reserve=!reserve;showPockets=false;page=0;craft=false;}
+            case "craftStorage" -> {reserve=!reserve;page=0;}
             case "storage" -> {showPockets=false;reserve=!menu.looting();page=0;}
             case "pockets" -> {showPockets=true;craft=false;page=0;}
             case "prev" -> page=Math.max(0,page-1);
@@ -236,8 +265,6 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             ItemStack goggles=TacticalGear.goggles(item);
             options=List.of(new Option("Очки","goggles","visor",-1,TacticalGear.visor(item),ItemStack.EMPTY),
                 new Option("ПНВ","nvg","vision",-1,!goggles.isEmpty(),goggles));
-        }else if(id==KitAccessorySlots.MASK){
-            options=List.of(slotOption(KitAccessorySlots.DOGTAG,"Жетон","dogtag"),slotOption(id,"Маска","mask"));
         }else return;
         int cx=Math.max(RADIUS+2,Math.min(WIDTH-RADIUS-2,a.x+a.w+RADIUS+4));
         int cy=Math.max(RADIUS+23,Math.min(heightUnits-RADIUS-3,a.y+a.h/2));

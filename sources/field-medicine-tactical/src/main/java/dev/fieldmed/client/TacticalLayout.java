@@ -26,7 +26,7 @@ public final class TacticalLayout {
     public static int hudY(int screenHeight,int top,float scale){return (int)Math.floor((screenHeight-top)/scale)-22;}
     public static int pocketX(int cell){return 244+(cell%5)*26;}
     public static int pocketY(int group,int cell){return 44+group*78+(cell/5)*23;}
-    public static boolean wheelSlot(int id){return id==5||id==6||id==181;}
+    public static boolean wheelSlot(int id){return id==5||id==6;}
     public static int pocketIndex(int visualGroup,int cell) {
         if(visualGroup<0||visualGroup>2||cell<0||cell>=9) throw new IllegalArgumentException();
         return 9+(2-visualGroup)*9+cell;

@@ -26,8 +26,8 @@ final class TacticalGear {
     static void toggleVisor(){if(Pockets.FP)Bridge.toggleVisor();}
     static void plateIndicators(GuiGraphics g,ItemStack armor,int x,int y,int w,int h,int gap){
         if(!Pockets.FP)return;
-        TacticalUi.plateGauge(g,x,y,w,h,Bridge.integrity(armor,true));
-        TacticalUi.plateGauge(g,x+w+gap,y,w,h,Bridge.integrity(armor,false));
+        TacticalUi.plateGauge(g,x,y,w,h,Bridge.integrity(armor,true),"F");
+        TacticalUi.plateGauge(g,x+w+gap,y,w,h,Bridge.integrity(armor,false),"B");
     }
     static void plateHud(GuiGraphics g,Player player){
         if(!Pockets.FP||player==null||player.isCreative()||player.isSpectator()||!Bridge.hudEnabled())return;

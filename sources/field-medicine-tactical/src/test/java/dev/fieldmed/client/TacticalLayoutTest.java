@@ -80,7 +80,7 @@ class TacticalLayoutTest {
             assertTrue(top+(y+18)*s<=h);
         }
     }
-    @Test void wheelsOnlyForThreeEquipmentSlots(){
-        for(int i=0;i<187;i++)assertEquals(i==5||i==6||i==181,TacticalLayout.wheelSlot(i));
+    @Test void wheelsOnlyForHelmetAndVest(){
+        for(int i=0;i<187;i++)assertEquals(i==5||i==6,TacticalLayout.wheelSlot(i));
     }
 }

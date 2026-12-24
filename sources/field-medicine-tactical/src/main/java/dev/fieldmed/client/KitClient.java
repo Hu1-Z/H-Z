@@ -53,6 +53,7 @@ public final class KitClient {
             event.registerEntityRenderer(Kit.BODY.get(),RemainsRenderer::new);
         });
         IEventBus game=NeoForge.EVENT_BUS;
+        game.addListener(net.neoforged.bus.api.EventPriority.LOWEST,HealthHud::renderIndicators);
         game.addListener((ScreenEvent.Opening event)->{
             if(event.getNewScreen() instanceof InventoryScreen&&enabled()){
                 event.setCanceled(true);send("open");

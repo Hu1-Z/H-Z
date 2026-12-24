@@ -1,6 +1,7 @@
 package dev.fieldmed.client;
 
 import dev.fieldmed.FieldMedicine;
+import dev.fieldmed.BodyPart;
 import dev.fieldmed.Temperature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -106,16 +107,30 @@ final class TacticalUi {
         g.drawString(font(),mark,x+size-3,y+size-7,RED,true);
     }
     static void vitals(GuiGraphics g,Player player,CompoundTag state){
-        int bleed=state.getInt("bleed");
-        int count=bleed>0?5:4;
-        int x=g.guiWidth()-count*20-5;
-        int y=g.guiHeight()-23;
+        boolean synced=state.contains("blood",99);
+        int bleed=synced?state.getInt("bleed"):0;
+        // Reserve the bleeding position, so the four base gauges never jump during combat.
+        int x=Math.max(2,g.guiWidth()-105),y=g.guiHeight()-23;
         if(x<g.guiWidth()/2+100)y-=28;
         float food=player.getFoodData().getFoodLevel()/20f;
-        float hp=player.getHealth()/Math.max(1f,player.getMaxHealth());
+        float fallback=player.getHealth()/Math.max(1f,player.getMaxHealth());
+        float sum=0,max=0;
+        for(BodyPart part:BodyPart.ALL){
+            if(part.extra()||!state.contains(part.name(),99))continue;
+            float hp=state.getFloat(part.name());
+            if(!Float.isFinite(hp))continue;
+            sum+=Math.clamp(hp,0f,part.max);max+=part.max;
+        }
+        float hp=HealthRatio.ratio(sum,max,fallback);
         outlinedIcon(g,"food_"+level(food),x,y,18,grade(food));
-        temperature(g,x+20,y,18,Temperature.stage(state.getInt("degrees")),state.getBoolean("thermal"));
-        blood(g,x+40,y,18,state.getInt("blood"));
+        if(synced){
+            temperature(g,x+20,y,18,Temperature.stage(state.getInt("degrees")),state.getBoolean("thermal"));
+            blood(g,x+40,y,18,state.getInt("blood"));
+        }else{
+            // Unknown until first server snapshot: muted outlines, not invented blood/temp.
+            outlinedIcon(g,"temperature_0",x+20,y,18,MUTED);
+            outlinedIcon(g,"blood_0",x+40,y,18,MUTED);
+        }
         outlinedIcon(g,"health_"+level(hp),x+60,y,18,grade(hp));
         if(bleed>0)bleeding(g,x+80,y,18,bleed);
         int rate=state.getInt("netRate");
@@ -128,7 +143,7 @@ final class TacticalUi {
         }
     }
     /** Front and rear integrity use the real FP plate values, not armor-item damage. */
-    static void plateGauge(GuiGraphics g,int x,int y,int w,int h,float integrity){
+    static void plateGauge(GuiGraphics g,int x,int y,int w,int h,float integrity,String side){
         if(!Float.isFinite(integrity))return;
         float ratio=Math.clamp(integrity,0f,1f);
         int color=ratio<=.25f?RED:ACCENT;
@@ -142,6 +157,7 @@ final class TacticalUi {
                 g.fill(l+1,y+row,r-1,y+row+1,inside);
             }
         }
+        g.drawCenteredString(font(),side,x+w/2,y+(h-8)/2,INK);
     }
     static int panelHeight(){return TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){

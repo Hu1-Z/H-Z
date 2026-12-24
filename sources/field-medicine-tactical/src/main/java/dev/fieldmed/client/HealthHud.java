@@ -46,19 +46,6 @@ final class HealthHud {
                var2.fillGradient(0, var8 - 18, var7, var8, 10688544, var6);
             }
 
-            if (KitClient.enabled()) {
-               KitClient.vitals(var2, var1.player, var3);
-            } else {
-               VitalGauges.blood(var2, var4);
-               TacticalUi.bleeding(var2, 48, 7, 18, var3.getInt("bleed"));
-            }
-
-            if (!KitClient.enabled() && var3.getBoolean("thermal")) {
-               Temperature.Stage var9 = Temperature.stage(var3.getInt("degrees"));
-               drawTrend(var2, var3.getInt("netRate"));
-               VitalGauges.thermometer(var2, 26, 7, 21, var9, true);
-            }
-
             if (var1.screen == null) {
                renderToe(var2);
                String var10 = FieldMedicineClient.outcome();
@@ -77,6 +64,20 @@ final class HealthHud {
             }
          }
       }
+   }
+
+   /** Independent from frost/damage effects and game-mode restrictions. */
+   static void renderIndicators(Post event) {
+      Minecraft mc=Minecraft.getInstance();
+      if(mc.player==null||mc.options.hideGui||mc.player.isSpectator()||mc.screen instanceof HealthScreen)return;
+      GuiGraphics g=event.getGuiGraphics();
+      g.flush();
+      com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);
+      g.setColor(1f,1f,1f,1f);
+      com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+      com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+      try{TacticalUi.vitals(g,mc.player,FieldMedicineClient.condition());g.flush();}
+      finally{g.setColor(1f,1f,1f,1f);com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);}
    }
 
    private static void warning(GuiGraphics var0, Font var1, boolean var2) {
