@@ -11,9 +11,8 @@ final class KitChestSlot extends Slot {
         super(original.container,original.getContainerSlot(),original.x,original.y);
         this.original=original;
     }
-    static boolean acceptsGroup(int group){return group!=3;}
     @Override public boolean mayPlace(ItemStack stack){
-        return acceptsGroup(Pockets.group(stack))&&original.mayPlace(stack);
+        return KitEquipmentRules.acceptsChestGroup(Pockets.group(stack))&&original.mayPlace(stack);
     }
     @Override public boolean mayPickup(Player player){return original.mayPickup(player);}
     @Override public boolean isActive(){return original.isActive();}
