@@ -1,0 +1,33 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+group = 'dev.fieldmed'
+version = '1.9.0-alpha.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { mavenCentral() }
+neoForge {
+    version = providers.gradleProperty('neo_version').get()
+}
+dependencies {
+    compileOnly files(
+        '../../modpack/mods/field-medicine-1.8.0.jar',
+        '../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar',
+        '../../modpack/mods/curios-neoforge-9.6.1-1.21.1.jar',
+        '../../modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar',
+        '../../modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar',
+        '../../modpack/mods/CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar'
+    )
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+tasks.named('test', Test) { useJUnitPlatform() }
+tasks.register('patchedJar', Exec) {
+    dependsOn classes, test
+    commandLine 'python3', 'tools/overlay.py', '../../modpack/mods/field-medicine-1.8.0.jar',
+        'build/classes/java/main', 'build/libs/field-medicine-1.9.0-alpha.1.jar'
+}
