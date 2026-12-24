@@ -189,7 +189,7 @@ final class NightThreat {
         if(shot==null)return;
         Context c=context(level);
         if(queue(level,new Noise(entity.position(),entity.position(),shot.radius(),Kind.SHOT),level.getGameTime(),8)){
-            c.lastShot=shot.category()+" "+shot.radius()+"m"+(shot.suppressed()?" suppressed":"");
+            c.lastShot=shot.category()+" "+shot.radius()+" blocks"+(shot.suppressed()?" suppressed":"");
             if(shot.suppressed())c.quiet++;
         }
     }
@@ -235,6 +235,7 @@ final class NightThreat {
             Context ctx=levels.get(s.getLevel());Brain b=ctx==null?null:ctx.brains.get(e.getUUID());
             if(b==null){s.sendFailure(Component.literal("Night Threat: заражённый не зарегистрирован."));return 0;}
             long now=s.getLevel().getGameTime();
+            if(e instanceof NightStalker stalker)s.sendSuccess(()->Component.literal(stalker.diagnostic(now)),false);
             String phase=b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
             s.sendSuccess(()->Component.literal("Night Threat | "+phase+" | источник: "+b.kind+
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);

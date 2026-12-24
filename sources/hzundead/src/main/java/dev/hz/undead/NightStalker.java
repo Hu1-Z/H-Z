@@ -72,9 +72,26 @@ public final class NightStalker extends Monster implements GeoEntity {
         super.tick();
         if (level().isClientSide) return;
         if (action() >= ROAR && level().getGameTime() >= actionEnd) pose(NORMAL);
-        boolean chase = hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
-                && action() == NORMAL && getSensing().hasLineOfSight(p);
+        // Reuse the budgeted visual sample and never request an extra ray every tick.
+        boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
+                && action() == NORMAL && hasRecentSight(p);
         if (isSprinting() != chase) setSprinting(chase);
+    }
+    private boolean hasRecentSight(ServerPlayer player) {
+        var brain = budget.brains.get(getUUID());
+        return brain != null && player.getUUID().equals(brain.seenPlayer)
+                && level().getGameTime() - brain.lastSight <= 25;
+    }
+    String diagnostic(long now) {
+        return "Прыгун | " + (hunting() ? "охота" : "укрытие") + " | " + switch (action()) {
+            case CHARGE -> "подготовка";
+            case FLIGHT -> "прыжок";
+            case LAND -> "восстановление";
+            case ROAR -> "рёв";
+            case LEFT, RIGHT -> "удар";
+            default -> isSprinting() ? "спринт" : "обычное движение";
+        } + " | прыжок через " + Math.max(0, leapReady - now) + " т. | рёв через "
+            + Math.max(0, roarReady - now) + " т.";
     }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return StalkerTypes.CALL.get(); }
     @Override protected SoundEvent getDeathSound() { return StalkerTypes.CALL.get(); }

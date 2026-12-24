@@ -23,3 +23,10 @@ tasks.register('verifyHearthMath', JavaExec) {
     mainClass = 'dev.hz.undead.HearthMathTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyHearthMath') }
+
+tasks.register('verifyPopulationPersistence', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.PopulationPersistenceTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyPopulationPersistence') }

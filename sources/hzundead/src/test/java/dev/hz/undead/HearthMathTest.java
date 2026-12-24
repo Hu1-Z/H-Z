@@ -3,6 +3,7 @@ package dev.hz.undead;
 public final class HearthMathTest {
     private static void check(boolean value,String label){if(!value)throw new AssertionError(label);}
     public static void main(String[] args){
+        EliteRulesTest.run();
         check(HearthMath.covers(32,16,-32),"inclusive protection boundaries");
         check(!HearthMath.covers(33,0,0)&&!HearthMath.covers(0,17,0),"outside protection");
         check(HearthMath.overlaps(64,32,-64)&&!HearthMath.overlaps(65,0,0),"overlap boundaries");

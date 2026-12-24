@@ -11,7 +11,9 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 @EventBusSubscriber(modid="hzundead", bus=EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class StalkerClient {
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(StalkerTypes.STALKER.get(), context -> new GeoEntityRenderer<>(context, new Model()));
+        event.registerEntityRenderer(StalkerTypes.STALKER.get(), context -> new GeoEntityRenderer<NightStalker>(context, new Model()) {
+            @Override protected float getDeathMaxRotation(NightStalker entity) { return 0; }
+        });
     }
     private static final class Model extends GeoModel<NightStalker> {
         private static final ResourceLocation GEO = id("geo/night_stalker.geo.json");
