@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51563505705,
-      "head_sha": "3461ed0692c22043ab1818ecc92369ff07022ac4",
+      "run_id": 51624915558,
+      "head_sha": "ccbeabfe507f799e05a9b83ae7f3d1408bbb4f41",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.2-alpha.1 Mutant Animations, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.3-alpha.1 Survival and Combat, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
