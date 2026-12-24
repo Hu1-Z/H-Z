@@ -32,7 +32,7 @@ final class HealthScreen extends Screen {
     HealthScreen(){super(Component.translatable("fieldmed.screen.title"));}
     private boolean expanded(){return FieldMedicineClient.condition().getBoolean("expanded");}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public boolean shouldCloseOnEsc(){return false;}
+    @Override public boolean shouldCloseOnEsc(){return true;}
     @Override protected void init(){
         panelHeight=TacticalUi.panelHeight();
         scale=TacticalLayout.scale(width,height,panelHeight);

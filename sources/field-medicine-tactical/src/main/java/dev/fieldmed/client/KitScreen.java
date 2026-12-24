@@ -19,7 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class KitScreen extends Screen implements MenuAccess<KitMenu> {
-    static final int WIDTH=TacticalLayout.WIDTH;
+    static final int WIDTH=TacticalLayout.INVENTORY_WIDTH;
+    private static final int HEIGHT=TacticalLayout.INVENTORY_HEIGHT;
     private static final int RADIUS=53;
     private static boolean nextCraft;
     private final KitMenu menu;
@@ -38,19 +39,19 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         super(title);this.menu=menu;this.craft=nextCraft;nextCraft=false;this.showPockets=!menu.looting();
     }
     static void requestCraft(boolean craft){nextCraft=craft;}
-    static float screenScale(int w,int h){return TacticalLayout.scale(w,h,TacticalUi.panelHeight());}
-    static int screenTop(int h,float s){return TacticalLayout.top(h,TacticalUi.panelHeight(),s);}
+    static float screenScale(int w,int h){return TacticalLayout.scaleFor(w,h,WIDTH,HEIGHT);}
+    static int screenTop(int h,float s){return TacticalLayout.top(h,HEIGHT,s);}
     @Override public KitMenu getMenu(){return menu;}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public boolean shouldCloseOnEsc(){return false;}
+    @Override public boolean shouldCloseOnEsc(){return true;}
     @Override public void onClose(){if(minecraft.player!=null)minecraft.player.closeContainer();}
     @Override public void tick(){
         if(minecraft.player==null||minecraft.player.containerMenu!=menu)minecraft.setScreen(null);
     }
     @Override protected void init(){
-        heightUnits=TacticalUi.panelHeight();
-        scale=TacticalLayout.scale(width,height,heightUnits);
-        left=TacticalLayout.left(width,scale);top=TacticalLayout.top(height,heightUnits,scale);
+        heightUnits=HEIGHT;
+        scale=screenScale(width,height);
+        left=TacticalLayout.leftFor(width,WIDTH,scale);top=TacticalLayout.top(height,heightUnits,scale);
         wheel=null;pending=null;dragging=false;
         TacticalCursor.restore(this);
     }
@@ -77,7 +78,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         add(g,x,y,size,size,id,"",hint,selected,enabled);
         ItemStack item=stack(id);
         if(!item.isEmpty()){
-            int itemSize=size<=22?size-2:24;
+            int itemSize=size<=22?size-2:Math.min(30,size-6);
             TacticalUi.item(g,item,x+(size-itemSize)/2,y+(size-itemSize)/2,itemSize);
         }else if(!ghost.isEmpty()){
             int iconSize=size<=22?12:size-5;
@@ -96,7 +97,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
                 int size=Math.min(h-6,w-6);
                 TacticalUi.icon(g,icon,x+(w-size)/2,y+(h-size)/2,size,TacticalUi.GHOST);
              }else {
-                int ih=h-6,iw=Math.min(w-12,Math.round(ih*128f/56f));
+                int iw=Math.min(w-16,Math.round((h-7)*3.2f)),ih=Math.round(iw/3.2f);
                 TacticalUi.wideIcon(g,icon,x+(w-iw)/2,y+(h-ih)/2,iw,ih,TacticalUi.GHOST);
             }
         }else if(item.getItem() instanceof IGun gun){
@@ -108,38 +109,39 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         }else TacticalUi.item(g,item,x+w/2-8,y+(h-16)/2,16);
     }
     private void gear(GuiGraphics g){
-        TacticalUi.panel(g,0,23,158,225);
+        TacticalUi.panel(g,0,23,TacticalLayout.GEAR_PANEL_WIDTH,TacticalLayout.PANEL_BOTTOM-23);
         int n=TacticalLayout.GEAR;
-        cell(g,KitAccessorySlots.MASK,63,31,n,"mask","Маска");
-        cell(g,5,111,31,n,"helmet","Голова");
-        cell(g,KitAccessorySlots.BACKPACK,15,71,n,"backpack","Рюкзак");
-        cell(g,KitAccessorySlots.UNIFORM,63,71,n,"jacket","Куртка");
-        cell(g,6,111,71,n,"vest","Бронежилет");
-        cell(g,45,15,111,n,"hand","Вторая рука");
-        cell(g,7,63,111,n,"pants","Штаны");
-        cell(g,KitAccessorySlots.BELT,111,111,n,"belt","Пояс");
-        cell(g,8,63,151,n,"boots","Ботинки");
-        g.fill(8,187,150,188,TacticalUi.EDGE);
-        weapon(g,2,8,191,102,25,"rifle");
-        weapon(g,1,8,220,102,25,"rifle");
-        weapon(g,3,118,202,n,n,"pistol");
+        cell(g,KitAccessorySlots.MASK,84,30,n,"mask","Маска");
+        cell(g,5,146,30,n,"helmet","Голова");
+        cell(g,KitAccessorySlots.BACKPACK,22,72,n,"backpack","Рюкзак");
+        cell(g,KitAccessorySlots.UNIFORM,84,72,n,"jacket","Куртка");
+        cell(g,6,146,72,n,"vest","Бронежилет");
+        cell(g,KitAccessorySlots.BELT,22,114,n,"belt","Пояс");
+        cell(g,7,84,114,n,"pants","Штаны");
+        cell(g,KitAccessorySlots.SHOULDERS,146,114,n,"shoulders","Наплечники");
+        cell(g,45,22,156,n,"hand","Вторая рука");
+        cell(g,8,84,156,n,"boots","Ботинки");
+        g.fill(10,196,192,197,TacticalUi.EDGE);
+        weapon(g,2,TacticalLayout.RIFLE_X,TacticalLayout.RIFLE_TOP,TacticalLayout.RIFLE_WIDTH,TacticalLayout.RIFLE_HEIGHT,"rifle");
+        weapon(g,1,TacticalLayout.RIFLE_X,TacticalLayout.RIFLE_BOTTOM,TacticalLayout.RIFLE_WIDTH,TacticalLayout.RIFLE_HEIGHT,"rifle");
+        weapon(g,3,TacticalLayout.PISTOL_X,TacticalLayout.PISTOL_Y,n,n,"pistol");
     }
     private void pockets(GuiGraphics g){
-        TacticalUi.panel(g,162,23,162,225);
+        TacticalUi.panel(g,TacticalLayout.STORAGE_X,23,WIDTH-TacticalLayout.STORAGE_X,TacticalLayout.PANEL_BOTTOM-23);
         String[] icons={"vest","jacket","pants"};
         String[] hints={"Бронежилет","Куртка","Штаны"};
         for(int group=0;group<3;group++){
-            int y=32+group*70;
-            TacticalUi.icon(g,icons[group],172,y,12,TacticalUi.MUTED);
-            text(g,hints[group],188,y+2,TacticalUi.INK);
+            int y=36+group*80;
+            TacticalUi.icon(g,icons[group],218,y,12,TacticalUi.MUTED);
+            text(g,hints[group],234,y+2,TacticalUi.INK);
             for(int i=0;i<9;i++){
                 int id=TacticalLayout.pocketIndex(group,i),x=TacticalLayout.pocketX(i),yy=TacticalLayout.pocketY(group,i);
                 if(menu.available(2-group))cell(g,id,x,yy,TacticalLayout.CELL,"","");
                 else TacticalUi.cell(g,x,yy,TacticalLayout.CELL,TacticalLayout.CELL,false,false,false);
             }
-            if(group<2)g.fill(172,y+61,314,y+62,0xFF263631);
+            if(group<2)g.fill(218,y+67,388,y+68,0xFF263631);
         }
-        if(menu.looting()||overflow()||!menu.restricted())button(g,299,26,20,16,"storage","","loot");
+        if(menu.looting()||overflow()||!menu.restricted())button(g,WIDTH-25,26,20,16,"storage","","loot");
     }
     private boolean overflow(){
         for(int i=154;i<181;i++)if(slot(i).hasItem())return true;
@@ -147,42 +149,42 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     }
     private void side(GuiGraphics g){
         if(!craft&&(showPockets||!menu.looting()&&!reserve&&menu.restricted())){pockets(g);return;}
-        TacticalUi.panel(g,162,23,162,225);
+        TacticalUi.panel(g,TacticalLayout.STORAGE_X,23,WIDTH-TacticalLayout.STORAGE_X,TacticalLayout.PANEL_BOTTOM-23);
         if(craft&&!menu.looting()){
-            TacticalUi.icon(g,"craft",206,31,14,TacticalUi.ACCENT);
-            for(int i=0;i<4;i++)cell(g,i+1,214+i%2*20,56+i/2*20,18,"","");
-            text(g,"→",257,67,TacticalUi.MUTED);
-            cell(g,0,278,65,18,"","");
+            TacticalUi.icon(g,"craft",218,31,14,TacticalUi.ACCENT);
+            for(int i=0;i<4;i++)cell(g,i+1,254+i%2*20,56+i/2*20,18,"","");
+            text(g,"→",300,67,TacticalUi.MUTED);
+            cell(g,0,322,65,18,"","");
             return;
         }
         boolean isLoot=menu.looting()&&!reserve;
-        int first=isLoot?46:154,count=isLoot?108:27,per=35,pages=(count+per-1)/per;
+        int first=isLoot?46:154,count=isLoot?108:27,per=56,pages=(count+per-1)/per;
         page=Math.max(0,Math.min(page,pages-1));
-        TacticalUi.icon(g,isLoot?"loot":"backpack",202,29,12,TacticalUi.MUTED);
-        text(g,isLoot?"Трофеи":"Запас",217,31,TacticalUi.MUTED);
-        button(g,299,26,20,16,"pockets","","vest");
-        for(int i=0;i<per&&page*per+i<count;i++)cell(g,first+page*per+i,200+i%5*24,44+i/5*24,TacticalLayout.LOOT,"","");
+        TacticalUi.icon(g,isLoot?"loot":"backpack",218,29,12,TacticalUi.MUTED);
+        text(g,isLoot?"Трофеи":"Запас",234,31,TacticalUi.MUTED);
+        button(g,WIDTH-25,26,20,16,"pockets","","vest");
+        for(int i=0;i<per&&page*per+i<count;i++)cell(g,first+page*per+i,219+i%7*24,44+i/7*24,TacticalLayout.LOOT,"","");
         if(pages>1){
-            button(g,202,216,24,15,"prev","‹","");
-            text(g,(page+1)+"/"+pages,243,220,TacticalUi.MUTED);
-            button(g,294,216,24,15,"next","›","");
+            button(g,219,241,24,15,"prev","‹","");
+            text(g,(page+1)+"/"+pages,292,245,TacticalUi.MUTED);
+            button(g,362,241,24,15,"next","›","");
         }
         if(menu.looting()&&(overflow()||reserve||!menu.restricted()))
-            button(g,202,232,70,14,"reserve",reserve?"Трофеи":"Запас","");
+            button(g,219,259,70,14,"reserve",reserve?"Трофеи":"Запас","");
     }
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial){
         if(minecraft.player==null)return;
-        if(heightUnits!=TacticalUi.panelHeight())init();
+        if(heightUnits!=HEIGHT)init();
         mouse(mouseX,mouseY);areas.clear();
         g.fill(0,0,width,height,0x90030506);
         g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
         TacticalUi.tabs(g,0,0,craft&&!menu.looting()?4:0,mx,my);
-        areas.add(new Area(306,1,18,18,-1,"close","",true));
-        TacticalUi.close(g,306,1,mx>=306&&mx<324&&my>=1&&my<19);
+        areas.add(new Area(WIDTH-18,1,18,18,-1,"close","",true));
+        TacticalUi.close(g,WIDTH-18,1,mx>=WIDTH-18&&mx<WIDTH&&my>=1&&my<19);
         gear(g);side(g);
         int hotY=TacticalLayout.hudY(height,top,scale);
-        TacticalUi.panel(g,70,hotY-2,184,22);
-        for(int i=0;i<9;i++)cell(g,36+i,73+i*20,hotY,18,"","");
+        TacticalUi.panel(g,WIDTH/2-92,hotY-2,184,22);
+        for(int i=0;i<9;i++)cell(g,36+i,WIDTH/2-89+i*20,hotY,18,"","");
         if(wheel!=null)drawWheel(g);
         g.pose().popPose();
         ItemStack carried=menu.getCarried();
@@ -231,7 +233,6 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         if(id==6){
             ItemStack back=TacticalGear.plate(item,false),front=TacticalGear.plate(item,true);
             options=List.of(new Option("Спина","plate","back",-1,!back.isEmpty(),back),
-                slotOption(KitAccessorySlots.SHOULDERS,"Наплечники","shoulders"),
                 new Option("Грудь","plate","front",-1,!front.isEmpty(),front));
         }else if(id==5){
             ItemStack goggles=TacticalGear.goggles(item);
@@ -267,7 +268,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         }
         g.drawCenteredString(font,"×",w.x,w.y-4,TacticalUi.MUTED);
         if(picked>=0&&!w.options.get(picked).enabled){
-            String hint=w.source==6&&picked!=1?"Установка пластины — через использование":"Недоступно";
+            String hint=w.source==6?"Установка пластины — через использование":"Недоступно";
             int tx=Math.max(3,Math.min(WIDTH-font.width(hint)-3,w.x-font.width(hint)/2));
             g.fill(tx-2,w.y+RADIUS+1,tx+font.width(hint)+2,w.y+RADIUS+13,TacticalUi.DARK);
             text(g,hint,tx,w.y+RADIUS+3,TacticalUi.MUTED);
@@ -348,7 +349,10 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         dragging=false;return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
-        if(wheel!=null&&key==256){wheel=null;return true;}
+        if(key==256){
+            if(wheel!=null){wheel=null;return true;}
+            onClose();return true;
+        }
         if(minecraft.options.keyInventory.matches(key,scan))return true;
         if(KitClient.enabled()&&FieldMedicineClient.OPEN.matches(key,scan)){action("health");return true;}
         Area a=hovered();

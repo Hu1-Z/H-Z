@@ -74,22 +74,25 @@ def make_icons(out):
         i.polygon([(39,8),(50,8),(56,15),(49,22),(43,17),(39,22),(44,28),(20,54),(12,54),(8,49),(33,23),(33,16)])
     def health(i):
         i.polygon([(24,6),(40,6),(40,24),(58,24),(58,40),(40,40),(40,58),(24,58),(24,40),(6,40),(6,24),(24,24)])
-    def rifle(i):
-        i.polygon([(3,27),(13,28),(18,25),(24,25),(24,23),(34,23),(35,25),(44,25),(47,27),(56,27),(56,24),(58,24),(58,27),(61,27),(61,30),(44,30),(44,32),(35,32),(33,35),(34,39),(38,43),(35,45),(30,42),(27,35),(24,34),(21,40),(18,39),(20,32),(15,32),(3,37)],2)
-        i.line([(18,28),(35,28),(35,31),(18,31)],1.5)
-        i.line([(36,26),(44,26),(44,30),(36,30)],1.3)
-        i.line([(23,34),(23,37),(27,37)],1.2)
-        i.line([(29,36),(31,40),(34,43)],1.2)
     def pistol(i):
-        i.polygon([(9,17),(53,17),(55,20),(55,27),(36,27),(33,31),(28,49),(25,52),(12,52),(15,39),(20,29),(9,29)],2.3)
-        i.line([(10,21),(53,21)],1.5)
-        i.line([(35,28),(37,31),(36,36),(31,39),(28,38)],2)
-        i.line([(20,33),(16,47),(24,47),(29,33)],1.5)
-        i.line([(13,17),(13,14),(17,14),(17,17)],1.7)
+        # Original compact service-pistol outline. Thin external profile, restrained details.
+        i.polygon([(7,15),(12,15),(12,12),(15,12),(15,15),(48,15),(49,12),(52,12),(52,15),(57,15),(58,18),(58,25),(36,25),(33,29),(30,38),(27,50),(24,53),(10,53),(11,49),(15,35),(18,28),(7,28)],2.8)
+        i.line([(8,20),(57,20)],1.8)
+        i.line([(19,27),(34,27),(37,31),(37,35),(34,39),(30,40)],2.2)
+        i.arc((23,27,30,36),-80,130,1.8)
+        i.polygon([(19,33),(28,33),(23,48),(14,48)],1.8)
+        for x in (11,14,17,20):i.line([(x,16),(x,19)],1.3)
+        i.line([(42,22),(55,22)],1.3)
     def hand(i):
         i.polygon([(17,51),(10,32),(14,27),(22,37),(22,10),(28,8),(32,11),(32,29),(34,7),(40,8),(40,29),(44,14),(50,16),(48,36),(54,24),(58,27),(54,44),(45,56),(22,56)])
     def plate(i):i.polygon([(17,9),(47,9),(53,19),(53,48),(45,56),(19,56),(11,48),(11,19)]);i.line([(18,17),(46,17)],2);i.ellipse((17,47,21,51),2);i.ellipse((43,47,47,51),2)
-    def shoulders(i):i.polygon([(6,21),(16,10),(27,15),(29,27),(20,31),(17,51),(6,46)]);i.polygon([(58,21),(48,10),(37,15),(35,27),(44,31),(47,51),(58,46)])
+    def shoulders(i):
+        i.polygon([(6,24),(10,17),(19,12),(28,16),(27,29),(21,34),(17,44),(8,46),(5,38)])
+        i.polygon([(58,24),(54,17),(45,12),(36,16),(37,29),(43,34),(47,44),(56,46),(59,38)])
+        i.line([(8,28),(16,22),(25,21)],2)
+        i.line([(7,35),(16,29),(23,28)],2)
+        i.line([(56,28),(48,22),(39,21)],2)
+        i.line([(57,35),(48,29),(41,28)],2)
     def goggles(i):
         i.polygon([(5,20),(25,17),(32,23),(39,17),(59,20),(56,40),(38,40),(32,33),(26,40),(8,40)])
         i.line([(5,24),(2,24),(2,32),(7,32)]);i.line([(59,24),(62,24),(62,32),(57,32)])
@@ -123,13 +126,40 @@ def make_icons(out):
     for name,fn in {
         "backpack":backpack,"vest":vest,"jacket":jacket,"pants":pants,"boots":boots,"helmet":helmet,
         "mask":mask,"belt":belt,"factions":factions,"quests":quests,"craft":craft,"health":health,
-        "rifle":rifle,"pistol":pistol,"hand":hand,"plate":plate,"shoulders":shoulders,"goggles":goggles,
+        "pistol":pistol,"hand":hand,"plate":plate,"shoulders":shoulders,"goggles":goggles,
         "nvg":nvg,"dogtag":dogtag,"loot":loot,"move":move,"drop":drop,"realistic":realistic,
         "reset":reset,"settings":settings,"snowflake":snowflake,"wound":wound,"accessory":accessory,
         "close":lambda i:(i.line([(17,17),(47,47)],4),i.line([(47,17),(17,47)],4)),
     }.items():create(name,fn)
 
-    # Gauges have the same 64x64 resolution and the same visual bounds. Keep
+    # AKM-style decorative silhouette, drawn independently in a wide aspect ratio.
+    # No gunpack assets are copied; this is UI artwork, not a model.
+    def rifle_wide(path):
+        ss=3
+        im=Image.new("RGBA",(256*ss,80*ss))
+        d=ImageDraw.Draw(im)
+        def line(points,w=2,closed=False):
+            if closed:points=[*points,points[0]]
+            d.line([(round(x*ss),round(y*ss)) for x,y in points],fill=WHITE,width=max(1,round(w*ss)),joint="curve")
+        line([(5,30),(18,31),(39,27),(54,25),(63,21),(88,21),(91,17),(121,17),(124,20),(150,20),(156,24),(181,24),(186,28),(207,28),(209,19),(214,19),(215,28),(239,28),(239,25),(249,25),(249,33),(239,33),(239,31),(185,31),(183,34),(155,34),(151,37),(127,37),(123,40),(124,48),(131,57),(143,66),(137,73),(124,68),(114,60),(107,50),(104,40),(96,40),(88,49),(85,55),(76,53),(82,37),(66,37),(56,36),(38,41),(17,48),(6,50)],2.2,True)
+        line([(6,33),(6,46)],1.8)
+        line([(53,29),(62,29),(62,34),(53,34)],1.5)
+        line([(65,24),(89,24),(92,20),(117,20),(123,24),(127,24),(127,36),(65,36)],1.8)
+        line([(68,28),(116,28)],1.3)
+        line([(100,24),(112,24),(112,28)],1.4)
+        line([(129,24),(150,24),(153,28),(153,33),(129,33)],1.7)
+        line([(157,26),(179,26),(179,31),(157,31)],1.5)
+        line([(159,28),(177,28)],1.2)
+        line([(90,40),(90,45),(94,47),(102,47),(105,43)],1.9)
+        line([(96,40),(98,43),(97,45)],1.4)
+        line([(112,42),(115,51),(122,60),(133,68)],1.5)
+        line([(118,41),(121,50),(127,57),(137,65)],1.4)
+        line([(83,39),(79,50)],1.4)
+        line([(212,19),(212,16),(216,16),(216,22)],1.5)
+        im.resize((256,80),Image.Resampling.LANCZOS).save(path)
+    rifle_wide(out/"rifle.png")
+
+    # Gauges have the same 128x128 resolution and the same visual bounds. Keep
     # a bright outline and an independent fill level; RGB is tinted by the UI.
     def gauge(name,shape,levels):
         mask=Image.new("L",(N*S,N*S));d=ImageDraw.Draw(mask)

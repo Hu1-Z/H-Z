@@ -2,12 +2,18 @@ package dev.fieldmed.client;
 
 /** All dimensions are Minecraft GUI units; normal inventory cells are exactly 18x18. */
 public final class TacticalLayout {
-    public static final int WIDTH=324, HEIGHT=252, EXPANDED_HEIGHT=290, CELL=18, TAB=22, ACTIVE_TAB=96, HUD_SPACE=30, GEAR=32, LOOT=22;
+    public static final int WIDTH=324, HEIGHT=252, EXPANDED_HEIGHT=290, CELL=18, TAB=22, ACTIVE_TAB=96, HUD_SPACE=30, GEAR=36, LOOT=22;
+    public static final int INVENTORY_WIDTH=400, INVENTORY_HEIGHT=282, GEAR_PANEL_WIDTH=202, STORAGE_X=206, PANEL_BOTTOM=278;
+    public static final int RIFLE_X=10, RIFLE_WIDTH=140, RIFLE_HEIGHT=35, RIFLE_TOP=201, RIFLE_BOTTOM=240, PISTOL_X=158, PISTOL_Y=219;
     private TacticalLayout() {}
     public static float scale(int width,int height,int panelHeight) {
-        return Math.max(.01f, Math.min(1f,Math.min((width-8f)/WIDTH,(height-8f)/(panelHeight+HUD_SPACE))));
+        return scaleFor(width,height,WIDTH,panelHeight);
     }
-    public static int left(int width,float scale) { return Math.round((width-WIDTH*scale)/2f); }
+    public static float scaleFor(int width,int height,int panelWidth,int panelHeight){
+        return Math.max(.01f,Math.min(1f,Math.min((width-8f)/panelWidth,(height-8f)/(panelHeight+HUD_SPACE))));
+    }
+    public static int left(int width,float scale) { return leftFor(width,WIDTH,scale); }
+    public static int leftFor(int width,int panelWidth,float scale){return Math.round((width-panelWidth*scale)/2f);}
     public static int top(int height,int panelHeight,float scale) { return Math.round((height-(panelHeight+HUD_SPACE)*scale)/2f); }
     public static int local(double point,int origin,float scale) { return (int)Math.floor((point-origin)/scale); }
     public static int tabWidth(int index,int selected){return index==selected?ACTIVE_TAB:20;}
@@ -18,8 +24,8 @@ public final class TacticalLayout {
         return -1;
     }
     public static int hudY(int screenHeight,int top,float scale){return (int)Math.floor((screenHeight-top)/scale)-22;}
-    public static int pocketX(int cell){return 190+(cell%5)*23;}
-    public static int pocketY(int group,int cell){return 47+group*70+(cell/5)*23;}
+    public static int pocketX(int cell){return 248+(cell%5)*23;}
+    public static int pocketY(int group,int cell){return 51+group*80+(cell/5)*23;}
     public static boolean wheelSlot(int id){return id==5||id==6||id==181;}
     public static int pocketIndex(int visualGroup,int cell) {
         if(visualGroup<0||visualGroup>2||cell<0||cell>=9) throw new IllegalArgumentException();

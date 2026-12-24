@@ -35,7 +35,7 @@ final class TacticalNpcScreens {
         private boolean unavailable;
         NpcScreen(int tab){super(Component.literal(TacticalUi.TAB_NAMES[tab]));this.tab=tab;}
         @Override public boolean isPauseScreen(){return false;}
-    @Override public boolean shouldCloseOnEsc(){return false;}
+    @Override public boolean shouldCloseOnEsc(){return true;}
         @Override protected void init(){
             panelHeight=TacticalUi.panelHeight();
             scale=TacticalLayout.scale(width,height,panelHeight);

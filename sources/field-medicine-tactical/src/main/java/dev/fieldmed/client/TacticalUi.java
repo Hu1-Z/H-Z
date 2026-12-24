@@ -24,20 +24,20 @@ final class TacticalUi {
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
     private TacticalUi() {}
     static Font font(){ return Minecraft.getInstance().font; }
-    private static void image(GuiGraphics g,String name,int x,int y,int w,int h,int u,int v,int sw,int sh,int color){
+    private static void image(GuiGraphics g,String name,int x,int y,int w,int h,int u,int v,int sw,int sh,int tw,int th,int color){
         ResourceLocation id=ICONS.computeIfAbsent(name,k->FieldMedicine.id("textures/gui/tactical/"+k+".png"));
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         g.setColor(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,((color>>>24)&255)/255f);
-        try{g.blit(id,x,y,w,h,(float)u,(float)v,sw,sh,128,128);}
+        try{g.blit(id,x,y,w,h,(float)u,(float)v,sw,sh,tw,th);}
         finally{g.setColor(1f,1f,1f,1f);RenderSystem.disableBlend();}
     }
     static void icon(GuiGraphics g,String name,int x,int y,int size,int color){
-        image(g,name,x,y,size,size,0,0,128,128,color);
+        image(g,name,x,y,size,size,0,0,128,128,128,128,color);
     }
     static void wideIcon(GuiGraphics g,String name,int x,int y,int w,int h,int color){
-        image(g,name,x,y,w,h,0,36,128,56,color);
+        image(g,name,x,y,w,h,0,0,256,80,256,80,color);
     }
     static void panel(GuiGraphics g,int x,int y,int w,int h){
         g.fill(x,y,x+w,y+h,DARK);

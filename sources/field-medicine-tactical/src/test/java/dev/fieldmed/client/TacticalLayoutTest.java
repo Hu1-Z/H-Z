@@ -17,12 +17,26 @@ class TacticalLayoutTest {
     @Test void pocketsFitWithoutOverlap(){
         for(int group=0;group<3;group++)for(int i=0;i<9;i++){
             int x=TacticalLayout.pocketX(i),y=TacticalLayout.pocketY(group,i);
-            assertTrue(x>=162&&x+18<=324&&y>=23&&y+18<=248);
+            assertTrue(x>=TacticalLayout.STORAGE_X&&x+18<=TacticalLayout.INVENTORY_WIDTH&&y>=23&&y+18<=TacticalLayout.PANEL_BOTTOM);
             for(int j=0;j<i;j++){
                 int xx=TacticalLayout.pocketX(j),yy=TacticalLayout.pocketY(group,j);
                 assertTrue(x>=xx+18||xx>=x+18||y>=yy+18||yy>=y+18);
             }
         }
+    }
+    @Test void expandedInventoryFitsAndWeaponsAreLarger(){
+        for(int[] size:new int[][]{{320,180},{550,309},{640,360},{800,600}}){
+            int w=size[0],h=size[1];
+            float s=TacticalLayout.scaleFor(w,h,TacticalLayout.INVENTORY_WIDTH,TacticalLayout.INVENTORY_HEIGHT);
+            int x=TacticalLayout.leftFor(w,TacticalLayout.INVENTORY_WIDTH,s),y=TacticalLayout.top(h,TacticalLayout.INVENTORY_HEIGHT,s);
+            assertTrue(x>=0&&x+TacticalLayout.INVENTORY_WIDTH*s<=w);
+            assertTrue(TacticalLayout.hudY(h,y,s)>=TacticalLayout.PANEL_BOTTOM+5);
+        }
+        assertTrue(TacticalLayout.RIFLE_WIDTH>102&&TacticalLayout.RIFLE_HEIGHT>25);
+        assertTrue(TacticalLayout.RIFLE_TOP+TacticalLayout.RIFLE_HEIGHT<TacticalLayout.RIFLE_BOTTOM);
+        assertTrue(TacticalLayout.RIFLE_BOTTOM+TacticalLayout.RIFLE_HEIGHT<=TacticalLayout.PANEL_BOTTOM);
+        assertTrue(TacticalLayout.RIFLE_X+TacticalLayout.RIFLE_WIDTH<TacticalLayout.PISTOL_X);
+        assertTrue(TacticalLayout.PISTOL_X+TacticalLayout.GEAR<TacticalLayout.GEAR_PANEL_WIDTH);
     }
     @Test void wheelHitAndDeadZone() {
         assertEquals(-1,TacticalLayout.sector(0,0,3,45));
