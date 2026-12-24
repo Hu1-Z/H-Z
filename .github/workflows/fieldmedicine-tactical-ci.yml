@@ -1,0 +1,61 @@
+name: Field Medicine Tactical UI CI
+on:
+  push:
+    branches: ['dev/fieldmedicine-tactical-ui']
+    paths:
+      - 'sources/field-medicine-tactical/**'
+      - '.github/workflows/fieldmedicine-tactical-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: sources/field-medicine-tactical
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            sources/field-medicine-tactical
+            modpack/mods/field-medicine-1.8.0.jar
+            modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
+            modpack/mods/curios-neoforge-9.6.1-1.21.1.jar
+            modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar
+            modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar
+            modpack/mods/CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - name: Fetch pinned dependencies
+        working-directory: .
+        run: |
+          git lfs install --local
+          git lfs pull --include="modpack/mods/field-medicine-1.8.0.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/curios-neoforge-9.6.1-1.21.1.jar,modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar,modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar,modpack/mods/CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar" --exclude=""
+          python3 -c "import zipfile; from pathlib import Path; files=list(Path('modpack/mods').glob('*.jar')); assert len(files)==6 and all(zipfile.is_zipfile(p) for p in files)"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install asset generation dependency
+        run: python3 -m pip install Pillow==11.3.0
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Compile, test and package pinned overlay
+        run: gradle --no-daemon clean patchedJar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field-medicine-tactical-alpha
+          path: sources/field-medicine-tactical/build/libs/field-medicine-1.9.0-alpha.1.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: field-medicine-tactical-tests
+          path: sources/field-medicine-tactical/build/test-results/test/
+          if-no-files-found: ignore

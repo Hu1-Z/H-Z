@@ -29,6 +29,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     private int page,mx,my,left,top,heightUnits;
     private float scale;
     private Area pending;
+    private ItemStack pendingOriginal=ItemStack.EMPTY;
     private double pressX,pressY;
     private boolean dragging;
     private Wheel wheel;
@@ -140,7 +141,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     }
     private void side(GuiGraphics g){
         int x=210;
-        TacticalUi.panel(g,206,23,118,202);
+        int sideHeight=craft||menu.looting()||reserve||!menu.restricted()?202:stack(KitAccessorySlots.BACKPACK).isEmpty()?(overflow()?66:38):120;
+        TacticalUi.panel(g,206,23,118,sideHeight);
         if(craft&&!menu.looting()){
             TacticalUi.icon(g,"craft",x+5,31,14,TacticalUi.ACCENT);
             for(int i=0;i<4;i++)cell(g,i+1,x+6+i%2*18,52+i/2*18,18,"","");
@@ -185,8 +187,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         button(g,304,0,20,20,"close","×","");
         gear(g);pockets(g);side(g);
         int hotY=heightUnits-20;
-        TacticalUi.panel(g,79,hotY-2,166,22);
-        for(int i=0;i<9;i++)cell(g,36+i,81+i*18,hotY,18,"","");
+        TacticalUi.panel(g,71,hotY-2,182,22);
+        for(int i=0;i<9;i++)cell(g,36+i,73+i*20,hotY,18,"","");
         if(wheel!=null)drawWheel(g);
         g.pose().popPose();
         ItemStack carried=menu.getCarried();
@@ -245,10 +247,10 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             options=List.of(slotOption(KitAccessorySlots.DOGTAG,"Жетон","dogtag"),slotOption(id,"Маска","mask"));
         }else if(id==KitAccessorySlots.BACKPACK){
             options=List.of(new Option("Открыть","backpack","pack",-1,!item.isEmpty(),ItemStack.EMPTY),
-                new Option("Переложить","move","move",id,!item.isEmpty()&&active(id),ItemStack.EMPTY),
+                new Option("Перенос","move","move",id,!item.isEmpty()&&active(id),ItemStack.EMPTY),
                 new Option("Взять","hand","slot",id,active(id),ItemStack.EMPTY));
         }else{
-            options=List.of(new Option("Переложить","move","move",id,active(id),ItemStack.EMPTY),
+            options=List.of(new Option("Перенос","move","move",id,active(id),ItemStack.EMPTY),
                 new Option("Бросить","drop","drop",id,active(id),ItemStack.EMPTY),
                 new Option("Взять","hand","slot",id,active(id),ItemStack.EMPTY));
         }
@@ -333,7 +335,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         if(button==2&&special(a.id)){openWheel(a);return true;}
         if(button==1&&special(a.id)&&menu.getCarried().isEmpty()){openWheel(a);return true;}
         if(button==0&&!hasShiftDown()&&menu.getCarried().isEmpty()&&(special(a.id)||!stack(a.id).isEmpty())){
-            pending=a;pressX=mx;pressY=my;dragging=false;return true;
+            pending=a;pendingOriginal=stack(a.id).copy();pressX=mx;pressY=my;dragging=false;return true;
         }
         if(button<2)click(a.id,button,hasShiftDown()?ClickType.QUICK_MOVE:ClickType.PICKUP);
         return true;
@@ -343,7 +345,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         mouse(x,y);
         if(!dragging&&TacticalLayout.moved(mx,my,pressX,pressY)){
             dragging=true;
-            if(active(pending.id)&&!stack(pending.id).isEmpty()&&menu.getCarried().isEmpty())
+            if(active(pending.id)&&!pendingOriginal.isEmpty()&&ItemStack.matches(pendingOriginal,stack(pending.id))&&menu.getCarried().isEmpty())
                 click(pending.id,0,ClickType.PICKUP);
         }
         return true;
@@ -353,9 +355,9 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         mouse(x,y);Area source=pending;pending=null;
         if(dragging){
             Area target=hovered();
-            if(target!=null&&target.id>=0&&target.id!=source.id&&active(target.id)&&!menu.getCarried().isEmpty())
+            if(target!=null&&target.id>=0&&active(target.id)&&!menu.getCarried().isEmpty())
                 click(target.id,0,ClickType.PICKUP);
-        }else if(source.inside(mx,my)&&active(source.id))openWheel(source);
+        }else if(source.inside(mx,my)&&active(source.id)&&ItemStack.matches(pendingOriginal,stack(source.id)))openWheel(source);
         dragging=false;return true;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
