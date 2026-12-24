@@ -35,7 +35,9 @@ public final class NightStalker extends Monster implements GeoEntity {
     private static final RawAnimation CRAWL=loop("crawl");
     private static final RawAnimation IDLE = loop("idle"), WALK = loop("walk"), RUN = loop("run"),
             HURT = once("hurt"), DEATH = once("death"),
-            SPRINT = RawAnimation.begin().thenPlay("crouch").thenLoop("sprint");
+            SPRINT = loop("sprint");
+    private double previousX, previousZ, travelSpeed, cadence = 1;
+    private boolean sampled, moving, running;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private long actionEnd, roarReady;
     long leapReady;
@@ -101,7 +103,18 @@ public final class NightStalker extends Monster implements GeoEntity {
     @Override public void tick() {
         if(level() instanceof ServerLevel l && instinct!=null)instinct.step(l);
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            // Client interpolation can move the body even when getDeltaMovement() is zero.
+            if (sampled) {
+                travelSpeed = StalkerRules.smooth(travelSpeed, Math.hypot(getX()-previousX,getZ()-previousZ));
+                moving = travelSpeed > (moving ? .022 : .048);
+                running = travelSpeed > (running ? .18 : .245);
+            }
+            previousX = getX();
+            previousZ = getZ();
+            sampled = true;
+            return;
+        }
         if (action() >= ROAR && action() != PIN && action() != REST && level().getGameTime() >= actionEnd) pose(NORMAL);
         if (low() && !passage.running())riseIfClear();
         // Reuse the budgeted visual sample and never request an extra ray every tick.
@@ -155,14 +168,33 @@ public final class NightStalker extends Monster implements GeoEntity {
     private static RawAnimation loop(String name) { return RawAnimation.begin().thenLoop(name); }
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "body", 2, state -> {
+        controllers.add(new AnimationController<NightStalker>(this, "body", 2, state -> {
             RawAnimation clip = ACTIONS.get(action());
+            cadence = 1;
             if (isDeadOrDying()) clip = DEATH;
-            else if (low()) clip=CRAWL;
-            else if (clip == null && hurtTime > 0) clip = HURT;
-            else if (clip == null) clip = !state.isMoving() ? IDLE : isSprinting() ? SPRINT
-                    : getDeltaMovement().horizontalDistanceSqr() > .055 ? RUN : WALK;
+            else if (low() && (action()!=LEFT && action()!=RIGHT)) {
+                clip = CRAWL;
+                cadence = moving ? StalkerRules.tempo(travelSpeed,10,4.3) : 0;
+            } else if (clip == null) {
+                if (!moving) clip = hurtTime>0 ? HURT : IDLE;
+                else if (isSprinting()) {
+                    clip = SPRINT;
+                    cadence = StalkerRules.tempo(travelSpeed,10,4.2);
+                } else if (running) {
+                    clip = RUN;
+                    cadence = StalkerRules.tempo(travelSpeed,12,3.5);
+                } else {
+                    clip = WALK;
+                    cadence = StalkerRules.tempo(travelSpeed,20,2.6);
+                }
+            }
             return state.setAndContinue(clip);
-        }));
+        }) {
+            private final StalkerRules.Clock clock = new StalkerRules.Clock();
+            @Override protected double adjustTick(double tick) {
+                double elapsed = super.adjustTick(tick);
+                return clock.advance(elapsed, getAnimationState()==AnimationController.State.RUNNING ? cadence : 1);
+            }
+        });
     }
 }

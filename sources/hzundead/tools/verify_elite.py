@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.5.3-alpha.1'
+version = '0.5.4-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -19,7 +19,7 @@ if archive:
     assert archive.testzip() is None
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
-                 'StalkerSurvival','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
+                 'StalkerSurvival','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
                  'mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())

@@ -31,7 +31,38 @@ final class EliteRulesTest {
         }
         check(hp==160 && !retreat,"healing continues through search");
     }
+    private static void stalkerEscape() {
+        var columns = StalkerRules.COLUMNS;
+        var seen = new java.util.HashSet<>(columns);
+        check(columns.size()==seen.size(),"each column scanned once");
+        check(columns.get(0).distance2()==0 && columns.get(112).distance2()<=36,"dense local scan first");
+        for (int x=-32;x<=32;x++) for(int z=-32;z<=32;z++)
+            if (x*x+z*z<=1024) check(seen.contains(new StalkerRules.Column(x,z)),"missing shelter column");
+        check(StalkerRules.cornered(true,0,0,true),"close wall allows immediate defence");
+        check(StalkerRules.cornered(false,0,4,false),"no path allows defence without wall contact");
+        check(StalkerRules.cornered(true,7,0,false),"blocked path allows defence before replanning");
+        check(!StalkerRules.cornered(true,2,35,false),"making progress: keep fleeing");
+        check(!StalkerRules.cornered(false,0,2,false),"allow initial search");
+        for (double movement : new double[]{.285,.285*1.3,.285*1.35*1.3,.4*1.35*1.3})
+            check(movement*StalkerRules.fleeSpeed(movement)<=.640001,"sprint stacks capped");
+        check(StalkerRules.fleeSpeed(.15)==1.78,"no compensation for slow effects");
+        double slow=StalkerRules.tempo(.30,10,4.2),fast=StalkerRules.tempo(.60,10,4.2);
+        check(Math.abs(fast-2*slow)<1e-8,"double velocity doubles sprint cadence");
+        var clock=new StalkerRules.Clock();
+        clock.advance(0,1);
+        double first=clock.advance(3,fast);
+        check(clock.advance(3,slow)==first,"duplicate render");
+        check(Math.abs(clock.advance(4,slow)-first-slow)<1e-8,"slowdown cannot rewind phase");
+        check(clock.advance(0,slow)==0 && clock.advance(1,1)==1,"reset for attack");
+        check(StalkerRules.smooth(.5,12)==0,"teleport is not a stride");
+        double v=0;
+        for(int i=0;i<10;i++)v=StalkerRules.smooth(v,.6);
+        check(Math.abs(v-.6)<.001,"interpolated movement");
+        for(int i=0;i<3;i++)v=StalkerRules.smooth(v,0);
+        check(v==0,"settles at rest");
+    }
     static void run() {
+        stalkerEscape();
         recoveryCycle();
         check(EliteRules.ammo("22wmr") == SMALL && EliteRules.ammo("9mm") == SIDEARM
                 && EliteRules.ammo("556x45") == RIFLE && EliteRules.ammo("50bmg") == HEAVY, "TACZ profiles");

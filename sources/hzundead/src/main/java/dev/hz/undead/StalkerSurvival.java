@@ -5,50 +5,62 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Survival takes precedence over hunting. Positions here are snapshots, never a live hidden target. */
+/** Survival takes precedence over hunting. Navigation uses snapshots, never a live hidden target. */
 final class StalkerSurvival extends Goal {
     private static final ResourceLocation RAGE=ResourceLocation.fromNamespaceAndPath("hzundead","rage");
     private final NightStalker mob;
-    private boolean retreat,day,escaping,rest,raging;
+    private final StalkerCover cover;
+    private boolean retreat,day,escaping,rest,raging,suspended;
     private Vec3 anchor, danger, sight, destination;
+    private LivingEntity aggressor;
     private long lastHit=Long.MIN_VALUE/2,lastHeal=Long.MIN_VALUE/2,lastTick=Long.MIN_VALUE;
-    private long choose,check,swing,watch;
-    private int seed;
+    private long check,swing,watch,alertUntil,progress,waiting;
+    private int node;
+    private double best;
     StalkerSurvival(NightStalker mob){
         this.mob=mob;
+        cover=new StalkerCover(mob);
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));
     }
     boolean fleeing(){return escaping;}
-    boolean running(){return escaping&&!rest;}
-    Vec3 destination(){return destination;}
-    String state(){return (rest?"отдых":escaping?"отступление": "охота")+(raging?" / ярость":"");}
+    boolean running(){return escaping && !rest && destination!=null && !mob.getNavigation().isDone();}
+    Vec3 destination(){
+        if(rest)return null;
+        return destination!=null ? destination : cover.passageHint(mob.level().getGameTime());
+    }
+    String state(){
+        String state=!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
+                destination==null?(day?"ищет тень":"ищет укрытие"):
+                "отступление к "+BlockPos.containing(destination).toShortString();
+        return state+(raging?" / ярость":"");
+    }
     void seen(Vec3 point){if(!escaping)sight=point;}
     private void rememberThreat(LivingEntity enemy){
         if(enemy!=null && enemy.level()==mob.level() && mob.distanceToSqr(enemy)<4096
-                && NightVision.loaded(mob.level(),mob.position(),enemy.position()) && mob.getSensing().hasLineOfSight(enemy)){
+                && NightVision.loaded(mob.level(),mob.position(),enemy.position()) && mob.hasLineOfSight(enemy)){
             danger=enemy.getEyePosition();
-            if (!escaping || sight==null)sight=enemy.position();
+            sight=enemy.position();
         }
     }
     void hit(long now,LivingEntity enemy){
         lastHit=now;
-        rememberThreat(enemy);
-        choose=check=now;
-        destination=null;
-        rest=false;
-        if(escaping){
-            mob.getNavigation().stop();
-            mob.pose(NightStalker.NORMAL);
+        check=now;
+        if(enemy!=null && enemy!=mob){
+            rememberThreat(enemy);
+            aggressor=enemy;
+            alertUntil=now+120;
+            if(escaping && destination==null && (rest || now>=watch))cover.reset();
         }
+        // Damage interrupts sleep, never a working route or a counterstrike.
+        if(rest){ rest=false; waiting=now; mob.pose(NightStalker.NORMAL); }
     }
     private void fury(boolean on) {
         if (raging==on)return;
@@ -61,6 +73,73 @@ final class StalkerSurvival extends Goal {
             attack.addTransientModifier(new AttributeModifier(RAGE,2,AttributeModifier.Operation.ADD_VALUE));
         }
     }
+    private void clearPath(long now){
+        destination=null;
+        suspended=false;
+        waiting=now;
+        mob.getNavigation().stop();
+        cover.reset();
+    }
+    private void begin(long now){
+        var target=mob.getTarget();
+        if(target!=null){
+            rememberThreat(target);
+            if(now>=alertUntil){aggressor=target; alertUntil=now+80;}
+        }
+        if(danger==null && sight!=null)danger=sight.add(0,1.4,0);
+        if(anchor==null || anchor.distanceToSqr(mob.position())>40*40)anchor=mob.position();
+        escaping=true;
+        check=now;
+        rest=false;
+        Clinch.interrupt(mob);
+        mob.setTarget(null);
+        clearPath(now);
+        mob.pose(NightStalker.NORMAL);
+    }
+    private void resumeHunt(long now){
+        escaping=rest=false;
+        anchor=danger=null;
+        aggressor=null;
+        alertUntil=0;
+        clearPath(now);
+        mob.pose(NightStalker.NORMAL);
+        var b=mob.budget==null?null:mob.budget.brains.get(mob.getUUID());
+        if(b!=null && sight!=null){
+            b.remember(sight,NightThreat.Kind.SIGHT,now);
+            b.lastSight=Long.MIN_VALUE/2;
+            b.revengeUntil=0;
+            b.nextUpdate=now;
+        }
+    }
+    private boolean pressure(long now){
+        return danger!=null && (now<alertUntil || (!day && retreat));
+    }
+    private boolean sheltered(ServerLevel level,long now){
+        if(!mob.onGround() || mob.low() || mob.isInWaterOrBubble() || mob.position().distanceToSqr(anchor)>1024)
+            return false;
+        if(!day && danger!=null)return cover.screened(level,mob.position(),danger);
+        if(!StalkerCover.shaded(level,mob.position()))return false;
+        // Distant passers-by do not evict a resting Stalker from shade.
+        if(!pressure(now))return true;
+        return cover.screened(level,mob.position(),danger) ||
+                (mob.position().distanceToSqr(danger)>=144 && now-lastHit>=40);
+    }
+    private void checkShelter(ServerLevel level,long now){
+        check=now+4;
+        if(now>=watch && (rest || danger!=null)){
+            watch=now+20;
+            var p=NightVision.find(level,mob,NightThreatMath.nightFactor(level.getDayTime()),null);
+            if(p!=null){
+                danger=p.getEyePosition();
+                sight=p.position();
+            }
+        }
+        boolean covered=sheltered(level,now);
+        if(covered!=rest){
+            rest=covered;
+            clearPath(now);
+        }
+    }
     void step(ServerLevel level){
         long now=level.getGameTime();
         if (lastTick==now || !mob.isAlive() || mob.isNoAi())return;
@@ -70,126 +149,110 @@ final class StalkerSurvival extends Goal {
         double hp=(double)mob.getHealth()/mob.getMaxHealth();
         fury(CombatMath.rage(hp));
         retreat=CombatMath.retreat(retreat,hp);
-        boolean hide=day||retreat;
-        if(hide && (!escaping || anchor==null || wasDay!=day || mob.getTarget()!=null)){
-            rememberThreat(mob.getTarget());
-            if(danger==null && sight!=null)danger=sight.add(0,1.4,0);
-            if(anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)anchor=mob.position();
-            escaping=true;
-            choose=check=now;
-            destination=null;
-            rest=false;
-            Clinch.interrupt(mob);
-            mob.setTarget(null);
-            mob.getNavigation().stop();
-            mob.pose(NightStalker.NORMAL);
-        }else if(!hide && escaping){
-            escaping=false;
-            rest=false;
-            anchor=danger=destination=null;
-            mob.getNavigation().stop();
-            mob.pose(NightStalker.NORMAL);
-            var b=mob.budget==null?null:mob.budget.brains.get(mob.getUUID());
-            if(b!=null && sight!=null){
-                b.remember(sight,NightThreat.Kind.SIGHT,now);
-                b.lastSight=Long.MIN_VALUE/2;
-                b.revengeUntil=0;
-                b.nextUpdate=now;
-            }
-        }
-        if(escaping && anchor!=null && anchor.distanceToSqr(mob.position())>40*40){
-            anchor=mob.position();
-            destination=null;
-            choose=check=now;
-        }
-        if(escaping && now>=check){
-            check=now+5;
-            if(now>=watch && (rest || danger!=null)){
-                watch=now+20;
-                // A player who actually comes into view can invalidate the original hiding place.
-                var p=NightVision.find(level,mob,NightThreatMath.nightFactor(level.getDayTime()),null);
-                if(p!=null){
-                    danger=p.getEyePosition();
-                    sight=p.position();
-                    if(rest)choose=now;
-                }
-            }
-            boolean covered=safe(level,mob.position()) && mob.onGround() && !mob.low() && !mob.isInWaterOrBubble();
-            if(covered!=rest){
-                rest=covered;
-                if(rest){mob.getNavigation().stop();destination=null;}
-                else choose=now;
-            }
-        }
-        if(escaping && (rest || now>=swing-5))mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
-        if(mob.getHealth()<mob.getMaxHealth() && CombatMath.heal(now-lastHit,now-lastHeal,day,rest)){
+        if(day||retreat){
+            if(!escaping || anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)begin(now);
+            if(mob.getTarget()!=null)mob.setTarget(null);
+            if(now>=check)checkShelter(level,now);
+            if(now>=swing-5)mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
+            defend(level,now);
+        }else if(escaping)resumeHunt(now);
+        if(now>=alertUntil)aggressor=null;
+        if(mob.getHealth()<mob.getMaxHealth() && CombatMath.heal(now-lastHit,now-lastHeal,day,
+                rest && StalkerCover.dark(level,mob.position()))){
             mob.heal(5);
             lastHeal=now;
         }
-        // A cornered, enraged animal can swat a blocker without resuming pursuit.
-        LivingEntity enemy=mob.getLastHurtByMob();
-        if(retreat && raging && !day && !rest && now>=swing && mob.horizontalCollision
-                &&  enemy!=null && enemy.isAlive()
-                && enemy.level()==level && mob.canAttack(enemy) && mob.isWithinMeleeAttackRange(enemy)
-                && mob.getSensing().hasLineOfSight(enemy)){
-            mob.strike();mob.doHurtTarget(enemy);swing=now+14;
+    }
+
+    private boolean blocked(ServerLevel level, LivingEntity enemy){
+        if(mob.horizontalCollision)return true;
+        Vec3 away=mob.position().subtract(enemy.position()).multiply(1,0,1).normalize();
+        if(away.lengthSqr()<.01)return true;
+        var body=mob.getBoundingBox().deflate(.01);
+        for(int turn=-1;turn<=1;turn++){
+            Vec3 step=away.add(-turn*away.z,0,turn*away.x).normalize().scale(1.15);
+            var end=body.move(step);
+            if(NightVision.loaded(level,mob.position(),mob.position().add(step))
+                    && level.getWorldBorder().isWithinBounds(end)
+                    && !level.getBlockCollisions(mob,body.expandTowards(step)).iterator().hasNext()
+                    && !level.containsAnyLiquid(end)
+                    && level.getBlockCollisions(mob,end.move(0,-.4,0)).iterator().hasNext())return false;
         }
+        return true;
     }
-    private boolean shade(ServerLevel level,Vec3 p){
-        BlockPos head=BlockPos.containing(p.add(0,1.55,0));
-        return !level.canSeeSky(head) && level.getBrightness(LightLayer.SKY,head)<14
-                && level.getBrightness(LightLayer.BLOCK,head)<=7;
+    private void defend(ServerLevel level,long now){
+        var enemy=aggressor;
+        if(now<swing || now>=alertUntil || enemy==null || !enemy.isAlive() || enemy.level()!=level
+                || (enemy instanceof ServerPlayer p && !NightVision.eligible(p)) || !mob.canAttack(enemy)
+                || !mob.isWithinMeleeAttackRange(enemy) || !NightVision.loaded(level,mob.position(),enemy.position())
+                || !mob.hasLineOfSight(enemy))return;
+        if(!StalkerRules.cornered(running(),now-progress,now-waiting,blocked(level,enemy)))return;
+        // Face and push off the attacker. No target assignment, chase, leap or pin.
+        rest=false;
+        mob.lookAt(enemy,180,60);
+        mob.setYBodyRot(mob.getYRot());
+        mob.getLookControl().setLookAt(enemy,90,60);
+        mob.strike();
+        mob.swing(InteractionHand.MAIN_HAND);
+        if(mob.doHurtTarget(enemy))enemy.knockback(.55,mob.getX()-enemy.getX(),mob.getZ()-enemy.getZ());
+        swing=now+14;
     }
-    private boolean screened(ServerLevel level,Vec3 p){
-        if(danger==null)return true;
-        Vec3 eye=p.add(0,1.35,0);
-        if(eye.distanceToSqr(danger)<36)return false;
-        if(eye.distanceToSqr(danger)>128*128 || !NightVision.loaded(level,eye,danger))return true;
-        return level.clip(new ClipContext(eye,danger,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mob)).getType()==HitResult.Type.BLOCK;
-    }
-    private boolean safe(ServerLevel level,Vec3 p){
-        if (anchor!=null && p.distanceToSqr(anchor)>32*32)return false;
-        return (!day||shade(level,p)) && (danger==null?shade(level,p):screened(level,p));
-    }
+
     @Override public boolean canUse(){return escaping && mob.budget!=null;}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public boolean requiresUpdateEveryTick(){return true;}
-    @Override public void stop(){destination=null;mob.getNavigation().stop();}
-    @Override public void tick(){
-        if(rest || anchor==null || !(mob.level() instanceof ServerLevel l))return;
-        long now=l.getGameTime();
-        if(now<choose)return;
-        choose=now+8;
-        if(destination!=null && !mob.getNavigation().isDone() && !mob.horizontalCollision)return;
-        Vec3 best=null;
-        double score=-Double.MAX_VALUE;
-        // Interleave close and wide samples, including up/down changes near cave entrances.
-        for(int i=0;i<18;i++){
-            int n=++seed;
-            double angle=n*2.3999632297;
-            double radius=3+Math.floorMod(n*11,28);
-            Vec3 aim=anchor.add(radius*Math.cos(angle),0,radius*Math.sin(angle));
-            if(!NightVision.loaded(l,mob.position(),aim) || !NightVision.loaded(l,aim.add(-2,0,-2),aim.add(2,0,2)))continue;
-            BlockPos pos=BlockPos.containing(aim).above(3);
-            for(int k=0;k<8;k++,pos=pos.below()){
-                if(!l.getBlockState(pos.below()).isSolid() || !l.getFluidState(pos).isEmpty())continue;
-                Vec3 point=Vec3.atBottomCenterOf(pos);
-                if(point.distanceToSqr(anchor)>1024 || !l.getWorldBorder().isWithinBounds(pos))continue;
-                var box=mob.getBoundingBox().move(point.subtract(mob.position()));
-                if(l.getBlockCollisions(mob,box).iterator().hasNext() || l.containsAnyLiquid(box))continue;
-                double distance=point.distanceTo(mob.position());
-                if(distance<1.6)break;
-                boolean dark=shade(l,point),hidden=screened(l,point);
-                double away=danger==null?0:Math.clamp(point.distanceTo(danger)-mob.position().distanceTo(danger),-32,32);
-                double value=(dark?(day?140:24):0)+(hidden?85:0)+away*1.5-distance;
-                if(value>score){score=value;best=point;}
-                break;
-            }
+    @Override public void stop(){
+        // A higher-priority crawl/vault may take over. Revalidate the same route on return.
+        suspended=escaping && destination!=null;
+        mob.getNavigation().stop();
+    }
+    private double speed(){
+        return StalkerRules.fleeSpeed(mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+    }
+    private void track(long now){
+        node=-1;
+        best=Double.MAX_VALUE;
+        progress=now;
+        suspended=false;
+    }
+    private boolean follow(ServerLevel level,long now){
+        var nav=mob.getNavigation();
+        if(destination.distanceToSqr(mob.position())<.64){
+            clearPath(now);
+            checkShelter(level,now);
+            return true;
         }
-        if(best==null||!mob.budget.reservePath(now))return;
-        destination=best;
-        var path=mob.getNavigation().createPath(BlockPos.containing(best),0);
-        if(path!=null && path.getNodeCount()>1)mob.getNavigation().moveTo(path,1.78);
+        if(!NightVision.loaded(level,mob.position(),destination) ||
+                (day && !pressure(now) && !StalkerCover.shaded(level,destination)))return false;
+        if(suspended){
+            if(!mob.budget.reservePath(now))return true;
+            var again=nav.createPath(BlockPos.containing(destination),0);
+            if(again==null || !again.canReach() || !nav.moveTo(again,speed()))return false;
+            track(now);
+        }
+        var path=nav.getPath();
+        if(path==null || nav.isDone() || !path.canReach())return false;
+        nav.setSpeedModifier(speed());
+        int index=path.getNextNodeIndex();
+        double distance=mob.position().distanceTo(path.getNextEntityPos(mob));
+        if(index>node || distance<best-.18){
+            node=index;
+            best=distance;
+            progress=now;
+        }
+        return now-progress<StalkerRules.STALL;
+    }
+    @Override public void tick(){
+        if(rest || anchor==null || mob.low() || !(mob.level() instanceof ServerLevel level))return;
+        long now=level.getGameTime();
+        if(destination!=null){
+            if(follow(level,now))return;
+            Vec3 failed=destination;
+            clearPath(now);
+            cover.reject(failed,now);
+        }
+        destination=cover.search(level,anchor,danger,day,pressure(now),speed());
+        if(destination!=null)track(now);
     }
     private static void put(CompoundTag tag,String key,Vec3 p){
         if(p!=null){tag.putDouble(key+"X",p.x);tag.putDouble(key+"Y",p.y);tag.putDouble(key+"Z",p.z);}
