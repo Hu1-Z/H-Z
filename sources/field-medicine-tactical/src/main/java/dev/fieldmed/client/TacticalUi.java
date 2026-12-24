@@ -16,9 +16,9 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 final class TacticalUi {
-    static final int PANEL=0xFF080E0D, WELL=0xFF111C1A, EDGE=0xFF3D514D, DARK=0xFF060B0B,
-        HOVER=0xFF192923, ACCENT=0xFF729C8B, INK=0xFFC5CECA, MUTED=0xFF889A92,
-        GHOST=0xFF617770, RED=0xFFC66865;
+    static final int PANEL=0xFF11231E, WELL=0xFF182F2A, EDGE=0xFF58766E, DARK=0xFF0C1A17,
+        HOVER=0xFF203A32, ACCENT=0xFF8DAEA4, INK=0xFFD4DEDA, MUTED=0xFF8CA8A0,
+        GHOST=0xFF8BA59B, WEAPON_GHOST=0xFFB2C7BF, RED=0xFFC66865;
     static final String[] TAB_ICONS={"backpack","health","factions","quests","craft"};
     static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты","Создание"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
@@ -41,18 +41,18 @@ final class TacticalUi {
     }
     static void panel(GuiGraphics g,int x,int y,int w,int h){
         g.fill(x,y,x+w,y+h,DARK);
-        g.fillGradient(x+1,y+1,x+w-1,y+h-1,0xFF101A18,PANEL);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,0xFF1A2E29,PANEL);
         g.renderOutline(x,y,w,h,EDGE);
-        g.renderOutline(x+2,y+2,w-4,h-4,0xFF172321);
+        g.renderOutline(x+2,y+2,w-4,h-4,0xFF334B43);
     }
     static void cell(GuiGraphics g,int x,int y,int w,int h,boolean hover,boolean selected,boolean active){
-        int border=selected?ACCENT:hover&&active?0xFF607D70:EDGE;
+        int border=selected?ACCENT:hover&&active?0xFF78968C:EDGE;
         g.fill(x,y,x+w,y+h,DARK);
-        g.fillGradient(x+1,y+1,x+w-1,y+h-1,active?(hover?HOVER:WELL):0xFF0D1514,
-                active?(hover?0xFF101E19:0xFF0A1211):0xFF080F0E);
+        g.fillGradient(x+1,y+1,x+w-1,y+h-1,active?(hover?HOVER:WELL):0xFF172C26,
+                active?(hover?0xFF1B312A:0xFF10241F):0xFF10221D);
         g.renderOutline(x,y,w,h,border);
         if(w>=30&&h>=26){
-            int detail=selected?ACCENT:0xFF344741;
+            int detail=selected?ACCENT:0xFF58736A;
             g.hLine(x+2,x+6,y+2,detail);g.vLine(x+2,y+2,y+6,detail);
             g.hLine(x+w-7,x+w-3,y+2,detail);g.vLine(x+w-3,y+2,y+6,detail);
             g.hLine(x+2,x+6,y+h-3,detail);g.vLine(x+2,y+h-7,y+h-3,detail);

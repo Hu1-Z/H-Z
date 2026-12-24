@@ -36,7 +36,7 @@ class TacticalLayoutTest {
         assertTrue(TacticalLayout.RIFLE_TOP+TacticalLayout.RIFLE_HEIGHT<TacticalLayout.RIFLE_BOTTOM);
         assertTrue(TacticalLayout.RIFLE_BOTTOM+TacticalLayout.RIFLE_HEIGHT<=TacticalLayout.PANEL_BOTTOM);
         assertTrue(TacticalLayout.RIFLE_X+TacticalLayout.RIFLE_WIDTH<TacticalLayout.PISTOL_X);
-        assertTrue(TacticalLayout.PISTOL_X+TacticalLayout.GEAR<TacticalLayout.GEAR_PANEL_WIDTH);
+        assertTrue(TacticalLayout.PISTOL_X+TacticalLayout.PISTOL_SIZE<TacticalLayout.GEAR_PANEL_WIDTH);
     }
     @Test void wheelHitAndDeadZone() {
         assertEquals(-1,TacticalLayout.sector(0,0,3,45));

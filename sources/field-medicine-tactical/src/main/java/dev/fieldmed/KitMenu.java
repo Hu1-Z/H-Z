@@ -44,7 +44,8 @@ public final class KitMenu extends AbstractContainerMenu {
       this.mode.set((var3 == null ? 0 : 1) | (var4 ? 2 : 0));
 
       for (int var7 = 0; var7 <= 8; var7++) {
-         this.addSlot(this.owner.inventoryMenu.getSlot(var7));
+         Slot nativeSlot=this.owner.inventoryMenu.getSlot(var7);
+         this.addSlot(var7==6?new KitChestSlot(nativeSlot):nativeSlot);
       }
 
       for (int var9 = 0; var9 < 27; var9++) {
@@ -200,7 +201,12 @@ public final class KitMenu extends AbstractContainerMenu {
          ItemStack var4 = var3.getItem();
          ItemStack var5 = var4.copy();
          boolean var6 = false;
-         if (var2 >= 9 && var2 < KitAccessorySlots.MASK) {
+         if (var2 != KitAccessorySlots.BACKPACK && Pockets.group(var4)==3) {
+            Slot backpack=this.getSlot(KitAccessorySlots.BACKPACK);
+            if(backpack.isActive()&&!backpack.hasItem()&&backpack.mayPlace(var4))
+               var6=this.moveItemStackTo(var4,KitAccessorySlots.BACKPACK,KitAccessorySlots.BACKPACK+1,false);
+         }
+         if (!var6 && var2 >= 9 && var2 < KitAccessorySlots.MASK) {
             for (int var7 = 5; var7 <= 8; var7++) {
                if (!this.getSlot(var7).hasItem() && this.getSlot(var7).mayPlace(var4)) {
                   var6 = this.moveItemStackTo(var4, var7, var7 + 1, false);

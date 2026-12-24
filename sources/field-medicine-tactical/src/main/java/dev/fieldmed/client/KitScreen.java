@@ -81,7 +81,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             int itemSize=size<=22?size-2:Math.min(30,size-6);
             TacticalUi.item(g,item,x+(size-itemSize)/2,y+(size-itemSize)/2,itemSize);
         }else if(!ghost.isEmpty()){
-            int iconSize=size<=22?12:size-5;
+            int iconSize=size<=22?12:size-3;
             TacticalUi.icon(g,ghost,x+(size-iconSize)/2,y+(size-iconSize)/2,iconSize,enabled?TacticalUi.GHOST:0xFF455650);
         }else if(!enabled){
             g.fill(x+7,y+8,x+11,y+9,TacticalUi.EDGE);
@@ -94,11 +94,11 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         ItemStack item=stack(id);
         if(item.isEmpty()){
             if(number==3){
-                int size=Math.min(h-6,w-6);
-                TacticalUi.icon(g,icon,x+(w-size)/2,y+(h-size)/2,size,TacticalUi.GHOST);
+                int size=Math.min(h-4,w-4);
+                TacticalUi.icon(g,icon,x+(w-size)/2,y+(h-size)/2,size,TacticalUi.WEAPON_GHOST);
              }else {
-                int iw=Math.min(w-16,Math.round((h-7)*3.2f)),ih=Math.round(iw/3.2f);
-                TacticalUi.wideIcon(g,icon,x+(w-iw)/2,y+(h-ih)/2,iw,ih,TacticalUi.GHOST);
+                int iw=Math.min(w-12,94),ih=Math.round(iw*80f/256f);
+                TacticalUi.wideIcon(g,icon,x+(w-iw)/2,y+(h-ih)/2,iw,ih,TacticalUi.WEAPON_GHOST);
             }
         }else if(item.getItem() instanceof IGun gun){
             int pw=Pockets.pistol(item)?Math.min(w-8,34):w-10;
@@ -111,35 +111,35 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     private void gear(GuiGraphics g){
         TacticalUi.panel(g,0,23,TacticalLayout.GEAR_PANEL_WIDTH,TacticalLayout.PANEL_BOTTOM-23);
         int n=TacticalLayout.GEAR;
-        cell(g,KitAccessorySlots.MASK,84,30,n,"mask","Маска");
-        cell(g,5,146,30,n,"helmet","Голова");
-        cell(g,KitAccessorySlots.BACKPACK,22,72,n,"backpack","Рюкзак");
-        cell(g,KitAccessorySlots.UNIFORM,84,72,n,"jacket","Куртка");
-        cell(g,6,146,72,n,"vest","Бронежилет");
-        cell(g,KitAccessorySlots.BELT,22,114,n,"belt","Пояс");
-        cell(g,7,84,114,n,"pants","Штаны");
-        cell(g,KitAccessorySlots.SHOULDERS,146,114,n,"shoulders","Наплечники");
-        cell(g,45,22,156,n,"hand","Вторая рука");
-        cell(g,8,84,156,n,"boots","Ботинки");
-        g.fill(10,196,192,197,TacticalUi.EDGE);
+        cell(g,KitAccessorySlots.MASK,69,30,n,"mask","Маска");
+        cell(g,5,128,30,n,"helmet","Голова");
+        cell(g,KitAccessorySlots.BACKPACK,22,71,n,"backpack","Рюкзак");
+        cell(g,KitAccessorySlots.UNIFORM,78,71,n,"jacket","Куртка");
+        cell(g,6,135,71,n,"vest","Бронежилет");
+        cell(g,7,22,112,n,"pants","Штаны");
+        cell(g,KitAccessorySlots.BELT,78,112,n,"belt","Пояс");
+        cell(g,KitAccessorySlots.SHOULDERS,135,112,n,"shoulders","Наплечники");
+        cell(g,45,22,152,n,"hand","Вторая рука");
+        cell(g,8,78,152,n,"boots","Ботинки");
+        g.fill(7,193,201,194,TacticalUi.EDGE);
         weapon(g,2,TacticalLayout.RIFLE_X,TacticalLayout.RIFLE_TOP,TacticalLayout.RIFLE_WIDTH,TacticalLayout.RIFLE_HEIGHT,"rifle");
         weapon(g,1,TacticalLayout.RIFLE_X,TacticalLayout.RIFLE_BOTTOM,TacticalLayout.RIFLE_WIDTH,TacticalLayout.RIFLE_HEIGHT,"rifle");
-        weapon(g,3,TacticalLayout.PISTOL_X,TacticalLayout.PISTOL_Y,n,n,"pistol");
+        weapon(g,3,TacticalLayout.PISTOL_X,TacticalLayout.PISTOL_Y,TacticalLayout.PISTOL_SIZE,TacticalLayout.PISTOL_SIZE,"pistol");
     }
     private void pockets(GuiGraphics g){
         TacticalUi.panel(g,TacticalLayout.STORAGE_X,23,WIDTH-TacticalLayout.STORAGE_X,TacticalLayout.PANEL_BOTTOM-23);
         String[] icons={"vest","jacket","pants"};
         String[] hints={"Бронежилет","Куртка","Штаны"};
         for(int group=0;group<3;group++){
-            int y=36+group*80;
-            TacticalUi.icon(g,icons[group],218,y,12,TacticalUi.MUTED);
-            text(g,hints[group],234,y+2,TacticalUi.INK);
+            int y=29+group*78;
+            TacticalUi.icon(g,icons[group],223,y,12,TacticalUi.MUTED);
+            text(g,hints[group],239,y+2,TacticalUi.INK);
             for(int i=0;i<9;i++){
                 int id=TacticalLayout.pocketIndex(group,i),x=TacticalLayout.pocketX(i),yy=TacticalLayout.pocketY(group,i);
                 if(menu.available(2-group))cell(g,id,x,yy,TacticalLayout.CELL,"","");
                 else TacticalUi.cell(g,x,yy,TacticalLayout.CELL,TacticalLayout.CELL,false,false,false);
             }
-            if(group<2)g.fill(218,y+67,388,y+68,0xFF263631);
+            if(group<2)g.fill(223,y+67,390,y+68,TacticalUi.EDGE);
         }
         if(menu.looting()||overflow()||!menu.restricted())button(g,WIDTH-25,26,20,16,"storage","","loot");
     }

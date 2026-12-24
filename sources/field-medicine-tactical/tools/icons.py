@@ -1,5 +1,6 @@
 """Original 128x128 antialiased pictograms and native-sized Minecraft HUD sprites."""
 from pathlib import Path
+import base64, json, zlib, hashlib
 from PIL import Image, ImageDraw, ImageFilter
 
 S=4
@@ -158,6 +159,23 @@ def make_icons(out):
         line([(212,19),(212,16),(216,16),(216,22)],1.5)
         im.resize((256,80),Image.Resampling.LANCZOS).save(path)
     rifle_wide(out/"rifle.png")
+
+    # Operator's actual approved screenshot: isolated original outlines, not redrawn.
+    reference=json.loads(Path(__file__).with_name("reference_masks.json").read_text(encoding="utf-8"))
+    digest=hashlib.sha256()
+    for name in sorted(reference):
+        width,height,encoded=reference[name]
+        packed=zlib.decompress(base64.b64decode(encoded,validate=True))
+        if len(packed)*2!=width*height:raise ValueError("invalid reference mask "+name)
+        digest.update(packed)
+        alpha=bytes(v*17 for byte in packed for v in (byte>>4,byte&15))
+        mask=Image.frombytes("L",(width,height),alpha)
+        mask=mask.resize((256,80) if name=="rifle" else (128,128),Image.Resampling.LANCZOS)
+        texture=Image.new("RGBA",mask.size,(255,255,255,0))
+        texture.putalpha(mask)
+        texture.save(out/(name+".png"))
+    if digest.hexdigest()!="0867865c8a11f02f14ef9703f757f913cab1027c60cdd21b5acc53f55aa5510b":
+        raise ValueError("reference mask digest mismatch")
 
     # Gauges have the same 128x128 resolution and the same visual bounds. Keep
     # a bright outline and an independent fill level; RGB is tinted by the UI.
