@@ -2,15 +2,23 @@ package dev.fieldmed.client;
 
 /** All dimensions are Minecraft GUI units; normal inventory cells are exactly 18x18. */
 public final class TacticalLayout {
-    public static final int WIDTH=324, HEIGHT=246, EXPANDED_HEIGHT=284, CELL=18, TAB=22;
+    public static final int WIDTH=324, HEIGHT=252, EXPANDED_HEIGHT=290, CELL=18, TAB=22, ACTIVE_TAB=96, HUD_SPACE=30, GEAR=34, LOOT=22;
     private TacticalLayout() {}
     public static float scale(int width,int height,int panelHeight) {
-        return Math.max(.01f, Math.min(1f,Math.min((width-8f)/WIDTH,(height-8f)/panelHeight)));
+        return Math.max(.01f, Math.min(1f,Math.min((width-8f)/WIDTH,(height-8f)/(panelHeight+HUD_SPACE))));
     }
     public static int left(int width,float scale) { return Math.round((width-WIDTH*scale)/2f); }
-    public static int top(int height,int panelHeight,float scale) { return Math.round((height-panelHeight*scale)/2f); }
+    public static int top(int height,int panelHeight,float scale) { return Math.round((height-(panelHeight+HUD_SPACE)*scale)/2f); }
     public static int local(double point,int origin,float scale) { return (int)Math.floor((point-origin)/scale); }
-    public static int tabAt(int x,int y) { return y>=0&&y<20&&x>=0&&x<5*TAB?x/TAB:-1; }
+    public static int tabWidth(int index,int selected){return index==selected?ACTIVE_TAB:20;}
+    public static int tabX(int index,int selected){return index*TAB+(index>selected?ACTIVE_TAB-20:0);}
+    public static int tabAt(int x,int y,int selected){
+        if(y<0||y>=20)return -1;
+        for(int i=0;i<5;i++){int tx=tabX(i,selected);if(x>=tx&&x<tx+tabWidth(i,selected))return i;}
+        return -1;
+    }
+    public static int hudY(int screenHeight,int top,float scale){return (int)Math.floor((screenHeight-top)/scale)-22;}
+    public static boolean wheelSlot(int id){return id==5||id==6||id==181;}
     public static int pocketIndex(int visualGroup,int cell) {
         if(visualGroup<0||visualGroup>2||cell<0||cell>=9) throw new IllegalArgumentException();
         return 9+(2-visualGroup)*9+cell;

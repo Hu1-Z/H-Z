@@ -15,9 +15,9 @@ import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 
 final class TacticalUi {
-    static final int PANEL=0xF510191D, WELL=0xFF1A252A, EDGE=0xFF43565B, DARK=0xFF0B1215,
-        HOVER=0xFF27373B, ACCENT=0xFF79AE9D, INK=0xFFD4DCD7, MUTED=0xFF84938F,
-        GHOST=0xFF53686D, RED=0xFFC66865;
+    static final int PANEL=0xF20A1411, WELL=0xFF13201A, EDGE=0xFF435950, DARK=0xFF080F0C,
+        HOVER=0xFF21362A, ACCENT=0xFF80B59B, INK=0xFFD0DAD3, MUTED=0xFF82958A,
+        GHOST=0xFF536F60, RED=0xFFC66865;
     static final String[] TAB_ICONS={"backpack","health","factions","quests","craft"};
     static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты","Создание"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
@@ -29,25 +29,42 @@ final class TacticalUi {
         try {g.blit(id,x,y,size,size,0f,0f,64,64,64,64);}
         finally {g.setColor(1f,1f,1f,1f);}
     }
+    static void wideIcon(GuiGraphics g,String name,int x,int y,int w,int h,int color){
+        ResourceLocation id=ICONS.computeIfAbsent(name,k->FieldMedicine.id("textures/gui/tactical/"+k+".png"));
+        g.setColor(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,1f);
+        try{g.blit(id,x,y,w,h,0f,16f,64,32,64,64);}
+        finally{g.setColor(1f,1f,1f,1f);}
+    }
     static void panel(GuiGraphics g,int x,int y,int w,int h){
-        g.fill(x,y,x+w,y+h,PANEL);
+        g.fillGradient(x,y,x+w,y+h,0xF015241C,PANEL);
         g.renderOutline(x,y,w,h,EDGE);
-        g.fill(x+2,y+2,x+w-2,y+3,0xFF2C4145);
+        g.fill(x+2,y+2,x+w-2,y+3,0xFF263C30);
         g.fill(x+2,y+h-3,x+w-2,y+h-2,DARK);
     }
     static void cell(GuiGraphics g,int x,int y,int w,int h,boolean hover,boolean selected,boolean active){
-        g.fill(x,y,x+w,y+h,active?(hover?HOVER:WELL):DARK);
+        g.fillGradient(x,y,x+w,y+h,active?(hover?HOVER:WELL):0xFF111B15,active?(hover?0xFF14271C:0xFF0C1710):DARK);
         g.renderOutline(x,y,w,h,selected||hover&&active?ACCENT:EDGE);
         g.fill(x+1,y+h-2,x+w-1,y+h-1,DARK);
     }
     static void tabs(GuiGraphics g,int x,int y,int selected,int mx,int my){
         for(int i=0;i<5;i++){
-            int tx=x+i*TacticalLayout.TAB;
-            boolean hover=mx>=tx&&mx<tx+21&&my>=y&&my<y+20;
-            cell(g,tx,y,21,20,hover,i==selected,true);
-            icon(g,TAB_ICONS[i],tx+4,y+3,13,i==selected?ACCENT:MUTED);
+            int tx=x+TacticalLayout.tabX(i,selected),w=TacticalLayout.tabWidth(i,selected);
+            boolean hover=mx>=tx&&mx<tx+w&&my>=y&&my<y+20;
+            cell(g,tx,y,w,20,hover,i==selected,true);
+            icon(g,TAB_ICONS[i],tx+3,y+3,14,i==selected?ACCENT:MUTED);
+            if(i==selected)g.drawString(font(),font().plainSubstrByWidth(TAB_NAMES[i],w-23),tx+21,y+6,INK,false);
         }
-        g.drawString(font(),TAB_NAMES[selected],x+116,y+6,INK,false);
+    }
+    static void close(GuiGraphics g,int x,int y,boolean hover){
+        cell(g,x,y,18,18,hover,false,true);
+        icon(g,"close",x+3,y+3,12,INK);
+    }
+    static void outlinedIcon(GuiGraphics g,String name,int x,int y,int size,int color){
+        icon(g,name,x-1,y,size,0xFF080E0B);
+        icon(g,name,x+1,y,size,0xFF080E0B);
+        icon(g,name,x,y-1,size,0xFF080E0B);
+        icon(g,name,x,y+1,size,0xFF080E0B);
+        icon(g,name,x,y,size,color);
     }
     static void item(GuiGraphics g,ItemStack stack,int x,int y,int size){
         if(stack.isEmpty())return;
@@ -62,14 +79,14 @@ final class TacticalUi {
     static int grade(float ratio){ return ratio<=.25f?RED:ratio<.55f?0xFFCCAC65:INK; }
     static int level(float ratio){ return Math.max(0,Math.min(20,(int)Math.ceil(ratio*20))); }
     static void blood(GuiGraphics g,int x,int y,int size,int blood){
-        icon(g,"blood_"+level(blood/3000f),x,y,size,blood<=0?0xFF778084:blood<=1000?RED:blood<=2000?0xFFCCAC65:INK);
+        outlinedIcon(g,"blood_"+level(blood/3000f),x,y,size,blood<=0?0xFF778084:blood<=1000?RED:blood<=2000?0xFFCCAC65:INK);
     }
     static void temperature(GuiGraphics g,int x,int y,int size,Temperature.Stage stage,boolean on){
-        icon(g,"temperature_"+(on?Math.max(0,Math.min(4,stage.ordinal())):0),x,y,size,on?stage.color:MUTED);
+        outlinedIcon(g,"temperature_"+(on?Math.max(0,Math.min(4,stage.ordinal())):0),x,y,size,on?stage.color:MUTED);
     }
     static void bleeding(GuiGraphics g,int x,int y,int size,int severity){
         if(severity<=0)return;
-        icon(g,"wound",x,y,size,RED);
+        outlinedIcon(g,"wound",x,y,size,RED);
         String mark=switch(Math.min(3,severity)){case 1->"I";case 2->"II";default->"III";};
         g.drawString(font(),mark,x+size-3,y+size-7,RED,true);
     }
@@ -81,10 +98,10 @@ final class TacticalUi {
         if(x<g.guiWidth()/2+100)y-=28;
         float food=player.getFoodData().getFoodLevel()/20f;
         float hp=player.getHealth()/Math.max(1f,player.getMaxHealth());
-        icon(g,"food_"+level(food),x,y,18,grade(food));
+        outlinedIcon(g,"food_"+level(food),x,y,18,grade(food));
         temperature(g,x+20,y,18,Temperature.stage(state.getInt("degrees")),state.getBoolean("thermal"));
         blood(g,x+40,y,18,state.getInt("blood"));
-        icon(g,"health_"+level(hp),x+60,y,18,grade(hp));
+        outlinedIcon(g,"health_"+level(hp),x+60,y,18,grade(hp));
         if(bleed>0)bleeding(g,x+80,y,18,bleed);
         int rate=state.getInt("netRate");
         if(rate!=0&&state.getBoolean("thermal")){
@@ -98,6 +115,7 @@ final class TacticalUi {
     static int panelHeight(){return FieldMedicineClient.condition().getBoolean("expanded")?TacticalLayout.EXPANDED_HEIGHT:TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){
         Minecraft mc=Minecraft.getInstance();
+        TacticalCursor.remember(current);
         if(tab==0||tab==4){
             if(KitClient.enabled()){KitScreen.requestCraft(tab==4);KitClient.send("open");}
             else if(mc.player!=null)mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));

@@ -36,6 +36,7 @@ final class HealthScreen extends Screen {
         panelHeight=TacticalUi.panelHeight();
         scale=TacticalLayout.scale(width,height,panelHeight);
         left=TacticalLayout.left(width,scale);top=TacticalLayout.top(height,panelHeight,scale);
+        TacticalCursor.restore(this);
     }
     private void mouse(double x,double y){
         mx=TacticalLayout.local(x,left,scale);my=TacticalLayout.local(y,top,scale);
@@ -130,7 +131,7 @@ final class HealthScreen extends Screen {
         g.fill(0,0,width,height,0x70060B0D);
         g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
         TacticalUi.tabs(g,0,0,1,mx,my);
-        iconButton(g,"close",306,1,false);
+        TacticalUi.close(g,306,1,inside(306,1,18,18));
         TacticalUi.panel(g,0,23,TacticalLayout.WIDTH,panelHeight-23);
         drawHeader(g,state);drawBody(g,state);
         for(Row r:ROWS)limb(g,state,r);
@@ -151,7 +152,7 @@ final class HealthScreen extends Screen {
     @Override public boolean mouseClicked(double x,double y,int button){
         if(button!=0)return false;
         mouse(x,y);
-        int tab=TacticalLayout.tabAt(mx,my);
+        int tab=TacticalLayout.tabAt(mx,my,1);
         if(tab>=0){if(tab!=1)TacticalUi.navigate(tab,this);return true;}
         if(inside(306,1,18,18)){onClose();return true;}
         if(inside(298,28,18,18)){

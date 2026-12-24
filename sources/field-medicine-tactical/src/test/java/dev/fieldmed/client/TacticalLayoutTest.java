@@ -6,7 +6,7 @@ class TacticalLayoutTest {
         assertEquals(1f,TacticalLayout.scale(800,600,246));
         float s=TacticalLayout.scale(320,180,246);
         assertTrue(s>0&&s<1);
-        assertTrue(324*s<=312&&246*s<=172);
+        assertTrue(324*s<=312&&(246+TacticalLayout.HUD_SPACE)*s<=172);
     }
     @Test void originalPocketIndicesReversedVisuallyOnly() {
         assertEquals(27,TacticalLayout.pocketIndex(0,0));
@@ -24,8 +24,26 @@ class TacticalLayoutTest {
         assertFalse(TacticalLayout.moved(1,1,0,0));
     }
     @Test void tabBounds() {
-        assertEquals(4,TacticalLayout.tabAt(109,19));
-        assertEquals(-1,TacticalLayout.tabAt(110,19));
-        assertEquals(-1,TacticalLayout.tabAt(0,20));
+        for(int selected=0;selected<5;selected++){
+            for(int i=0;i<5;i++){
+                int x=TacticalLayout.tabX(i,selected),w=TacticalLayout.tabWidth(i,selected);
+                assertEquals(i,TacticalLayout.tabAt(x,0,selected));
+                assertEquals(i,TacticalLayout.tabAt(x+w-1,19,selected));
+                assertEquals(-1,TacticalLayout.tabAt(x+w,19,selected));
+            }
+        }
+        assertEquals(-1,TacticalLayout.tabAt(0,20,0));
+    }
+    @Test void hudHasGapAndStaysOnScreen(){
+        for(int h:new int[]{180,266,600}){
+            float s=TacticalLayout.scale(360,h,TacticalLayout.HEIGHT);
+            int top=TacticalLayout.top(h,TacticalLayout.HEIGHT,s);
+            int y=TacticalLayout.hudY(h,top,s);
+            assertTrue(y>=TacticalLayout.HEIGHT+5);
+            assertTrue(top+(y+18)*s<=h);
+        }
+    }
+    @Test void wheelsOnlyForThreeEquipmentSlots(){
+        for(int i=0;i<187;i++)assertEquals(i==5||i==6||i==181,TacticalLayout.wheelSlot(i));
     }
 }

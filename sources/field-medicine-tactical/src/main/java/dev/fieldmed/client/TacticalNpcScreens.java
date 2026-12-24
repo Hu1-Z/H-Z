@@ -39,6 +39,7 @@ final class TacticalNpcScreens {
             panelHeight=TacticalUi.panelHeight();
             scale=TacticalLayout.scale(width,height,panelHeight);
             left=TacticalLayout.left(width,scale);top=TacticalLayout.top(height,panelHeight,scale);
+        TacticalCursor.restore(this);
             factions.clear();categories.clear();unavailable=false;
             try{
                 if(tab==2){
@@ -85,7 +86,7 @@ final class TacticalNpcScreens {
             g.fill(0,0,width,height,0x70060B0D);
             g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
             TacticalUi.tabs(g,0,0,tab,mx,my);
-            btn(g,304,0,20,20,"×",true);
+            TacticalUi.close(g,306,1,inside(306,1,18,18));
             TacticalUi.panel(g,0,23,TacticalLayout.WIDTH,panelHeight-23);
             if(unavailable){
                 g.drawCenteredString(font,"Данные недоступны",162,118,TacticalUi.MUTED);
@@ -173,9 +174,9 @@ final class TacticalNpcScreens {
         @Override public boolean mouseClicked(double x,double y,int button){
             if(button!=0)return false;
             mx=TacticalLayout.local(x,left,scale);my=TacticalLayout.local(y,top,scale);
-            int picked=TacticalLayout.tabAt(mx,my);
+            int picked=TacticalLayout.tabAt(mx,my,tab);
             if(picked>=0){if(picked!=tab)TacticalUi.navigate(picked,this);return true;}
-            if(inside(304,0,20,20)){onClose();return true;}
+            if(inside(306,1,18,18)){onClose();return true;}
             if(unavailable){
                 if(inside(112,134,100,18))Links.open(tab==2?"factions":"quests");
                 return true;
