@@ -17,6 +17,10 @@ dependencies {
     compileOnly files('../../modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar')
     compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
 }
+// ModDevGradle supplies the mapped Minecraft classes to main only. The
+// persistence test exercises the real SavedData and NBT implementations.
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+
 tasks.register('verifyHearthMath', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
@@ -26,7 +30,7 @@ tasks.named('check') { dependsOn tasks.named('verifyHearthMath') }
 
 tasks.register('verifyPopulationPersistence', JavaExec) {
     dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
     mainClass = 'dev.hz.undead.PopulationPersistenceTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyPopulationPersistence') }
