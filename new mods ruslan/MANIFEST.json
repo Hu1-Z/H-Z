@@ -2,12 +2,12 @@
   "owner": "ruslan",
   "files": [
     {
-      "file": "hz-performance-core-0.1.0-alpha.5.jar",
-      "sha256": "aacb9f27778e3cd8febfc3fb5901e8940a4a05ca433bbe239cb958f9fc2fd8cb",
-      "run_id": 51424873096,
-      "head_sha": "cb99b33b399ad98067ffcca81658de443f01d024",
-      "artifact": "hz-performance-core-alpha",
-      "status": "alpha.5; CI success; Minecraft runtime not tested"
+      "file": "field-medicine-1.9.0-alpha.3.jar",
+      "sha256": "f96d9ae61b27d105b7cb90de56ae5ec3a2199b7501b349b4ad45ebbbfc34f0bb",
+      "run_id": 51650311283,
+      "head_sha": "5156f52cdf9da6e8048c0ab6ad5ba71b9cc99d0c",
+      "artifact": "field-medicine-tactical-alpha",
+      "status": "1.9.0-alpha.3; CI success; Minecraft runtime not tested"
     }
   ]
 }
