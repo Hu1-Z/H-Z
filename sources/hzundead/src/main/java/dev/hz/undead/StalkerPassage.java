@@ -94,7 +94,7 @@ final class StalkerPassage extends Goal {
         if(exit!=null && now()>=lost && !visible && mob.position().distanceToSqr(exit)<24*24
                 && (mob.hunting() || (goal!=null && goal.distanceToSqr(entrance)<goal.distanceToSqr(exit)))
                 && NightVision.loaded(mob.level(),origin,exit)){
-            if(origin.distanceToSqr(exit)>1.44 && !mob.budget.reservePath(now))return false;
+            if(origin.distanceToSqr(exit)>1.44 && !mob.budget.reservePath(now()))return false;
             returningToCover=mob.escaping();
             approach=reverse=true;
             return true;

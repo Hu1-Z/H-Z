@@ -36,7 +36,7 @@ final class Vanguard extends Goal {
     private long retryHead;
     Entity bullet;
     long bulletTick;
-    DamageSource direct;
+    DamageSource direct,normalPart,piercingPart;
     void follow(ServerLevel level,long now){
         if (!mob.isAlive() || mob.isRemoved()) { detach();return; }
         if (now>=retryHead && (crown==null||crown.isRemoved()||second==null||second.isRemoved())) {
@@ -46,12 +46,12 @@ final class Vanguard extends Goal {
         }
         if(crown!=null)crown.follow();
         if(second!=null)second.follow();
-        if(now>bulletTick)bullet=null;
+        if(now>bulletTick){bullet=null;normalPart=piercingPart=null;}
     }
     void detach(){
         if (crown!=null&&!crown.isRemoved())crown.discard();
         if (second!=null&&!second.isRemoved())second.discard();
-        crown=second=null; bullet=null;
+        crown=second=null; bullet=null;normalPart=piercingPart=null;
     }
     void shield(LivingIncomingDamageEvent event) {
         var source=event.getSource();
@@ -60,7 +60,8 @@ final class Vanguard extends Goal {
             event.setAmount(event.getAmount()*CombatMath.BLAST);
             return;
         }
-        if (source==direct || (bullet!=null && source.getDirectEntity()==bullet && mob.level().getGameTime()==bulletTick))return;
+        if (source==direct || (bullet!=null && (source==normalPart || source==piercingPart)
+                && source.getDirectEntity()==bullet && mob.level().getGameTime()==bulletTick))return;
         event.setCanceled(true);
         if (source.getEntity() instanceof ServerPlayer p && mob.level() instanceof ServerLevel level
                 && NightVision.eligible(p) && mob.canAttack(p) && p.level()==level

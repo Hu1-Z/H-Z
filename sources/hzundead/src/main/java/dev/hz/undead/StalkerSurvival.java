@@ -21,7 +21,7 @@ final class StalkerSurvival extends Goal {
     private boolean retreat,day,escaping,rest,raging;
     private Vec3 anchor, danger, sight, destination;
     private long lastHit=Long.MIN_VALUE/2,lastHeal=Long.MIN_VALUE/2,lastTick=Long.MIN_VALUE;
-    private long choose,check,swing;
+    private long choose,check,swing,watch;
     private int seed;
     StalkerSurvival(NightStalker mob){
         this.mob=mob;
@@ -74,7 +74,7 @@ final class StalkerSurvival extends Goal {
         if(hide && (!escaping || anchor==null || wasDay!=day || mob.getTarget()!=null)){
             rememberThreat(mob.getTarget());
             if(danger==null && sight!=null)danger=sight.add(0,1.4,0);
-            if(anchor==null || wasDay!=day)anchor=mob.position();
+            if(anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)anchor=mob.position();
             escaping=true;
             choose=check=now;
             destination=null;
@@ -97,8 +97,23 @@ final class StalkerSurvival extends Goal {
                 b.nextUpdate=now;
             }
         }
+        if(escaping && anchor!=null && anchor.distanceToSqr(mob.position())>40*40){
+            anchor=mob.position();
+            destination=null;
+            choose=check=now;
+        }
         if(escaping && now>=check){
             check=now+5;
+            if(now>=watch && (rest || danger!=null)){
+                watch=now+20;
+                // A player who actually comes into view can invalidate the original hiding place.
+                var p=NightVision.find(level,mob,NightThreatMath.nightFactor(level.getDayTime()),null);
+                if(p!=null){
+                    danger=p.getEyePosition();
+                    sight=p.position();
+                    if(rest)choose=now;
+                }
+            }
             boolean covered=safe(level,mob.position()) && mob.onGround() && !mob.low() && !mob.isInWaterOrBubble();
             if(covered!=rest){
                 rest=covered;
@@ -129,7 +144,7 @@ final class StalkerSurvival extends Goal {
         if(danger==null)return true;
         Vec3 eye=p.add(0,1.35,0);
         if(eye.distanceToSqr(danger)<36)return false;
-        if(!NightVision.loaded(level,eye,danger))return true;
+        if(eye.distanceToSqr(danger)>128*128 || !NightVision.loaded(level,eye,danger))return true;
         return level.clip(new ClipContext(eye,danger,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mob)).getType()==HitResult.Type.BLOCK;
     }
     private boolean safe(ServerLevel level,Vec3 p){

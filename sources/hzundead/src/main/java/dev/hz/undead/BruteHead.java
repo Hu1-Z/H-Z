@@ -67,6 +67,12 @@ final class BruteHead extends Entity {
         static void connect() {net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Tacz::impact);}
         private static void impact(com.tacz.guns.api.event.common.EntityHurtByGunEvent.Pre event) {
             if (!(event.getHurtEntity() instanceof BruteHead head) || !head.available())return;
+            // A piercing round can cross both heads and then the hull in one sweep.
+            // Authorize the two original sources, never another collision of the same bullet.
+            if(event.getBullet()==null)return;
+            if(head.guard.bullet==event.getBullet()){event.setCanceled(true);return;}
+            head.guard.normalPart=event.getDamageSource(com.tacz.guns.api.event.common.GunDamageSourcePart.NON_ARMOR_PIERCING);
+            head.guard.piercingPart=event.getDamageSource(com.tacz.guns.api.event.common.GunDamageSourcePart.ARMOR_PIERCING);
             head.guard.bullet=event.getBullet();
             head.guard.bulletTick=head.level().getGameTime();
             event.setHurtEntity(head.owner);

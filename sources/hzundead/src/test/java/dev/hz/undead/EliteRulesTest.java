@@ -12,7 +12,27 @@ final class EliteRulesTest {
         for(int i=0;i<60 && y>0;i++){x+=dx;y+=dy;dx*=.91;dy=(dy-.08)*.98;}
         return x;
     }
+    private static void recoveryCycle() {
+        // 80 HP. Wounded again just before the first heal, then dawn before reaching cover.
+        int hp=80,lastHit=0,lastHeal=-20;
+        boolean retreat=false;
+        for(int t=0;t<=850;t++){
+            if(t==239){hp-=5;lastHit=t;}
+            boolean day=t>=470 && t<650;
+            if(CombatMath.heal(t-lastHit,t-lastHeal,day,t>=500) && hp<160){
+                lastHeal=t;
+                hp=Math.min(160,hp+5);
+            }
+            retreat=CombatMath.retreat(retreat,hp/160.0);
+            if(t==499)check(hp==75 && retreat,"daylight blocks exposed regeneration");
+            if(t==500)check(hp==80 && retreat,"first heal in shade");
+            if(t==659)check(hp==115 && retreat,"retreat until 75 percent");
+            if(t==660)check(hp==120 && !retreat,"search resumes at 75 percent");
+        }
+        check(hp==160 && !retreat,"healing continues through search");
+    }
     static void run() {
+        recoveryCycle();
         check(EliteRules.ammo("22wmr") == SMALL && EliteRules.ammo("9mm") == SIDEARM
                 && EliteRules.ammo("556x45") == RIFLE && EliteRules.ammo("50bmg") == HEAVY, "TACZ profiles");
         check(EliteRules.ammo(null) == UNKNOWN && EliteRules.ammo("custom") == UNKNOWN

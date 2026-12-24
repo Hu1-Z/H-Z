@@ -92,6 +92,7 @@ ogg = read(base+'sounds/stalker_call.ogg')
 assert ogg.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in ogg[:64]
 for lang in ('ru_ru','en_us'):
     strings = data(base+'lang/'+lang+'.json')
+    assert strings['entity.hzundead.brute_crown'] and strings['entity.hzundead.brute_secondary']
     assert strings['hint.hzundead.escape'] and strings['effect.hzundead.bile'] and strings['effect.hzundead.infection']
     assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']]
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')
