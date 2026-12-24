@@ -98,7 +98,10 @@ final class TacticalUi {
     static int panelHeight(){return FieldMedicineClient.condition().getBoolean("expanded")?TacticalLayout.EXPANDED_HEIGHT:TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){
         Minecraft mc=Minecraft.getInstance();
-        if(tab==0||tab==4){KitScreen.requestCraft(tab==4);KitClient.send("open");}
+        if(tab==0||tab==4){
+            if(KitClient.enabled()){KitScreen.requestCraft(tab==4);KitClient.send("open");}
+            else if(mc.player!=null)mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        }
         else if(tab==1){mc.setScreen(new HealthScreen());}
         else if(tab==2||tab==3){TacticalNpcScreens.open(tab);}
     }
