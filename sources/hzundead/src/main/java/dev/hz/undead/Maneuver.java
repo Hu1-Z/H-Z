@@ -48,9 +48,11 @@ final class Maneuver extends Goal {
     @Override public void start() {
         start = now();
         end = start + (kind == BRUTE ? 22 : kind == CRAWLER ? 8 : 9);
-        ready = start + (kind == BRUTE ? 90 : kind == CRAWLER ? 15 : kind == SPLIT ? 30 : 24);
+        ready = start + (kind == BRUTE ? 90 : kind == CRAWLER ? 15 : kind == SPLIT ? 20 : 24);
         side = -side;
         heading = forward();
+        if (kind == SPLIT || kind == BRUTE)
+            mob.level().broadcastEntityEvent(mob,kind == SPLIT ? CombatMath.DASH : CombatMath.RAM);
         mob.getNavigation().stop();
     }
     private Vec3 forward() {
@@ -83,7 +85,7 @@ final class Maneuver extends Goal {
             double strafe = kind == CRAWLER ? (age < 5 ? .96 : -.20) : (age < 3 ? .5 : 0);
             dir = dir.add(-side * dir.z * strafe, 0, side * dir.x * strafe).normalize();
         }
-        double speed = kind == BRUTE ? CombatMath.ramSpeed(age) : kind == CRAWLER ? .64 : kind == SPLIT ? .68 : .54;
+        double speed = kind == BRUTE ? CombatMath.ramSpeed(age) : kind == CRAWLER ? .64 : kind == SPLIT ? CombatMath.splitSpeed(age) : .54;
         Vec3 step = dir.scale(speed);
         var level = mob.level();
         var box = mob.getBoundingBox();

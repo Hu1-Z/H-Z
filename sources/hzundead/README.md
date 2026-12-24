@@ -1,6 +1,6 @@
-# H-Z Undead Rework 0.5.1-alpha.1
+# H-Z Undead Rework 0.5.2-alpha.1
 
-This candidate builds on 0.5.0-alpha.1 (branch `undead/elite-infected-050`, commit `88ddb73`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
+This candidate builds on 0.5.1-alpha.1 (branch `undead/mutant-combat-051`, commit `896f9bb`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
 
 ## Audit and implementation order
 
@@ -24,19 +24,25 @@ Values assume unmodified imported base attributes before time-of-day and other m
 | rotten_mutant | Heals 4 per scheduled update after 80 ticks without damage | 108 | 10 | .20 | 16 |
 | spitter | Pressurized bile jet and pools | 84 | 4 | .235 | 16 |
 | zombie_brute | Accelerating straight ram, close grab and throw | 200 | 14 | .255 | 16 |
-| mutant_brute | Armoured melee, no extra special attack yet | 180 | 18 | .175 | 18 |
+| mutant_brute | Frontal defence, interception, sweeping attack and rage | 180 | 18 | .175 | 18 |
 
 Blister infection lasts 25 seconds, lowers attack damage by 2 and deals 1 magic damage every four seconds while health exceeds 1. The Blister favours visible uninfected players. This effect is local to H-Z. No conversion or permanent disease. No changes to weapon noise or third-party block breaking.
 
+## Animation pass and Mutant Brute
+
+The seven optional model hooks use MutantsZombies 1.3.1. Server entity events trigger client poses at attack time. The Blister reaches and bites, the Rotten brings both arms down, and the Split alternates independent heads. The Crawler swipes low. The Spitter contracts during the spray. The two brutes retain their original release and impact events, plus a lean into the charge, raised guard and wide sweep. The Split now moves at up to 1.08 blocks/tick for four ticks then .87. Starts are 20 ticks apart. Keep the same versions on client and server.
+
+The Mutant Brute takes 45% of incoming projectile damage in a frontal 120-degree sector, before other modifiers. Explosions and armour-bypassing damage are exempt. When the shooter is visible it can turn and move to screen a nearby infected ally. Attempts are at least 40 ticks apart and use the shared path budget. At 65% health its movement bonus gains 24 percentage points. At 30% the bonus reaches 60 points, melee gains 20 points and the hit interval drops to 12 ticks. A sweep can hit up to three other visible survival players in the front arc within 3.8 blocks for 55% of melee damage.
+
 ## Bile and Field Medicine
 
-A 1.5-second burst sends ten widening pulses up to seven blocks. Each pulse traces solid obstacles, steers partway toward a visible target and samples the floor. Direct hits apply nausea and a six-second corrosive effect. Death produces a player-only splash and impulse within 4.5 blocks and scatters pools. The attack leaves terrain intact. Pools last 5–10 seconds, radius 1.28, maximum 48 per level. Their particle footprint is approximate. They disappear on chunk unload or restart.
+A 1.5-second burst sends ten widening pulses up to seven blocks. Each pulse traces solid obstacles, steers partway toward a visible target and samples the floor. Direct hits apply nausea and a six-second corrosive effect. Death produces a player-only splash and impulse within 4.5 blocks and scatters pools. The attack leaves terrain intact. Pools last 5–10 seconds, radius 1.28, maximum 48 per level. A four-frame animated sprite follows the floor. Server and client share an 8×8 support mask sampled on placement. The outer pixel edge is decorative. A pool uses a stationary, non-persistent display entity and expires if its centre loses support. They disappear on chunk unload or restart.
 
 Only survival-like players receive acid. Poll pools every five ticks. One effect handles all overlaps, with a three-second residue from stepping in a pool. Once per second it deals 2 base magic damage to a leg while standing in acid, otherwise 1 to a randomly chosen arm or leg. Field Medicine 1.8.0 processes ordinary health scaling, injury probability and sync. The body-part mixin only handles our acid source. Bile increases priority in the existing visual search. Cover and sight still apply.
 
 ## Grabs
 
-The Zombie Brute accelerates along its original heading up to .82 blocks per tick. Its separate close grab lifts for 14 ticks, then throws with 6 base damage. Reuse takes nine seconds. Two distinct sneak presses or 12 damage to the holder release the player. Optional client hooks raise the arms on the MutantsZombies 1.3.1 model. A standard brute event animates release.
+The Zombie Brute accelerates along its original heading up to .82 blocks per tick. Its separate close grab lifts for 14 ticks, then throws with 6 base damage and .88 upward velocity. Additional damage uses normal landing physics, including water, ceilings and fall protection. There is no second forced hit on landing. Reuse takes nine seconds. Two distinct sneak presses or 12 damage to the holder release the player. Optional client hooks raise the arms on the MutantsZombies 1.3.1 model. A standard brute event animates release.
 
 A Stalker pin lasts up to 40 ticks. The player lies prone and receives 6 initial damage and two 3-damage hits. Three sneak presses or 7 damage to the holder end the pin early. Both holds clear on invalidation, removal, logout and death. They use transient movement and jump modifiers, no mount or teleport. Five seconds of immunity to both holds follow release. Test alongside Field Medicine prone and incapacitation on two clients.
 
@@ -44,9 +50,11 @@ A Stalker pin lasts up to 40 ticks. The player lies prone and receives 6 initial
 
 `hzundead:night_stalker` is an Overworld monster. Natural spawn uses weight 4 in the biome pool with group size 1, then the normal CITY/MILITARY/OUTBREAK elite roll at 13000–22999 ticks, darkness, visibility, Hearth, combat and ledger checks. Population weight 5 is distinct from the biome draw weight. No forced spawns. Commands and eggs still count as external residents.
 
-Base 160 HP, 14 attack, .285 movement speed. Visual acquisition and memory use Night Threat. The roar shares one existing group alert and has a 400-tick cooldown. Its reach follows the ordinary group radius. At dawn the Stalker disengages and samples up to ten nearby cover locations per attempt. No new damage from sunlight or artificial light. The original rig has 18 bones and 14 clips. The roar is an original generated effect, converted to mono Vorbis. Hurt and death reuse the call.
+Base 160 HP, 14 attack, .285 movement speed. Visual acquisition and memory use Night Threat. The roar shares one existing group alert and has a 400-tick cooldown. Its reach follows the ordinary group radius. At dawn the Stalker disengages and samples up to ten nearby cover locations per attempt. No new damage from sunlight or artificial light. The original rig has 18 bones and 15 clips. The roar is an original generated effect, converted to mono Vorbis. Hurt and death reuse the call.
 
 Melee recurs every ten ticks. At night the Stalker tries to leap immediately from 2.25–10 blocks away with a rise of at most 3 or drop of 2. It checks the floor below a jumping target, tries a bounded lead then the present position, and tries a low arc if needed. The body sweep checks blocks, liquids, loaded chunks and world border. Ballistic movement can miss. Contact on descent can pin a grounded player. Recovery takes four ticks, leap reuse 80–120 ticks. Incoming damage increases by 25% during recovery and pinning. Leap and roar cooldowns persist. A nearby wall towards a visible or last seen ledge allows a climb at .38 blocks/tick for up to ten blocks. Overhangs stop the ascent.
+
+The model uses a new mesh with 1,764 quads attached directly to the GeckoLib rig. The geo JSON now supplies pivots and hierarchy. StalkerMesh bakes the tapered body, bone plates, ribs and talons once. A model viewer that only reads the rig JSON will not show the mesh. The mono call has been amplified and peak-limited. Its playback volume is 3.6. Pursuit uses a 1.43 path speed factor (previously 1.18). A straight supported low passage can trigger a .78 × .89 crawl at .43 blocks per tick. The planner probes up to 4.48 blocks including exit clearance and can vault a one-block step under an open ceiling. A blocked exit prevents standing up. No changes to the leap solver or the wall-climb velocity.
 
 ## Weapon alerts
 
@@ -63,6 +71,8 @@ These are game balance values in blocks. A missing attachment cache defaults to 
 The cooldown groups pellets by source chunk and radius for 8 ticks so quiet shots do not mask loud ones. No raw sound listener is added. Zombie Awareness 1.13.2 retains its own hearing and scent. Its default sound profiles include generic explosions, so test overlapping reactions. H-Z does not issue a second alert based on explosion sound. The AI caps remain 32 scheduled entries, eight search/shelter path reservations and one alert per level tick, with 32 queued alerts and up to 96 recipients per dispatch.
 
 ## Acceptance checks on a copy of the pack
+
+Check 0.5.2 on flat terrain and in an actual building. Record side and three-quarter views from both clients. Verify head and arm reset between two mobs sharing a model, camera-facing yaw and hit timing, solid ground and water landings, pool clipping at slabs and walls, removal on expiry, and crawling through a one-block-high doorway with full-height space beyond. Repeat with a solid wall and a blocked exit. Compare frontal, side and rear shots on the Mutant Brute with the same ammo, then test a three-player sweep, the two health thresholds and an ally behind it. Check client frame times and server MSPT with multiple pools. Keep the existing checks below.
 
 1. Join both a single-player world and a dedicated server with matching JARs. Reload resources. Check for renderer errors, missing texture/audio, and verify two clients see the same action. Inspect a pre-existing Hearth, temperature and region ledger.
 2. In survival use `/time set midnight` and have an operator run `/summon hzundead:night_stalker ~ ~ ~7 {Rotation:[180f,0f]}`. Inspect `/hzundead ai info @e[type=hzundead:night_stalker,sort=nearest,limit=1]`. Test stationary targets, sidestepping in flight, jumping targets, pins, escape, four-block and nine-block climbs, interrupted sight, stairs, low ceilings, a wall, water, a cliff and sunrise. Check that roar count advances without extra spawns. Verify both stance changes and the recovery damage window.

@@ -1,0 +1,46 @@
+package dev.hz.undead;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/** Stationary, nonpersistent decal. The server sends one clipped footprint to all tracking clients. */
+final class AcidPatch extends Entity {
+    private static final EntityDataAccessor<Long> FLOOR = SynchedEntityData.defineId(AcidPatch.class,EntityDataSerializers.LONG);
+    static final int GRID=8;
+    static final double STEP=2*CombatMath.POOL_RADIUS/GRID;
+    AcidPatch(EntityType<? extends AcidPatch> type,Level level) {
+        super(type,level);
+        noPhysics=true;
+        setNoGravity(true);
+    }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(FLOOR,0L); }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) {}
+    @Override protected void readAdditionalSaveData(CompoundTag tag) {}
+    @Override public boolean isAttackable() { return false; }
+    @Override public void tick() {} // Bile owns expiry. No gravity, movement or ambient effects.
+    long mask() { return entityData.get(FLOOR); }
+    boolean project(ServerLevel level) {
+        Vec3 center=position();
+        if (!NightVision.loaded(level,center.add(-2,0,-2),center.add(2,0,2))) return false;
+        long mask=0;
+        for(int z=0;z<GRID;z++)for(int x=0;x<GRID;x++) {
+            Vec3 at=center.add((x-3.5)*STEP,0,(z-3.5)*STEP);
+            if (at.distanceToSqr(center)>1.43*1.43 || !Bile.support(level,this,at)
+                    || !Bile.clear(level,this,center,at)) continue;
+            mask|=1L<<(z*GRID+x);
+        }
+        entityData.set(FLOOR,mask);
+        return mask!=0;
+    }
+    boolean covers(Vec3 feet) {
+        int x=(int)Math.floor((feet.x-getX())/STEP+4),z=(int)Math.floor((feet.z-getZ())/STEP+4);
+        return x>=0 && x<GRID && z>=0 && z<GRID && (mask() & (1L<<(z*GRID+x)))!=0;
+    }
+}

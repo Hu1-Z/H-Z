@@ -57,6 +57,25 @@ final class EliteRulesTest {
                 && CombatMath.ramSpeed(100)==.82, "ram acceleration");
         check(CombatMath.escapeDamage(true)==7 && CombatMath.escapeDamage(false)==12
                 && CombatMath.GRACE>CombatMath.PIN_TICKS && CombatMath.GRACE>CombatMath.LIFT_TICKS, "grab bounds");
+        check(CombatMath.phase(.6501)==0 && CombatMath.phase(.65)==1 && CombatMath.phase(.3001)==1
+                && CombatMath.phase(.3)==2 && CombatMath.beastSpeed(2)>CombatMath.beastSpeed(1), "rage thresholds");
+        check(CombatMath.frontal(.5)==.45f && CombatMath.frontal(.49999)==1 && CombatMath.frontal(-1)==1, "shield angle");
+        check(CombatMath.splitSpeed(0)>1 && CombatMath.splitSpeed(6)>.68 && CombatMath.splitSpeed(6)<CombatMath.splitSpeed(0), "dash");
+        check(CombatMath.pressure(0)==0 && CombatMath.pressure(.16)>.99 && CombatMath.pressure(1)==0, "pose envelope");
+        double y=1.14,peakY=y,vy=CombatMath.THROW_UP;
+        for(int i=0;i<60 && y>0;i++){ y+=vy; peakY=Math.max(peakY,y); vy=(vy-.08)*.98; }
+        check(y<=0 && peakY>5 && peakY<7, "clear-floor throw apex");
+        int vertices=0;
+        for(var part:StalkerMesh.PARTS.entrySet()){
+            check(part.getValue().length>0 && part.getValue().length%4==0, "mesh topology "+part.getKey());
+            for(var v:part.getValue()){
+                check(Float.isFinite(v.x()+v.y()+v.z()) && v.u()>=0 && v.u()<=1 && v.v()>=0 && v.v()<=1,"mesh UV or position");
+                check(Math.abs(v.nx()*v.nx()+v.ny()*v.ny()+v.nz()*v.nz()-1)<.001, "mesh normals");
+                vertices++;
+            }
+        }
+        check(StalkerMesh.PARTS.size()==17 && vertices/4<2000, "articulated mesh budget");
+        System.out.println("Shield, dash, pose timing, throw and "+vertices/4+" mesh quads passed");
         System.out.println("Elite profiles, noise, weights, spawn, 45 leap arcs, low arc, bile, regen, ram and grab rules passed");
     }
 }

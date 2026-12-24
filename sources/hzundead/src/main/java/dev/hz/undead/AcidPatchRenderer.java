@@ -1,0 +1,44 @@
+package dev.hz.undead;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+
+/** World-horizontal pixel-art atlas. Adjacent covered cells share one quad per span. */
+final class AcidPatchRenderer extends EntityRenderer<AcidPatch> {
+    private static final ResourceLocation ATLAS=ResourceLocation.fromNamespaceAndPath("hzundead","textures/entity/bile_pool.png");
+    AcidPatchRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius=0; }
+    @Override public ResourceLocation getTextureLocation(AcidPatch patch) { return ATLAS; }
+    @Override public void render(AcidPatch patch,float yaw,float partial,PoseStack matrices,MultiBufferSource buffers,int light) {
+        long mask=patch.mask();
+        if(mask==0)return;
+        var out=buffers.getBuffer(RenderType.entityTranslucent(ATLAS));
+        int id=patch.getId(),frame=(int)((patch.level().getGameTime()/5+id)&3);
+        float y=-.034f+(id&15)*.00053f;
+        for (int z=0;z<8;z++) {
+            int bits=(int)(mask >>> (8*z)) & 255;
+            for(int x=0;x<8;) {
+                if ((bits&(1<<x))==0) { x++; continue; }
+                int from=x;
+                do { x++; } while (x<8 && (bits&(1<<x))!=0);
+                point(out,matrices.last(),from,z,y,frame,id,light);
+                point(out,matrices.last(),from,z+1,y,frame,id,light);
+                point(out,matrices.last(),x,z+1,y,frame,id,light);
+                point(out,matrices.last(),x,z,y,frame,id,light);
+            }
+        }
+    }
+    private static void point(VertexConsumer out,PoseStack.Pose pose,int x,int z,float y,int frame,int id,int light) {
+        float step=(float)AcidPatch.STEP;
+        float u=((id&1)==0 ? x : 8-x)/8f;
+        float v=((id&2)==0 ? z : 8-z)/8f;
+        out.addVertex(pose,(x-4)*step,y,(z-4)*step).setColor(255,255,255,240)
+                .setUv((frame+.009f+u*.982f)*.25f,v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(pose,0,1,0);
+    }
+}

@@ -51,6 +51,7 @@ final class NightThreat {
         final NightSearchGoal goal;
         final EliteRules.Mutant role;
         long lastWound;
+        Vanguard guard;
         Vec3 memory,waypoint,lastPathStart;
         Kind kind;
         long expires,lastSight=Long.MIN_VALUE/2,nextUpdate,nextAlert,nextPath,revengeUntil;
@@ -84,6 +85,10 @@ final class NightThreat {
         if(mob instanceof NightStalker stalker)stalker.budget=c;
         Brain b=new Brain(mob,c);
         b.nextUpdate=level.getGameTime()+Math.floorMod(mob.getUUID().hashCode(),20);
+        if(b.role==EliteRules.Mutant.MUTANT_BRUTE) {
+            b.guard=new Vanguard(mob,c);
+            mob.goalSelector.addGoal(1,b.guard);
+        }
         c.brains.put(mob.getUUID(),b);c.schedule.add(b);
         mob.goalSelector.addGoal(1,b.goal);
     }
@@ -95,6 +100,7 @@ final class NightThreat {
     private static void remove(Context c,Brain b){
         c.brains.remove(b.mob.getUUID(),b);c.schedule.remove(b);
         b.mob.goalSelector.removeGoal(b.goal);
+        if(b.guard!=null)b.mob.goalSelector.removeGoal(b.guard);
         if(b.mob instanceof NightStalker stalker)stalker.budget=null;
         modifier(b.mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,0);
         modifier(b.mob.getAttribute(Attributes.ATTACK_DAMAGE),DAMAGE,0);
@@ -127,6 +133,11 @@ final class NightThreat {
         if(Clinch.busy(mob))return;
         b.night=NightThreatMath.nightFactor(level.getDayTime());
         double speed=NightThreatMath.speedBonus(b.night),damage=NightThreatMath.damageBonus(b.night);
+        if(b.guard!=null){
+            int phase=Vanguard.phase(mob);
+            speed+=CombatMath.beastSpeed(phase);
+            if(phase==2)damage+=.20;
+        }
         if(speed!=b.speedBonus){modifier(mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,speed);b.speedBonus=speed;}
         if(damage!=b.damageBonus){modifier(mob.getAttribute(Attributes.ATTACK_DAMAGE),DAMAGE,damage);b.damageBonus=damage;}
         if(mob instanceof NightStalker stalker && !stalker.hunting()){
@@ -190,7 +201,13 @@ final class NightThreat {
         b.lastWound=now;
         if(!(event.getSource().getEntity() instanceof ServerPlayer p)||!NightVision.eligible(p)||p.level()!=l)return;
         b.revengePlayer=p.getUUID();b.revengeUntil=now+GRACE;
-        if(NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),false))b.sight(p,now);
+        if(NightVision.canSee(mob,p,NightThreatMath.nightFactor(l.getDayTime()),false)){
+            b.sight(p,now);
+            if(b.guard!=null&&Vanguard.ranged(event.getSource())){
+                setTarget(b,p);
+                if(mob.getTarget()==p)b.guard.intercept(l,p,now);
+            }
+        }
     }
     private void group(ServerLevel level,Brain b,ServerPlayer p,long now){
         if(now<b.nextAlert)return;

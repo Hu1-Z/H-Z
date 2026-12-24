@@ -25,7 +25,7 @@ final class StalkerLeap extends Goal {
     private boolean reject(String why) { mob.leapStatus = why; return false; }
     @Override public boolean canUse() {
         if (now()<nextCheck || now()<mob.leapReady) return false;
-        if (!mob.hunting()) return reject("день");
+        if (mob.low() || !mob.hunting()) return reject("день");
         if (!(mob.getTarget() instanceof ServerPlayer p)) return reject("нет цели");
         if (!mob.onGround() || mob.isInWaterOrBubble() || mob.isPassenger()) return reject("нет опоры");
         nextCheck = now()+2;

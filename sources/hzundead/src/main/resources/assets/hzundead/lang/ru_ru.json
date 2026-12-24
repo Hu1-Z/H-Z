@@ -4,5 +4,6 @@
   "subtitles.hzundead.stalker_call": "Прыгун рычит",
   "effect.hzundead.bile": "Едкая желчь",
   "effect.hzundead.infection": "Заражение",
-  "hint.hzundead.escape": "Нажимай приседание несколько раз, чтобы вырваться!"
+  "hint.hzundead.escape": "Нажимай приседание несколько раз, чтобы вырваться!",
+  "entity.hzundead.bile_pool": "Кислотная лужа"
 }
