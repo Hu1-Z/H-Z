@@ -14,7 +14,7 @@ public final class PopulationPersistenceTest {
         ledger.adoptExternal(new UUID(0, 1), city, 300, 1, true);
         var restored = PopulationData.load(ledger.save(new CompoundTag(), null), null);
         var cell = restored.getCell(city, 400);
-        if (cell.population != 9 || cell.credits != 600 || cell.externalSpawned != 1
+        if (cell.population != 9 || cell.credits != 600 || cell.externalSpawns != 1
                 || cell.naturalSpawns != 2 || !restored.canSpawn(city, 400, 5))
             throw new AssertionError("mixed population after reload");
         if (!restored.admit(stalker, city, 400, 5) || cell.population != 9 || cell.credits != 500)
