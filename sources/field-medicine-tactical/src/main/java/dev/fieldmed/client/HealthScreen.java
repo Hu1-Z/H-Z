@@ -68,13 +68,14 @@ final class HealthScreen extends Screen {
         boolean synced=state.contains("blood",99),thermal=synced&&state.getBoolean("thermal");
         Temperature.Stage temp=Temperature.stage(degrees);
         int bleed=synced?Math.clamp(state.getInt("bleed"),0,3):0;
-        TacticalUi.blood(g,9,35,16,blood);
+        if(synced)TacticalUi.blood(g,9,35,16,blood);
+        else TacticalUi.outlinedIcon(g,"blood_0",9,35,16,TacticalUi.MUTED);
         g.drawString(font,synced?blood+" / 3000":"— / 3000",27,39,TacticalUi.INK,false);
         for(int x:new int[]{96,170,231,300})g.fill(x,33,x+1,51,TacticalUi.EDGE);
         TacticalUi.temperature(g,102,35,16,temp,thermal);
         g.drawString(font,thermal?String.format(Locale.ROOT,"%.2f °C",degrees/100.0):"—",120,39,thermal?temp.color:TacticalUi.MUTED,false);
-        Component climate=thermal?Component.translatable("fieldmed.climate."+state.getString("climate"),""):Component.literal("—");
-        var lines=font.split(climate,53);
+        String climate=thermal?Component.translatable("fieldmed.climate."+state.getString("climate"),"|RATE|").getString().split("\\|RATE\\|",2)[0].strip():"—";
+        var lines=font.split(Component.literal(climate),53);
         for(int i=0;i<Math.min(2,lines.size());i++)g.drawString(font,lines.get(i),175,lines.size()>1?34+i*10:39,TacticalUi.INK,false);
         String rate=thermal?String.format(Locale.ROOT,"%+.2f °C/м",state.getInt("netRate")/100.0):"—";
         label(g,Component.literal(rate),237,39,61,TacticalUi.INK);

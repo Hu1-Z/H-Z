@@ -14,11 +14,12 @@ import top.theillusivec4.curios.common.inventory.CurioSlot;
  * Never store an actual item in a client-only or fabricated equipment slot. */
 public final class KitAccessorySlots {
     public static final int MASK=181, UNIFORM=182, BACKPACK=183, BELT=184, SHOULDERS=185, DOGTAG=186;
-    private static final String[] IDS={"mask","uniform","backpack","belt","shoulderpads","dogtag"};
+    private static final String[] IDS={"mask","uniform","backpack","belt","shoulderpads","dog_tag"};
     private KitAccessorySlots(){}
     static void append(Player player,Consumer<Slot> add){
         for(String id:IDS){
             Slot slot=ModList.get().isLoaded("curios")?CuriosBridge.create(player,id):null;
+            if(slot==null&&id.equals("dog_tag")&&ModList.get().isLoaded("curios"))slot=CuriosBridge.create(player,"dogtag");
             add.accept(slot==null?new Disabled():slot);
         }
     }

@@ -157,7 +157,7 @@ final class TacticalUi {
                 g.fill(l+1,y+row,r-1,y+row+1,inside);
             }
         }
-        g.drawCenteredString(font(),side,x+w/2,y+(h-8)/2,INK);
+        g.drawString(font(),side,x+(w-font().width(side))/2,y+(h-8)/2,ratio>=.55f&&ratio>.25f?DARK:INK,false);
     }
     static int panelHeight(){return TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){

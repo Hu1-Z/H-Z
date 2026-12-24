@@ -25,7 +25,7 @@ final class KitEquipmentRules {
             case "backpack","back" -> 183;
             case "belt" -> 184;
             case "shoulderpads" -> 185;
-            case "dogtag" -> 186;
+            case "dogtag","dog_tag" -> 186;
             default -> UNREPRESENTED;
         };
     }
