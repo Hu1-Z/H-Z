@@ -29,17 +29,23 @@ final class StalkerRules {
     static boolean cornered(boolean route, long stalled, long waiting, boolean blocked) {
         return blocked || (route ? stalled >= 7 : waiting >= 4);
     }
-    static double fleeSpeed(double movement) {
-        // Includes sprint, rage and night bonuses. Never compensate for slowness by speeding up.
-        return Math.min(1.78, .64 / Math.max(.01, movement));
+    static final double FLEE_SPEED = 1.78;
+    static final double HIDE_DISTANCE = 16;
+    static boolean separated(double dx, double dz) {
+        return dx*dx + dz*dz >= HIDE_DISTANCE*HIDE_DISTANCE;
+    }
+    // Gap between the two bodies, not centre distance. Never extrapolate a hidden target.
+    static boolean clawReach(double gapX,double gapZ,double feet,double top,boolean movingAway) {
+        double reach = movingAway ? 1.74 : 1.56;
+        return feet <= 1.3 && top >= .27 && gapX*gapX + gapZ*gapZ <= reach*reach;
     }
     static double smooth(double previous, double displacement) {
-        if (!Double.isFinite(displacement) || displacement > 1.5) return 0;
+        if (!Double.isFinite(displacement) || displacement > 4) return 0;
         if (displacement < .008) return previous < .08 ? 0 : previous * .24;
         return previous * .36 + displacement * .64;
     }
     static double tempo(double speed, int ticks, double stride) {
-        return Math.clamp(speed * ticks / stride, .50, 1.95);
+        return Math.clamp(speed * ticks / stride, .50, 2.65);
     }
     // Gecko's elapsed time is relative to the beginning of a clip. Scale only the new
     // interval, so a change of speed cannot rewind the animation or skip half a cycle.

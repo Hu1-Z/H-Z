@@ -23,7 +23,7 @@ final class StalkerSurvival extends Goal {
     private LivingEntity aggressor;
     private long lastHit=Long.MIN_VALUE/2,lastHeal=Long.MIN_VALUE/2,lastTick=Long.MIN_VALUE;
     private long check,swing,watch,alertUntil,progress,waiting;
-    private int node;
+    private int node, exposedChecks;
     private double best;
     StalkerSurvival(NightStalker mob){
         this.mob=mob;
@@ -38,7 +38,7 @@ final class StalkerSurvival extends Goal {
     }
     String state(){
         String state=!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
-                destination==null?(day?"ищет тень":"ищет укрытие"):
+                destination==null?(day?"ищет тень":"ищет укрытие"):cover.breakingAway()?"разрывает дистанцию":
                 "отступление к "+BlockPos.containing(destination).toShortString();
         return state+(raging?" / ярость":"");
     }
@@ -112,26 +112,31 @@ final class StalkerSurvival extends Goal {
         }
     }
     private boolean pressure(long now){
-        return danger!=null && (now<alertUntil || (!day && retreat));
+        return danger!=null && (now<alertUntil || (!day && retreat) || mob.position().distanceToSqr(danger)<256);
     }
     private boolean sheltered(ServerLevel level,long now){
         if(!mob.onGround() || mob.low() || mob.isInWaterOrBubble() || mob.position().distanceToSqr(anchor)>1024)
             return false;
-        if(!day && danger!=null)return cover.screened(level,mob.position(),danger);
-        if(!StalkerCover.shaded(level,mob.position()))return false;
-        // Distant passers-by do not evict a resting Stalker from shade.
-        if(!pressure(now))return true;
-        return cover.screened(level,mob.position(),danger) ||
-                (mob.position().distanceToSqr(danger)>=144 && now-lastHit>=40);
+        if((day || danger==null) && !StalkerCover.shaded(level,mob.position()))return false;
+        return cover.screened(level,mob.position(),danger);
     }
     private void checkShelter(ServerLevel level,long now){
         check=now+4;
-        if(now>=watch && (rest || danger!=null)){
-            watch=now+20;
-            var p=NightVision.find(level,mob,NightThreatMath.nightFactor(level.getDayTime()),null);
+        if(now>=watch){
+            watch=now+12;
+            // Keep a threat snapshot even when dawn has already cleared the combat target.
+            var p=NightVision.observer(level,mob);
             if(p!=null){
                 danger=p.getEyePosition();
                 sight=p.position();
+            }else if(day && now>=alertUntil) danger=null;
+        }
+        if(destination!=null && !cover.breakingAway()){
+            exposedChecks=cover.screened(level,destination,danger)?0:exposedChecks+1;
+            if(exposedChecks>=2){
+                Vec3 exposed=destination;
+                clearPath(now);
+                cover.reject(exposed,now);
             }
         }
         boolean covered=sheltered(level,now);
@@ -184,8 +189,7 @@ final class StalkerSurvival extends Goal {
         var enemy=aggressor;
         if(now<swing || now>=alertUntil || enemy==null || !enemy.isAlive() || enemy.level()!=level
                 || (enemy instanceof ServerPlayer p && !NightVision.eligible(p)) || !mob.canAttack(enemy)
-                || !mob.isWithinMeleeAttackRange(enemy) || !NightVision.loaded(level,mob.position(),enemy.position())
-                || !mob.hasLineOfSight(enemy))return;
+                || !mob.canClaw(enemy))return;
         if(!StalkerRules.cornered(running(),now-progress,now-waiting,blocked(level,enemy)))return;
         // Face and push off the attacker. No target assignment, chase, leap or pin.
         rest=false;
@@ -207,9 +211,10 @@ final class StalkerSurvival extends Goal {
         mob.getNavigation().stop();
     }
     private double speed(){
-        return StalkerRules.fleeSpeed(mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        return StalkerRules.FLEE_SPEED;
     }
     private void track(long now){
+        exposedChecks=0;
         node=-1;
         best=Double.MAX_VALUE;
         progress=now;
@@ -223,7 +228,7 @@ final class StalkerSurvival extends Goal {
             return true;
         }
         if(!NightVision.loaded(level,mob.position(),destination) ||
-                (day && !pressure(now) && !StalkerCover.shaded(level,destination)))return false;
+                (day && !cover.breakingAway() && !StalkerCover.shaded(level,destination)))return false;
         if(suspended){
             if(!mob.budget.reservePath(now))return true;
             var again=nav.createPath(BlockPos.containing(destination),0);

@@ -26,6 +26,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class NightStalker extends Monster implements GeoEntity {
     static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.89f).withEyeHeight(.58f);
     private StalkerPassage passage;
+    private EliteCombat.Strike melee;
     private StalkerSurvival instinct;
     static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7, REST = 8;
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(NightStalker.class, EntityDataSerializers.BYTE);
@@ -60,7 +61,8 @@ public final class NightStalker extends Monster implements GeoEntity {
         goalSelector.addGoal(0, new StalkerClimb(this));
         instinct=new StalkerSurvival(this);
         goalSelector.addGoal(1, instinct);
-        goalSelector.addGoal(2, new EliteCombat.Strike(this, 1.43, null));
+        melee = new EliteCombat.Strike(this, 1.43, null);
+        goalSelector.addGoal(2, melee);
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, .85) {
             @Override public boolean canUse() { return hunting() && super.canUse(); }
         });
@@ -87,6 +89,17 @@ public final class NightStalker extends Monster implements GeoEntity {
     void wounded(long now,LivingEntity enemy){if(instinct!=null)instinct.hit(now,enemy);}
     void pose(byte pose) { entityData.set(ACTION, pose); }
     private byte action() { return entityData.get(ACTION); }
+    boolean canClaw(LivingEntity target) {
+        if (target instanceof ServerPlayer player && !NightVision.eligible(player)) return false;
+        var a = getBoundingBox();
+        var b = target.getBoundingBox();
+        double dx = Math.max(0, Math.max(a.minX-b.maxX, b.minX-a.maxX));
+        double dz = Math.max(0, Math.max(a.minZ-b.maxZ, b.minZ-a.maxZ));
+        double away = (target.getX()-target.xo)*(target.getX()-getX())
+                + (target.getZ()-target.zo)*(target.getZ()-getZ());
+        if (!StalkerRules.clawReach(dx,dz,b.minY-a.minY,b.maxY-a.minY,away>.04)) return false;
+        return NightVision.loaded(level(),position(),target.position()) && hasLineOfSight(target);
+    }
     void strike() {
         right = !right;
         pose(right ? RIGHT : LEFT);
@@ -117,9 +130,13 @@ public final class NightStalker extends Monster implements GeoEntity {
         }
         if (action() >= ROAR && action() != PIN && action() != REST && level().getGameTime() >= actionEnd) pose(NORMAL);
         if (low() && !passage.running())riseIfClear();
-        // Reuse the budgeted visual sample and never request an extra ray every tick.
-        boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 16
-                && !low() && action() == NORMAL && hasRecentSight(p);
+        // A fast approach can cross into reach during travel, after the melee goal tick.
+        // Recheck the new position with the same cooldown. Never interrupt a special action.
+        if (hunting() && !isNoAi() && isAlive() && !low() && !passage.running() && onGround()
+                && action()==NORMAL && getTarget()!=null && !Clinch.busy(this))
+            melee.afterTravel(getTarget());
+        boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 2.56
+                && !low() && (action() == NORMAL || action() == ROAR) && hasRecentSight(p);
         chase |= instinct!=null && instinct.running() && !low();
         if (isSprinting() != chase) setSprinting(chase);
     }

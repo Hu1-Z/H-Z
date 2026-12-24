@@ -43,7 +43,7 @@ final class StalkerTypes {
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(STALKER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 160)
                 .add(Attributes.ATTACK_DAMAGE, 14).add(Attributes.MOVEMENT_SPEED, .285)
-                .add(Attributes.FOLLOW_RANGE, 44).add(Attributes.STEP_HEIGHT, 1)
+                .add(Attributes.FOLLOW_RANGE, HunterRules.STALKER_RANGE).add(Attributes.STEP_HEIGHT, 1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, .35).build());
     }
     private static void placement(RegisterSpawnPlacementsEvent event) {

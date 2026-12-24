@@ -43,9 +43,20 @@ final class EliteRulesTest {
         check(StalkerRules.cornered(true,7,0,false),"blocked path allows defence before replanning");
         check(!StalkerRules.cornered(true,2,35,false),"making progress: keep fleeing");
         check(!StalkerRules.cornered(false,0,2,false),"allow initial search");
-        for (double movement : new double[]{.285,.285*1.3,.285*1.35*1.3,.4*1.35*1.3})
-            check(movement*StalkerRules.fleeSpeed(movement)<=.640001,"sprint stacks capped");
-        check(StalkerRules.fleeSpeed(.15)==1.78,"no compensation for slow effects");
+        check(StalkerRules.FLEE_SPEED==1.78,"restore uncapped 0.5.3 escape factor");
+        check(!StalkerRules.separated(5,10) && !StalkerRules.separated(15.99,0)
+                && StalkerRules.separated(16,0),"minimum horizontal concealment distance");
+        // Body radii of the Stalker and player are .44 + .30. Verify there is no gap to leap range.
+        for(int i=0;i<=225;i++){
+            double distance=i/100.;
+            check(StalkerRules.clawReach(Math.max(0,distance-.74),0,0,1.8,false)
+                    || CombatMath.canLeap(distance,0),"close pursuit gap");
+        }
+        check(StalkerRules.clawReach(1.70,0,0,1.8,true) && !StalkerRules.clawReach(1.70,0,0,1.8,false),
+                "small allowance only for a retreating player");
+        check(!StalkerRules.clawReach(1.5,1.5,0,1.8,true)
+                && !StalkerRules.clawReach(.1,.1,1.5,3.3,true)
+                && !StalkerRules.clawReach(.1,.1,-2,0,true),"no diagonal or vertical overreach");
         double slow=StalkerRules.tempo(.30,10,4.2),fast=StalkerRules.tempo(.60,10,4.2);
         check(Math.abs(fast-2*slow)<1e-8,"double velocity doubles sprint cadence");
         var clock=new StalkerRules.Clock();
@@ -61,7 +72,36 @@ final class EliteRulesTest {
         for(int i=0;i<3;i++)v=StalkerRules.smooth(v,0);
         check(v==0,"settles at rest");
     }
+    private static void senses() {
+        for(double night:new double[]{0,.5,1}) for(int bits=0;bits<32;bits++){
+            boolean crouch=(bits&1)!=0,sprint=(bits&2)!=0,invisible=(bits&4)!=0;
+            boolean cover=(bits&8)!=0,still=(bits&16)!=0;
+            double normal=NightThreatMath.detectionRange(night,crouch,sprint,invisible,cover,still);
+            double mutant=HunterRules.sight(false,night,crouch,sprint,invisible,cover,still);
+            double hunter=HunterRules.sight(true,night,crouch,sprint,invisible,cover,still);
+            check(normal<mutant && mutant<hunter && hunter<=56,"sight hierarchy");
+        }
+        check(NightThreatMath.detectionRange(0,false,false,false,true,true)==6,"ordinary zombie unchanged");
+        check(HunterRules.sight(false,0,false,false,false,true,true)>15,"stationary under foliage");
+        check(HunterRules.sight(false,0,false,false,false,false,false)==28 &&
+                HunterRules.sight(false,1,false,false,false,false,false)==42 &&
+                HunterRules.sight(true,1,false,false,false,false,false)==52,"open sight");
+        check(!HunterRules.inView(true,25,-1) && HunterRules.inView(true,25,-.1)
+                && !HunterRules.inView(false,25,-.1),"rear blind spot and peripheral vision");
+        check(HunterRules.hearing(false,false,true,false,false,0)==0 &&
+                HunterRules.hearing(true,true,false,false,false,16)==0,"silent crouch and expired steps");
+        check(HunterRules.hearing(false,true,false,false,false,5)==20 &&
+                HunterRules.hearing(true,true,false,false,false,5)==28 &&
+                HunterRules.hearing(true,true,false,false,true,5)<13,"muffled sprint");
+        check(HunterRules.scent(false,0,false,false)==0 && HunterRules.scent(false,160,false,false)==0 &&
+                HunterRules.scent(true,160,false,false)>0 && HunterRules.scent(true,280,false,false)==0,
+                "scent delay and expiration");
+        check(HunterRules.scent(true,10,false,false)>HunterRules.scent(true,100,false,false)
+                && HunterRules.scent(true,10,true,true)<4,"fading and stealth");
+        System.out.println("Hunter sight, footstep attenuation, scent decay, retreat and claw reach passed");
+    }
     static void run() {
+        senses();
         stalkerEscape();
         recoveryCycle();
         check(EliteRules.ammo("22wmr") == SMALL && EliteRules.ammo("9mm") == SIDEARM
