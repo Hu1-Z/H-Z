@@ -43,6 +43,8 @@ jobs:
           python-version: '3.12'
       - name: Install asset generation dependency
         run: python3 -m pip install Pillow==11.3.0
+      - name: Validate icons and HUD sprite dimensions
+        run: python3 tools/test_icons.py
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'

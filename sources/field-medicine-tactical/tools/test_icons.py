@@ -1,0 +1,32 @@
+import tempfile
+import unittest
+from pathlib import Path
+from PIL import Image
+from icons import build
+
+class IconTests(unittest.TestCase):
+    def test_assets(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            build(root)
+            path=root/"assets/fieldmed/textures/gui/tactical"
+            names={"backpack","vest","jacket","pants","boots","helmet","mask","belt","factions","quests","craft","health","rifle","pistol","hand","plate","shoulders","goggles","nvg","dogtag","loot","move","drop","realistic","reset","settings","snowflake","wound","accessory","close"}
+            names.update(f"{kind}_{level}" for kind in ("food","health","blood") for level in range(21))
+            names.update(f"temperature_{level}" for level in range(5))
+            self.assertEqual(names,{p.stem for p in path.glob("*.png")})
+            for name in names:
+                with Image.open(path/(name+".png")) as image:
+                    self.assertEqual((64,64),image.size)
+                    self.assertEqual("RGBA",image.mode)
+                    self.assertEqual(0,image.getpixel((0,0))[3])
+                    self.assertGreater(image.getchannel("A").getextrema()[1],0)
+            for name in ("food","health","blood"):
+                with Image.open(path/(name+"_0.png")) as empty,Image.open(path/(name+"_20.png")) as full:
+                    self.assertGreater(sum(full.getchannel("A").getdata()),sum(empty.getchannel("A").getdata()))
+            hud=root/"assets/minecraft/textures/gui/sprites/hud"
+            for name,w,h in [("hotbar",182,22),("hotbar_selection",24,24),("hotbar_offhand_left",29,24),("hotbar_offhand_right",29,24),("experience_bar_background",182,5),("experience_bar_progress",182,5)]:
+                with Image.open(hud/(name+".png")) as im:
+                    self.assertEqual((w*4,h*4),im.size)
+                    if name=="hotbar_selection":self.assertEqual(0,im.getpixel((12*4,12*4))[3])
+
+if __name__=="__main__":unittest.main()

@@ -124,7 +124,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         for(int group=0;group<3;group++){
             int y=28+group*65;
             TacticalUi.icon(g,icons[group],135,y,10,menu.available(2-group)?TacticalUi.ACCENT:TacticalUi.MUTED);
-            text(g,hints[group],147,y+1,TacticalUi.MUTED);
+            text(g,font.plainSubstrByWidth(hints[group],54),147,y+1,TacticalUi.MUTED);
             for(int i=0;i<9;i++){
                 int id=TacticalLayout.pocketIndex(group,i),x=139+i%3*18,yy=y+11+i/3*18;
                 if(menu.available(2-group))cell(g,id,x,yy,18,"","");
@@ -141,7 +141,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     }
     private void side(GuiGraphics g){
         int x=210;
-        int sideHeight=craft||menu.looting()||reserve||!menu.restricted()?202:stack(KitAccessorySlots.BACKPACK).isEmpty()?(overflow()?66:38):120;
+        int sideHeight=craft&&!menu.looting()?92:menu.looting()||reserve||!menu.restricted()?202:stack(KitAccessorySlots.BACKPACK).isEmpty()?(overflow()?66:38):120;
         TacticalUi.panel(g,206,23,118,sideHeight);
         if(craft&&!menu.looting()){
             TacticalUi.icon(g,"craft",x+5,31,14,TacticalUi.ACCENT);

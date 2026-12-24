@@ -30,7 +30,7 @@ final class TacticalNpcScreens {
         private Quest selected;
         private String category;
         private TextBlockClient details;
-        private int page,detailPage,categoryIndex,left,top,panelHeight,mx,my;
+        private int page,detailPage,objectivePage,categoryIndex,left,top,panelHeight,mx,my;
         private float scale;
         private boolean unavailable;
         NpcScreen(int tab){super(Component.literal(TacticalUi.TAB_NAMES[tab]));this.tab=tab;}
@@ -63,7 +63,7 @@ final class TacticalNpcScreens {
             List<String> keys=new ArrayList<>(categories.keySet());
             categoryIndex=Math.max(0,Math.min(categoryIndex,keys.size()-1));
             String now=keys.get(categoryIndex);
-            if(!Objects.equals(category,now)){selected=null;details=null;detailPage=0;page=0;}
+            if(!Objects.equals(category,now)){selected=null;details=null;detailPage=0;objectivePage=0;page=0;}
             category=now;quests=categories.get(category);
             if(selected!=null&&!quests.contains(selected)){selected=null;details=null;}
         }
@@ -87,9 +87,15 @@ final class TacticalNpcScreens {
             TacticalUi.tabs(g,0,0,tab,mx,my);
             btn(g,304,0,20,20,"×",true);
             TacticalUi.panel(g,0,23,TacticalLayout.WIDTH,panelHeight-23);
-            if(unavailable)g.drawCenteredString(font,"Данные недоступны",162,118,TacticalUi.MUTED);
+            if(unavailable){
+                g.drawCenteredString(font,"Данные недоступны",162,118,TacticalUi.MUTED);
+                btn(g,112,134,100,18,"Оригинал",true);
+            }
             else if(tab==2)drawFactions(g);
-            else drawQuests(g);
+            else {
+                try{drawQuests(g);}
+                catch(RuntimeException|LinkageError e){unavailable=true;}
+            }
             g.pose().popPose();
         }
         private int factionPages(){return Math.max(1,(factions.size()+4)/5);}
@@ -115,6 +121,15 @@ final class TacticalNpcScreens {
         }
         private int questPages(){return Math.max(1,(quests.size()+6)/7);}
         private int detailPages(){return details==null?1:Math.max(1,(details.lines.size()+7)/8);}
+        private List<net.minecraft.util.FormattedCharSequence> objectiveLines(){
+            List<net.minecraft.util.FormattedCharSequence> lines=new ArrayList<>();
+            if(selected==null)return lines;
+            for(IQuestObjective objective:selected.questInterface.getObjectives(minecraft.player))
+                lines.addAll(font.split(Component.literal("• ").append(objective.getMCText()),164));
+            return lines;
+        }
+        private int objectiveCapacity(){return Math.max(1,(panelHeight-47-176)/10);}
+        private int objectivePages(int lines){return Math.max(1,(lines+objectiveCapacity()-1)/objectiveCapacity());}
         private void drawQuests(GuiGraphics g){
             if(categories.isEmpty()){
                 g.drawCenteredString(font,Component.translatable("quest.noquests"),162,115,TacticalUi.MUTED);return;
@@ -140,13 +155,18 @@ final class TacticalNpcScreens {
                 if(index<details.lines.size())text(g,details.lines.get(index).getString(),143,56+i*10,164,TacticalUi.INK);
             }
             pager(g,178,137,detailPage,detailPages());
-            text(g,Component.translatable("quest.objectives").getString(),143,160,164,TacticalUi.ACCENT);
-            g.fill(143,171,309,172,TacticalUi.EDGE);
-            int y=176;
-            for(IQuestObjective objective:selected.questInterface.getObjectives(minecraft.player)){
-                if(y>panelHeight-54)break;
-                text(g,"• "+objective.getMCText().getString(),143,y,164,TacticalUi.INK);y+=10;
+            text(g,Component.translatable("quest.objectives").getString(),143,160,104,TacticalUi.ACCENT);
+            List<net.minecraft.util.FormattedCharSequence> objectives=objectiveLines();
+            int pages=objectivePages(objectives.size()),capacity=objectiveCapacity();
+            objectivePage=Math.max(0,Math.min(objectivePage,pages-1));
+            if(pages>1){
+                btn(g,254,155,15,15,"‹",objectivePage>0);
+                g.drawCenteredString(font,(objectivePage+1)+"/"+pages,282,159,TacticalUi.MUTED);
+                btn(g,297,155,15,15,"›",objectivePage+1<pages);
             }
+            g.fill(143,171,309,172,TacticalUi.EDGE);
+            for(int i=0;i<capacity&&objectivePage*capacity+i<objectives.size();i++)
+                g.drawString(font,objectives.get(objectivePage*capacity+i),143,176+i*10,TacticalUi.INK,false);
             String npc=selected.getNpcName();
             if(npc!=null&&!npc.isBlank())text(g,Component.translatable("quest.completewith",npc).getString(),143,panelHeight-44,164,TacticalUi.MUTED);
         }
@@ -156,7 +176,10 @@ final class TacticalNpcScreens {
             int picked=TacticalLayout.tabAt(mx,my);
             if(picked>=0){if(picked!=tab)TacticalUi.navigate(picked,this);return true;}
             if(inside(304,0,20,20)){onClose();return true;}
-            if(unavailable)return true;
+            if(unavailable){
+                if(inside(112,134,100,18))Links.open(tab==2?"factions":"quests");
+                return true;
+            }
             if(tab==2){
                 if(inside(114,panelHeight-23,18,16))page=Math.max(0,page-1);
                 if(inside(192,panelHeight-23,18,16))page=Math.min(factionPages()-1,page+1);
@@ -167,8 +190,10 @@ final class TacticalNpcScreens {
                 if(inside(98,panelHeight-23,18,16))page=Math.min(questPages()-1,page+1);
                 if(inside(178,137,18,16))detailPage=Math.max(0,detailPage-1);
                 if(inside(256,137,18,16))detailPage=Math.min(detailPages()-1,detailPage+1);
+                if(selected!=null&&inside(254,155,15,15))objectivePage=Math.max(0,objectivePage-1);
+                if(selected!=null&&inside(297,155,15,15))objectivePage=Math.min(objectivePages(objectiveLines().size())-1,objectivePage+1);
                 for(int i=0;i<7&&page*7+i<quests.size();i++)if(inside(8,52+i*22,122,20)){
-                    selected=quests.get(page*7+i);detailPage=0;
+                    selected=quests.get(page*7+i);detailPage=0;objectivePage=0;
                     details=new TextBlockClient(selected.getLogText(),164,true,minecraft.player);break;
                 }
             }

@@ -62,7 +62,7 @@ final class TacticalUi {
     static int grade(float ratio){ return ratio<=.25f?RED:ratio<.55f?0xFFCCAC65:INK; }
     static int level(float ratio){ return Math.max(0,Math.min(20,(int)Math.ceil(ratio*20))); }
     static void blood(GuiGraphics g,int x,int y,int size,int blood){
-        icon(g,"blood_"+level(blood/3000f),x,y,size,blood<=1000?RED:blood<=2000?0xFFCCAC65:INK);
+        icon(g,"blood_"+level(blood/3000f),x,y,size,blood<=0?0xFF778084:blood<=1000?RED:blood<=2000?0xFFCCAC65:INK);
     }
     static void temperature(GuiGraphics g,int x,int y,int size,Temperature.Stage stage,boolean on){
         icon(g,"temperature_"+(on?Math.max(0,Math.min(4,stage.ordinal())):0),x,y,size,on?stage.color:MUTED);
