@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.5.4-alpha.1.jar",
-      "sha256": "a07040645dd6b7b61657ff9e75e962a3dc35bb6ac54139e3c5269aa7eadd7d7d",
-      "run_id": 51635952525,
-      "head_sha": "82134b57ea61af97db4b936fd6801a89ef46450d",
+      "file": "hz-undead-rework-0.5.5-alpha.1.jar",
+      "sha256": "455ab6674ab6c38b1af2a1eb14456a4a8beb9b3c16dfefc3f632006e116cf732",
+      "run_id": 51640127662,
+      "head_sha": "67a97f419052087d5c414310fdf2fbb1ff964861",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.4-alpha.1 Stalker Shelter, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.5-alpha.1 Hunter Senses, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
