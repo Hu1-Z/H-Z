@@ -21,7 +21,7 @@ final class SiegeGoal extends Goal {
     private Path approach;
     private long retry,deadline,ready,last=Long.MIN_VALUE;
     private int failed;
-    private boolean detour;
+    private boolean detour,running;
     SiegeGoal(NightThreat.Brain b){brain=b;mob=b.mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
     private long now(){return mob.level().getGameTime();}
     static Vec3 intent(NightThreat.Brain b,long now){
@@ -100,7 +100,7 @@ final class SiegeGoal extends Goal {
         return approach!=null && approach.canReach();
     }
     @Override public void start(){
-        deadline=now()+100;failed=0;ready=now();
+        running=true;deadline=now()+100;failed=0;ready=now();
         if(approach!=null)mob.getNavigation().moveTo(approach,1.12);else mob.getNavigation().stop();
     }
     @Override public boolean canContinueToUse(){
@@ -131,6 +131,6 @@ final class SiegeGoal extends Goal {
                     brain.role==EliteRules.Mutant.MUTANT_BRUTE?CombatMath.SWEEP:CombatMath.LEFT);
         }else failed++;
     }
-    @Override public void stop(){mob.getNavigation().stop();retry=now()+10;block=null;contact=aim=null;approach=null;detour=false;}
-    boolean active(){return block!=null && now()<deadline;}
+    @Override public void stop(){running=false;mob.getNavigation().stop();retry=now()+10;block=null;contact=aim=null;approach=null;detour=false;}
+    boolean active(){return running && block!=null && now()<deadline;}
 }

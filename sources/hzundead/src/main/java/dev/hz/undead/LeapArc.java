@@ -16,7 +16,10 @@ record LeapArc(int ticks, double horizontal, double vertical) {
     static LeapArc ledge(double distance,double rise,int ticks){
         if(distance<1.6||distance>10||rise<1.1||rise>5||ticks<18||ticks>28)return null;
         LeapArc a=solve(distance,rise,ticks);
-        return a.vertical<=1.5 && a.horizontal<=.95 && a.up(ticks)<=a.up(ticks-1)?a:null;
+        if(a.vertical>1.5||a.horizontal>.95||a.up(ticks)>a.up(ticks-1))return null;
+        // Prefer a controlled retreat and a lower jump to a towering overshoot.
+        for(int i=1;i<=ticks;i++)if(a.up(i)>rise+3.25)return null;
+        return a;
     }
     private static LeapArc solve(double distance, double rise, int ticks) {
         double sum = series(VERTICAL_DRAG, ticks);

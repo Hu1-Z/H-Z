@@ -40,6 +40,9 @@ jobs:
       - name: Build
         working-directory: sources/hzundead
         run: gradle --no-daemon clean build
+      - name: Verify traversal geometry regression model
+        working-directory: sources/hzundead
+        run: python3 tools/verify_traversal.py
       - name: Verify compiled Night Threat integration
         working-directory: sources/hzundead
         run: |

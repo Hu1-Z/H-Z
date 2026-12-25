@@ -74,7 +74,7 @@ final class StalkerLedge extends Goal {
         }
         Vec3 here=mob.position(),d=launch.subtract(here).multiply(1,0,1);
         mob.getLookControl().setLookAt(landing.x,landing.y+.6,landing.z,55,45);
-        if(d.horizontalDistance()>.12){
+        if(d.horizontalDistance()>.008){
             Vec3 step=d.normalize().scale(Math.min(.24,d.length()));
             if(!mob.onGround()||!Traversal.groundedWalk(mob,here,here.add(step))){deadline=now();return;}
             mob.setDeltaMovement(step.x,mob.getDeltaMovement().y,step.z);mob.hasImpulse=true;return;
