@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.5.6-alpha.1'
+version = '0.5.7-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -55,6 +55,20 @@ assert clips['left']['animation_length'] == clips['right']['animation_length'] =
 mixins = data('hzundead.mixins.json')
 assert 'AcidLimbMixin' in mixins['mixins'] and {'BruteArmsMixin','BruteEventMixin'} <= set(mixins['client'])
 assert 'MutantMotionMixin' in mixins['client']
+assert 'MutantVolumeMixin' in mixins['mixins']
+dependency='../../modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar'
+if archive:
+    volume=read('dev/hz/undead/mixin/MutantVolumeMixin.class')
+    for mob in ('CrawlerEntity','BlisterZombieEntity'):
+        target='net.petemc.mutantszombies.entity.'+mob
+        assert target.encode() in volume
+        listing=subprocess.check_output(['javap','-p','-c','-s','-classpath',dependency,target],text=True)
+        assert 'extends net.minecraft.world.entity.monster.Monster' in listing
+        assert ' getSoundVolume();' not in listing
+        step=listing.split(' playStepSound(',1)[1].split('\n\n',1)[0]
+        descriptor=step.split('descriptor: ',1)[1].splitlines()[0]
+        assert ('playStepSound'+descriptor).encode() in volume and 'float 0.15f' in step
+    print('Crawler and Blister voice and footstep bindings passed')
 # Match each optional integration against the actual 1.3.1 model classes shipped in the pack.
 for kind in ['BlisterZombie','SplitHeadZombie','RottenMutant','Crawler','Spitter','MutantBrute','ZombieBrute']:
     mixin=kind+'PoseMixin'
@@ -63,7 +77,6 @@ for kind in ['BlisterZombie','SplitHeadZombie','RottenMutant','Crawler','Spitter
         continue
     compiled=read('dev/hz/undead/mixin/'+mixin+'.class')
     name='net.petemc.mutantszombies.client.model.'+kind+'Model'
-    dependency='../../modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar'
     listing=subprocess.check_output(['javap','-p','-s','-classpath',dependency,name],text=True)
     descriptor=re.search(rb'setupAnim(\(L[^;]+;FFFFF\)V)',compiled).group(1).decode()
     assert 'descriptor: '+descriptor in listing,(name,descriptor)
@@ -97,6 +110,14 @@ for role in roles:
     assert cue.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in cue[:64]
 assert len({read(base+'sounds/alert_'+r+'.ogg') for r in roles})==len(roles)
 print('Seven distinct positional mutant alerts and localized subtitles passed')
+burst = sounds['spitter_burst']
+assert burst['sounds'] == [{'name':'minecraft:entity.generic.explode','type':'event'}]
+if archive:
+    bile=subprocess.check_output(['javap','-p','-c','-classpath',sys.argv[1],'dev.hz.undead.Bile'],text=True)
+    death=bile.split(' void burst(',1)[1].split('\n\n',1)[0]
+    assert bile.count('StalkerTypes.SPITTER_BURST:') == death.count('StalkerTypes.SPITTER_BURST:') == 1
+    assert '.explode:' not in death
+    print('Single Spitter burst call site in the death handler passed')
 sound = sounds['stalker_call']
 assert sound['sounds'] == ['hzundead:stalker_call']
 ogg = read(base+'sounds/stalker_call.ogg')
@@ -105,5 +126,5 @@ for lang in ('ru_ru','en_us'):
     strings = data(base+'lang/'+lang+'.json')
     assert strings['entity.hzundead.brute_crown'] and strings['entity.hzundead.brute_secondary']
     assert strings['hint.hzundead.escape'] and strings['effect.hzundead.bile'] and strings['effect.hzundead.infection']
-    assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']]
+    assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']] and strings[burst['subtitle']]
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')

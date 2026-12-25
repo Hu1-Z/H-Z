@@ -46,5 +46,14 @@
     "sounds": [
       "hzundead:alert_mutant_brute"
     ]
+  },
+  "spitter_burst": {
+    "subtitle": "subtitles.hzundead.spitter_burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
   }
 }

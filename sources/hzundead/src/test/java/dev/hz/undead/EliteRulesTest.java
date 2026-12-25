@@ -127,9 +127,16 @@ final class EliteRulesTest {
         for(int layers=1;layers<=8;layers++)
             check(CombatMath.snowLift(layers,(layers-1)/8.)==.125f,"snow top");
         check(CombatMath.snowLift(8,1)==0 && CombatMath.snowLift(8,0)==0,"avoid double lift");
-        check(StalkerRules.darkEnough(9,11,7,5) && !StalkerRules.darkEnough(14,6,2,2)
-                && !StalkerRules.darkEnough(7,12,2,2) && !StalkerRules.darkEnough(6,5,8,2)
-                && !StalkerRules.darkEnough(2,2,1,8),"roof edge, feet and head light");
+        for(int sf=0;sf<16;sf++)for(int sh=0;sh<16;sh++)
+            for(int bf=0;bf<16;bf++)for(int bh=0;bh<16;bh++)
+                check(StalkerRules.LightLimit.DAY_REST.accepts(sf,sh,bf,bh)
+                        == (sf<=8 && sh<=8 && bf<=8 && bh<=8),"day shelter light at feet and head");
+        check(StalkerRules.LightLimit.INDOOR_COMBAT.accepts(8,8,8,8)
+                && StalkerRules.LightLimit.INDOOR_COMBAT.accepts(9,11,7,5)
+                && !StalkerRules.LightLimit.INDOOR_COMBAT.accepts(9,12,7,5)
+                && !StalkerRules.LightLimit.INDOOR_COMBAT.accepts(8,8,8,9),"indoor defence");
+        check(StalkerRules.LightLimit.NIGHT_COVER.accepts(9,11,7,5)
+                && !StalkerRules.LightLimit.NIGHT_COVER.accepts(6,5,8,2),"night cover unchanged");
         check(StalkerRules.discovered(144,.5,false,false) && !StalkerRules.discovered(144,-1,false,false)
                 && StalkerRules.discovered(144,-1,true,false) && !StalkerRules.discovered(289,1,true,true),
                 "daytime encounter");

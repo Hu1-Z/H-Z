@@ -26,8 +26,15 @@ final class StalkerRules {
         return List.copyOf(list);
     }
 
-    static boolean darkEnough(int skyFeet,int skyHead,int blockFeet,int blockHead){
-        return Math.max(skyFeet,skyHead)<=11 && Math.max(blockFeet,blockHead)<=7;
+    enum LightLimit {
+        DAY_REST(8,8), INDOOR_COMBAT(11,8), NIGHT_COVER(11,7);
+
+        private final int sky, block;
+        LightLimit(int sky,int block){this.sky=sky;this.block=block;}
+
+        boolean accepts(int skyFeet,int skyHead,int blockFeet,int blockHead){
+            return Math.max(skyFeet,skyHead)<=sky && Math.max(blockFeet,blockHead)<=block;
+        }
     }
     static boolean discovered(double distance2,double gaze,boolean attacked,boolean engaged) {
         return distance2<=256 && (engaged || attacked || distance2<=16 || gaze>=.4);

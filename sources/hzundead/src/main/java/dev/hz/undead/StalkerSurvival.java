@@ -162,7 +162,7 @@ final class StalkerSurvival extends Goal {
     private ServerPlayer indoorOpponent(ServerLevel level,long now){
         if(indoor==null && now<nextIndoorCheck)return null;
         nextIndoorCheck=now+5;
-        if(!StalkerCover.dark(level,mob.position()))return null;
+        if(!StalkerCover.dark(level,mob.position(),StalkerRules.LightLimit.INDOOR_COMBAT))return null;
         if(indoor!=null && intruder(level,indoor,now))return indoor;
         ServerPlayer best=null;
         double distance=257;
@@ -209,7 +209,7 @@ final class StalkerSurvival extends Goal {
         }
         if(now>=alertUntil)aggressor=null;
         if(mob.getHealth()<mob.getMaxHealth() && CombatMath.heal(now-lastHit,now-lastHeal,day,
-                rest && StalkerCover.dark(level,mob.position()))){
+                rest && StalkerCover.usable(level,mob.position(),day,danger))){
             mob.heal(5);
             lastHeal=now;
         }

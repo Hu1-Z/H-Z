@@ -111,6 +111,8 @@ final class Bile {
         Vec3 origin=mob.getBoundingBox().getCenter();
         level.sendParticles(FOAM,origin.x,origin.y,origin.z,90,.95,.6,.95,.16);
         level.sendParticles(ParticleTypes.SNEEZE,origin.x,origin.y,origin.z,36,1,.65,1,.16);
+        // A sound-only burst. The actual splash, knockback and pools are handled below.
+        mob.playSound(StalkerTypes.SPITTER_BURST.get(),2.25f,.88f);
         mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,1.8f,.55f);
         for (ServerPlayer p : players(level,origin,4.5)) {
             Vec3 center=p.getBoundingBox().getCenter();
