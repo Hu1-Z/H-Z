@@ -46,10 +46,10 @@ final class StalkerCover {
         return !level.canSeeSky(BlockPos.containing(point.add(0,1.55,0)));
     }
 
-    static boolean dark(ServerLevel level, Vec3 point) {
+    static boolean dark(ServerLevel level, Vec3 point, StalkerRules.LightLimit limit) {
         var feet = BlockPos.containing(point);
         var head = BlockPos.containing(point.add(0,1.55,0));
-        if(level.canSeeSky(head) || !StalkerRules.darkEnough(
+        if(level.canSeeSky(head) || !limit.accepts(
                 level.getBrightness(LightLayer.SKY,feet),level.getBrightness(LightLayer.SKY,head),
                 level.getBrightness(LightLayer.BLOCK,feet),level.getBrightness(LightLayer.BLOCK,head)))return false;
         // Reject a roof lip even during weather or a light update.
@@ -59,7 +59,8 @@ final class StalkerCover {
     }
 
     static boolean usable(ServerLevel level,Vec3 point,boolean day,Vec3 danger){
-        if(day || danger==null)return dark(level,point);
+        if(day)return dark(level,point,StalkerRules.LightLimit.DAY_REST);
+        if(danger==null)return dark(level,point,StalkerRules.LightLimit.NIGHT_COVER);
         return level.getBrightness(LightLayer.BLOCK,BlockPos.containing(point))<=7;
     }
 
