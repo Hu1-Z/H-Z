@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51640127662,
-      "head_sha": "67a97f419052087d5c414310fdf2fbb1ff964861",
+      "run_id": 51717700468,
+      "head_sha": "809721b92607d77ea12eaaecd9e548f5d2614eb6",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.5-alpha.1 Hunter Senses, CI, NBT, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.6-alpha.1 Rage and Alerts, CI, population migration, alerts, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
