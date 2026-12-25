@@ -19,8 +19,8 @@ final class StalkerCover {
     private record Spot(BlockPos pos, double cost) {}
     private final PriorityQueue<Spot> options = new PriorityQueue<>(Comparator.comparingDouble(Spot::cost));
     private final NightStalker mob;
-    private Vec3 center, failed, opening;
-    private int cursor;
+    private Vec3 failed, opening, sampledAt;
+    private int cursor, nearby;
     private long resume, retry, skipUntil, openingUntil;
     private Spot fallback;
     private boolean usedFallback, breakingAway, scouting;
@@ -33,8 +33,8 @@ final class StalkerCover {
     void reset() {
         options.clear();
         fallback = null;
-        center = opening = null;
-        cursor = 0;
+        sampledAt = opening = null;
+        cursor = nearby = 0;
         resume = retry = 0;
         usedFallback = breakingAway = scouting = false;
         prior = forward = null;
@@ -47,7 +47,11 @@ final class StalkerCover {
         reset();
     }
 
-    Vec3 passageHint(long now) { return now < openingUntil ? opening : null; }
+    Vec3 passageHint(long now) { return opening != null && now < openingUntil && inRange(opening) ? opening : null; }
+
+    boolean inRange(Vec3 point) {
+        return StalkerRules.withinRadius(mob.position().distanceToSqr(point));
+    }
 
     static boolean shaded(ServerLevel level, Vec3 point) {
         return !level.canSeeSky(BlockPos.containing(point.add(0,1.55,0)));
@@ -92,7 +96,7 @@ final class StalkerCover {
     }
 
     // Travel while the exhaustive scan continues. Never reset its cursor on a scouting leg.
-    Vec3 probe(ServerLevel level,Vec3 anchor,Vec3 danger,double speed){
+    Vec3 probe(ServerLevel level,Vec3 danger,double speed){
         long now=level.getGameTime();
         if(scouting || now<nextProbe || now==lastPath)return null;
         Vec3 here=mob.position();
@@ -109,7 +113,7 @@ final class StalkerCover {
                 BlockPos pos=col.offset(0,HEIGHTS[i],0);
                 if(!level.getBlockState(pos.below()).isSolid() || !level.getFluidState(pos).isEmpty())continue;
                 Vec3 point=surface(level,pos);
-                if(point.distanceToSqr(anchor)>1024 || (now<skipUntil && failed.distanceToSqr(point)<9))continue;
+                if(!inRange(point) || (now<skipUntil && failed.distanceToSqr(point)<9))continue;
                 double away=danger==null?0:point.distanceTo(danger)-current;
                 if(danger!=null && (current<StalkerRules.HIDE_DISTANCE ? away<3 :
                         !StalkerRules.separated(point.x-danger.x,point.z-danger.z)))continue;
@@ -170,12 +174,20 @@ final class StalkerCover {
         return danger==null || danger.distanceToSqr(point)>64*64 || concealedFrom(level,point,danger);
     }
 
-    private void scan(ServerLevel level, Vec3 anchor, Vec3 danger, boolean day, boolean pressure, long now) {
-        if (center == null) center = day ? anchor : mob.position();
-        var base = BlockPos.containing(center);
-        double current = danger == null ? 0 : mob.position().distanceTo(danger);
+    private void scan(ServerLevel level, Vec3 danger, boolean day, boolean pressure, long now) {
+        // Translate each batch with the mob. Revisit the nearest 48 columns on the
+        // move without restarting the outer sweep or increasing the work per tick.
+        Vec3 here = mob.position();
+        var base = BlockPos.containing(here);
+        if (sampledAt == null || here.distanceToSqr(sampledAt) >= 4) {
+            sampledAt = here;
+            if (cursor >= BATCH && nearby == 0) nearby = BATCH;
+        }
+        int local = Math.min(nearby, BATCH / 3);
+        double current = danger == null ? 0 : here.distanceTo(danger);
         for (int n=0; n<BATCH && cursor<StalkerRules.COLUMNS.size(); n++) {
-            var cell = StalkerRules.COLUMNS.get(cursor++);
+            int index = n < local ? BATCH - nearby-- : cursor++;
+            var cell = StalkerRules.COLUMNS.get(index);
             BlockPos column = base.offset(cell.x(),0,cell.z());
             Vec3 at = Vec3.atBottomCenterOf(column);
             if (!NightVision.loaded(level,mob.position(),at) ||
@@ -185,7 +197,7 @@ final class StalkerCover {
                 BlockPos pos = column.offset(0,y,0);
                 if (!level.getBlockState(pos.below()).isSolid() || !level.getFluidState(pos).isEmpty()) continue;
                 Vec3 point = surface(level,pos);
-                if (point.distanceToSqr(anchor)>1024 || point.distanceToSqr(mob.position())<.64 ||
+                if (!inRange(point) || point.distanceToSqr(mob.position())<.64 ||
                         (now<skipUntil && failed.distanceToSqr(point)<4)) continue;
                 boolean shelter = usable(level,point,day,danger);
                 double away = danger == null ? 0 : point.distanceTo(danger) - current;
@@ -211,20 +223,30 @@ final class StalkerCover {
         }
     }
 
-    Vec3 search(ServerLevel level, Vec3 anchor, Vec3 danger, boolean day, boolean pressure, double speed) {
+    Vec3 search(ServerLevel level, Vec3 danger, boolean day, boolean pressure, double speed) {
         long now = level.getGameTime();
         if (now<resume || now<retry) return null;
-        if (options.isEmpty()) scan(level,anchor,danger,day,pressure,now);
+        if (sampledAt != null && mob.position().distanceToSqr(sampledAt) >= 16) {
+            options.clear();
+            fallback = null;
+        }
+        if (options.isEmpty()) scan(level,danger,day,pressure,now);
         var targets = new LinkedHashSet<BlockPos>();
         for (int n=0; n<12 && !options.isEmpty() && targets.size()<8; n++) {
             BlockPos pos = options.remove().pos();
             if(!NightVision.loaded(level,mob.position(),Vec3.atBottomCenterOf(pos)))continue;
             Vec3 point = surface(level,pos);
-            if (usable(level,point,day,danger) && fits(level,point) && screened(level,point,danger))targets.add(pos);
+            if (inRange(point) && point.distanceToSqr(mob.position()) >= .64
+                    && usable(level,point,day,danger) && fits(level,point) && screened(level,point,danger))targets.add(pos);
         }
         boolean leg = targets.isEmpty() && fallback!=null && !usedFallback && pressure && cursor>=144;
-        if (leg && NightVision.loaded(level,mob.position(),Vec3.atBottomCenterOf(fallback.pos())))
-            targets.add(fallback.pos());
+        if (leg && NightVision.loaded(level,mob.position(),Vec3.atBottomCenterOf(fallback.pos()))) {
+            Vec3 escape = surface(level, fallback.pos());
+            if (inRange(escape) && fits(level, escape) && danger != null
+                    && escape.distanceTo(danger) >= mob.position().distanceTo(danger) + 3)
+                targets.add(fallback.pos());
+            else fallback = null;
+        }
         if (targets.isEmpty()) {
             if (options.isEmpty() && cursor>=StalkerRules.COLUMNS.size()) {
                 if(day){

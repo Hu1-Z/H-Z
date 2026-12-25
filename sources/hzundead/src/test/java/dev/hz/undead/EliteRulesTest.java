@@ -32,6 +32,18 @@ final class EliteRulesTest {
         check(hp==160 && !retreat,"healing continues through search");
     }
     private static void stalkerEscape() {
+        check(StalkerRules.withinRadius(32*32) && !StalkerRules.withinRadius(32.001*32.001),
+                "inclusive shelter range");
+        for (int side : new int[]{-1,1}) {
+            check(StalkerRules.missedTurn(.67*side,.32*side,0,false)
+                    && StalkerRules.missedTurn(-.24*side,.28*side,0,false),"running across an entrance");
+            check(!StalkerRules.missedTurn(.76*side,-.32*side,0,false)
+                    && !StalkerRules.missedTurn(.67*side,.12*side,0,false),"unrelated opening");
+            check(!StalkerRules.missedTurn(.15*side,.14*side,.34,false)
+                    && !StalkerRules.missedTurn(0,0,.35,false),"ordinary entry keeps its pace");
+            check(StalkerRules.missedTurn(1.4*side,0,0,true)
+                    && !StalkerRules.missedTurn(1.6*side,0,0,true),"limited alignment at a jamb");
+        }
         var columns = StalkerRules.COLUMNS;
         var seen = new java.util.HashSet<>(columns);
         check(columns.size()==seen.size(),"each column scanned once");
