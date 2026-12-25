@@ -13,6 +13,11 @@ record LeapArc(int ticks, double horizontal, double vertical) {
         if (!CombatMath.canLeap(distance,rise) || distance>7 || rise>1 || rise<-.5) return null;
         return solve(distance,rise,8);
     }
+    static LeapArc ledge(double distance,double rise,int ticks){
+        if(distance<1.6||distance>10||rise<1.1||rise>5||ticks<18||ticks>28)return null;
+        LeapArc a=solve(distance,rise,ticks);
+        return a.vertical<=1.5 && a.horizontal<=.95 && a.up(ticks)<=a.up(ticks-1)?a:null;
+    }
     private static LeapArc solve(double distance, double rise, int ticks) {
         double sum = series(VERTICAL_DRAG, ticks);
         double vy = (rise + GRAVITY * VERTICAL_DRAG / (1 - VERTICAL_DRAG) * (ticks - sum)) / sum;

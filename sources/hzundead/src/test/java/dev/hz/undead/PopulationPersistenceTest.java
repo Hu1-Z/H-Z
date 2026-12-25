@@ -35,6 +35,16 @@ public final class PopulationPersistenceTest {
         if (!restored.admit(new UUID(1, 4), city, 400, 4) || !restored.admit(new UUID(1, 2),city,500,2)
                 || restored.canSpawn(city,600,2) || !restored.admit(new UUID(1,1),city,600,1)
                 || cell.population != 14 || restored.canSpawn(city, 800, 1)) throw new AssertionError("cap exceeded");
+        var regions=new RegionData();var a=new net.minecraft.core.BlockPos(0,0,0);var b=new net.minecraft.core.BlockPos(4,0,4);
+        if(!regions.add("city",a,b,Preset.CITY)||regions.siegeAt(a)||!regions.setSiege("city",true)||!regions.siegeAt(a))
+            throw new AssertionError("region opt-in");
+        var nbt=regions.save(new CompoundTag(),null);
+        if(!RegionData.load(nbt,null).siegeAt(a))throw new AssertionError("siege persisted");
+        nbt.getList("regions",Tag.TAG_COMPOUND).getCompound(0).remove("siege");
+        if(RegionData.load(nbt,null).siegeAt(a))throw new AssertionError("old region defaults to protected");
+        if(!regions.setPreset("city",Preset.SAFE)||regions.siegeAt(a)||regions.setSiege("city",true)||!regions.safeAt(b))
+            throw new AssertionError("SAFE always protected");
+        System.out.println("Region siege NBT migration and SAFE protection passed");
         System.out.println("Population NBT v3 to v4 migration, refunds, idempotence and cap passed");
     }
 }

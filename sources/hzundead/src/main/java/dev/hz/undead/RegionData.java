@@ -8,6 +8,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
 
 final class RegionData extends SavedData {
     static final int MAX_REGIONS=256;
@@ -17,6 +18,28 @@ final class RegionData extends SavedData {
         boolean overlaps(Region r) { return minX<=r.maxX && maxX>=r.minX && minZ<=r.maxZ && maxZ>=r.minZ; }
     }
     private final Map<String,Region> regions=new LinkedHashMap<>();
+    private final Set<String> siegeEnabled=new HashSet<>();
+    private List<Region> safe=List.of();
+    private void rebuildSafe(){safe=regions.values().stream().filter(r->r.preset==Preset.SAFE).toList();}
+    boolean safeAt(BlockPos p){
+        for(Region r:safe)if(r.contains(p.getX(),p.getZ()))return true;
+        return false;
+    }
+    boolean safeCrossing(Vec3 a,Vec3 b){
+        for(Region r:safe)if(SiegeRules.crosses(a.x,a.z,b.x,b.z,r.minX,r.minZ,r.maxX+1.0-1e-7,r.maxZ+1.0-1e-7))return true;
+        return false;
+    }
+    boolean siegeAt(BlockPos p){
+        Region r=at(p);
+        return r==null || SiegeRules.allowedRegion(r.preset==Preset.SAFE,true,siegeEnabled.contains(r.id));
+    }
+    boolean siegeEnabled(String id){return siegeEnabled.contains(id);}
+    boolean setSiege(String id,boolean value){
+        Region r=regions.get(id);
+        if(r==null || value && r.preset==Preset.SAFE)return false;
+        if(value)siegeEnabled.add(id);else siegeEnabled.remove(id);
+        setDirty();return true;
+    }
     static RegionData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY,"hzundead_regions");
     }
@@ -30,12 +53,12 @@ final class RegionData extends SavedData {
         if(!id.matches("[a-z0-9_-]{1,48}") || regions.size()>=MAX_REGIONS || regions.containsKey(id)) return false;
         Region r=new Region(id,Math.min(a.getX(),b.getX()),Math.min(a.getZ(),b.getZ()),Math.max(a.getX(),b.getX()),Math.max(a.getZ(),b.getZ()),preset,preset.density);
         if(regions.values().stream().anyMatch(r::overlaps)) return false;
-        regions.put(id,r); setDirty(); return true;
+        regions.put(id,r); rebuildSafe(); setDirty(); return true;
     }
-    boolean remove(String id) { if(regions.remove(id)==null) return false; setDirty(); return true; }
+    boolean remove(String id) { if(regions.remove(id)==null) return false; siegeEnabled.remove(id);rebuildSafe();setDirty(); return true; }
     boolean setPreset(String id,Preset preset) {
         Region r=regions.get(id); if(r==null)return false;
-        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,preset,preset.density)); setDirty();return true;
+        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,preset,preset.density)); if(preset==Preset.SAFE)siegeEnabled.remove(id);rebuildSafe();setDirty();return true;
     }
     boolean setDensity(String id,int density) {
         Region r=regions.get(id); if(r==null || density<0 || density>32 || (r.preset==Preset.SAFE && density!=0))return false;
@@ -50,6 +73,7 @@ final class RegionData extends SavedData {
                 Preset p=Preset.parse(t.getString("preset")); String id=t.getString("id");
                 if(data.add(id,new BlockPos(t.getInt("minX"),0,t.getInt("minZ")),new BlockPos(t.getInt("maxX"),0,t.getInt("maxZ")),p)){
                     data.setDensity(id,t.getInt("density"));
+                    data.setSiege(id,t.getBoolean("siege"));
                 }
             } catch(IllegalArgumentException ignored) {}
         }
@@ -59,9 +83,9 @@ final class RegionData extends SavedData {
         ListTag list=new ListTag();
         for(Region r:regions.values()){
             CompoundTag t=new CompoundTag();t.putString("id",r.id);t.putString("preset",r.preset.name());
-            t.putInt("minX",r.minX);t.putInt("minZ",r.minZ);t.putInt("maxX",r.maxX);t.putInt("maxZ",r.maxZ);t.putInt("density",r.density);
+            t.putInt("minX",r.minX);t.putInt("minZ",r.minZ);t.putInt("maxX",r.maxX);t.putInt("maxZ",r.maxZ);t.putInt("density",r.density);t.putBoolean("siege",siegeEnabled(r.id));
             list.add(t);
         }
-        tag.putInt("schema",1);tag.put("regions",list);return tag;
+        tag.putInt("schema",2);tag.put("regions",list);return tag;
     }
 }

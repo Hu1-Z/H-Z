@@ -32,6 +32,7 @@ final class NightThreat {
     private Context context(ServerLevel level){return levels.computeIfAbsent(level,l->new Context());}
     static final class Context {
         final HunterTrail trail=new HunterTrail();
+        final Siege siege=new Siege();
         int hunters;
         final Map<UUID,Brain> brains=new HashMap<>();
         final LinkedHashSet<Brain> schedule=new LinkedHashSet<>();
@@ -51,6 +52,10 @@ final class NightThreat {
         final Mob mob;
         final Context context;
         final NightSearchGoal goal;
+        final SiegeGoal siegeGoal;
+        CrawlerFence fence;
+        Vec3 outside;
+        long siegeRetry;
         final EliteRules.Mutant role;
         long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch,nextRegen,nextCall;
         long rememberedAt,nextSniff,lastClue=Long.MIN_VALUE;
@@ -70,9 +75,10 @@ final class NightThreat {
         double speedBonus=Double.NaN,damageBonus=Double.NaN,night;
         Brain(Mob mob,Context context){
             role=EliteCombat.role(mob);lastWound=mob.level().getGameTime();
-            this.mob=mob;this.context=context;goal=new NightSearchGoal(this);
+            this.mob=mob;this.context=context;goal=new NightSearchGoal(this);siegeGoal=new SiegeGoal(this);
         }
         void remember(Vec3 pos,Kind kind,long now){
+            if(Sanctuary.inside(mob.level(),net.minecraft.core.BlockPos.containing(pos)))return;
             memory=pos;this.kind=kind;rememberedAt=now;
             expires=now+(clue()?(mob instanceof NightStalker?180:100):1200);
             waypoint=null;lastPathStart=null;searching=false;attempts=0;failures=0;nextPath=now;
@@ -99,6 +105,7 @@ final class NightThreat {
         if(old!=null)remove(c,old);
         if(mob instanceof NightStalker stalker)stalker.budget=c;
         Brain b=new Brain(mob,c);
+        if(!Sanctuary.inside(mob))b.outside=mob.position();
         if(b.hunter())c.hunters++;
         b.nextUpdate=level.getGameTime()+Math.floorMod(mob.getUUID().hashCode(),b.interval());
         if(b.role==EliteRules.Mutant.MUTANT_BRUTE) {
@@ -106,7 +113,10 @@ final class NightThreat {
             mob.goalSelector.addGoal(1,b.guard);
         }
         c.brains.put(mob.getUUID(),b);c.schedule.add(b);
-        mob.goalSelector.addGoal(1,b.goal);
+        if(mob instanceof net.minecraft.world.entity.monster.Zombie z)z.setCanBreakDoors(false);
+        if(b.role==EliteRules.Mutant.CRAWLER){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
+        mob.goalSelector.addGoal(mob instanceof NightStalker?1:0,b.siegeGoal);
+        mob.goalSelector.addGoal(2,b.goal);
     }
     void leave(ServerLevel level,Mob mob){
         Context c=levels.get(level);if(c==null)return;
@@ -117,6 +127,8 @@ final class NightThreat {
         if(b.hunter() && --c.hunters==0)c.trail.clear();
         c.brains.remove(b.mob.getUUID(),b);c.schedule.remove(b);
         b.mob.goalSelector.removeGoal(b.goal);
+        b.mob.goalSelector.removeGoal(b.siegeGoal);
+        if(b.fence!=null)b.mob.goalSelector.removeGoal(b.fence);
         if(b.guard!=null){b.mob.goalSelector.removeGoal(b.guard);b.guard.detach();}
         if(b.mob instanceof NightStalker stalker)stalker.budget=null;
         modifier(b.mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,0);
@@ -131,6 +143,7 @@ final class NightThreat {
     }
     void tick(ServerLevel level,long now){
         Context c=levels.get(level);if(c==null)return;
+        if(now%5==0)c.siege.tick(level,now);
         if(c.hunters>0)c.trail.sample(level,now);
         // Fair rotation; cap work at high entity counts instead of a catch-up spike.
         int count=Math.min(c.schedule.size(),MAX_UPDATES);
@@ -140,7 +153,7 @@ final class NightThreat {
             c.schedule.add(b);
             if(now<b.nextUpdate||b.lastEntityTick==b.mob.tickCount)continue;
             b.nextUpdate=now+b.interval();b.lastEntityTick=b.mob.tickCount;
-            if(NightVision.applicable(b.mob)){update(level,b,now);c.updates++;}
+            if(NightVision.applicable(b.mob)&&!Sanctuary.inside(b.mob)){update(level,b,now);c.updates++;}
         }
         Noise noise=c.noises.pollFirst();if(noise!=null)dispatch(level,c,noise,now);
         if(now%100==0)c.cooldown.values().removeIf(t->t<=now);
@@ -214,6 +227,7 @@ final class NightThreat {
     /** Gate new player targets from vanilla and external AI, not light/scent navigation. */
     void target(LivingChangeTargetEvent event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l)||!overworld(l))return;
+        if(mob.getType().is(Undead.INFECTED) && event.getNewAboutToBeSetTarget()!=null && (Sanctuary.inside(mob)||Sanctuary.inside(event.getNewAboutToBeSetTarget())||!Sanctuary.clear(l,mob.position(),event.getNewAboutToBeSetTarget().position()))){event.setCanceled(true);return;}
         if (mob instanceof NightStalker s && event.getNewAboutToBeSetTarget()!=null && !s.accepts(event.getNewAboutToBeSetTarget())) {
             event.setCanceled(true);
             return;
@@ -249,9 +263,10 @@ final class NightThreat {
         var ctx=levels.get(level);
         var b=ctx==null?null:ctx.brains.get(mob.getUUID());
         if(b==null||b.mob!=mob)return;
+        if(!Sanctuary.enforce(level,b))return;
         long now=level.getGameTime();
         if(b.guard!=null&&b.lastTurn!=now)b.guard.follow(level,now);
-        boolean calm=mob.getTarget()==null&&NightVision.applicable(mob)&&!mob.isPassenger()
+        boolean calm=!b.siegeGoal.active()&&mob.getTarget()==null&&NightVision.applicable(mob)&&!mob.isPassenger()
                 && !(mob instanceof NightStalker s && s.escaping());
         if(b.settled&&calm){
             float step=now==b.lastTurn?0:1;
@@ -343,7 +358,7 @@ final class NightThreat {
             if(b==null){s.sendFailure(Component.literal("Night Threat: заражённый не зарегистрирован."));return 0;}
             long now=s.getLevel().getGameTime();
             if(e instanceof NightStalker stalker)s.sendSuccess(()->Component.literal(stalker.diagnostic(now)),false);
-            String phase=b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
+            String phase=b.siegeGoal.active()?"SIEGE":b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
             s.sendSuccess(()->Component.literal("Night Threat | "+phase+" | источник: "+b.kind+
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);
             s.sendSuccess(()->Component.literal(String.format(Locale.ROOT,"Память: %s | маршрут: %s | попыток: %d | путь: %s",
@@ -355,8 +370,8 @@ final class NightThreat {
         ai.then(Commands.literal("stats").executes(c->{
             var s=c.getSource();Context ctx=levels.get(s.getLevel());
             String msg=ctx==null?"Night Threat: нет активного контекста":String.format(Locale.ROOT,
-                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d",
-                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars);
+                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d siegeHits=%d siegeBreaks=%d cracks=%d",
+                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars,ctx.siege.totalHits,ctx.siege.totalBreaks,ctx.siege.active());
             s.sendSuccess(()->Component.literal(msg),false);return 1;
         }));
         event.getDispatcher().register(Commands.literal("hzundead").requires(s->s.hasPermission(2)).then(ai));

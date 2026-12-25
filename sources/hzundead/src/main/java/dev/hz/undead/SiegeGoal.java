@@ -1,0 +1,136 @@
+package dev.hz.undead;
+
+import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
+
+final class SiegeGoal extends Goal {
+    private final NightThreat.Brain brain;
+    private final Mob mob;
+    private BlockPos block;
+    private Vec3 contact,aim;
+    private Path approach;
+    private long retry,deadline,ready,last=Long.MIN_VALUE;
+    private int failed;
+    private boolean detour;
+    SiegeGoal(NightThreat.Brain b){brain=b;mob=b.mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
+    private long now(){return mob.level().getGameTime();}
+    static Vec3 intent(NightThreat.Brain b,long now){
+        var m=b.mob;var t=m.getTarget();
+        if(t!=null && t.isAlive() && m.canAttack(t) && !Sanctuary.inside(t)
+                && NightVision.loaded(m.level(),m.position(),t.position()) && m.getSensing().hasLineOfSight(t))
+            return t.position();
+        if(b.active(now)&&now-(b.kind==NightThreat.Kind.SIGHT?b.lastSight:b.rememberedAt)<=240&&(b.kind==NightThreat.Kind.SIGHT||b.kind==NightThreat.Kind.GROUP))
+            return b.memory;
+        return null;
+    }
+    private boolean eligible(ServerLevel l){
+        return NightVision.applicable(mob) && now()>=brain.siegeRetry && !mob.isPassenger()
+                && !mob.isInWaterOrBubble() && !Clinch.busy(mob) && !Sanctuary.inside(mob)
+                && !(mob instanceof NightStalker s && (!s.hunting() || s.indoors() || s.low()));
+    }
+    private BlockHitResult ray(ServerLevel l,Vec3 from,Vec3 to){
+        return l.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mob));
+    }
+    private BlockPos hitBlock(ServerLevel l,BlockHitResult hit){
+        if(hit.getType()!=HitResult.Type.BLOCK)return null;
+        BlockPos p=Siege.canonical(l,hit.getBlockPos());
+        return Siege.permitted(l,p)?p:null;
+    }
+    private boolean reach(ServerLevel l){
+        if(contact==null)return false;
+        for(Vec3 from:new Vec3[]{mob.getEyePosition(),mob.position().add(0,Math.min(.9,mob.getBbHeight()*.65),0)}){
+            Vec3 delta=contact.subtract(from);
+            if(delta.lengthSqr()>3.2*3.2||delta.lengthSqr()<.001)continue;
+            if(block.equals(hitBlock(l,ray(l,from,contact.add(delta.normalize().scale(.12))))))return true;
+        }return false;
+    }
+    @Override public boolean canUse(){
+        if(!(mob.level() instanceof ServerLevel l) || now()<retry || !eligible(l) || !mob.onGround())return false;
+        retry=now()+8;detour=false;
+        var target=mob.getTarget();
+        if(target!=null && mob.isWithinMeleeAttackRange(target) && mob.getSensing().hasLineOfSight(target))return false;
+        Vec3 known=intent(brain,now());
+        if(known==null || known.distanceToSqr(mob.position())>20*20 || !Sanctuary.clear(l,mob.position(),known))return false;
+        var current=mob.getNavigation().getPath();
+        if(current!=null && current.canReach() && !mob.getNavigation().isDone() && !mob.horizontalCollision)return false;
+        if(!EventHooks.canEntityGrief(l,mob) || !brain.context.siege.probe(now()))return false;
+        Vec3 from=mob.position().add(0,Math.min(1.2,mob.getBbHeight()*.75),0);
+        Vec3 horizontal=known.subtract(mob.position()).multiply(1,0,1);
+        if(horizontal.lengthSqr()<.25)return false;
+        Vec3 d=horizontal.normalize(),side=new Vec3(-d.z,0,d.x);
+        double length=Math.min(5.3,horizontal.length());
+        if(!NightVision.loaded(l,from.add(-6,0,-6),from.add(6,0,6)))return false;
+        BlockHitResult best=null;BlockPos selected=null;double score=Double.MAX_VALUE;
+        // Look along the last known approach and beside it, including panes and door tops.
+        for(double offset:new double[]{0,-1,1,-2.5,2.5})for(double y:new double[]{.8,1.45}){
+            Vec3 end=mob.position().add(d.scale(length)).add(side.scale(offset)).add(0,y,0);
+            var hit=ray(l,from,end);
+            BlockPos pos=hitBlock(l,hit);
+            if(pos==null)continue;
+            double value=from.distanceToSqr(hit.getLocation())+Math.abs(offset)*2;
+            if(value<score){score=value;best=hit;selected=pos;}
+        }
+        if(selected==null)return false;
+        // Give ordinary navigation the first chance to find an unobstructed entrance.
+        if(!brain.context.reservePath(now()))return false;
+        Path alternative=mob.getNavigation().createPath(BlockPos.containing(known),0);
+        if(alternative!=null && alternative.canReach()){
+            block=selected;contact=best.getLocation();aim=known;approach=alternative;detour=true;
+            return true;
+        }
+        block=selected;contact=best.getLocation();aim=known;approach=null;
+        if(reach(l))return true;
+        if(!brain.context.reservePath(now()))return false;
+        var facing=best.getDirection();
+        BlockPos stand=block.relative(facing);
+        // For upper panes, stand at the nearest walkable foot height.
+        BlockPos feet=BlockPos.containing(new Vec3(stand.getX()+.5,mob.getY(),stand.getZ()+.5));
+        if(Sanctuary.inside(l,feet)||!Sanctuary.clear(l,mob.position(),Vec3.atCenterOf(feet)))return false;
+        approach=mob.getNavigation().createPath(feet,0);
+        return approach!=null && approach.canReach();
+    }
+    @Override public void start(){
+        deadline=now()+100;failed=0;ready=now();
+        if(approach!=null)mob.getNavigation().moveTo(approach,1.12);else mob.getNavigation().stop();
+    }
+    @Override public boolean canContinueToUse(){
+        if(!(mob.level() instanceof ServerLevel l) || now()>=deadline || failed>=3 || block==null || !eligible(l)
+                || !detour && (!Siege.permitted(l,block) || !EventHooks.canEntityGrief(l,mob)))return false;
+        if(detour && mob.getNavigation().isDone())return false;
+        Vec3 known=intent(brain,now());
+        return known!=null && known.distanceToSqr(aim)<=36 && Sanctuary.clear(l,mob.position(),known);
+    }
+    @Override public boolean requiresUpdateEveryTick(){return true;}
+    @Override public void tick(){
+        if(last==now() || !(mob.level() instanceof ServerLevel l))return;
+        last=now();
+        if(!canContinueToUse()){deadline=now();return;}
+        if(detour)return;
+        if(!reach(l)){
+            if(approach==null || mob.getNavigation().isDone())deadline=now();
+            return;
+        }
+        mob.getNavigation().stop();approach=null;
+        mob.getLookControl().setLookAt(contact.x,contact.y,contact.z,70,45);
+        if(now()<ready)return;
+        ready=now()+(brain.role==EliteRules.Mutant.SPLIT?7:brain.role==EliteRules.Mutant.BRUTE?13:12);
+        if(brain.context.siege.hit(l,mob,block,SiegeRules.strength(brain.role,mob instanceof NightStalker),now())){
+            failed=0;mob.swing(InteractionHand.MAIN_HAND);
+            if(mob instanceof NightStalker s)s.strike();
+            else if(brain.role!=null)l.broadcastEntityEvent(mob,brain.role==EliteRules.Mutant.BRUTE?CombatMath.RAM:
+                    brain.role==EliteRules.Mutant.MUTANT_BRUTE?CombatMath.SWEEP:CombatMath.LEFT);
+        }else failed++;
+    }
+    @Override public void stop(){mob.getNavigation().stop();retry=now()+10;block=null;contact=aim=null;approach=null;detour=false;}
+    boolean active(){return block!=null && now()<deadline;}
+}

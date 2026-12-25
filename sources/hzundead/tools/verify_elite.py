@@ -1,4 +1,4 @@
-"""Validate the packaged 0.5 resources using only the Python standard library."""
+"""Validate the packaged alpha resources using only the Python standard library."""
 from pathlib import Path
 import json
 import struct
@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.5.9-alpha.1'
+version = '0.6.0-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -20,7 +20,7 @@ if archive:
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
                  'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
-                 'mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
+                 'Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
@@ -56,6 +56,8 @@ mixins = data('hzundead.mixins.json')
 assert 'AcidLimbMixin' in mixins['mixins'] and {'BruteArmsMixin','BruteEventMixin'} <= set(mixins['client'])
 assert 'MutantMotionMixin' in mixins['client']
 assert 'MutantVolumeMixin' in mixins['mixins']
+assert {'CrawlerClimbMixin','NativeGriefMixin'} <= set(mixins['mixins'])
+assert data('data/hzundead/tags/block/siege_protected.json') == {'replace': False, 'values': []}
 dependency='../../modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar'
 if archive:
     volume=read('dev/hz/undead/mixin/MutantVolumeMixin.class')
@@ -69,6 +71,11 @@ if archive:
         descriptor=step.split('descriptor: ',1)[1].splitlines()[0]
         assert ('playStepSound'+descriptor).encode() in volume and 'float 0.15f' in step
     print('Crawler and Blister voice and footstep bindings passed')
+    listing=subprocess.check_output(['javap','-p','-s','-classpath',dependency,'net.petemc.mutantszombies.entity.CrawlerEntity'],text=True)
+    assert 'boolean onClimbable();' in listing and b'onClimbable()Z' in read('dev/hz/undead/mixin/CrawlerClimbMixin.class')
+    for entity, config in [('ZombieBruteEntity','getZombieBrutesBreakLogsAndLeavesAroundThem'),('MutantBruteEntity','getMutantBrutesBreakLogsAndLeavesAroundThem'),('SpitterEntity','getSpittersBreakLogsAndLeavesAroundThem')]:
+        listing=subprocess.check_output(['javap','-p','-c','-classpath',dependency,'net.petemc.mutantszombies.entity.'+entity],text=True)
+        assert config+':()Z' in listing and (config+'()Z').encode() in read('dev/hz/undead/mixin/NativeGriefMixin.class')
 # Match each optional integration against the actual 1.3.1 model classes shipped in the pack.
 for kind in ['BlisterZombie','SplitHeadZombie','RottenMutant','Crawler','Spitter','MutantBrute','ZombieBrute']:
     mixin=kind+'PoseMixin'

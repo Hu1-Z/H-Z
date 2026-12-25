@@ -2,6 +2,7 @@ package dev.hz.undead;
 
 import java.util.*;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -41,12 +42,19 @@ final class RegionCommands {
         }))));
         region.then(Commands.literal("density").then(Commands.argument("id",StringArgumentType.word()).then(Commands.argument("value",IntegerArgumentType.integer(0,32)).executes(c->
             RegionData.get(c.getSource().getLevel()).setDensity(StringArgumentType.getString(c,"id"),IntegerArgumentType.getInteger(c,"value"))?ok(c.getSource(),"Density updated."):fail(c.getSource(),"Unknown region or safe-zone density must be zero.")))));
+        region.then(Commands.literal("siege").then(Commands.argument("id",StringArgumentType.word())
+            .then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->{
+                var s=c.getSource();
+                boolean enabled=BoolArgumentType.getBool(c,"enabled");
+                return RegionData.get(s.getLevel()).setSiege(StringArgumentType.getString(c,"id"),enabled)
+                    ?ok(s,"Siege "+(enabled?"enabled":"disabled")):fail(s,"Unknown region or SAFE cannot enable siege.");
+            }))));
         region.then(Commands.literal("info").executes(c->{
             var s=c.getSource();var r=RegionData.get(s.getLevel()).at(BlockPos.containing(s.getPosition()));
-            return ok(s,r==null?"FOREST (default), density 4":describe(r));
+            return ok(s,r==null?"FOREST (default), density 4, siege enabled":describe(r,RegionData.get(s.getLevel())));
         }).then(Commands.argument("id",StringArgumentType.word()).executes(c->{
             var r=RegionData.get(c.getSource().getLevel()).byId(StringArgumentType.getString(c,"id"));
-            return r==null?fail(c.getSource(),"Unknown region."):ok(c.getSource(),describe(r));
+            return r==null?fail(c.getSource(),"Unknown region."):ok(c.getSource(),describe(r,RegionData.get(c.getSource().getLevel())));
         })));
         region.then(Commands.literal("population").executes(c->{
             var s=c.getSource();ServerPlayer player=s.getEntity() instanceof ServerPlayer p?p:null;
@@ -67,8 +75,8 @@ final class RegionCommands {
         selections.put(id,new Selection(dim,first?pos:old.a,first?old.b:pos));
         return ok(s,(first?"Pos1: ":"Pos2: ")+pos.getX()+", "+pos.getZ());
     }
-    private static String describe(RegionData.Region r){
-        return r.id()+" "+r.preset()+" density="+r.density()+" X="+r.minX()+".."+r.maxX()+" Z="+r.minZ()+".."+r.maxZ();
+    private static String describe(RegionData.Region r,RegionData data){
+        return r.id()+" "+r.preset()+" density="+r.density()+" siege="+data.siegeEnabled(r.id())+" X="+r.minX()+".."+r.maxX()+" Z="+r.minZ()+".."+r.maxZ();
     }
     private static int ok(CommandSourceStack s,String m){s.sendSuccess(()->Component.literal(m),false);return 1;}
     private static int fail(CommandSourceStack s,String m){s.sendFailure(Component.literal(m));return 0;}

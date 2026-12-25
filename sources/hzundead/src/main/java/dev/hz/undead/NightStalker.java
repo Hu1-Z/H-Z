@@ -57,6 +57,7 @@ public final class NightStalker extends Monster implements GeoEntity {
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new StalkerLeap(this));
+        goalSelector.addGoal(0, new StalkerLedge(this));
         passage=new StalkerPassage(this);
         goalSelector.addGoal(0, passage);
         goalSelector.addGoal(0, new StalkerClimb(this));
