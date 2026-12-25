@@ -22,6 +22,7 @@ final class StalkerClimb extends Goal {
         return mob.level().getBlockCollisions(mob,box).iterator().hasNext();
     }
     @Override public boolean canUse() {
+        if(mob.indoors())return false;
         if (mob.low() || !mob.hunting() || now()<retry || mob.budget==null || mob.isPassenger()
                 || mob.isInWaterOrBubble() || Clinch.busy(mob)) return false;
         retry=now()+4;
@@ -42,7 +43,7 @@ final class StalkerClimb extends Goal {
         return true;
     }
     @Override public boolean canContinueToUse() {
-        return now()<until && mob.hunting() && !mob.isInWaterOrBubble() && mob.getY()<bottom+10;
+        return now()<until && !mob.indoors() && mob.hunting() && !mob.isInWaterOrBubble() && mob.getY()<bottom+10;
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() {

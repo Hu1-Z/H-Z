@@ -44,7 +44,7 @@ public final class Undead {
     private final NightThreat threat=new NightThreat();
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
     private static boolean managedLevel(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
-    private static int weight(Mob mob){return mob instanceof NightStalker ? EliteRules.STALKER_WEIGHT : mob.getType().is(ELITE)?3:1;}
+    private static int weight(Mob mob){return mob instanceof NightStalker ? EliteRules.STALKER_WEIGHT : mob.getType().is(ELITE)?EliteRules.MUTANT_WEIGHT:1;}
     public Undead(IEventBus modBus) {
         Hearths.register(modBus);
         StalkerTypes.register(modBus);

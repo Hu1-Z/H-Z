@@ -7,5 +7,12 @@
   "hint.hzundead.escape": "Tap sneak repeatedly to break free!",
   "entity.hzundead.bile_pool": "Bile pool",
   "entity.hzundead.brute_crown": "Mutant Brute Head",
-  "entity.hzundead.brute_secondary": "Mutant Brute Secondary Head"
+  "entity.hzundead.brute_secondary": "Mutant Brute Secondary Head",
+  "subtitles.hzundead.alert_crawler": "Crawler hisses",
+  "subtitles.hzundead.alert_blister": "Blister wheezes",
+  "subtitles.hzundead.alert_split": "Split Head snarls",
+  "subtitles.hzundead.alert_rotten": "Rotten Mutant groans",
+  "subtitles.hzundead.alert_spitter": "Spitter gurgles",
+  "subtitles.hzundead.alert_brute": "Zombie Brute bellows",
+  "subtitles.hzundead.alert_mutant_brute": "Mutant Brute roars"
 }

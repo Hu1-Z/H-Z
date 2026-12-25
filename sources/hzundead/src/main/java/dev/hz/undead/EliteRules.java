@@ -3,12 +3,22 @@ package dev.hz.undead;
 /** Server-side gameplay values. Keep independent of the game for deterministic tests. */
 final class EliteRules {
     private EliteRules() {}
-    static final int STALKER_WEIGHT = 5;
+    static final int MUTANT_WEIGHT = 2, STALKER_WEIGHT = 4;
     static final int RECOVERY = 4;
     static final double MAX_RISE = 3, MAX_RANGE = 10;
 
     static boolean validWeight(int weight) {
-        return weight == 1 || weight == 3 || weight == STALKER_WEIGHT;
+        return weight == 1 || weight == MUTANT_WEIGHT || weight == STALKER_WEIGHT;
+    }
+
+    static int savedWeight(int schema,int weight) {
+        if(schema>=4) return validWeight(weight)?weight:0;
+        return switch(weight) {
+            case 1 -> 1;
+            case 3 -> MUTANT_WEIGHT;
+            case 5 -> STALKER_WEIGHT;
+            default -> 0;
+        };
     }
 
     static boolean darkHours(long dayTime) {

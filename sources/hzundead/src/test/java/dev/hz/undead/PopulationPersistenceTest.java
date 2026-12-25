@@ -2,6 +2,7 @@ package dev.hz.undead;
 
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /** Real SavedData NBT round trip without loading a world. No registry-backed fields. */
 public final class PopulationPersistenceTest {
@@ -9,18 +10,31 @@ public final class PopulationPersistenceTest {
         var city = new PopulationData.Profile(new PopulationData.Key(-1, 2, "city"), Preset.CITY, 14);
         var ledger = new PopulationData();
         var stalker = new UUID(0, 5);
+        // Produce an old world with natural weights 5 and 3 and an external weight 1.
         if (!ledger.admit(stalker, city, 100, 5) || !ledger.admit(new UUID(0, 3), city, 200, 3))
             throw new AssertionError("eligible natural residents");
         ledger.adoptExternal(new UUID(0, 1), city, 300, 1, true);
-        var restored = PopulationData.load(ledger.save(new CompoundTag(), null), null);
+        var old = ledger.save(new CompoundTag(), null);
+        old.putInt("schema",3);
+        var residents=old.getList("residents", Tag.TAG_COMPOUND);
+        residents.add(residents.getCompound(0).copy());
+        var migrated=PopulationData.load(old,null);
+        var first=migrated.getCell(city,400);
+        if(first.population!=7 || first.credits!=800)
+            throw new AssertionError("one refund per old natural resident");
+        var saved=migrated.save(new CompoundTag(),null);
+        if(saved.getInt("schema")!=4 || saved.getList("residents",Tag.TAG_COMPOUND).size()!=3)
+            throw new AssertionError("resident migration");
+        var restored=PopulationData.load(saved,null);
         var cell = restored.getCell(city, 400);
-        if (cell.population != 9 || cell.credits != 600 || cell.externalSpawns != 1
-                || cell.naturalSpawns != 2 || !restored.canSpawn(city, 400, 5))
+        if (cell.population != 7 || cell.credits != 800 || cell.externalSpawns != 1
+                || cell.naturalSpawns != 2 || !restored.canSpawn(city, 400, 4))
             throw new AssertionError("mixed population after reload");
-        if (!restored.admit(stalker, city, 400, 5) || cell.population != 9 || cell.credits != 500)
+        if (!restored.admit(stalker, city, 400, 4) || cell.population != 7 || cell.credits != 700)
             throw new AssertionError("duplicate after reload or reserve clamp");
-        if (!restored.admit(new UUID(1, 5), city, 400, 5) || cell.population != 14
-                || restored.canSpawn(city, 600, 1)) throw new AssertionError("cap exceeded");
-        System.out.println("Population NBT round-trip, idempotence and cap passed");
+        if (!restored.admit(new UUID(1, 4), city, 400, 4) || !restored.admit(new UUID(1, 2),city,500,2)
+                || restored.canSpawn(city,600,2) || !restored.admit(new UUID(1,1),city,600,1)
+                || cell.population != 14 || restored.canSpawn(city, 800, 1)) throw new AssertionError("cap exceeded");
+        System.out.println("Population NBT v3 to v4 migration, refunds, idempotence and cap passed");
     }
 }

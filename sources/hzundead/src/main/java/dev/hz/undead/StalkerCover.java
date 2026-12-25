@@ -47,8 +47,20 @@ final class StalkerCover {
     }
 
     static boolean dark(ServerLevel level, Vec3 point) {
+        var feet = BlockPos.containing(point);
         var head = BlockPos.containing(point.add(0,1.55,0));
-        return !level.canSeeSky(head) && level.getBrightness(LightLayer.BLOCK,head) <= 7;
+        if(level.canSeeSky(head) || !StalkerRules.darkEnough(
+                level.getBrightness(LightLayer.SKY,feet),level.getBrightness(LightLayer.SKY,head),
+                level.getBrightness(LightLayer.BLOCK,feet),level.getBrightness(LightLayer.BLOCK,head)))return false;
+        // Reject a roof lip even during weather or a light update.
+        if(!NightVision.loaded(level,point.add(-1,0,-1),point.add(1,0,1)))return false;
+        return !level.canSeeSky(head.offset(1,0,0)) && !level.canSeeSky(head.offset(-1,0,0))
+                && !level.canSeeSky(head.offset(0,0,1)) && !level.canSeeSky(head.offset(0,0,-1));
+    }
+
+    static boolean usable(ServerLevel level,Vec3 point,boolean day,Vec3 danger){
+        if(day || danger==null)return dark(level,point);
+        return level.getBrightness(LightLayer.BLOCK,BlockPos.containing(point))<=7;
     }
 
     boolean breakingAway() { return breakingAway; }
@@ -93,11 +105,11 @@ final class StalkerCover {
                 Vec3 point = Vec3.atBottomCenterOf(pos);
                 if (point.distanceToSqr(anchor)>1024 || point.distanceToSqr(mob.position())<.64 ||
                         (now<skipUntil && failed.distanceToSqr(point)<4)) continue;
-                boolean shade = shaded(level,point);
+                boolean shelter = usable(level,point,day,danger);
                 double away = danger == null ? 0 : point.distanceTo(danger) - current;
                 boolean escape = pressure && current < StalkerRules.HIDE_DISTANCE && !usedFallback
                         && away >= 3 && away <= 12;
-                if (day && !shade && !escape) continue;
+                if (!shelter && !escape) continue;
                 var box = mob.getBoundingBox().deflate(.002).move(point.subtract(mob.position()));
                 if (level.getBlockCollisions(mob,box).iterator().hasNext() || level.containsAnyLiquid(box)) continue;
                 double distance = point.distanceTo(mob.position());
@@ -106,10 +118,11 @@ final class StalkerCover {
                     if (fallback==null || cost<fallback.cost()) fallback = new Spot(pos,cost);
                 }
                 // Do the expensive visibility checks only on a bounded batch of finalists.
-                if ((shade || (!day && danger!=null)) &&
+                if (shelter &&
                         (danger==null || StalkerRules.separated(point.x-danger.x,point.z-danger.z))) {
                     double cost = distance - Math.clamp(away,-8,8)*.45;
-                    if (shade && dark(level,point)) cost -= 4;
+                    cost+=level.getBrightness(LightLayer.BLOCK,pos)*.65
+                            +level.getBrightness(LightLayer.SKY,pos)*(day?.65:.12);
                     options.add(new Spot(pos,cost));
                 }
                 break;
@@ -125,7 +138,7 @@ final class StalkerCover {
         for (int n=0; n<12 && !options.isEmpty() && targets.size()<8; n++) {
             BlockPos pos = options.remove().pos();
             Vec3 point = Vec3.atBottomCenterOf(pos);
-            if (NightVision.loaded(level,mob.position(),point) && (!day || shaded(level,point))
+            if (NightVision.loaded(level,mob.position(),point) && usable(level,point,day,danger)
                     && screened(level,point,danger)) targets.add(pos);
         }
         boolean leg = targets.isEmpty() && fallback!=null && !usedFallback && pressure && cursor>=144;

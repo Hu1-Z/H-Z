@@ -23,13 +23,15 @@ final class AcidPatchRenderer extends EntityRenderer<AcidPatch> {
         matrices.scale(radius,1,radius);
         var out=buffers.getBuffer(RenderType.entityTranslucent(ATLAS));
         int id=patch.getId(),frame=(int)((patch.level().getGameTime()/5+id)&3);
-        float y=-.034f+(id&15)*.00053f;
+        float baseY=-.034f+(id&15)*.00053f;
         for (int z=0;z<8;z++) {
             int bits=(int)(mask >>> (8*z)) & 255;
             for(int x=0;x<8;) {
                 if ((bits&(1<<x))==0) { x++; continue; }
                 int from=x;
-                do { x++; } while (x<8 && (bits&(1<<x))!=0);
+                float lift=patch.lift(z*8+x);
+                float y=baseY+lift;
+                do { x++; } while (x<8 && (bits&(1<<x))!=0 && patch.lift(z*8+x)==lift);
                 point(out,matrices.last(),from,z,y,frame,id,light,alpha);
                 point(out,matrices.last(),from,z+1,y,frame,id,light,alpha);
                 point(out,matrices.last(),x,z+1,y,frame,id,light,alpha);

@@ -89,6 +89,7 @@ final class StalkerPassage extends Goal {
         approach=reverse=false;
         origin=mob.position();
         if(mob.low())return local() && unstick();
+        if(mob.indoors())return false;
         Vec3 goal=aim();
         if(exit!=null && now()>=forget)entrance=exit=null;
         if(exit!=null && now()>=lost && !visible && mob.position().distanceToSqr(exit)<24*24

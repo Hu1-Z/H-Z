@@ -21,6 +21,9 @@ final class StalkerSurvival extends Goal {
     private boolean retreat,day,escaping,rest,raging,suspended;
     private Vec3 anchor, danger, sight, destination;
     private LivingEntity aggressor;
+    private ServerPlayer indoor;
+    private long nextIndoorCheck;
+    ServerPlayer indoorTarget(){return indoor;}
     private long lastHit=Long.MIN_VALUE/2,lastHeal=Long.MIN_VALUE/2,lastTick=Long.MIN_VALUE;
     private long check,swing,watch,alertUntil,progress,waiting;
     private int node, exposedChecks;
@@ -37,7 +40,7 @@ final class StalkerSurvival extends Goal {
         return destination!=null ? destination : cover.passageHint(mob.level().getGameTime());
     }
     String state(){
-        String state=!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
+        String state=indoor!=null?"бой под крышей":!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
                 destination==null?(day?"ищет тень":"ищет укрытие"):cover.breakingAway()?"разрывает дистанцию":
                 "отступление к "+BlockPos.containing(destination).toShortString();
         return state+(raging?" / ярость":"");
@@ -52,7 +55,7 @@ final class StalkerSurvival extends Goal {
     }
     void hit(long now,LivingEntity enemy){
         lastHit=now;
-        check=now;
+        nextIndoorCheck=check=now;
         if(enemy!=null && enemy!=mob){
             rememberThreat(enemy);
             aggressor=enemy;
@@ -117,7 +120,7 @@ final class StalkerSurvival extends Goal {
     private boolean sheltered(ServerLevel level,long now){
         if(!mob.onGround() || mob.low() || mob.isInWaterOrBubble() || mob.position().distanceToSqr(anchor)>1024)
             return false;
-        if((day || danger==null) && !StalkerCover.shaded(level,mob.position()))return false;
+        if(!StalkerCover.usable(level,mob.position(),day,danger))return false;
         return cover.screened(level,mob.position(),danger);
     }
     private void checkShelter(ServerLevel level,long now){
@@ -145,6 +148,30 @@ final class StalkerSurvival extends Goal {
             clearPath(now);
         }
     }
+    private boolean intruder(ServerLevel level,ServerPlayer p, long now){
+        if(!NightVision.eligible(p) || p.level()!=level || !mob.canAttack(p)
+                || mob.distanceToSqr(p)>256 || !NightVision.loaded(level,mob.position(),p.position()))return false;
+        boolean attacked=p==aggressor && now<alertUntil;
+        double gaze=p.getLookAngle().dot(mob.getEyePosition().subtract(p.getEyePosition()).normalize());
+        if(!StalkerRules.discovered(mob.distanceToSqr(p),gaze,attacked,indoor==p))return false;
+        // A reach across the threshold is allowed. Never select a chase into the open.
+        if(!StalkerCover.shaded(level,p.position()) && !mob.canClaw(p))return false;
+        return attacked ? mob.hasLineOfSight(p) :
+                NightVision.canSee(mob,p,NightThreatMath.nightFactor(level.getDayTime()),false);
+    }
+    private ServerPlayer indoorOpponent(ServerLevel level,long now){
+        if(indoor==null && now<nextIndoorCheck)return null;
+        nextIndoorCheck=now+5;
+        if(!StalkerCover.dark(level,mob.position()))return null;
+        if(indoor!=null && intruder(level,indoor,now))return indoor;
+        ServerPlayer best=null;
+        double distance=257;
+        for(var p:level.players()){
+            double d=mob.distanceToSqr(p);
+            if(d<distance && intruder(level,p,now)){best=p;distance=d;}
+        }
+        return best;
+    }
     void step(ServerLevel level){
         long now=level.getGameTime();
         if (lastTick==now || !mob.isAlive() || mob.isNoAi())return;
@@ -152,15 +179,34 @@ final class StalkerSurvival extends Goal {
         boolean wasDay=day;
         day=!EliteRules.darkHours(level.getDayTime());
         double hp=(double)mob.getHealth()/mob.getMaxHealth();
+        boolean enteredRage=!raging && CombatMath.rage(hp);
         fury(CombatMath.rage(hp));
         retreat=CombatMath.retreat(retreat,hp);
-        if(day||retreat){
+        if(day && !wasDay){
+            nextIndoorCheck=now;
+            Clinch.interrupt(mob);
+        }
+        indoor=day && !retreat ? indoorOpponent(level,now) : null;
+        if((day && indoor==null)||retreat){
             if(!escaping || anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)begin(now);
             if(mob.getTarget()!=null)mob.setTarget(null);
             if(now>=check)checkShelter(level,now);
             if(now>=swing-5)mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
             defend(level,now);
-        }else if(escaping)resumeHunt(now);
+        }else{
+            // The first rage tick can occur mid-retreat, facing away from the shooter.
+            // Reacquire only visible players, otherwise investigate the saved sighting.
+            ServerPlayer prey=indoor;
+            if(enteredRage && !day){
+                if(aggressor instanceof ServerPlayer p && p.level()==level && NightVision.eligible(p)
+                        && mob.distanceToSqr(p)<=56*56 && NightVision.loaded(level,mob.position(),p.position())
+                        && mob.hasLineOfSight(p))prey=p;
+                else prey=NightVision.observer(level,mob);
+            }
+            if(escaping)resumeHunt(now);
+            if(prey!=null && prey!=mob.getTarget() && mob.canAttack(prey))
+                NightThreat.focus(mob,prey,now);
+        }
         if(now>=alertUntil)aggressor=null;
         if(mob.getHealth()<mob.getMaxHealth() && CombatMath.heal(now-lastHit,now-lastHeal,day,
                 rest && StalkerCover.dark(level,mob.position()))){
@@ -228,7 +274,7 @@ final class StalkerSurvival extends Goal {
             return true;
         }
         if(!NightVision.loaded(level,mob.position(),destination) ||
-                (day && !cover.breakingAway() && !StalkerCover.shaded(level,destination)))return false;
+                (!cover.breakingAway() && !StalkerCover.usable(level,destination,day,danger)))return false;
         if(suspended){
             if(!mob.budget.reservePath(now))return true;
             var again=nav.createPath(BlockPos.containing(destination),0);

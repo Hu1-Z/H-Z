@@ -82,7 +82,9 @@ public final class NightStalker extends Monster implements GeoEntity {
             refreshDimensions();
         }
     }
-    boolean hunting() { return EliteRules.darkHours(level().getDayTime()) && !escaping(); }
+    boolean hunting() { return !escaping() && (EliteRules.darkHours(level().getDayTime()) || indoors()); }
+    boolean indoors(){return instinct!=null && instinct.indoorTarget()!=null;}
+    boolean accepts(LivingEntity target){return hunting() && (!indoors() || target==instinct.indoorTarget());}
     boolean escaping(){return instinct!=null && instinct.fleeing();}
     Vec3 fleePoint(){return instinct==null ? null : instinct.destination();}
     void seen(Vec3 pos){if(instinct!=null)instinct.seen(pos);}

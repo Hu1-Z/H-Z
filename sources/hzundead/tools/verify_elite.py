@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.5.5-alpha.1'
+version = '0.5.6-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -86,7 +86,18 @@ for name,clip in clips.items():
                 assert times == sorted(times) and 0 <= times[0] <= times[-1] <= clip['animation_length'], name
                 if clip['loop']:
                     assert list(keys.values())[0] == list(keys.values())[-1], name
-sound = data(base+'sounds.json')['stalker_call']
+sounds = data(base+'sounds.json')
+roles = ['crawler','blister','split','rotten','spitter','brute','mutant_brute']
+for role in roles:
+    key = 'alert_' + role
+    assert sounds[key]['sounds'] == ['hzundead:' + key]
+    for lang in ('ru_ru','en_us'):
+        assert data(base+'lang/'+lang+'.json')[sounds[key]['subtitle']]
+    cue = read(base+'sounds/'+key+'.ogg')
+    assert cue.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in cue[:64]
+assert len({read(base+'sounds/alert_'+r+'.ogg') for r in roles})==len(roles)
+print('Seven distinct positional mutant alerts and localized subtitles passed')
+sound = sounds['stalker_call']
 assert sound['sounds'] == ['hzundead:stalker_call']
 ogg = read(base+'sounds/stalker_call.ogg')
 assert ogg.startswith(b'OggS') and b'\x01vorbis\x00\x00\x00\x00\x01' in ogg[:64]

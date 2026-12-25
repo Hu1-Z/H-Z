@@ -115,8 +115,26 @@ final class EliteRulesTest {
         for (var group : EliteRules.SoundClass.values())
             check(group.radius(true) > 0 && group.radius(true) < group.radius(false), "suppression " + group);
         for (int w = -2; w <= 8; w++)
-            check(EliteRules.validWeight(w) == (w == 1 || w == 3 || w == 5), "ledger weight " + w);
-        check(EliteRules.STALKER_WEIGHT == 5, "stalker weight");
+            check(EliteRules.validWeight(w) == (w == 1 || w == 2 || w == 4), "ledger weight " + w);
+        check(EliteRules.STALKER_WEIGHT==4 && EliteRules.MUTANT_WEIGHT==2, "resident weights");
+        check(EliteRules.savedWeight(3,5)==4 && EliteRules.savedWeight(3,3)==2
+                && EliteRules.savedWeight(3,1)==1 && EliteRules.savedWeight(4,4)==4
+                && EliteRules.savedWeight(4,2)==2 && EliteRules.savedWeight(3,4)==0, "legacy residents");
+        check(Preset.CITY.eliteChance==5 && Preset.MILITARY.eliteChance==8 && Preset.OUTBREAK.eliteChance==12
+                && Preset.SAFE.eliteChance==0 && Preset.FOREST.eliteChance==0 && Preset.VILLAGE.eliteChance==1,"region rolls");
+        check(CombatMath.alert(0,Long.MIN_VALUE/2,0) && !CombatMath.alert(100,91,0)
+                && !CombatMath.alert(130,20,160) && CombatMath.alert(160,20,160),"first sight and call cooldown");
+        for(int layers=1;layers<=8;layers++)
+            check(CombatMath.snowLift(layers,(layers-1)/8.)==.125f,"snow top");
+        check(CombatMath.snowLift(8,1)==0 && CombatMath.snowLift(8,0)==0,"avoid double lift");
+        check(StalkerRules.darkEnough(9,11,7,5) && !StalkerRules.darkEnough(14,6,2,2)
+                && !StalkerRules.darkEnough(7,12,2,2) && !StalkerRules.darkEnough(6,5,8,2)
+                && !StalkerRules.darkEnough(2,2,1,8),"roof edge, feet and head light");
+        check(StalkerRules.discovered(144,.5,false,false) && !StalkerRules.discovered(144,-1,false,false)
+                && StalkerRules.discovered(144,-1,true,false) && !StalkerRules.discovered(289,1,true,true),
+                "daytime encounter");
+        check(CombatMath.headAngle(0,55)==0 && CombatMath.headAngle(180,55)==CombatMath.headAngle(55,55)
+                && CombatMath.headAngle(-100,32)==CombatMath.headAngle(-32,32),"bounded brute pose");
         for (Preset p : Preset.values())
             check(EliteRules.stalkerRegion(p) == EnumSet.of(Preset.CITY, Preset.MILITARY, Preset.OUTBREAK).contains(p), "biome " + p);
         check(!EliteRules.darkHours(12999) && EliteRules.darkHours(13000) && EliteRules.darkHours(22999)
@@ -158,7 +176,8 @@ final class EliteRulesTest {
         check(CombatMath.CRIT==3 && CombatMath.BLAST==1.5f,"head and blast multipliers");
         check(!CombatMath.retreat(false,.5001) && CombatMath.retreat(false,.5)
                 && CombatMath.retreat(true,.7499) && !CombatMath.retreat(true,.75),"retreat hysteresis");
-        check(CombatMath.rage(.2) && !CombatMath.rage(.2001),"rage");
+        check(CombatMath.rage(.2) && !CombatMath.rage(.2001) && !CombatMath.retreat(true,.20)
+                && !CombatMath.retreat(false,.12) && CombatMath.retreat(true,.2001),"rage cancels retreat");
         check(!CombatMath.heal(239,300,false,true) && CombatMath.heal(240,300,false,false)
                 && !CombatMath.heal(259,19,false,true) && CombatMath.heal(260,20,false,false)
                 && !CombatMath.heal(260,20,true,false) && CombatMath.heal(260,20,true,true),"regen after damage and at dawn");

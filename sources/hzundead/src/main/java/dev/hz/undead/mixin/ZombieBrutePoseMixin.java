@@ -22,6 +22,7 @@ abstract class ZombieBrutePoseMixin {
 
     @Inject(method="setupAnim(Lnet/petemc/mutantszombies/entity/ZombieBruteEntity;FFFFF)V",at=@At("TAIL"),remap=false,require=1)
     private void hzundead$attack(@Coerce Entity mob,float limb,float amount,float age,float yaw,float pitch,CallbackInfo ci) {
+        AttackVisual.bruteLook(head,yaw,pitch);
         AttackVisual.pose(mob,age,torso,head,left_arm,right_arm);
     }
 }
