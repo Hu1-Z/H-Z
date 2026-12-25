@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51836620405,
-      "head_sha": "e66e61cba1f2488488fb5fae5dfdeadca1c4a50c",
+      "run_id": 51842101205,
+      "head_sha": "66ddc4d2778993241d0d7980ba760affa30378be",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.8-alpha.1 Daylight Escape, CI, NBT, AI rules, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.9-alpha.1 Moving Shelter Search and Doorway Alignment, CI, NBT, AI rules, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
