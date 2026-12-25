@@ -57,7 +57,8 @@ final class StalkerPassage extends Goal {
     // Recover even if a block changed, or a save/reload happened while crawling.
     private boolean unstick(){
         AABB low=NightStalker.LOW.makeBoundingBox(origin).deflate(.003);
-        AABB tall=mob.getDefaultDimensions(Pose.STANDING).makeBoundingBox(origin).deflate(.005);
+        Pose exitPose=mob.escaping() && !EliteRules.darkHours(mob.level().getDayTime()) ? Pose.CROUCHING : Pose.STANDING;
+        AABB tall=mob.getDefaultDimensions(exitPose).makeBoundingBox(origin).deflate(.005);
         for(int i=1;i<=CombatMath.LOW_TUNNEL_STEPS;i++)for(int j=0;j<4;j++){
             Vec3 dir=Vec3.directionFromRotation(0,90*j);
             Vec3 d=dir.scale(i*.32);

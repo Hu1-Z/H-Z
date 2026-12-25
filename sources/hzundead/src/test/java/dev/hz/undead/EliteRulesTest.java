@@ -38,6 +38,18 @@ final class EliteRulesTest {
         check(columns.get(0).distance2()==0 && columns.get(112).distance2()<=36,"dense local scan first");
         for (int x=-32;x<=32;x++) for(int z=-32;z<=32;z++)
             if (x*x+z*z<=1024) check(seen.contains(new StalkerRules.Column(x,z)),"missing shelter column");
+        check(!StalkerRules.probeDue(4,false) && StalkerRules.probeDue(5,false)
+                && !StalkerRules.probeDue(1,true) && StalkerRules.probeDue(2,true),"depart while searching");
+        var probes=StalkerRules.PROBES;
+        check(probes.size()==36 && new java.util.HashSet<>(probes).size()==36,"bounded daylight probes");
+        check(probes.stream().allMatch(c->c.distance2()>=25 && c.distance2()<24*24),"local daylight sweep");
+        check(StalkerRules.DUCK_HEIGHT>1 && StalkerRules.DUCK_HEIGHT<2,"duck through a normal doorway");
+        double shade=StalkerRules.probeCost(12,0,0,10,true,false);
+        check(shade < StalkerRules.probeCost(12,0,1,15,false,false)
+                && shade < StalkerRules.probeCost(12,0,0,13,true,false)
+                && shade < StalkerRules.probeCost(12,0,0,10,true,true),"prefer shade, avoid doubling back");
+        check(StalkerRules.probeCost(12,5,0,11,true,false)<StalkerRules.probeCost(12,-5,0,11,true,false),
+                "prefer moving away from danger");
         check(StalkerRules.cornered(true,0,0,true),"close wall allows immediate defence");
         check(StalkerRules.cornered(false,0,4,false),"no path allows defence without wall contact");
         check(StalkerRules.cornered(true,7,0,false),"blocked path allows defence before replanning");

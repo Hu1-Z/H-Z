@@ -25,6 +25,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class NightStalker extends Monster implements GeoEntity {
     static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.89f).withEyeHeight(.58f);
+    private static final EntityDimensions DUCK=EntityDimensions.scalable(.88f,StalkerRules.DUCK_HEIGHT).withEyeHeight(1.65f);
     private StalkerPassage passage;
     private EliteCombat.Strike melee;
     private StalkerSurvival instinct;
@@ -71,14 +72,25 @@ public final class NightStalker extends Monster implements GeoEntity {
     }
 
     @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
+        if(pose==Pose.CROUCHING)return DUCK;
         return pose==Pose.SWIMMING ? LOW : super.getDefaultDimensions(pose);
     }
     boolean low() { return getPose()==Pose.SWIMMING; }
+
+    // Minecraft plans a three-block-tall route for the normal 2.1-block body.
+    // Duck before pathfinding and keep the smaller pose until standing is physically safe.
+    void daylightPose(boolean seeking){
+        if(seeking && getPose()==Pose.STANDING && !isPassenger()){
+            setPose(Pose.CROUCHING);
+            refreshDimensions();
+        }else if(!seeking && getPose()==Pose.CROUCHING)riseIfClear();
+    }
     void riseIfClear() {
-        if (!low())return;
-        var box=getDefaultDimensions(Pose.STANDING).makeBoundingBox(position());
+        if (!low() && getPose()!=Pose.CROUCHING)return;
+        Pose next=low() && escaping() && !EliteRules.darkHours(level().getDayTime()) ? Pose.CROUCHING : Pose.STANDING;
+        var box=getDefaultDimensions(next).makeBoundingBox(position());
         if (!level().getBlockCollisions(this,box.deflate(.001)).iterator().hasNext()) {
-            setPose(Pose.STANDING);
+            setPose(next);
             refreshDimensions();
         }
     }
