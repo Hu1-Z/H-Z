@@ -15,6 +15,14 @@ public final class TacticalHudPass {
     private TacticalHudPass(){}
     public static void render(GuiGraphics previous){
         Minecraft mc=Minecraft.getInstance();
+        if(mc.screen instanceof KitScreen)return; // the kit draws above its own dimmer
+        renderPass(previous,false,1f);
+    }
+    static void renderInventory(GuiGraphics previous,float kitScale){
+        renderPass(previous,true,kitScale);
+    }
+    private static void renderPass(GuiGraphics previous,boolean inventory,float kitScale){
+        Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||mc.options.hideGui||mc.player.isSpectator()
             ||mc.getOverlay()!=null||mc.screen instanceof HealthScreen)return;
         previous.flush();
@@ -30,9 +38,21 @@ public final class TacticalHudPass {
         TacticalUi.hudPass=true;
         try{
             CompoundTag state=FieldMedicineClient.condition();
-            TacticalUi.vitals(g,mc.player,state);
-            TacticalGear.plateHud(g,mc.player);
-            g.flush();
+            if(inventory){
+                float scale=HudPlacement.inventoryScale(g.guiWidth(),kitScale);
+                g.pose().pushPose();
+                try{
+                    g.pose().translate(g.guiWidth()-105*scale-2,g.guiHeight()-23*scale,0);
+                    g.pose().scale(scale,scale,1);
+                    TacticalUi.vitalsAt(g,mc.player,state,0,0);
+                    g.flush();
+                }finally{g.pose().popPose();}
+                // The kit already shows real front/back plates beside the vest.
+            }else{
+                TacticalUi.vitals(g,mc.player,state);
+                TacticalGear.plateHud(g,mc.player);
+                g.flush();
+            }
             // Report only state transitions, not every frame or every hit.
             if(lastPlayer!=mc.player){lastPlayer=mc.player;lastSignature=Long.MIN_VALUE;checkedTick=Integer.MIN_VALUE;}
             if(checkedTick!=mc.player.tickCount){

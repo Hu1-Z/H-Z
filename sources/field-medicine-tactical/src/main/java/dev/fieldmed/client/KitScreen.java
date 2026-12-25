@@ -217,6 +217,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         for(int i=0;i<9;i++)cell(g,36+i,WIDTH/2-89+i*20,hotY,18,"","");
         if(wheel!=null)drawWheel(g);
         g.pose().popPose();
+        TacticalHudPass.renderInventory(g,scale);
         ItemStack carried=menu.getCarried();
         if(!carried.isEmpty()){
             g.pose().pushPose();g.pose().translate(0,0,400);

@@ -109,11 +109,12 @@ final class TacticalUi {
         g.drawString(font(),mark,x+size-3,y+size-7,RED,true);
     }
     static void vitals(GuiGraphics g,Player player,CompoundTag state){
+        vitalsAt(g,player,state,HudPlacement.x(g.guiWidth()),HudPlacement.y(g.guiWidth(),g.guiHeight()));
+    }
+    static void vitalsAt(GuiGraphics g,Player player,CompoundTag state,int x,int y){
         boolean synced=state.contains("blood",99);
         int bleed=synced?state.getInt("bleed"):0;
         // Reserve the bleeding position, so the four base gauges never jump during combat.
-        // A fixed lower-right lane above TaCZ, or bottom margin in our inventory.
-        int x=HudPlacement.x(g.guiWidth()),y=HudPlacement.y(g.guiWidth(),g.guiHeight(),Minecraft.getInstance().screen instanceof KitScreen);
         float food=player.getFoodData().getFoodLevel()/20f;
         float fallback=player.getHealth()/Math.max(1f,player.getMaxHealth());
         float sum=0,max=0;
