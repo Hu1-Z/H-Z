@@ -13,7 +13,7 @@ final class NightSearchGoal extends Goal {
     private final NightThreat.Brain b;
     private Path ownedPath;
     NightSearchGoal(NightThreat.Brain b){this.b=b;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-    @Override public boolean canUse(){return (!(b.mob instanceof NightStalker stalker)||stalker.hunting())&&NightVision.applicable(b.mob)&&b.mob.getTarget()==null&&b.active(b.mob.level().getGameTime());}
+    @Override public boolean canUse(){return (!(b.mob instanceof NightStalker stalker)||stalker.hunting())&&NightVision.applicable(b.mob)&&!b.siegeGoal.active()&&b.mob.getTarget()==null&&b.active(b.mob.level().getGameTime());}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void start(){b.nextPath=b.mob.level().getGameTime();}
     @Override public void stop(){
@@ -47,7 +47,7 @@ final class NightSearchGoal extends Goal {
         Vec3 desired=b.waypoint,delta=desired.subtract(pos);
         // Distant gunfire/explosion memory: navigate in short segments.
         if(delta.length()>18)desired=pos.add(delta.normalize().scale(18));
-        if(!NightVision.loaded(l,pos,desired)){failed(now);return;}
+        if(!NightVision.loaded(l,pos,desired)||!Sanctuary.clear(l,pos,desired)){failed(now);return;}
         Path path=mob.getNavigation().createPath(BlockPos.containing(desired),1);
         if(path==null||(!path.canReach()&&path.getNodeCount()<2)){failed(now);return;}
         boolean stalled=b.lastPathStart!=null&&pos.distanceToSqr(b.lastPathStart)<=0.36;

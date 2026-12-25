@@ -53,6 +53,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(Clinch::death);
         NeoForge.EVENT_BUS.addListener(Clinch::logout);
         NeoForge.EVENT_BUS.addListener(NightStalker::exposed);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,Sanctuary::damage);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,threat::incoming);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::turn);
         if(net.neoforged.fml.ModList.get().isLoaded("tacz"))BruteHead.Tacz.connect();
@@ -138,6 +139,7 @@ public final class Undead {
         if(e.isCanceled() || !(e.getLevel() instanceof ServerLevel l) || !managedLevel(l))return;
         if(!e.loadedFromDisk())threat.projectile(l,e.getEntity());
         if(!(e.getEntity() instanceof Mob mob) || !mob.getType().is(INFECTED))return;
+        if(!e.loadedFromDisk() && Sanctuary.inside(mob)){e.setCanceled(true);return;}
         var nbt=mob.getPersistentData();
         boolean candidate=nbt.getBoolean(CANDIDATE);nbt.remove(CANDIDATE);
         boolean natural=nbt.getBoolean(MANAGED);

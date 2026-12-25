@@ -6,7 +6,9 @@
   "mixins": [
     "TemperatureHearthMixin",
     "AcidLimbMixin",
-    "MutantVolumeMixin"
+    "MutantVolumeMixin",
+    "CrawlerClimbMixin",
+    "NativeGriefMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -46,7 +46,7 @@ final class StalkerLeap extends Goal {
     private Vec3 trajectory(Vec3 aim) {
         var level=mob.level();
         AABB corridor=mob.getBoundingBox().expandTowards(aim.subtract(mob.position())).inflate(2);
-        if (!NightVision.loaded(level,new Vec3(corridor.minX,0,corridor.minZ),new Vec3(corridor.maxX,0,corridor.maxZ))) {
+        if (!Sanctuary.clear(level,mob.position(),aim) || !NightVision.loaded(level,new Vec3(corridor.minX,0,corridor.minZ),new Vec3(corridor.maxX,0,corridor.maxZ))) {
             reject("граница чанков"); return null;
         }
         var ground=level.clip(new net.minecraft.world.level.ClipContext(aim.add(0,.25,0),aim.add(0,-2.25,0),

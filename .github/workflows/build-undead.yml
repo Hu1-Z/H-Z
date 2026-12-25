@@ -40,6 +40,9 @@ jobs:
       - name: Build
         working-directory: sources/hzundead
         run: gradle --no-daemon clean build
+      - name: Verify traversal geometry regression model
+        working-directory: sources/hzundead
+        run: python3 tools/verify_traversal.py
       - name: Verify compiled Night Threat integration
         working-directory: sources/hzundead
         run: |
@@ -55,13 +58,16 @@ jobs:
           grep -F "dev/hz/undead/NightStalker.wounded:" /tmp/threat.txt >/dev/null
           grep -F "dev/hz/undead/WeaponNoise.inspect:" /tmp/threat.txt >/dev/null
           grep -F "dev/hz/undead/NightStalker.call:" /tmp/threat.txt >/dev/null
+          grep -F "dev/hz/undead/Sanctuary.enforce:" /tmp/threat.txt >/dev/null
+          grep -F "dev/hz/undead/Siege.tick:" /tmp/threat.txt >/dev/null
+          grep -F "dev/hz/undead/Sanctuary.damage:" /tmp/undead-bytecode.txt >/dev/null
           javap -p -s -classpath ../../modpack/mods/field-medicine-1.8.0.jar dev.fieldmed.FieldMedicine > /tmp/fieldmed.txt
           grep -F -A1 'private static dev.fieldmed.BodyPart environmentalPart(' /tmp/fieldmed.txt | grep -F '(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/damagesource/DamageSource;)Ldev/fieldmed/BodyPart;'
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-0.5.9-alpha.1.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-0.6.0-alpha.1.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-0.5.9-alpha.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-0.6.0-alpha.1.jar
           if-no-files-found: error

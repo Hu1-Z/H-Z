@@ -65,7 +65,7 @@ final class Bile {
             if (mob.getTarget() instanceof ServerPlayer p && visible(p))
                 direction=direction.lerp(aim(p),.23).normalize();
             Vec3 mouth=mob.getEyePosition(), tip=mouth.add(direction.scale(CombatMath.REACH));
-            if (!NightVision.loaded(level,mouth,tip)) return;
+            if (!NightVision.loaded(level,mouth,tip) || Sanctuary.inside(mob)) return;
             mob.getLookControl().setLookAt(tip.x,tip.y,tip.z,45,45);
             Vec3 hit=clip(level,mob,mouth,tip).getLocation();
             double length=mouth.distanceTo(hit);
@@ -101,7 +101,7 @@ final class Bile {
         return level.clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,source));
     }
     static boolean clear(ServerLevel level, Entity source, Vec3 a, Vec3 b) {
-        return NightVision.loaded(level,a,b) && clip(level,source,a,b).getType()==HitResult.Type.MISS;
+        return Sanctuary.clear(level,a,b) && NightVision.loaded(level,a,b) && clip(level,source,a,b).getType()==HitResult.Type.MISS;
     }
 
     static void burst(LivingDeathEvent event) {
@@ -172,7 +172,7 @@ final class Bile {
         if (set==null || now%5!=0) return;
         set.removeIf(p -> {
             boolean gone=p.expires<=now || p.patch.isRemoved() || !level.hasChunkAt(BlockPos.containing(p.center))
-                    || !support(level,p.patch,p.center);
+                    || Sanctuary.inside(level,BlockPos.containing(p.center)) || !support(level,p.patch,p.center);
             if(gone && !p.patch.isRemoved())p.patch.discard();
             return gone;
         });

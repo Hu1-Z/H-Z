@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 final class NightVision {
     private static final TagKey<Block> COVER=TagKey.create(Registries.BLOCK,ResourceLocation.fromNamespaceAndPath("hzundead","visual_cover"));
     private NightVision(){}
-    static boolean eligible(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&!p.isCreative();}
+    static boolean eligible(ServerPlayer p){return p!=null&&p.isAlive()&&!p.isSpectator()&&!p.isCreative()&&!Sanctuary.inside(p);}
     static boolean applicable(Mob m){return m.isAlive()&&!m.isRemoved()&&!m.isNoAi()&&m.getType().is(Undead.INFECTED);}
     private static double rank(Mob mob,ServerPlayer p,EliteRules.Mutant role){
         double cost=mob.distanceToSqr(p);
@@ -65,7 +65,7 @@ final class NightVision {
             double dot=Vec3.directionFromRotation(mob.getXRot(),mob.getYHeadRot()).dot(delta.normalize());
             if(enhanced ? !HunterRules.inView(stalker,distance,dot) : distance>6.25 && dot<.12)return false;
         }
-        if(!loaded(mob.level(),from,to))return false;
+        if(!loaded(mob.level(),from,to)||!Sanctuary.clear(mob.level(),from,to))return false;
         Level l=mob.level();
         boolean hidden=cover(l.getBlockState(p.blockPosition()))||cover(l.getBlockState(BlockPos.containing(to)));
         if(!hidden){
@@ -79,7 +79,27 @@ final class NightVision {
         boolean invisible=p.hasEffect(MobEffects.INVISIBILITY);
         double range=enhanced?HunterRules.sight(stalker,night,p.isCrouching(),p.isSprinting(),invisible,hidden,still)
                 :NightThreatMath.detectionRange(night,p.isCrouching(),p.isSprinting(),invisible,hidden,still);
-        return distance<=range*range&&mob.getSensing().hasLineOfSight(p);
+        return distance<=range*range&&(mob.getSensing().hasLineOfSight(p)
+                || distance<=18*18&&throughGlass(mob,from,to));
+    }
+    private static boolean throughGlass(Mob mob,Vec3 from,Vec3 to){
+        var l=mob.level();
+        Vec3 d=to.subtract(from).normalize();
+        boolean glass=false;
+        for(int i=0;i<5;i++){
+            var hit=l.clip(new net.minecraft.world.level.ClipContext(from,to,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,mob));
+            if(hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return glass;
+            BlockPos p=hit.getBlockPos();
+            var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(p).getBlock());
+            if(!SiegeRules.glass(id.getNamespace(),id.getPath())||id.getPath().equals("tinted_glass"))return false;
+            glass=true;Vec3 at=hit.getLocation();
+            double x=Math.abs(d.x)<1e-9?Double.POSITIVE_INFINITY:((d.x>0?p.getX()+1:p.getX())-at.x)/d.x;
+            double y=Math.abs(d.y)<1e-9?Double.POSITIVE_INFINITY:((d.y>0?p.getY()+1:p.getY())-at.y)/d.y;
+            double z=Math.abs(d.z)<1e-9?Double.POSITIVE_INFINITY:((d.z>0?p.getZ()+1:p.getZ())-at.z)/d.z;
+            from=at.add(d.scale(Math.max(0,Math.min(x,Math.min(y,z)))+.001));
+            if(to.subtract(from).dot(d)<=0)return true;
+        }return false;
     }
     static boolean loaded(Level l,Vec3 from,Vec3 to){
         int minX=Math.floorDiv((int)Math.floor(Math.min(from.x,to.x)),16),maxX=Math.floorDiv((int)Math.floor(Math.max(from.x,to.x)),16);
