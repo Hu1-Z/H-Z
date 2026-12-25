@@ -18,8 +18,9 @@ final class StalkerSurvival extends Goal {
     private static final ResourceLocation RAGE=ResourceLocation.fromNamespaceAndPath("hzundead","rage");
     private final NightStalker mob;
     private final StalkerCover cover;
+    private final StalkerEntrance entrance;
     private boolean retreat,day,escaping,rest,raging,suspended;
-    private Vec3 anchor, danger, sight, destination;
+    private Vec3 danger, sight, destination;
     private LivingEntity aggressor;
     private ServerPlayer indoor;
     private long nextIndoorCheck;
@@ -31,16 +32,18 @@ final class StalkerSurvival extends Goal {
     StalkerSurvival(NightStalker mob){
         this.mob=mob;
         cover=new StalkerCover(mob);
+        entrance=new StalkerEntrance(mob);
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));
     }
     boolean fleeing(){return escaping;}
     boolean running(){return escaping && !rest && destination!=null && !mob.getNavigation().isDone();}
     Vec3 destination(){
-        if(rest)return null;
+        if(rest || entrance.active())return null;
         return destination!=null ? destination : cover.passageHint(mob.level().getGameTime());
     }
     String state(){
         String state=indoor!=null?"бой под крышей":!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
+                entrance.active()?"проходит в укрытие":
                 destination==null?(day?"ищет тень":"ищет укрытие"):cover.scouting()?"ищет путь в тень через "+BlockPos.containing(destination).toShortString():
                 cover.breakingAway()?"разрывает дистанцию":
                 "отступление к "+BlockPos.containing(destination).toShortString();
@@ -56,6 +59,7 @@ final class StalkerSurvival extends Goal {
     }
     void hit(long now,LivingEntity enemy){
         lastHit=now;
+        entrance.cancel(now);
         nextIndoorCheck=check=now;
         if(enemy!=null && enemy!=mob){
             rememberThreat(enemy);
@@ -78,6 +82,7 @@ final class StalkerSurvival extends Goal {
         }
     }
     private void clearPath(long now){
+        entrance.cancel(now);
         destination=null;
         suspended=false;
         waiting=now;
@@ -91,7 +96,6 @@ final class StalkerSurvival extends Goal {
             if(now>=alertUntil){aggressor=target; alertUntil=now+80;}
         }
         if(danger==null && sight!=null)danger=sight.add(0,1.4,0);
-        if(anchor==null || anchor.distanceToSqr(mob.position())>40*40)anchor=mob.position();
         escaping=true;
         check=now;
         rest=false;
@@ -102,7 +106,7 @@ final class StalkerSurvival extends Goal {
     }
     private void resumeHunt(long now){
         escaping=rest=false;
-        anchor=danger=null;
+        danger=null;
         aggressor=null;
         alertUntil=0;
         clearPath(now);
@@ -119,7 +123,7 @@ final class StalkerSurvival extends Goal {
         return danger!=null && (now<alertUntil || (!day && retreat) || mob.position().distanceToSqr(danger)<256);
     }
     private boolean sheltered(ServerLevel level,long now){
-        if(!mob.onGround() || mob.low() || mob.isInWaterOrBubble() || mob.position().distanceToSqr(anchor)>1024)
+        if(!mob.onGround() || mob.low() || mob.isInWaterOrBubble())
             return false;
         if(!StalkerCover.usable(level,mob.position(),day,danger))return false;
         return cover.screened(level,mob.position(),danger);
@@ -143,7 +147,7 @@ final class StalkerSurvival extends Goal {
                 cover.reject(exposed,now);
             }
         }
-        boolean covered=sheltered(level,now);
+        boolean covered=!entrance.active() && sheltered(level,now);
         if(covered!=rest){
             rest=covered;
             clearPath(now);
@@ -190,7 +194,7 @@ final class StalkerSurvival extends Goal {
         indoor=day && !retreat ? indoorOpponent(level,now) : null;
         mob.daylightPose(day && indoor==null);
         if((day && indoor==null)||retreat){
-            if(!escaping || anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)begin(now);
+            if(!escaping || wasDay!=day)begin(now);
             if(mob.getTarget()!=null)mob.setTarget(null);
             if(now>=check)checkShelter(level,now);
             if(now>=swing-5)mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
@@ -255,6 +259,7 @@ final class StalkerSurvival extends Goal {
     @Override public boolean requiresUpdateEveryTick(){return true;}
     @Override public void stop(){
         // A higher-priority crawl/vault may take over. Revalidate the same route on return.
+        entrance.cancel(mob.level().getGameTime());
         suspended=escaping && destination!=null;
         mob.getNavigation().stop();
     }
@@ -276,7 +281,7 @@ final class StalkerSurvival extends Goal {
             checkShelter(level,now);
             return true;
         }
-        if(!NightVision.loaded(level,mob.position(),destination) ||
+        if(!cover.inRange(destination) || !NightVision.loaded(level,mob.position(),destination) ||
                 (!cover.breakingAway() && !StalkerCover.usable(level,destination,day,danger)))return false;
         if(suspended){
             if(!mob.budget.reservePath(now))return true;
@@ -303,8 +308,24 @@ final class StalkerSurvival extends Goal {
         cover.endProbe(rejected,now);
     }
     @Override public void tick(){
-        if(rest || anchor==null || mob.low() || !(mob.level() instanceof ServerLevel level))return;
+        if(!escaping || rest || mob.low() || !(mob.level() instanceof ServerLevel level))return;
         long now=level.getGameTime();
+        if(day && now-lastHit>4 && now>=swing-5){
+            boolean correcting=entrance.active();
+            boolean stuck=mob.horizontalCollision || (destination!=null && now-progress>=4);
+            if(entrance.assist(level,cover,danger,destination==null || cover.scouting(),stuck)){
+                // Keep a confirmed shelter. A scouting leg may have led past the door.
+                if(cover.scouting())finishProbe(null,now);
+                suspended=destination!=null;
+                return;
+            }
+            if(correcting){
+                // Start the next local scan inside the room before taking a new scouting leg.
+                if(destination==null){cover.reset();waiting=now;}
+                checkShelter(level,now);
+                if(rest)return;
+            }
+        }else entrance.cancel(now);
         if(destination!=null){
             if(follow(level,now)){
                 if(!cover.scouting() || suspended || rest)return;
@@ -316,9 +337,9 @@ final class StalkerSurvival extends Goal {
             }
         }
         boolean urgent=pressure(now);
-        Vec3 chosen=cover.search(level,anchor,danger,day,urgent,speed());
+        Vec3 chosen=cover.search(level,danger,day,urgent,speed());
         if(chosen==null && day && destination==null && StalkerRules.probeDue(now-waiting,urgent))
-            chosen=cover.probe(level,anchor,danger,speed());
+            chosen=cover.probe(level,danger,speed());
         if(chosen!=null){
             destination=chosen;
             track(now);
@@ -333,12 +354,12 @@ final class StalkerSurvival extends Goal {
     void save(CompoundTag tag){
         tag.putBoolean("HzRetreat",retreat);
         tag.putLong("HzWound",lastHit);tag.putLong("HzHeal",lastHeal);
-        put(tag,"HzSeen",sight);put(tag,"HzOrigin",anchor);put(tag,"HzDanger",danger);
+        put(tag,"HzSeen",sight);put(tag,"HzDanger",danger);
     }
     void load(CompoundTag tag){
         escaping=retreat=tag.getBoolean("HzRetreat");
         lastHit=tag.contains("HzWound")?tag.getLong("HzWound"):mob.level().getGameTime();
         lastHeal=tag.getLong("HzHeal");
-        sight=read(tag,"HzSeen");anchor=read(tag,"HzOrigin");danger=read(tag,"HzDanger");
+        sight=read(tag,"HzSeen");danger=read(tag,"HzDanger");
     }
 }

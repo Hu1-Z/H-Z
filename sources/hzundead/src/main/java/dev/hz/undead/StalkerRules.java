@@ -8,6 +8,19 @@ import java.util.List;
 final class StalkerRules {
     private StalkerRules() {}
     static final int RADIUS = 32;
+    static boolean withinRadius(double distanceSquared) {
+        return distanceSquared <= RADIUS * RADIUS;
+    }
+
+    // A 0.88-wide body has only 0.06 blocks on either side in a centred doorway.
+    static boolean missedTurn(double offset, double lateral, double forward, boolean stuck) {
+        if (stuck) return Math.abs(offset) <= 1.55;
+        // Leave a normal turn alone. Catch sideways motion just before or just past the opening.
+        double speed = Math.abs(lateral);
+        if (speed < .10 || speed <= forward || forward < -.12) return false;
+        return Math.abs(offset) <= .38 || (offset * lateral > 0 && Math.abs(offset) <= Math.min(.85, speed * 3));
+    }
+
     static final int STALL = 18;
     record Column(int x, int z) {
         int distance2() { return x*x + z*z; }
