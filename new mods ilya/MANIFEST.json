@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.5.7-alpha.1.jar",
-      "sha256": "d2ce45ce663cd13824e555a3b4b2d07b06be0b483cadd6c527a1d4f1aede6060",
-      "run_id": 51826446851,
-      "head_sha": "7838a3720fd5e32b43039f640e8c566f5dcbad91",
+      "file": "hz-undead-rework-0.5.8-alpha.1.jar",
+      "sha256": "397a1290a7dbbaa7c1269347e295feb4a570f8f366de5ef867bba38ce653619e",
+      "run_id": 51836620405,
+      "head_sha": "e66e61cba1f2488488fb5fae5dfdeadca1c4a50c",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.7-alpha.1 Alerts and Shade, CI, NBT, voice and model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.5.8-alpha.1 Daylight Escape, CI, NBT, AI rules, model bindings, bytecode and packaged resource checks passed, in-game and Spark tests pending"
     }
   ]
 }
