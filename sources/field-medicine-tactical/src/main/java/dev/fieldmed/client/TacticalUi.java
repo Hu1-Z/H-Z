@@ -25,11 +25,13 @@ final class TacticalUi {
     static final String[] TAB_ICONS={"backpack","health","factions","quests"};
     static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
+    static boolean hudPass;
     private TacticalUi() {}
     static Font font(){ return Minecraft.getInstance().font; }
     private static void image(GuiGraphics g,String name,int x,int y,int w,int h,int u,int v,int sw,int sh,int tw,int th,int color){
         ResourceLocation id=ICONS.computeIfAbsent(name,k->FieldMedicine.id("textures/gui/tactical/"+k+".png"));
         g.flush();
+        if(hudPass)RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         g.setColor(((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,((color>>>24)&255)/255f);
@@ -110,8 +112,8 @@ final class TacticalUi {
         boolean synced=state.contains("blood",99);
         int bleed=synced?state.getInt("bleed"):0;
         // Reserve the bleeding position, so the four base gauges never jump during combat.
-        // Top-right avoids the fixed TaCZ ammo panel at bottom-right.
-        int x=Math.max(2,g.guiWidth()-105),y=8;
+        // A fixed lower-right lane above TaCZ, or bottom margin in our inventory.
+        int x=HudPlacement.x(g.guiWidth()),y=HudPlacement.y(g.guiWidth(),g.guiHeight(),Minecraft.getInstance().screen instanceof KitScreen);
         float food=player.getFoodData().getFoodLevel()/20f;
         float fallback=player.getHealth()/Math.max(1f,player.getMaxHealth());
         float sum=0,max=0;

@@ -66,21 +66,6 @@ final class HealthHud {
       }
    }
 
-   /** Independent from frost/damage effects and game-mode restrictions. */
-   static void renderIndicators(Post event) {
-      Minecraft mc=Minecraft.getInstance();
-      if(mc.player==null||mc.options.hideGui||mc.player.isSpectator()||mc.screen instanceof HealthScreen)return;
-      GuiGraphics g=event.getGuiGraphics();
-      g.flush();
-      com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);
-      g.setColor(1f,1f,1f,1f);
-      com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-      com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-      g.pose().pushPose();g.pose().translate(0,0,900);
-      try{TacticalUi.vitals(g,mc.player,FieldMedicineClient.condition());TacticalGear.plateHud(g,mc.player);g.flush();}
-      finally{g.pose().popPose();g.setColor(1f,1f,1f,1f);com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);}
-   }
-
    private static void warning(GuiGraphics var0, Font var1, boolean var2) {
       MutableComponent var3 = Component.translatable(var2 ? "fieldmed.frost" : "fieldmed.warning.vein");
       int var4 = var1.width(var3);

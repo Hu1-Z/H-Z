@@ -2,7 +2,8 @@
 import hashlib
 import io
 import json
-from PIL import Image, ImageStat
+from PIL import Image
+from skeleton import patch_skeleton
 from pathlib import Path
 import struct
 import sys
@@ -11,7 +12,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.8"
+VERSION="1.9.0-alpha.9"
 
 def protocol9(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -45,33 +46,11 @@ def patch_resources(source,assets):
         config=json.loads(jar.read("fieldmed.mixins.json"))
         for name in ("NoNewRemainsMixin","GearDelayMixin"):
             if name not in config["mixins"]:config["mixins"].append(name)
+        if "TacticalHudMixin" not in config["client"]:config["client"].append("TacticalHudMixin")
         (assets/"fieldmed.mixins.json").write_text(json.dumps(config,indent=2)+"\n",encoding="utf-8")
         name="assets/fieldmed/textures/gui/skeleton_regions.png"
         atlas=Image.open(io.BytesIO(jar.read(name))).convert("RGBA")
-        if atlas.size!=(216,314*9):raise ValueError("unexpected skeleton atlas size")
-        # Simplify the distal hand/foot interiors, preserving the original silhouettes
-        # and all body region alpha / independent damage coloring.
-        for region in (2,3,4,5):
-            y=region*314
-            layer=atlas.crop((0,y,216,y+314))
-            bounds=layer.getchannel("A").getbbox()
-            if not bounds:continue
-            x0,y0,x1,y1=bounds
-            cut=y1-max(6,round((y1-y0)*.20))
-            area=layer.crop((x0,cut,x1,y1))
-            alpha=area.getchannel("A")
-            if not alpha.getbbox():continue
-            mean=ImageStat.Stat(area.convert("RGB"),mask=alpha).mean
-            rgb=tuple(round(v) for v in mean)
-            solid=Image.new("RGBA",area.size,(*rgb,255));solid.putalpha(alpha)
-            # Feather only the seam above the wrist/ankle; leave outer shape intact.
-            blend=Image.new("L",area.size)
-            px=blend.load()
-            for row in range(area.height):
-                strength=min(255,round(255*row/max(1,min(5,area.height-1))))
-                for col in range(area.width):px[col,row]=strength
-            layer.paste(Image.composite(solid,area,blend),(x0,cut))
-            atlas.paste(layer,(0,y))
+        atlas=patch_skeleton(atlas)
         path=assets/name;path.parent.mkdir(parents=True,exist_ok=True);atlas.save(path)
 
 def main():
@@ -85,7 +64,9 @@ def main():
               "dev/fieldmed/HudSync.class","dev/fieldmed/client/HealthRatio.class",
               "dev/fieldmed/client/BloodVision.class","dev/fieldmed/GearOpenDelay.class",
               "dev/fieldmed/mixin/GearDelayMixin.class","dev/fieldmed/mixin/NoNewRemainsMixin.class",
-              "dev/fieldmed/mixin/FlatDropMixin.class","dev/fieldmed/client/TacticalExternalScreens.class"}
+              "dev/fieldmed/mixin/FlatDropMixin.class","dev/fieldmed/client/TacticalExternalScreens.class",
+              "dev/fieldmed/mixin/TacticalHudMixin.class","dev/fieldmed/client/TacticalHudPass.class",
+              "dev/fieldmed/client/HudPlacement.class"}
     if not required<=compiled.keys():raise SystemExit("required compiled replacement classes are missing")
     roots={p[:-6].split("$",1)[0] for p in compiled}
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -112,8 +93,9 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.8"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="1.9.0-alpha.9"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"9-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
+        assert "TacticalHudMixin" in json.loads(jar.read("fieldmed.mixins.json"))["client"]
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue
             if name.endswith(".class") and name[:-6].split("$",1)[0] in roots:continue
