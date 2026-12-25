@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51842101205,
-      "head_sha": "66ddc4d2778993241d0d7980ba760affa30378be",
+      "run_id": 51864027826,
+      "head_sha": "e72d17c30f486f452fa2f78d5218e8d2918ac899",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.5.9-alpha.1 Moving Shelter Search and Doorway Alignment, CI, NBT, AI rules, bytecode and packaged resource checks passed, in-game and Spark tests pending"
+      "status": "0.6.0-alpha.1 Siege & Combat; CI build, NBT migration, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
     }
   ]
 }
