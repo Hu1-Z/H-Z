@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
@@ -33,10 +34,13 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     private ItemStack pendingOriginal=ItemStack.EMPTY;
     private double pressX,pressY;
     private boolean dragging;
+    private int distribute=-1,distributionSource=-1;
+    private boolean distributing;
+    private final java.util.Set<Integer> distributed=new java.util.HashSet<>();
     private Wheel wheel;
 
     KitScreen(KitMenu menu,Inventory inventory,Component title){
-        super(title);this.menu=menu;this.craft=nextCraft;nextCraft=false;this.showPockets=!menu.looting();
+        super(title);this.menu=menu;this.craft=!menu.looting();nextCraft=false;this.showPockets=!menu.looting();
     }
     static void requestCraft(boolean craft){nextCraft=craft;}
     static float screenScale(int w,int h){return TacticalLayout.scaleFor(w,h,WIDTH,HEIGHT);}
@@ -52,7 +56,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         heightUnits=HEIGHT;
         scale=screenScale(width,height);
         left=TacticalLayout.leftFor(width,WIDTH,scale);top=TacticalLayout.top(height,heightUnits,scale);
-        wheel=null;pending=null;dragging=false;
+        wheel=null;pending=null;dragging=false;distribute=-1;distributing=false;distributed.clear();
         TacticalCursor.restore(this);
     }
     private void mouse(double x,double y){
@@ -109,8 +113,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         TacticalUi.panel(g,0,23,TacticalLayout.GEAR_PANEL_WIDTH,TacticalLayout.PANEL_BOTTOM-23);
         int n=TacticalLayout.GEAR;
         cell(g,KitAccessorySlots.DOGTAG,22,30,n,"dogtag","Жетон");
-        cell(g,KitAccessorySlots.MASK,69,30,n,"mask","Маска");
-        cell(g,5,128,30,n,"helmet","Голова");
+        cell(g,5,78,30,n,"helmet","Голова");
+        cell(g,KitAccessorySlots.MASK,135,30,n,"mask","Маска");
         cell(g,KitAccessorySlots.BACKPACK,22,71,n,"backpack","Рюкзак");
         cell(g,KitAccessorySlots.UNIFORM,78,71,n,"jacket","Куртка");
         cell(g,6,135,71,n,"vest","Бронежилет");
@@ -177,8 +181,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         if(craft&&!menu.looting()){
             TacticalUi.icon(g,"craft",218,31,14,TacticalUi.ACCENT);
             for(int i=0;i<4;i++)cell(g,i+1,254+i%2*20,36+i/2*20,18,"","");
-            text(g,"→",300,47,TacticalUi.MUTED);
-            cell(g,0,322,45,18,"","");
+            TacticalUi.arrow(g,308,55,TacticalUi.ACCENT);
+            cell(g,0,326,46,18,"","");
             g.fill(221,81,390,82,TacticalUi.EDGE);
             craftInventory(g);
             return;
@@ -204,7 +208,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         mouse(mouseX,mouseY);areas.clear();
         g.fill(0,0,width,height,TacticalUi.DIM);
         g.pose().pushPose();g.pose().translate(left,top,0);g.pose().scale(scale,scale,1);
-        TacticalUi.tabs(g,0,0,craft&&!menu.looting()?4:0,mx,my);
+        TacticalUi.tabs(g,0,0,0,mx,my);
         areas.add(new Area(WIDTH-18,1,18,18,-1,"close","",true));
         TacticalUi.close(g,WIDTH-18,1,mx>=WIDTH-18&&mx<WIDTH&&my>=1&&my<19);
         gear(g);side(g);
@@ -236,14 +240,14 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             case "reserve" -> {reserve=!reserve;showPockets=false;page=0;craft=false;}
             case "craftStorage" -> {reserve=!reserve;page=0;}
             case "storage" -> {showPockets=false;reserve=!menu.looting();page=0;}
-            case "pockets" -> {showPockets=true;craft=false;page=0;}
+            case "pockets" -> {showPockets=true;craft=!menu.looting();page=0;}
             case "prev" -> page=Math.max(0,page-1);
             case "next" -> page++;
             default -> {}
         }
     }
     private void tab(int tab){
-        if(tab==0||tab==4){craft=tab==4&&!menu.looting();reserve=false;showPockets=!menu.looting();page=0;return;}
+        if(tab==0){craft=!menu.looting();reserve=false;showPockets=!menu.looting();page=0;return;}
         TacticalCursor.remember(this);onClose();TacticalUi.navigate(tab,this);
     }
     private void click(int id,int button,ClickType type){
@@ -333,7 +337,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         mouse(x,y);
         if(wheel!=null){if(button==0)chooseWheel();else wheel=null;return true;}
         if(button==0){
-            int tab=TacticalLayout.tabAt(mx,my,craft&&!menu.looting()?4:0);
+            int tab=TacticalLayout.tabAt(mx,my,0);
             if(tab>=0){tab(tab);return true;}
         }
         Area a=hovered();
@@ -345,13 +349,33 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         if(!a.enabled||!active(a.id))return true;
         if(button==2&&special(a.id)){openWheel(a);return true;}
         if(button==1&&special(a.id)&&menu.getCarried().isEmpty()){openWheel(a);return true;}
+        if(button<2&&!hasShiftDown()&&!menu.getCarried().isEmpty()&&canDistribute(a)){
+            distribute=button;distributionSource=a.id;pressX=mx;pressY=my;distributing=false;distributed.clear();return true;
+        }
         if(button==0&&!hasShiftDown()&&menu.getCarried().isEmpty()&&(special(a.id)||!stack(a.id).isEmpty())){
             pending=a;pendingOriginal=stack(a.id).copy();pressX=mx;pressY=my;dragging=false;return true;
         }
         if(button<2)click(a.id,button,hasShiftDown()?ClickType.QUICK_MOVE:ClickType.PICKUP);
         return true;
     }
+    private boolean canDistribute(Area a){
+        return a!=null&&a.id>0&&a.enabled&&active(a.id)&&menu.canDragTo(slot(a.id))
+            &&slot(a.id).mayPlace(menu.getCarried())&&AbstractContainerMenu.canItemQuickReplace(slot(a.id),menu.getCarried(),true);
+    }
+    private void distributeAt(Area a){
+        if(canDistribute(a)&&distributed.add(a.id))click(a.id,1|(distribute<<2),ClickType.QUICK_CRAFT);
+    }
     @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy){
+        if(distribute==button){
+            mouse(x,y);
+            if(!distributing&&TacticalLayout.moved(mx,my,pressX,pressY)){
+                distributing=true;
+                click(-999,distribute<<2,ClickType.QUICK_CRAFT);
+                for(Area a:areas)if(a.id==distributionSource){distributeAt(a);break;}
+            }
+            if(distributing)distributeAt(hovered());
+            return true;
+        }
         if(pending==null||button!=0)return false;
         mouse(x,y);
         if(!dragging&&TacticalLayout.moved(mx,my,pressX,pressY)){
@@ -362,6 +386,12 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         return true;
     }
     @Override public boolean mouseReleased(double x,double y,int button){
+        if(distribute==button){
+            mouse(x,y);
+            if(distributing){distributeAt(hovered());click(-999,2|(distribute<<2),ClickType.QUICK_CRAFT);}
+            else{Area a=hovered();if(a!=null&&a.id==distributionSource&&active(a.id))click(a.id,button,ClickType.PICKUP);}
+            distribute=-1;distributing=false;distributed.clear();return true;
+        }
         if(button!=0||pending==null)return false;
         mouse(x,y);Area source=pending;pending=null;
         if(dragging){
@@ -375,6 +405,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(key==256){
+            if(distributing)click(-999,2|(distribute<<2),ClickType.QUICK_CRAFT);
+            distribute=-1;distributing=false;distributed.clear();
             if(wheel!=null){wheel=null;return true;}
             onClose();return true;
         }

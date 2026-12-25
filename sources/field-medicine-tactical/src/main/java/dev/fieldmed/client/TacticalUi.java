@@ -22,8 +22,8 @@ final class TacticalUi {
         HOVER=0xFF303A43, ACCENT=0xFF7F9FB1, INK=0xFFE4E8EC, MUTED=0xFFA6B1BA,
         GHOST=0xFFA6B1BA, WEAPON_GHOST=0xFFD1D8DE, RED=0xFFA24A4A;
     static final int DIM=0x900B0E12, DISABLED=0xFF303840;
-    static final String[] TAB_ICONS={"backpack","health","factions","quests","craft"};
-    static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты","Создание"};
+    static final String[] TAB_ICONS={"backpack","health","factions","quests"};
+    static final String[] TAB_NAMES={"Инвентарь","Здоровье","Фракции","Квесты"};
     private static final Map<String,ResourceLocation> ICONS=new HashMap<>();
     private TacticalUi() {}
     static Font font(){ return Minecraft.getInstance().font; }
@@ -63,7 +63,7 @@ final class TacticalUi {
         }
     }
     static void tabs(GuiGraphics g,int x,int y,int selected,int mx,int my){
-        for(int i=0;i<5;i++){
+        for(int i=0;i<4;i++){
             int tx=x+TacticalLayout.tabX(i,selected),w=TacticalLayout.tabWidth(i,selected);
             boolean hover=mx>=tx&&mx<tx+w&&my>=y&&my<y+20;
             cell(g,tx,y,w,20,hover,i==selected,true);
@@ -110,8 +110,8 @@ final class TacticalUi {
         boolean synced=state.contains("blood",99);
         int bleed=synced?state.getInt("bleed"):0;
         // Reserve the bleeding position, so the four base gauges never jump during combat.
-        int x=Math.max(2,g.guiWidth()-105),y=g.guiHeight()-23;
-        if(x<g.guiWidth()/2+100)y-=28;
+        // Top-right avoids the fixed TaCZ ammo panel at bottom-right.
+        int x=Math.max(2,g.guiWidth()-105),y=8;
         float food=player.getFoodData().getFoodLevel()/20f;
         float fallback=player.getHealth()/Math.max(1f,player.getMaxHealth());
         float sum=0,max=0;
@@ -157,14 +157,22 @@ final class TacticalUi {
                 g.fill(l+1,y+row,r-1,y+row+1,inside);
             }
         }
-        g.drawString(font(),side,x+(w-font().width(side))/2,y+(h-8)/2,ratio>=.55f&&ratio>.25f?DARK:INK,false);
+        var pose=g.pose();pose.pushPose();
+        try{
+            pose.translate(x+w/2f,y+h/2f,0);pose.scale(.65f,.65f,1);
+            g.drawString(font(),side,-font().width(side)/2,-4,ratio>=.55f?DARK:INK,false);
+        }finally{pose.popPose();}
+    }
+    static void arrow(GuiGraphics g,int x,int y,int color){
+        g.fill(x-6,y-1,x+2,y+2,color);
+        for(int i=0;i<5;i++)g.fill(x+1+i,y-4+i,x+2+i,y+5-i,color);
     }
     static int panelHeight(){return TacticalLayout.HEIGHT;}
     static void navigate(int tab,net.minecraft.client.gui.screens.Screen current){
         Minecraft mc=Minecraft.getInstance();
         TacticalCursor.remember(current);
-        if(tab==0||tab==4){
-            if(KitClient.enabled()){KitScreen.requestCraft(tab==4);KitClient.send("open");}
+        if(tab==0){
+            if(KitClient.enabled()){KitScreen.requestCraft(true);KitClient.send("open");}
             else if(mc.player!=null)mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         }
         else if(tab==1){mc.setScreen(new HealthScreen());}

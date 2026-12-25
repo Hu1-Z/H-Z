@@ -1,5 +1,8 @@
 """Build the patched JAR without recompiling unrelated decompiled classes."""
 import hashlib
+import io
+import json
+from PIL import Image, ImageStat
 from pathlib import Path
 import struct
 import sys
@@ -8,7 +11,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.7"
+VERSION="1.9.0-alpha.8"
 
 def protocol9(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -36,6 +39,41 @@ def protocol9(data):
     value=b"9-tactical"
     return data[:a]+b"\x01"+struct.pack(">H",len(value))+value+data[b:]
 
+def patch_resources(source,assets):
+    # Keep old registry IDs and old mixins. The new server hooks have no new packets.
+    with zipfile.ZipFile(source) as jar:
+        config=json.loads(jar.read("fieldmed.mixins.json"))
+        for name in ("NoNewRemainsMixin","GearDelayMixin"):
+            if name not in config["mixins"]:config["mixins"].append(name)
+        (assets/"fieldmed.mixins.json").write_text(json.dumps(config,indent=2)+"\n",encoding="utf-8")
+        name="assets/fieldmed/textures/gui/skeleton_regions.png"
+        atlas=Image.open(io.BytesIO(jar.read(name))).convert("RGBA")
+        if atlas.size!=(216,314*9):raise ValueError("unexpected skeleton atlas size")
+        # Simplify the distal hand/foot interiors, preserving the original silhouettes
+        # and all body region alpha / independent damage coloring.
+        for region in (2,3,4,5):
+            y=region*314
+            layer=atlas.crop((0,y,216,y+314))
+            bounds=layer.getchannel("A").getbbox()
+            if not bounds:continue
+            x0,y0,x1,y1=bounds
+            cut=y1-max(6,round((y1-y0)*.20))
+            area=layer.crop((x0,cut,x1,y1))
+            alpha=area.getchannel("A")
+            if not alpha.getbbox():continue
+            mean=ImageStat.Stat(area.convert("RGB"),mask=alpha).mean
+            rgb=tuple(round(v) for v in mean)
+            solid=Image.new("RGBA",area.size,(*rgb,255));solid.putalpha(alpha)
+            # Feather only the seam above the wrist/ankle; leave outer shape intact.
+            blend=Image.new("L",area.size)
+            px=blend.load()
+            for row in range(area.height):
+                strength=min(255,round(255*row/max(1,min(5,area.height-1))))
+                for col in range(area.width):px[col,row]=strength
+            layer.paste(Image.composite(solid,area,blend),(x0,cut))
+            atlas.paste(layer,(0,y))
+        path=assets/name;path.parent.mkdir(parents=True,exist_ok=True);atlas.save(path)
+
 def main():
     source,classes,target=map(Path,sys.argv[1:4])
     if hashlib.sha256(source.read_bytes()).hexdigest()!=PIN:
@@ -44,12 +82,15 @@ def main():
     required={"dev/fieldmed/KitMenu.class","dev/fieldmed/client/KitScreen.class","dev/fieldmed/client/HealthScreen.class",
               "dev/fieldmed/client/KitClient.class","dev/fieldmed/client/HealthHud.class","dev/fieldmed/client/VitalGauges.class",
               "dev/fieldmed/client/GunPreview.class","dev/fieldmed/KitEquipmentRouting.class",
-              "dev/fieldmed/HudSync.class","dev/fieldmed/client/HealthRatio.class"}
+              "dev/fieldmed/HudSync.class","dev/fieldmed/client/HealthRatio.class",
+              "dev/fieldmed/client/BloodVision.class","dev/fieldmed/GearOpenDelay.class",
+              "dev/fieldmed/mixin/GearDelayMixin.class","dev/fieldmed/mixin/NoNewRemainsMixin.class",
+              "dev/fieldmed/mixin/FlatDropMixin.class","dev/fieldmed/client/TacticalExternalScreens.class"}
     if not required<=compiled.keys():raise SystemExit("required compiled replacement classes are missing")
     roots={p[:-6].split("$",1)[0] for p in compiled}
     target.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
-        assets=Path(td);build_icons(assets)
+        assets=Path(td);build_icons(assets);patch_resources(source,assets)
         generated={p.relative_to(assets).as_posix():p for p in assets.rglob("*") if p.is_file()}
         with zipfile.ZipFile(source) as old,zipfile.ZipFile(target,"w",compression=zipfile.ZIP_DEFLATED) as new:
             if len(old.namelist())!=len(set(old.namelist())):raise ValueError("duplicate base entries")
@@ -71,7 +112,7 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.7"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="1.9.0-alpha.8"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"9-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue

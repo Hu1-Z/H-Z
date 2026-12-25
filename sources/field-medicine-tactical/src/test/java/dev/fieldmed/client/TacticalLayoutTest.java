@@ -48,8 +48,8 @@ class TacticalLayoutTest {
         assertFalse(TacticalLayout.moved(1,1,0,0));
     }
     @Test void tabBounds() {
-        for(int selected=0;selected<5;selected++){
-            for(int i=0;i<5;i++){
+        for(int selected=0;selected<4;selected++){
+            for(int i=0;i<4;i++){
                 int x=TacticalLayout.tabX(i,selected),w=TacticalLayout.tabWidth(i,selected);
                 assertEquals(TacticalLayout.tabX(i,0),x);
                 assertEquals(TacticalLayout.tabWidth(i,0),w);
@@ -64,7 +64,7 @@ class TacticalLayoutTest {
         assertEquals(TacticalLayout.WIDTH,TacticalLayout.INVENTORY_WIDTH);
         assertEquals(TacticalLayout.HEIGHT,TacticalLayout.INVENTORY_HEIGHT);
         assertEquals(TacticalLayout.HEIGHT,TacticalLayout.EXPANDED_HEIGHT);
-        assertTrue(TacticalLayout.tabX(4,4)+TacticalLayout.tabWidth(4,4)<TacticalLayout.WIDTH-18);
+        assertTrue(TacticalLayout.tabX(3,3)+TacticalLayout.tabWidth(3,3)<TacticalLayout.WIDTH-18);
         for(int[] wh:new int[][]{{320,180},{550,309},{800,600}}){
             float scale=TacticalLayout.scale(wh[0],wh[1],TacticalLayout.HEIGHT);
             assertEquals(scale,TacticalLayout.scaleFor(wh[0],wh[1],TacticalLayout.INVENTORY_WIDTH,TacticalLayout.INVENTORY_HEIGHT));

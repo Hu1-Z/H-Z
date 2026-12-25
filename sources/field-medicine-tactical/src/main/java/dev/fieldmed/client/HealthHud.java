@@ -76,8 +76,9 @@ final class HealthHud {
       g.setColor(1f,1f,1f,1f);
       com.mojang.blaze3d.systems.RenderSystem.enableBlend();
       com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+      g.pose().pushPose();g.pose().translate(0,0,900);
       try{TacticalUi.vitals(g,mc.player,FieldMedicineClient.condition());TacticalGear.plateHud(g,mc.player);g.flush();}
-      finally{g.setColor(1f,1f,1f,1f);com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);}
+      finally{g.pose().popPose();g.setColor(1f,1f,1f,1f);com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f,1f,1f,1f);}
    }
 
    private static void warning(GuiGraphics var0, Font var1, boolean var2) {

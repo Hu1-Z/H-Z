@@ -2,7 +2,7 @@ package dev.fieldmed.client;
 
 /** All dimensions are Minecraft GUI units; normal inventory cells are exactly 18x18. */
 public final class TacticalLayout {
-    public static final int WIDTH=400, HEIGHT=282, EXPANDED_HEIGHT=HEIGHT, CELL=18, TAB=76, TAB_WIDTH=74, HUD_SPACE=30, GEAR=36, LOOT=22;
+    public static final int WIDTH=400, HEIGHT=282, EXPANDED_HEIGHT=HEIGHT, CELL=18, TAB=95, TAB_WIDTH=93, HUD_SPACE=30, GEAR=36, LOOT=22;
     public static final int INVENTORY_WIDTH=WIDTH, INVENTORY_HEIGHT=HEIGHT, GEAR_PANEL_WIDTH=208, STORAGE_X=212, PANEL_BOTTOM=276;
     public static final int RIFLE_X=7, RIFLE_WIDTH=140, RIFLE_HEIGHT=33, RIFLE_TOP=199, RIFLE_BOTTOM=237, PISTOL_X=155, PISTOL_Y=212, PISTOL_SIZE=46;
     private TacticalLayout() {}
@@ -20,7 +20,7 @@ public final class TacticalLayout {
     public static int tabX(int index,int selected){return index*TAB;}
     public static int tabAt(int x,int y,int selected){
         if(y<0||y>=20)return -1;
-        for(int i=0;i<5;i++){int tx=tabX(i,selected);if(x>=tx&&x<tx+tabWidth(i,selected))return i;}
+        for(int i=0;i<4;i++){int tx=tabX(i,selected);if(x>=tx&&x<tx+tabWidth(i,selected))return i;}
         return -1;
     }
     public static int hudY(int screenHeight,int top,float scale){return (int)Math.floor((screenHeight-top)/scale)-22;}
