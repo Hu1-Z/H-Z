@@ -12,8 +12,18 @@ final class CombatMath {
     static float ease(float t) { t=Math.clamp(t,0f,1f);return t*t*(3f-2f*t); }
     static float radiusFactor(float age) { return .14f+.86f*ease(age/GROW); }
     static float opacity(float left) { return ease(left/FADE); }
-    static boolean retreat(boolean running, double hp) { return running ? hp<.75 : hp<=.50; }
+    static boolean retreat(boolean running, double hp) { return !rage(hp) && (running ? hp<.75 : hp<=.50); }
     static boolean rage(double hp) { return hp<=.20; }
+    static float headAngle(float degrees,float limit) {
+        return Float.isFinite(degrees) ? (float)Math.toRadians(Math.clamp(degrees,-limit,limit)) : 0;
+    }
+    static boolean alert(long now,long lastSight,long ready) {
+        return now>=ready && now-lastSight>=80;
+    }
+    static float snowLift(int layers,double contactAboveBase) {
+        double dy=layers*.125-contactAboveBase;
+        return layers>=1 && layers<=8 && dy>.01 && dy<=.13 ? (float)dy : 0;
+    }
     static float turn(float start,float goal,float limit) {
         float d=((goal-start)%360+540)%360-180;
         return start+Math.clamp(d,-limit,limit);

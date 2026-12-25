@@ -49,6 +49,13 @@ public final class AttackVisual {
         part.resetPose();
         part.xRot=pitch; part.yRot=yaw;
     }
+    /** The imported ZombieBruteModel only updates its legs in setupAnim. Never reuse
+     * the previous frame's rotations (the model is also shared between entities). */
+    public static void bruteLook(ModelPart skull,float yaw,float pitch) {
+        skull.resetPose();
+        skull.yRot=headAngle(yaw,55);
+        skull.xRot=headAngle(pitch,32);
+    }
     private static void reach(ModelPart part,float w,float pitch,float yaw,float roll) {
         part.xRot+=(pitch-part.xRot)*w;
         part.yRot+=yaw*w;

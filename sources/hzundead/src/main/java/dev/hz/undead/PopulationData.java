@@ -214,13 +214,20 @@ final class PopulationData extends SavedData {
             c.migrationIn=t.getInt("migrationIn");c.migrationOut=t.getInt("migrationOut");c.despawnPrevented=t.getInt("despawnPrevented");
             d.cells.put(k,c);d.index(k);
         }
+        int schema=tag.getInt("schema");
         ListTag rs=tag.getList("residents",Tag.TAG_COMPOUND);
         for(int i=0;i<rs.size();i++){
             CompoundTag t=rs.getCompound(i);if(!t.hasUUID("id"))continue;
             Key k=readKey(t);Cell c=d.cells.get(k);int w=t.getInt("weight");UUID id=t.getUUID("id");
             boolean natural=!t.contains("natural") || t.getBoolean("natural");
-            if(c!=null && EliteRules.validWeight(w) && d.residents.putIfAbsent(id,new Resident(k,w,natural))==null)c.population+=w;
+            int cost=EliteRules.savedWeight(schema,w);
+            if(c==null || cost==0 || d.residents.putIfAbsent(id,new Resident(k,cost,natural))!=null)continue;
+            c.population+=cost;
+            // Each natural spawn paid the old price. Refund the difference only once.
+            // advance() applies the current region cap before any new admission.
+            if(natural && cost<w)c.credits=Math.min(3200,c.credits+(w-cost)*SCALE);
         }
+        if(schema<4)d.setDirty();
         return d;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup){
@@ -238,6 +245,6 @@ final class PopulationData extends SavedData {
             CompoundTag t=new CompoundTag();writeKey(t,e.getValue().key);t.putUUID("id",e.getKey());
             t.putInt("weight",e.getValue().weight);t.putBoolean("natural",e.getValue().natural);rs.add(t);
         }
-        tag.putInt("schema",3);tag.put("cells",list);tag.put("residents",rs);return tag;
+        tag.putInt("schema",4);tag.put("cells",list);tag.put("residents",rs);return tag;
     }
 }

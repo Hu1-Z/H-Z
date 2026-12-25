@@ -25,7 +25,7 @@ final class StalkerLeap extends Goal {
     private boolean reject(String why) { mob.leapStatus = why; return false; }
     @Override public boolean canUse() {
         if (now()<nextCheck || now()<mob.leapReady) return false;
-        if (mob.low() || !mob.hunting()) return reject("день");
+        if (mob.low() || !mob.hunting() || mob.indoors()) return reject("день");
         if (!(mob.getTarget() instanceof ServerPlayer p)) return reject("нет цели");
         if (!mob.onGround() || mob.isInWaterOrBubble() || mob.isPassenger()) return reject("нет опоры");
         nextCheck = now()+2;
@@ -78,7 +78,7 @@ final class StalkerLeap extends Goal {
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public boolean canContinueToUse() {
-        return mob.hunting() && mob.isAlive() && (flying || Clinch.busy(mob) || now()<deadline);
+        return mob.hunting() && !mob.indoors() && mob.isAlive() && (flying || Clinch.busy(mob) || now()<deadline);
     }
     @Override public void start() {
         mob.getNavigation().stop();

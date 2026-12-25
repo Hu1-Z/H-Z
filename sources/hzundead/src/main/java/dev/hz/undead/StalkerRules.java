@@ -26,6 +26,12 @@ final class StalkerRules {
         return List.copyOf(list);
     }
 
+    static boolean darkEnough(int skyFeet,int skyHead,int blockFeet,int blockHead){
+        return Math.max(skyFeet,skyHead)<=11 && Math.max(blockFeet,blockHead)<=7;
+    }
+    static boolean discovered(double distance2,double gaze,boolean attacked,boolean engaged) {
+        return distance2<=256 && (engaged || attacked || distance2<=16 || gaze>=.4);
+    }
     static boolean cornered(boolean route, long stalled, long waiting, boolean blocked) {
         return blocked || (route ? stalled >= 7 : waiting >= 4);
     }

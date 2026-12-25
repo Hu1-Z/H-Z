@@ -34,6 +34,25 @@ final class StalkerTypes {
     static final Supplier<SoundEvent> CALL = SOUNDS.register("stalker_call", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("hzundead", "stalker_call")));
 
+    private static final java.util.EnumMap<EliteRules.Mutant,Supplier<SoundEvent>> ALERTS =
+            new java.util.EnumMap<>(EliteRules.Mutant.class);
+    static {
+        for(var role:EliteRules.Mutant.values()){
+            String key="alert_"+role.name().toLowerCase(java.util.Locale.ROOT);
+            ALERTS.put(role,SOUNDS.register(key,()->SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath("hzundead",key))));
+        }
+    }
+
+    static void alert(Mob mob,EliteRules.Mutant role) {
+        float volume=switch(role) {
+            case BRUTE,MUTANT_BRUTE -> 2.35f;
+            case CRAWLER,SPITTER -> 1.65f;
+            default -> 1.95f;
+        };
+        mob.playSound(ALERTS.get(role).get(),volume,.94f+mob.getRandom().nextFloat()*.12f);
+    }
+
     static void register(IEventBus bus) {
         TYPES.register(bus);
         SOUNDS.register(bus);

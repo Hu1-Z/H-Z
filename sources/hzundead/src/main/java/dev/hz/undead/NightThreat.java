@@ -52,7 +52,7 @@ final class NightThreat {
         final Context context;
         final NightSearchGoal goal;
         final EliteRules.Mutant role;
-        long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch,nextRegen;
+        long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch,nextRegen,nextCall;
         long rememberedAt,nextSniff,lastClue=Long.MIN_VALUE;
         boolean hunter(){ return role!=null || mob instanceof NightStalker; }
         boolean clue(){ return kind==Kind.STEP || kind==Kind.SCENT; }
@@ -78,6 +78,11 @@ final class NightThreat {
             waypoint=null;lastPathStart=null;searching=false;attempts=0;failures=0;nextPath=now;
         }
         void sight(ServerPlayer player,long now){
+            // Only confirmed visual contact. Shared alarms, smells and steps never play a call.
+            if(role!=null && CombatMath.alert(now,lastSight,nextCall) && !mob.isDeadOrDying()){
+                nextCall=now+160;
+                StalkerTypes.alert(mob,role);
+            }
             if(mob instanceof NightStalker s)s.seen(player.position());
             if(kind!=Kind.SIGHT||memory==null||!player.getUUID().equals(seenPlayer)
                 ||memory.distanceToSqr(player.position())>4||searching)remember(player.position(),Kind.SIGHT,now);
@@ -192,6 +197,16 @@ final class NightThreat {
         if(!b.active(now)&&b.memory!=null)b.clear();
         if(b.hunter() && mob.getTarget()==null)b.context.trail.investigate(level,b,now);
     }
+    static void focus(NightStalker mob,ServerPlayer player,long now){
+        var b=mob.budget==null?null:mob.budget.brains.get(mob.getUUID());
+        if(b==null || !mob.accepts(player))return;
+        setTarget(b,player);
+        if(mob.getTarget()==player){
+            mob.lookAt(player,180,60);
+            b.sight(player,now);
+            b.nextUpdate=now;
+        }
+    }
     private static void setTarget(Brain b,ServerPlayer p){
         b.settingTarget=true;
         try{b.mob.setTarget(p);}finally{b.settingTarget=false;}
@@ -199,7 +214,7 @@ final class NightThreat {
     /** Gate new player targets from vanilla and external AI, not light/scent navigation. */
     void target(LivingChangeTargetEvent event){
         if(!(event.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel l)||!overworld(l))return;
-        if (mob instanceof NightStalker s && !s.hunting() && event.getNewAboutToBeSetTarget()!=null) {
+        if (mob instanceof NightStalker s && event.getNewAboutToBeSetTarget()!=null && !s.accepts(event.getNewAboutToBeSetTarget())) {
             event.setCanceled(true);
             return;
         }
