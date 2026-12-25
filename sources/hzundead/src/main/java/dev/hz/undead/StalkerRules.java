@@ -26,6 +26,24 @@ final class StalkerRules {
         return List.copyOf(list);
     }
 
+    // One small fan per attempt. Intermediate waypoints never grant rest or healing.
+    static final List<Column> PROBES = probes();
+    static final float DUCK_HEIGHT=1.94f;
+    private static List<Column> probes(){
+        var out=new ArrayList<Column>();
+        for(int radius:new int[]{6,12,22})for(int i=0;i<12;i++){
+            double angle=i*Math.PI/6;
+            out.add(new Column((int)Math.round(radius*Math.cos(angle)),(int)Math.round(radius*Math.sin(angle))));
+        }
+        return List.copyOf(out);
+    }
+    static boolean probeDue(long waiting,boolean pressure){
+        return waiting >= (pressure ? 2 : 5);
+    }
+    static double probeCost(double distance,double away,double forward,int light,boolean roof,boolean backtrack){
+        return (roof?0:26) + 2*light + Math.abs(distance-12)*.7
+                - Math.clamp(away,-8,8)*1.5 - forward*6 + (backtrack?48:0);
+    }
     enum LightLimit {
         DAY_REST(8,8), INDOOR_COMBAT(11,8), NIGHT_COVER(11,7);
 

@@ -41,7 +41,8 @@ final class StalkerSurvival extends Goal {
     }
     String state(){
         String state=indoor!=null?"бой под крышей":!escaping?"охота":swing>0 && lastTick<swing-5?"самооборона":rest?"отдых":
-                destination==null?(day?"ищет тень":"ищет укрытие"):cover.breakingAway()?"разрывает дистанцию":
+                destination==null?(day?"ищет тень":"ищет укрытие"):cover.scouting()?"ищет путь в тень через "+BlockPos.containing(destination).toShortString():
+                cover.breakingAway()?"разрывает дистанцию":
                 "отступление к "+BlockPos.containing(destination).toShortString();
         return state+(raging?" / ярость":"");
     }
@@ -187,6 +188,7 @@ final class StalkerSurvival extends Goal {
             Clinch.interrupt(mob);
         }
         indoor=day && !retreat ? indoorOpponent(level,now) : null;
+        mob.daylightPose(day && indoor==null);
         if((day && indoor==null)||retreat){
             if(!escaping || anchor==null || wasDay!=day || anchor.distanceToSqr(mob.position())>40*40)begin(now);
             if(mob.getTarget()!=null)mob.setTarget(null);
@@ -269,7 +271,8 @@ final class StalkerSurvival extends Goal {
     private boolean follow(ServerLevel level,long now){
         var nav=mob.getNavigation();
         if(destination.distanceToSqr(mob.position())<.64){
-            clearPath(now);
+            if(cover.scouting())finishProbe(null,now);
+            else clearPath(now);
             checkShelter(level,now);
             return true;
         }
@@ -293,17 +296,33 @@ final class StalkerSurvival extends Goal {
         }
         return now-progress<StalkerRules.STALL;
     }
+    private void finishProbe(Vec3 rejected,long now){
+        destination=null;
+        suspended=false;
+        mob.getNavigation().stop();
+        cover.endProbe(rejected,now);
+    }
     @Override public void tick(){
         if(rest || anchor==null || mob.low() || !(mob.level() instanceof ServerLevel level))return;
         long now=level.getGameTime();
         if(destination!=null){
-            if(follow(level,now))return;
-            Vec3 failed=destination;
-            clearPath(now);
-            cover.reject(failed,now);
+            if(follow(level,now)){
+                if(!cover.scouting() || suspended || rest)return;
+            }else if(cover.scouting())finishProbe(destination,now);
+            else{
+                Vec3 failed=destination;
+                clearPath(now);
+                cover.reject(failed,now);
+            }
         }
-        destination=cover.search(level,anchor,danger,day,pressure(now),speed());
-        if(destination!=null)track(now);
+        boolean urgent=pressure(now);
+        Vec3 chosen=cover.search(level,anchor,danger,day,urgent,speed());
+        if(chosen==null && day && destination==null && StalkerRules.probeDue(now-waiting,urgent))
+            chosen=cover.probe(level,anchor,danger,speed());
+        if(chosen!=null){
+            destination=chosen;
+            track(now);
+        }
     }
     private static void put(CompoundTag tag,String key,Vec3 p){
         if(p!=null){tag.putDouble(key+"X",p.x);tag.putDouble(key+"Y",p.y);tag.putDouble(key+"Z",p.z);}
