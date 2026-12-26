@@ -8,6 +8,14 @@
       "head_sha": "f6e2e55f48dde780801a940f508f897d7acc2031",
       "artifact": "hz-undead-rework-beta",
       "status": "1.0.0-beta.2 UI hotfix (same version): single vanilla blur before opaque region panel and text; compiled render-order verification, complete CI build, recipe/region/NBT, horde/traversal model and packaging checks passed. FieldMedicine 1.9.0-alpha.12 unchanged; in-game visual verification pending."
+    },
+    {
+      "file": "hz-blood-compat-0.1.0.jar",
+      "sha256": "0135b01dc3f12f97ff44acd51cb828643c147d4eeb037ab84e1271034bbcf0e6",
+      "run_id": 52009265987,
+      "head_sha": "5634668a8954105069a4e512a511d8c00d8c4a08",
+      "artifact": "hz-blood-compat",
+      "status": "0.1.0 standalone BloodOverlay/FieldMedicine compatibility add-on: snow surface geometry, server-authoritative bleeding I–III gates for large player sprays. Updated headless geometry test; publication requires successful selected CI; in-game client/dedicated-server visual testing pending. Original mods and HZUndead unchanged."
     }
   ]
 }
