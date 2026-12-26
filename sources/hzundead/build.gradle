@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.0.0-beta.1'
+version = '1.0.0-beta.2'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -34,3 +34,10 @@ tasks.register('verifyPopulationPersistence', JavaExec) {
     mainClass = 'dev.hz.undead.PopulationPersistenceTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyPopulationPersistence') }
+
+tasks.register('verifyItems', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hz.undead.ItemsTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyItems') }

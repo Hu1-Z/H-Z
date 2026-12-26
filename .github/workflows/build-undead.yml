@@ -94,9 +94,9 @@ jobs:
           grep -F 'dev/hz/undead/EliteRules.commonRegion:' /tmp/undead-bytecode.txt
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.0.0-beta.1.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.0.0-beta.2.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-beta
-          path: sources/hzundead/build/libs/hz-undead-rework-1.0.0-beta.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-1.0.0-beta.2.jar
           if-no-files-found: error

@@ -48,6 +48,8 @@ public final class Undead {
     public Undead(IEventBus modBus) {
         Hearths.register(modBus);
         StalkerTypes.register(modBus);
+        UndeadItems.register(modBus);
+        modBus.addListener(RegionNetwork::register);
         CommonSpawns.register(modBus);
         Afflictions.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Bile::burst);
@@ -66,6 +68,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::damage);
         NeoForge.EVENT_BUS.addListener(RegionCommands::register);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,RegionTool::clickBlock);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);
         NeoForge.EVENT_BUS.addListener(threat::commands);

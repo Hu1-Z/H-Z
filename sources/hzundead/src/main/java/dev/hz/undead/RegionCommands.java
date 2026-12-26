@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 final class RegionCommands {
-    private record Selection(ResourceKey<Level> dimension,BlockPos a,BlockPos b) {}
+    record Selection(ResourceKey<Level> dimension,BlockPos a,BlockPos b) {}
     private static final Map<UUID,Selection> selections=new HashMap<>();
     static void clear(){selections.clear();}
     static void register(RegisterCommandsEvent event) {
@@ -70,12 +70,22 @@ final class RegionCommands {
     }
     private static int select(CommandSourceStack s,boolean first)throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         UUID id=s.getPlayerOrException().getUUID();var dim=s.getLevel().dimension();
-        var old=selections.get(id);if(old==null || !old.dimension.equals(dim))old=new Selection(dim,null,null);
         var pos=BlockPos.containing(s.getPosition());
-        selections.put(id,new Selection(dim,first?pos:old.a,first?old.b:pos));
+        setPoint(id,dim,pos,first);
         return ok(s,(first?"Pos1: ":"Pos2: ")+pos.getX()+", "+pos.getZ());
     }
-    private static String describe(RegionData.Region r,RegionData data){
+    static void setPoint(UUID id,ResourceKey<Level> dim,BlockPos pos,boolean first){
+        var old=selections.get(id);if(old==null || !old.dimension.equals(dim))old=new Selection(dim,null,null);
+        selections.put(id,new Selection(dim,first?pos.immutable():old.a,first?old.b:pos.immutable()));
+    }
+    static Selection selection(ServerPlayer p){
+        return selection(p.getUUID(),p.level().dimension());
+    }
+    static Selection selection(UUID id,ResourceKey<Level> dim){
+        var old=selections.get(id);
+        return old!=null && old.dimension.equals(dim)?old:new Selection(dim,null,null);
+    }
+    static String describe(RegionData.Region r,RegionData data){
         return r.id()+" "+r.preset()+" density="+r.density()+" siege="+data.siegeEnabled(r.id())+" X="+r.minX()+".."+r.maxX()+" Z="+r.minZ()+".."+r.maxZ();
     }
     private static int ok(CommandSourceStack s,String m){s.sendSuccess(()->Component.literal(m),false);return 1;}
