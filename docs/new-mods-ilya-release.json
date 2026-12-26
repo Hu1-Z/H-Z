@@ -7,10 +7,10 @@
       "status": "1.0.0-beta.2 UI hotfix (same version): single vanilla blur before opaque region panel and text; compiled render-order verification, complete CI build, recipe/region/NBT, horde/traversal model and packaging checks passed. FieldMedicine 1.9.0-alpha.12 unchanged; in-game visual verification pending."
     },
     {
-      "run_id": 52009265987,
-      "head_sha": "5634668a8954105069a4e512a511d8c00d8c4a08",
+      "run_id": 52013745507,
+      "head_sha": "ce69d344b8a747cfd9f32bba05ed7accd4ff0a5b",
       "artifact": "hz-blood-compat",
-      "status": "0.1.0 standalone BloodOverlay/FieldMedicine compatibility add-on: snow surface geometry, server-authoritative bleeding I–III gates for large player sprays. Updated headless geometry test; publication requires successful selected CI; in-game client/dedicated-server visual testing pending. Original mods and HZUndead unchanged."
+      "status": "0.1.1 FieldMedicine medical drip server snow-ray fix, I/II/III original visual emission x1/x2/x3. Retains operator-tested 0.1.0 client hooks; medical state and HZUndead unchanged. Publication only after selected CI success; new in-game visual testing pending."
     }
   ]
 }
