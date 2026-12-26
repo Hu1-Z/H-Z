@@ -1,7 +1,7 @@
 import sys
 import subprocess
 
-blood, fm = sys.argv[1:]
+blood, fm, srm = sys.argv[1:]
 prefix = "tailorworks.betterbloodoverlay_1_20_1."
 def javap(jar, cls):
     return subprocess.check_output(["javap", "-p", "-c", "-s", "-classpath", jar, cls], text=True)
@@ -22,6 +22,8 @@ requires(method_section(d,"spawnWallSplats"), "descriptor: (Lnet/minecraft/clien
 requires(method_section(d,"spawnWallSplats"), "BloodFlight.spatter:")
 s = javap(blood,prefix+"BloodSurfaces")
 requires(method_section(s,"computeMask"),shape,2)
+requires(method_section(s,"faceFor"),"descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/phys/Vec3;)Ltailorworks/betterbloodoverlay_1_20_1/BloodSurfaces$Face;")
+requires(method_section(s,"floorFaceAt"),"net/minecraft/core/BlockPos.containing:(DDD)Lnet/minecraft/core/BlockPos;")
 f = javap(blood,prefix+"BloodFlight")
 requires(method_section(f,"tick"),"net/minecraft/client/multiplayer/ClientLevel.clip:(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;")
 c = javap(blood,prefix+"ClientEventHandler")
@@ -42,4 +44,12 @@ effects = javap(fm,"dev.fieldmed.HealthEffects")
 requires(method_section(effects,"updateBlood"),"HealthNetwork.drip:(Lnet/minecraft/server/level/ServerPlayer;I)V")
 client = javap(fm,"dev.fieldmed.client.FieldMedicineClient")
 requires(method_section(client,"receive"),"BloodSurfaces.impact:")
-print("Pinned BetterBloodOverlay callsites and FieldMedicine accessor, server ray, visual emitter and client impact verified.")
+# Check the pinned mod really uses distinct physical/visible surfaces.
+slab = javap(srm,"snownee.snow.block.SnowSlabBlock")
+requires(method_section(slab,"getShape"),"Field BOTTOM_RENDER_SHAPE:")
+requires(method_section(slab,"getCollisionShape"),"Field BOTTOM_SHAPE:")
+assert "double 10.0d" in slab and "double 8.0d" in slab
+stairs = javap(srm,"snownee.snow.block.SnowStairsBlock")
+requires(method_section(stairs,"getCollisionShape"),"StairBlock.getShape:")
+assert "double 0.125d" in stairs and "VoxelShape.move:" in stairs
+print("Pinned BetterBloodOverlay, FieldMedicine and Snow Real Magic slab/stair outline callsites verified.")
