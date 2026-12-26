@@ -1,0 +1,24 @@
+package dev.hz.undead;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+final class UndeadItems {
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems("hzundead");
+    static final Supplier<Item> STALKER=ITEMS.register("night_stalker_spawn_egg",()->new HordeEgg(0));
+    static final List<Supplier<Item>> HORDES=List.of(horde(1),horde(2),horde(3),horde(4),horde(5));
+    private static Supplier<Item> horde(int n){return ITEMS.register("horde_"+n+"_spawn_egg",()->new HordeEgg(n));}
+    static final Supplier<Item> REGION_TOOL=ITEMS.register("region_tool",RegionTool::new);
+    static void register(IEventBus bus){
+        ITEMS.register(bus);
+        bus.addListener((BuildCreativeModeTabContentsEvent e)->{
+            if(e.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)){e.accept(STALKER.get());for(var egg:HORDES)e.accept(egg.get());}
+            if(e.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES))e.accept(REGION_TOOL.get());
+        });
+    }
+}
