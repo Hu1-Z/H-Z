@@ -2,12 +2,12 @@
   "owner": "ruslan",
   "files": [
     {
-      "file": "field-medicine-1.9.0-alpha.9.jar",
-      "sha256": "185215e484477d8b2a0e7ca30328920fc71e50b3dbfec93458e17a90efa84c2b",
-      "run_id": 51859426239,
-      "head_sha": "a86a54b4612144bef0a2f837c28d4378400b2307",
+      "file": "field-medicine-1.9.0-alpha.10.jar",
+      "sha256": "7c21ebe9a5d0f000d71eb762144666b766fab560e407f30270e4bd394e32ff35",
+      "run_id": 51944174646,
+      "head_sha": "cd5ca1e44b3ca6512b4571e442ff8139272e7262",
       "artifact": "field-medicine-tactical-alpha",
-      "status": "1.9.0-alpha.9; CI success; Minecraft runtime not tested"
+      "status": "1.9.0-alpha.10; CI success; Minecraft runtime not tested"
     }
   ]
 }
