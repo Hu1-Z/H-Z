@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51938936505,
-      "head_sha": "85d57296b0b0a503fab8e8b8d4d31a4fb1c348af",
+      "run_id": 51941682761,
+      "head_sha": "1db02cfc3a8dd4b5bf1d52849effb0def8dda879",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.6.2-alpha.1 Alternate low entrances and roof shafts; successful CI build, NBT/math, full traversal model, compiled integration and package checks; in-game and Spark tests pending"
+      "status": "0.6.3-alpha.1 Raised window climbs and deep daylight low-entrance search; successful CI build, NBT/math, full traversal model, compiled integration and package checks; in-game and Spark tests pending"
     }
   ]
 }
