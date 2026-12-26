@@ -34,9 +34,13 @@ public final class SnowSurface {
     }
     public static VoxelShape surface(BlockState state, VoxelShape collision) {
         int n=layers(state);
+        return n<=0 ? collision : visibleLayer(collision,n,state.getBlock()==Blocks.SNOW);
+    }
+    // Geometry independent of the loader's registries: also exercised by the headless CI test.
+    static VoxelShape visibleLayer(VoxelShape collision, int n, boolean vanilla) {
         if(n<=0)return collision;
         // Vanilla snow has no additional geometry; avoid repeated shape unions for every ray.
-        if(state.getBlock()==Blocks.SNOW)return LAYERS[n];
+        if(vanilla)return LAYERS[n];
         return Shapes.or(collision,LAYERS[n]);
     }
     public static ClipContext flightContext(ClipContext original) {
