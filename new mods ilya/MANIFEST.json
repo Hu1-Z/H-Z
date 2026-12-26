@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.6.0-alpha.1.jar",
-      "sha256": "3c8706527978661ebc3ce291efad0612d03fc4bf63b11c75c07249c3c450aaad",
-      "run_id": 51864027826,
-      "head_sha": "e72d17c30f486f452fa2f78d5218e8d2918ac899",
+      "file": "hz-undead-rework-0.6.1-alpha.1.jar",
+      "sha256": "aed06b63f97fa6505e82c778c91c0adeda66901ffe15ac69fb9e7bcf1ba58b2b",
+      "run_id": 51934021035,
+      "head_sha": "59ae72cf38f1fc792f1b55af1f386ba6c3772b50",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.6.0-alpha.1 Siege & Combat; CI build, NBT migration, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
+      "status": "0.6.1-alpha.1 Roof pursuit, ducking and common infected spawn balance; CI build, NBT migration and reweight, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
     }
   ]
 }
