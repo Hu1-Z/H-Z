@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -47,6 +48,17 @@ public final class SnowSurface {
         return new ClipContext(original.getFrom(),original.getTo(),ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,CollisionContext.empty()){
             @Override public VoxelShape getBlockShape(BlockState state,BlockGetter level,BlockPos pos){
                 return SnowSurface.surface(state,super.getBlockShape(state,level,pos));
+            }
+        };
+    }
+    /** FieldMedicine's server ray must keep its original entity context and NONE fluid policy. */
+    public static ClipContext medicalDripContext(ClipContext original) {
+        return new ClipContext(original.getFrom(),original.getTo(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,CollisionContext.empty()){
+            @Override public VoxelShape getBlockShape(BlockState state,BlockGetter level,BlockPos pos){
+                return SnowSurface.surface(state,original.getBlockShape(state,level,pos));
+            }
+            @Override public VoxelShape getFluidShape(FluidState state,BlockGetter level,BlockPos pos){
+                return original.getFluidShape(state,level,pos);
             }
         };
     }

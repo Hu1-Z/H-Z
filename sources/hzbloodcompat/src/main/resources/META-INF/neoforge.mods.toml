@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzbloodcompat"
-version="0.1.0"
+version="0.1.1"
 displayName="H-Z Blood Compat"
 description="Blood-only snow-surface and Field Medicine bleeding compatibility."
 [[dependencies.hzbloodcompat]]

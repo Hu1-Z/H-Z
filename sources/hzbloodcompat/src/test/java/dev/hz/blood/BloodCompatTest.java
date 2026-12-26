@@ -31,6 +31,20 @@ public final class BloodCompatTest {
             int clamped=BleedPolicy.clamp(severity);
             if(BleedPolicy.allows(true,clamped)!=(severity>0)||!BleedPolicy.allows(false,clamped))throw new AssertionError("Bleed gating");
         }
-        System.out.println("All 8 snow geometries, preserved combined shapes, ordinary shapes and bleeding gate pass.");
+        for(int severity=-1;severity<=4;severity++){
+            java.util.List<Integer> originalCalls=new java.util.ArrayList<>();
+            BleedPolicy.repeatDrip(severity,originalCalls::add);
+            int expected=Math.clamp(severity,0,3);
+            if(originalCalls.size()!=expected || originalCalls.stream().anyMatch(level->level!=expected))
+                throw new AssertionError("FieldMedicine visual drip copies/intensity "+severity);
+        }
+        // A single ordinary medical tick produces its unchanged 4/5/6 dust baseline per emission.
+        int[] counts={0,4,10,18};
+        for(int severity=0;severity<=3;severity++){
+            int[] particles={0};
+            BleedPolicy.repeatDrip(severity,level->particles[0]+=3+level);
+            if(particles[0]!=counts[severity])throw new AssertionError("Particle multiplier "+severity);
+        }
+        System.out.println("All 8 snow geometries, preserved combined shapes, ordinary shapes, bleeding gate and I/II/III drip multipliers pass.");
     }
 }
