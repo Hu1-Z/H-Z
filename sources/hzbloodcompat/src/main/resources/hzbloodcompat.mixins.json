@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.hz.blood.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["BloodSurfaceMixin", "BloodDecalMixin", "BloodFlightMixin", "BloodSpurtMixin"],
+  "injectors": {"defaultRequire": 1}
+}
