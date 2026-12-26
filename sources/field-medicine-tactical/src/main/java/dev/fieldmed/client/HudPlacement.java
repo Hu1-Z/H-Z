@@ -2,7 +2,8 @@ package dev.fieldmed.client;
 
 /** Stable positions independent of wound grade, bleed, health or held item. */
 final class HudPlacement {
-    private static final float STRIP=105f;
+    // Includes the severity III text extending beyond the fifth icon.
+    private static final float STRIP=110f;
     // TaCZ's leftmost HUD pixel is width-117 (GunHudOverlay); keep a gap.
     private static final int GUN_ZONE=122;
     private HudPlacement(){}
