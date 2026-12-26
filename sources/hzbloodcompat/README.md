@@ -1,4 +1,4 @@
-# H-Z Blood Compat 0.1.0
+# H-Z Blood Compat 0.1.1
 
 Original compatibility add-on for Minecraft 1.21.1 / NeoForge 21.1.265+ (21.1.268 tested by H-Z users).
 Requires unmodified BetterBloodOverlay 3.0.1 (TailorWorks, All Rights Reserved) and FieldMedicine 1.9.0-alpha.12 (Ruslan delivery). Install the add-on on server and all clients; leave HZUndead, BloodOverlay and FieldMedicine installed. No upstream code, textures or classes are distributed. Only a small client Mixin layer and server-to-client bleed-state packet are included.
@@ -8,8 +8,14 @@ Requires unmodified BetterBloodOverlay 3.0.1 (TailorWorks, All Rights Reserved) 
 - Only player wound splatter and repeated arterial spurts are gated by FieldMedicine's real server-side `HealthState.bleedLevel()` (I–III). With no bleeding, strong sprays are skipped. The add-on deliberately keeps ordinary drops, blood marks, pools, weapon blood and corpse effects as before. The upstream wound severity/configuration still controls the quantity of allowed sprays; the medical system is not modified. Sync goes only to self and tracking clients, on change and at bounded 40-tick refresh. Missing/unreadable state fails dry with one log entry; no guessed HP-based bleeding.
 - No changes to HZUndead, population, packet protocol, medical damage or health. Exact target signatures are checked against the pinned input JARs in CI. A headless test exercises all eight snow shape heights, layered shapes and the bleeding gate without game registries. In-game geometry, rendering and multiplayer behavior must be verified.
 
+## 0.1.1 — FieldMedicine's own medical drips
+- The original HealthNetwork.drip server ray now samples visible snow before sending the impact coordinates. Its original fluid policy, collision context, 6-block reach and client ground-pool setting remain in effect. BloodOverlay's already tested client-side hooks are unchanged.
+- Repeat the original FieldMedicine visual emitter once/twice/three times for bleeding I/II/III, zero for no bleeding. Each emission chooses independently randomized original positions and keeps the original per-level intensity; therefore both dust particle count and number of stain impacts scale by 1/2/3 (original counts 4/5/6 per event become 4/10/18 total). No changes to the configured interval, HP, blood loss, medical state, healing, or strong-spray gates. There are up to three original nearby-client impact packets per interval, so dense real-player bleeding scenes should be profiled.
+- CI additionally checks the exact pinned HealthEffects/HealthNetwork bytecode callsites, original client impact call, and callback count/intensity for all bleeding levels. Game-side verification is still required.
+
 ## Test matrix (survival, both sides)
 1. Hit a healthy player at low damage and confirm normal wound marks/small drops but no jets or large impact spray while FieldMedicine bleeding indicator is absent. Confirm existing sprays continue only during I–III and cease after successful treatment; repeat with a second observer and reconnect/respawn/dimension transitions.
 2. Zombie/mutant splatter and weapon/corpse effects remain unchanged.
 3. Blood drops, trails and pools on vanilla snow layers 1–8, ordinary floor, slabs and snow-covered grass with SnowRealMagic. Check renderer from two camera angles and after changing layers; no blocks melt or change. Verify ordinary water/lava behavior.
-4. Repeat on a dedicated server, and validate no additional tick warnings.
+4. With only FieldMedicine medical bleeding, watch from another client: level I remains unchanged, levels II and III cause 2/3 independent original drip bursts per interval. Verify every snow layer, dry floor, moving player, standing still, no bleeding and treatment. Keep default config (25-tick interval) for the comparison.
+5. Repeat on a dedicated server, and validate no additional tick warnings.
