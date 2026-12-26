@@ -1,4 +1,5 @@
 import tempfile
+import base64,zlib,hashlib
 import unittest
 from pathlib import Path
 from PIL import Image
@@ -21,6 +22,10 @@ class IconTests(unittest.TestCase):
                     self.assertIn('"blur":true',(path/(name+".png.mcmeta")).read_text())
                     self.assertEqual(0,image.getpixel((0,0))[3])
                     self.assertGreater(image.getchannel("A").getextrema()[1],0)
+            with Image.open(path/"helmet.png") as helmet:
+                pixels=list(helmet.getchannel("A").getdata())
+                packed=bytes((pixels[i]//17<<4)|(pixels[i+1]//17) for i in range(0,len(pixels),2))
+                self.assertEqual("35c8dcbb5ea7808bb9e2aa8fa36f077d9ae3422afad7081d662fbd599b29711e",hashlib.sha256(packed).hexdigest())
             for name in ("food","health","blood"):
                 with Image.open(path/(name+"_0.png")) as empty,Image.open(path/(name+"_20.png")) as full:
                     self.assertGreater(sum(full.getchannel("A").getdata()),sum(empty.getchannel("A").getdata()))

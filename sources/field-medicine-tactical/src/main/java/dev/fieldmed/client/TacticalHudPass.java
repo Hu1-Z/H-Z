@@ -39,11 +39,11 @@ public final class TacticalHudPass {
         try{
             CompoundTag state=FieldMedicineClient.condition();
             if(inventory){
-                float scale=HudPlacement.inventoryScale(g.guiWidth(),kitScale);
+                HudPlacement.Position p=HudPlacement.inventory(g.guiWidth(),g.guiHeight(),kitScale);
                 g.pose().pushPose();
                 try{
-                    g.pose().translate(g.guiWidth()-105*scale-2,g.guiHeight()-23*scale,0);
-                    g.pose().scale(scale,scale,1);
+                    g.pose().translate(p.x(),p.y(),0);
+                    g.pose().scale(p.scale(),p.scale(),1);
                     TacticalUi.vitalsAt(g,mc.player,state,0,0);
                     g.flush();
                 }finally{g.pose().popPose();}

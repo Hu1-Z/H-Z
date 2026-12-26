@@ -61,19 +61,6 @@ def make_icons(out):
                 points.append((u**3*x0+3*u*u*t*x1+3*u*t*t*x2+t**3*x3,
                                u**3*y0+3*u*u*t*y1+3*u*t*t*y2+t**3*y3))
         return points
-    def helmet(i):
-        # Side profile of the supplied ballistic helmet: front mount, side
-        # rail, rear ear protector, and looped chin strap.
-        i.line(bezier((5,34),[(8,24,11,15,21,10),(30,5,43,7,51,14),(57,20,60,29,59,39),(58,45,52,48,45,47),(40,47,37,41,34,38),(22,39),(12,38),(5,34)]),3.2,True)
-        i.line(bezier((7,32),[(21,36,33,36,39,34),(44,31,48,29,56,29)]),2.6)
-        i.polygon([(9,23),(15,19),(20,21),(18,31),(11,34),(6,32)],2.3)
-        i.ellipse((13,23,16,26),2)
-        i.polygon([(35,33),(40,27),(50,24),(56,26),(57,33),(53,36),(43,37),(40,41),(35,39)],2.5)
-        i.line([(42,30),(52,28)],2)
-        for x,y in [(43,30),(46,29),(49,28),(52,28)]:i.line([(x,y),(x+1,y+3)],1.8)
-        i.line(bezier((17,38),[(15,44,17,53,24,58),(29,62,39,59,43,51),(46,47),(49,46)]),2.8)
-        i.line([(20,40),(23,49),(39,53),(43,47)],2)
-        i.rect((29,54,36,58),1,2)
     def mask(i):
         i.polygon([(12,23),(24,15),(40,15),(52,23),(49,39),(40,49),(32,53),(24,49),(15,39)])
         i.line([(12,24),(5,18),(3,31),(15,39)],3)
@@ -160,7 +147,7 @@ def make_icons(out):
         i.line([(38,52),(46,43),(49,35),(58,27)],3)
     def accessory(i):i.rect((10,10,54,54),5);i.line([(19,22),(45,22)],3);i.line([(19,32),(45,32)],3);i.line([(19,42),(45,42)],3);i.ellipse((20,18,28,26),2);i.ellipse((35,28,43,36),2)
     for name,fn in {
-        "backpack":backpack,"vest":vest,"jacket":jacket,"pants":pants,"boots":boots,"helmet":helmet,
+        "backpack":backpack,"vest":vest,"jacket":jacket,"pants":pants,"boots":boots,
         "mask":mask,"belt":belt,"factions":factions,"quests":quests,"craft":craft,"health":health,
         "pistol":pistol,"hand":hand,"plate":plate,"shoulders":shoulders,"goggles":goggles,
         "nvg":nvg,"dogtag":dogtag,"loot":loot,"move":move,"drop":drop,"realistic":realistic,
@@ -211,6 +198,17 @@ def make_icons(out):
         if name not in ("mask","helmet","dogtag"):texture.save(out/(name+".png"))
     if digest.hexdigest()!="0867865c8a11f02f14ef9703f757f913cab1027c60cdd21b5acc53f55aa5510b":
         raise ValueError("reference mask digest mismatch")
+
+    # Exact approved B (SIDE RAIL) concept, extracted from the supplied image.
+    # Only the background/frame/label were removed. The 128px alpha preserves
+    # the contour and relative stroke width; tint is provided by TacticalUi.
+    packed=zlib.decompress(base64.b64decode(Path(__file__).with_name("helmet_b.mask").read_text().strip(),validate=True))
+    if len(packed)!=8192 or hashlib.sha256(packed).hexdigest()!="35c8dcbb5ea7808bb9e2aa8fa36f077d9ae3422afad7081d662fbd599b29711e":
+        raise ValueError("approved helmet mask mismatch")
+    alpha=bytes(v*17 for byte in packed for v in (byte>>4,byte&15))
+    texture=Image.new("RGBA",(128,128),(255,255,255,0))
+    texture.putalpha(Image.frombytes("L",(128,128),alpha))
+    texture.save(out/"helmet.png")
 
     # Gauges have the same 128x128 resolution and the same visual bounds. Keep
     # a bright outline and an independent fill level; RGB is tinted by the UI.

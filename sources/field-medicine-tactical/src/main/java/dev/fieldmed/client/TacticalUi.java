@@ -109,7 +109,14 @@ final class TacticalUi {
         g.drawString(font(),mark,x+size-3,y+size-7,RED,true);
     }
     static void vitals(GuiGraphics g,Player player,CompoundTag state){
-        vitalsAt(g,player,state,HudPlacement.x(g.guiWidth()),HudPlacement.y(g.guiWidth(),g.guiHeight()));
+        HudPlacement.Position p=HudPlacement.world(g.guiWidth(),g.guiHeight(),player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
+        g.pose().pushPose();
+        try{
+            g.pose().translate(p.x(),p.y(),0);
+            g.pose().scale(p.scale(),p.scale(),1);
+            vitalsAt(g,player,state,0,0);
+            g.flush();
+        }finally{g.pose().popPose();}
     }
     static void vitalsAt(GuiGraphics g,Player player,CompoundTag state,int x,int y){
         boolean synced=state.contains("blood",99);
