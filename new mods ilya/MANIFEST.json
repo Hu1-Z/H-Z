@@ -3,11 +3,11 @@
   "files": [
     {
       "file": "hz-undead-rework-1.0.0-beta.2.jar",
-      "sha256": "250b95667ca21db112c8dc568be1e0ee79a120b0f9518c375f5c10cae8883cd0",
-      "run_id": 51973926660,
-      "head_sha": "b9c62783c333aa6f795580b004503ad18370ad96",
+      "sha256": "3eecac92b30e5cbf469f288fbde9f41326a6631717f0e971a768188b2b364b9b",
+      "run_id": 51977693529,
+      "head_sha": "f6e2e55f48dde780801a940f508f897d7acc2031",
       "artifact": "hz-undead-rework-beta",
-      "status": "1.0.0-beta.2 Night Stalker egg, five numbered fixed horde eggs, operator region editor and shared region selections; successful CI build, recipe/region/NBT tests, horde and traversal geometry models, FieldMedicine 1.9.0-alpha.12 and packaged assets verified; in-game spawning, GUI and multiplayer tests pending"
+      "status": "1.0.0-beta.2 UI hotfix (same version): single vanilla blur before opaque region panel and text; compiled render-order verification, complete CI build, recipe/region/NBT, horde/traversal model and packaging checks passed. FieldMedicine 1.9.0-alpha.12 unchanged; in-game visual verification pending."
     }
   ]
 }
