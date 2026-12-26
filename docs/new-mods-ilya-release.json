@@ -7,10 +7,10 @@
       "status": "1.0.0-beta.2 UI hotfix (same version): single vanilla blur before opaque region panel and text; compiled render-order verification, complete CI build, recipe/region/NBT, horde/traversal model and packaging checks passed. FieldMedicine 1.9.0-alpha.12 unchanged; in-game visual verification pending."
     },
     {
-      "run_id": 52016497615,
-      "head_sha": "74be95c6244bc0946942767ef5488cf46b5b2e36",
+      "run_id": 52016988564,
+      "head_sha": "98d60d8ef4f76fd99d20d437b258e338d8a6bad7",
       "artifact": "hz-blood-compat",
-      "status": "0.1.2 SRM 12.2.8 visible slab and two stair tread outlines, correct overhanging upper-step face ownership. Keeps 0.1.1 FieldMedicine multipliers and prior standard snow/BloodOverlay hooks. Normal snow working per operator screenshots; new SRM visuals require in-game check. Publication only after selected CI success."
+      "status": "0.1.2 SRM 12.2.8 visible slab and two stair tread outlines, correct overhanging upper-step face ownership including inside-cap flight impacts. Keeps 0.1.1 FieldMedicine multipliers and prior standard snow/BloodOverlay hooks. Normal snow working per operator screenshots; new SRM visuals require in-game check. Publication only after selected CI success."
     }
   ]
 }
