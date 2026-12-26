@@ -23,7 +23,7 @@ public final class SectionLightingCache {
     }
 
     public static void during(Runnable work) {
-        if (!ENABLED || ACTIVE.get() != null) {
+        if (!hz.performance.RuntimeSwitch.enabled() || !ENABLED || ACTIVE.get() != null) {
             work.run();
             return;
         }
@@ -31,7 +31,7 @@ public final class SectionLightingCache {
         try { work.run(); } finally { ACTIVE.remove(); }
     }
 
-    public static SectionLightingCache current() { return ACTIVE.get(); }
+    public static SectionLightingCache current() { return hz.performance.RuntimeSwitch.enabled()?ACTIVE.get():null; }
 
     public int light(Object level, Object state, long pos, IntSupplier original) {
         Key key = new Key(level,state,pos);

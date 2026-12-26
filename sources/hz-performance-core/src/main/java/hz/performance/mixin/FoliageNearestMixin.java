@@ -32,7 +32,7 @@ abstract class FoliageNearestMixin {
         @Local(ordinal = 0) double[] distances,
         @Local(ordinal = 0) double rawDistance
     ) {
-        if (hz$pruning && distances.length == 16 &&
+        if (hz.performance.RuntimeSwitch.enabled() && hz$pruning && distances.length == 16 &&
                 NearestCandidateGate.canSkipVisibility(rawDistance, distances[15])) {
             // Even the unpenalized distance cannot enter the top 16. The original
             // loop will discard it. Returning true avoids an unnecessary visibility test.

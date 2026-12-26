@@ -33,6 +33,7 @@ public final class ThreadEngine implements AutoCloseable {
             return false;
         }
     }
+    public void clearPending(){executor.getQueue().clear();}
     public int queued() { return executor.getQueue().size(); }
     @Override public void close() { executor.shutdownNow(); }
 }

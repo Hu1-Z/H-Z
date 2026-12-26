@@ -3,7 +3,7 @@ loaderVersion="[2,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hz_performance"
-version="0.1.0-alpha.5"
+version="0.1.0-alpha.6"
 displayName="H-Z Performance Core (Experimental)"
 authors="H-Z"
 description="Experimental client performance compatibility patches; MC2 Interactive Foliage, Particle Rain and Xaero's World Map."

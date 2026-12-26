@@ -24,16 +24,18 @@ abstract class MapWriterBudgetMixin {
     @ModifyExpressionValue(method = "onRender", at = @At(value = "INVOKE",
         target = "Ljava/lang/Math;min(JJ)J", remap = false), require = 1, remap = false)
     private long hz$capWriteBudget(long original) {
+        if (!hz.performance.RuntimeSwitch.enabled()) return original;
         Minecraft mc = Minecraft.getInstance();
         return MapBudget.limit(original, mc.level != null && mc.screen == null, hz$budgetMicros);
     }
 
     @Inject(method = "onRender", at = @At("HEAD"), require = 1, remap = false)
     private void hz$beginTiming(CallbackInfo ci) {
-        if (hz$timing) hz$start = System.nanoTime();
+        hz$start=0;
+        if (hz.performance.RuntimeSwitch.enabled() && hz$timing) hz$start = System.nanoTime();
     }
     @Inject(method = "onRender", at = @At("RETURN"), require = 1, remap = false)
     private void hz$endTiming(CallbackInfo ci) {
-        if (hz$timing) MapTiming.record(System.nanoTime() - hz$start);
+        if (hz.performance.RuntimeSwitch.enabled() && hz$start!=0) MapTiming.record(System.nanoTime() - hz$start);
     }
 }

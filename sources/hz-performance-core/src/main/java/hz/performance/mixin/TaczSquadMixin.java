@@ -24,7 +24,7 @@ abstract class TaczSquadMixin {
         remap=false), require=2, remap=false)
     private static float[] hz$reuseControlPoint(Quaternionf a, Quaternionf b, Quaternionf c,
                                                 Operation<float[]> original) {
-        if (!SquadPrecompute.ENABLED) return original.call(a,b,c);
+        if (!hz.performance.RuntimeSwitch.enabled() || !SquadPrecompute.ENABLED) return original.call(a,b,c);
         SquadCache cache = SquadPrecompute.current();
         SquadCache.Key key = SquadCache.Key.of(a,b,c);
         float[] cached = cache.get(key);

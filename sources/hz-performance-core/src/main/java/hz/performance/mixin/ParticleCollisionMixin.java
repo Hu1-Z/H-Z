@@ -16,7 +16,7 @@ abstract class ParticleCollisionMixin {
 
     @Inject(method = "tickCollisions()V", at = @At("HEAD"), cancellable = true, require = 1, remap = false)
     private void hz$skipUnusedRaycast(CallbackInfo ci) {
-        if (CollisionGate.skipRaycast(hz$skipFinishedCollision,
+        if (hz.performance.RuntimeSwitch.enabled() && CollisionGate.skipRaycast(hz$skipFinishedCollision,
                 ((WeatherParticleAccessor) (Object) this).hz$isCollisionAnimating())) {
             ci.cancel();
         }

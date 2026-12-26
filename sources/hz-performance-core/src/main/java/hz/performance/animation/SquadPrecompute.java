@@ -28,8 +28,9 @@ public final class SquadPrecompute {
             cache.size(), hits.sum(), misses.sum(), queued.sum(), completed.sum(), rejected.sum());
         cache = new SquadCache(8192);
     }
+    public static void stopPending(){ cache=new SquadCache(8192); POOL.clearPending(); }
     public static void schedule(AnimationChannelContent content) {
-        if (!ENABLED || content == null || content.values == null || content.lerpModes == null) return;
+        if (!hz.performance.RuntimeSwitch.enabled() || !ENABLED || content == null || content.values == null || content.lerpModes == null) return;
         int n = content.values.length;
         if (n < 2 || n > 256 || content.lerpModes.length != n) return;
         boolean any = false;
@@ -46,7 +47,7 @@ public final class SquadPrecompute {
         SquadCache target = cache;
         if (POOL.submit(() -> {
             try {
-                for (int i = 0; i < n && target == cache && !Thread.currentThread().isInterrupted(); i++) {
+                for (int i = 0; i < n && hz.performance.RuntimeSwitch.enabled() && target == cache && !Thread.currentThread().isInterrupted(); i++) {
                     int j = Math.min(i + 1, n - 1);
                     if (modes[i] != AnimationChannelContent.LerpMode.SPHERICAL_SQUAD &&
                         modes[j] != AnimationChannelContent.LerpMode.SPHERICAL_SQUAD) continue;
