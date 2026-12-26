@@ -13,6 +13,6 @@ public final class HudSync {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event){
         if(event.getEntity() instanceof ServerPlayer player && !player.isSpectator()
-            && player.tickCount%40==0)HealthNetwork.sync(player,true);
+            && player.tickCount%5==0)HealthNetwork.sync(player,player.tickCount%40==0);
     }
 }

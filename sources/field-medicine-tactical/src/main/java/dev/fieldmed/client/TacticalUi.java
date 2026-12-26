@@ -154,7 +154,7 @@ final class TacticalUi {
     }
     /** Front and rear integrity use the real FP plate values, not armor-item damage. */
     static void plateGauge(GuiGraphics g,int x,int y,int w,int h,float integrity,String side){
-        if(!Float.isFinite(integrity))return;
+        if(!Float.isFinite(integrity)||integrity<0f)return;
         float ratio=Math.clamp(integrity,0f,1f);
         int color=ratio<=.25f?RED:ACCENT;
         int filled=Math.round(ratio*(h-2));

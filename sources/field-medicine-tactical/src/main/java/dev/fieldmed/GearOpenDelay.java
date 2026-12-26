@@ -15,10 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Server-authoritative seven-second delay; never store copies or reopen stale gear. */
+/** Server-authoritative four-second delay; never store copies or reopen stale gear. */
 @EventBusSubscriber(modid="fieldmed")
 public final class GearOpenDelay {
-    private static final int TICKS=140;
+    private static final int TICKS=80;
     private static final Map<UUID,Pending> QUEUE=new HashMap<>();
     private static final ThreadLocal<Boolean> OPENING=ThreadLocal.withInitial(()->false);
     private record Pending(ItemStack stack,Vec3 origin,net.minecraft.world.level.Level level,int until,float health){}
@@ -30,7 +30,7 @@ public final class GearOpenDelay {
         if(!player.isAlive()||player.isSpectator()||player.containerMenu!=player.inventoryMenu||GearStorage.of(stack).isEmpty())return true;
         if(!owns(player,stack))return true;
         QUEUE.putIfAbsent(player.getUUID(),new Pending(stack,player.position(),player.level(),player.tickCount+TICKS,player.getHealth()));
-        player.displayClientMessage(Component.literal("Открытие рюкзака… 7 сек."),true);
+        player.displayClientMessage(Component.literal("Открытие рюкзака… 4 сек."),true);
         return true;
     }
     private static boolean owns(ServerPlayer player,ItemStack stack){
