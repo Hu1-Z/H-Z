@@ -40,6 +40,20 @@ for lang in ['ru_ru','en_us']:
     for key in ['title','regions','create','population','filter','current','apply','siege_on','siege_off','delete','confirm_delete','pos1_here','pos2_here','refresh','status.invalid_create','status.invalid_siege','status.invalid_density']:
         assert 'gui.hzundead.region.'+key in translations
 print('Seven item models, original 16x16 textures and both locale sets passed')
+# The base Screen.render owns widget drawing and calls the background pass.
+# Rendering panel text before super.render would blur the text a second time.
+screen_source=Path('src/main/java/dev/hz/undead/RegionScreen.java').read_text()
+assert not re.search(r'\bvoid render\(',screen_source)
+assert screen_source.count('super.renderBackground(g,mx,my,dt)')==1
+assert screen_source.index('super.renderBackground(g,mx,my,dt)') < screen_source.index('g.fill(x,y,x+PANEL,y+HEIGHT,0xFF18222B)')
+if archive:
+    screen=subprocess.check_output(['javap','-p','-c','-classpath',sys.argv[1],'dev.hz.undead.RegionScreen'],text=True)
+    assert 'public void render(' not in screen
+    background=screen.split('public void renderBackground(',1)[1].split('\n\n',1)[0]
+    assert background.count('Screen.renderBackground:')==1
+    assert background.index('Screen.renderBackground:') < background.index('GuiGraphics.fill:') < background.index('GuiGraphics.drawString:')
+print('Region screen: one background blur before opaque panel and text; vanilla widgets last')
+
 entity = 'hzundead:night_stalker'
 for tag in ['infected', 'elite']:
     assert data(f'data/hzundead/tags/entity_type/{tag}.json')['values'].count(entity) == 1

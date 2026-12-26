@@ -159,9 +159,12 @@ final class RegionScreen extends Screen {
     private int maxScroll(){return Math.max(0,(popLines().size()-10)*10);}
     private Component preset(int i){return Component.literal(Preset.values()[Math.clamp(i,0,Preset.values().length-1)].name());}
     private String point(String key){return state.contains(key+"X")?state.getInt(key+"X")+", "+state.getInt(key+"Z"):tr("unset").getString();}
-    @Override public void render(GuiGraphics g,int mx,int my,float dt){
-        renderBackground(g,mx,my,dt);
-        g.fill(x,y,x+PANEL,y+HEIGHT,0xF718222B);
+    // Screen.render renders the background before its widgets. Draw all panel
+    // labels in that same pass, after vanilla's world blur, so a later blur
+    // cannot smear the title, coordinates, population text or status.
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float dt){
+        super.renderBackground(g,mx,my,dt);
+        g.fill(x,y,x+PANEL,y+HEIGHT,0xFF18222B);
         g.fill(x,y,x+PANEL,y+2,ACCENT);
         g.fill(x+8,y+50,x+PANEL-8,y+51,0xFF42515B);
         g.drawString(font,title,x+10,y+9,WHITE,false);
@@ -171,7 +174,6 @@ final class RegionScreen extends Screen {
         String status=state.getString("status");
         if(!status.isEmpty())g.drawString(font,font.plainSubstrByWidth(tr("status."+status).getString(),PANEL-20),x+10,y+211,state.getBoolean("success")?ACCENT:0xFFFF9B87,false);
         else g.drawString(font,font.plainSubstrByWidth(state.getString("dimension")+" | X "+state.getInt("x")+" Z "+state.getInt("z"),PANEL-20),x+10,y+211,MUTED,false);
-        super.render(g,mx,my,dt);
     }
     private void renderRegions(GuiGraphics g){
         g.drawString(font,tr("list_count",regions.size()),x+10,y+54,MUTED,false);
