@@ -24,9 +24,10 @@ import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class NightStalker extends Monster implements GeoEntity {
-    static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.89f).withEyeHeight(.58f);
+    static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.82f).withEyeHeight(.58f);
     private static final EntityDimensions DUCK=EntityDimensions.scalable(.88f,StalkerRules.DUCK_HEIGHT).withEyeHeight(1.65f);
     private StalkerPassage passage;
+    private StalkerAccess access;
     private EliteCombat.Strike melee;
     private StalkerSurvival instinct;
     static final byte NORMAL = 0, CLIMB = 1, FLIGHT = 2, LAND = 3, ROAR = 4, LEFT = 5, RIGHT = 6, PIN = 7, REST = 8;
@@ -56,6 +57,8 @@ public final class NightStalker extends Monster implements GeoEntity {
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        access=new StalkerAccess(this);
+        goalSelector.addGoal(0, access);
         goalSelector.addGoal(0, new StalkerLedge(this));
         goalSelector.addGoal(0, new StalkerLeap(this));
         passage=new StalkerPassage(this);
@@ -76,6 +79,11 @@ public final class NightStalker extends Monster implements GeoEntity {
         if(pose==Pose.CROUCHING)return DUCK;
         return pose==Pose.SWIMMING ? LOW : super.getDefaultDimensions(pose);
     }
+    boolean accessRunning(){return access!=null&&access.running();}
+    Vec3 accessLedge(){return access==null?null:access.ledgeHint();}
+    boolean accessSeeking(){return instinct!=null&&instinct.accessSeeking();}
+    boolean accessShelter(Vec3 point){return instinct!=null&&instinct.accessShelter(point);}
+    void accessPassed(long now){if(instinct!=null)instinct.accessPassed(now);}
     boolean low() { return getPose()==Pose.SWIMMING; }
 
     // Minecraft plans a three-block-tall route for the normal 2.1-block body.
@@ -93,6 +101,11 @@ public final class NightStalker extends Monster implements GeoEntity {
         if (!level().getBlockCollisions(this,box.deflate(.001)).iterator().hasNext()) {
             setPose(next);
             refreshDimensions();
+        }else if(low() && next==Pose.STANDING){
+            var duck=getDefaultDimensions(Pose.CROUCHING).makeBoundingBox(position()).deflate(.001);
+            if(!level().getBlockCollisions(this,duck).iterator().hasNext()){
+                setPose(Pose.CROUCHING);refreshDimensions();
+            }
         }
     }
     boolean hunting() { return !escaping() && (EliteRules.darkHours(level().getDayTime()) || indoors()); }
@@ -144,10 +157,10 @@ public final class NightStalker extends Monster implements GeoEntity {
             return;
         }
         if (action() >= ROAR && action() != PIN && action() != REST && level().getGameTime() >= actionEnd) pose(NORMAL);
-        if (low() && !passage.running())riseIfClear();
+        if (low() && !passage.running() && !accessRunning())riseIfClear();
         // A fast approach can cross into reach during travel, after the melee goal tick.
         // Recheck the new position with the same cooldown. Never interrupt a special action.
-        if (hunting() && !isNoAi() && isAlive() && !low() && !passage.running() && onGround()
+        if (hunting() && !isNoAi() && isAlive() && !low() && !passage.running() && !accessRunning() && onGround()
                 && action()==NORMAL && getTarget()!=null && !Clinch.busy(this))
             melee.afterTravel(getTarget());
         boolean chase = budget != null && hunting() && getTarget() instanceof ServerPlayer p && distanceToSqr(p) > 2.56

@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.6.1-alpha.1'
+version = '0.6.2-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -19,7 +19,7 @@ if archive:
     assert archive.testzip() is None
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
-                 'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
+                 'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','StalkerAccess','StalkerAccessGeometry','StalkerAccessGeometry$Portal','AcidPatch','AcidPatchRenderer',
                  'CommonSpawns','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())

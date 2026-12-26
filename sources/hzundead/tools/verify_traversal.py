@@ -25,6 +25,7 @@ class Vec3 {
  Vec3 lerp(Vec3 v,double t){return add(v.subtract(this).scale(t));}
  double length(){return Math.sqrt(lengthSqr());}
  Vec3 normalize(){return length()<1e-9?new Vec3(0,0,0):scale(1/length());}
+ static Vec3 atBottomCenterOf(BlockPos p){return new Vec3(p.x()+.5,p.y(),p.z()+.5);}
  static final Vec3 ZERO=new Vec3(0,0,0);
  static Vec3 directionFromRotation(double a,double j){return new Vec3(-Math.sin(Math.toRadians(j)),0,Math.cos(Math.toRadians(j)));}
 }
@@ -41,7 +42,7 @@ class AABB {
 class Level{
  static final String OVERWORLD="overworld";
  long time;
- ArrayList<AABB>walls=new ArrayList<>();boolean loaded=true;
+ ArrayList<AABB>walls=new ArrayList<>();boolean loaded=true,safe=true;
  Level(){walls.add(new AABB(-30,-1,-30,30,0,30));}
  long getGameTime(){return time;} Level getWorldBorder(){return this;}
  boolean isWithinBounds(AABB b){return true;} boolean containsAnyLiquid(AABB b){return false;}
@@ -56,11 +57,11 @@ class ServerLevel extends Level{String dimension(){return OVERWORLD;}}
 class HitResult{enum Type{BLOCK,MISS}Vec3 p;Type t;HitResult(Vec3 p,Type t){this.p=p;this.t=t;}Type getType(){return t;}Vec3 getLocation(){return p;}}
 class ClipContext{enum Block{COLLIDER}enum Fluid{NONE}Vec3 start,end;ClipContext(Vec3 a,Vec3 b,Block k,Fluid f,Mob m){start=a;end=b;}}
 class NightVision{static boolean loaded(Level w,Vec3 a,Vec3 b){return w.loaded;} static boolean applicable(Mob m){return true;}}
-class Sanctuary{static boolean inside(Mob m){return false;}static boolean clear(Level l,Vec3 a,Vec3 b){return true;}}
+class Sanctuary{static boolean inside(Mob m){return false;}static boolean clear(Level l,Vec3 a,Vec3 b){return l.safe;}}
 class Clinch{static boolean busy(Mob m){return false;}}
 class SiegeGoal{static Vec3 intent(NightThreat.Brain b,long now){return b.aim;}}
 class NightThreat{
- static class Context{Map<Integer,Brain> brains=new HashMap<>();Siege siege=new Siege();}
+ static class Context{Map<Integer,Brain> brains=new HashMap<>();Siege siege=new Siege();boolean reserveAccess(long t){return true;}boolean reservePath(long t){return true;}}
  static class Brain{Mob mob;Context context;Vec3 aim,memory,lastVisual;long rememberedAt,lastSight;boolean active(long now){return false;}boolean clue(){return false;}Brain(Mob m,Vec3 aim){mob=m;this.aim=aim;context=new Context();context.brains.put(1,this);}}
 }
 class Siege{boolean traverse(long t){return true;}boolean roof(long t){return true;}}
@@ -69,7 +70,9 @@ abstract class Goal{
  public abstract boolean canUse();public abstract boolean canContinueToUse();public abstract boolean requiresUpdateEveryTick();
  public abstract void start();public abstract void tick();public abstract void stop();
 }
-enum Pose{STANDING,CROUCHING}
+enum Pose{STANDING,CROUCHING,SWIMMING}
+record BlockPos(int x,int y,int z){static BlockPos containing(Vec3 p){return new BlockPos((int)Math.floor(p.x),(int)Math.floor(p.y),(int)Math.floor(p.z));}}
+class Path{boolean canReach(){return true;}BlockPos getTarget(){return new BlockPos(0,0,0);}}
 record EntityDimensions(float width,float height){
  static EntityDimensions scalable(float w,float h){return new EntityDimensions(w,h);}
  EntityDimensions withEyeHeight(float f){return this;}
@@ -82,9 +85,9 @@ class Mob{
  Mob(Level w,Vec3 p,double r,double h){this.w=w;this.p=p;radius=r;height=h;type=new EntityType(new EntityDimensions((float)(2*r),(float)h));}
  Level level(){return w;}Vec3 position(){return p;}double getY(){return p.y;}boolean onGround(){return ground;}
  EntityType getType(){return type;}Pose getPose(){return pose;}void setPose(Pose p){pose=p;}void refreshDimensions(){height=pose==Pose.CROUCHING?MutantDuck.HEIGHT:type.getDimensions().height();}
- boolean isInWaterOrBubble(){return false;}boolean isPassenger(){return false;}boolean isAlive(){return true;}
+ boolean isNoAi(){return false;}boolean isInWaterOrBubble(){return false;}boolean isPassenger(){return false;}boolean isAlive(){return true;}
  AABB getBoundingBox(){return new AABB(p.x-radius,p.y,p.z-radius,p.x+radius,p.y+height,p.z+radius);}
- Mob getNavigation(){return this;}Mob getLookControl(){return this;}void setLookAt(double...x){}void stop(){}
+ Mob getNavigation(){return this;}Mob getLookControl(){return this;}void setLookAt(double...x){}void stop(){}boolean isDone(){return true;}Path getPath(){return null;}Path createPath(BlockPos p,int i){return null;}boolean moveTo(Path p,double speed){return true;}
  void setDeltaMovement(Vec3 d){v=d;}void setDeltaMovement(double x,double y,double z){v=new Vec3(x,y,z);}Vec3 getDeltaMovement(){return v;}
  void setOnGround(boolean g){ground=g;}Random getRandom(){return new Random(1);}Mob getPersistentData(){return this;}boolean getBoolean(String s){return true;}
  void move(){
@@ -110,9 +113,17 @@ class Mob{
  }
 }
 class NightStalker extends Mob{
+ static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.82f);
  static final byte LAND=1,FLIGHT=2,NORMAL=0;long leapReady,lipUntil;int leapCount;String leapStatus;NightThreat.Context budget;
  NightStalker(Level w,Vec3 p,Vec3 aim){super(w,p,.44,2.1);budget=new NightThreat.Brain(this,aim).context;}
- boolean hunting(){return true;}boolean indoors(){return false;}boolean low(){return false;}int getUUID(){return 1;}void pose(byte a){}
+ boolean escape=false;boolean escaped=false;boolean cover=true;StalkerAccess access;
+ boolean hunting(){return !escape;}boolean indoors(){return false;}boolean low(){return pose==Pose.SWIMMING;}int getUUID(){return 1;}void pose(byte a){}
+ boolean accessSeeking(){return escape;}boolean accessShelter(Vec3 p){return cover&&p.x>1.5;}void accessPassed(long t){escaped=true;}
+ Vec3 accessLedge(){return access==null?null:access.ledgeHint();}
+ Mob getTarget(){return null;}boolean canClaw(Mob m){return false;}
+ EntityDimensions getDefaultDimensions(Pose p){return p==Pose.SWIMMING?LOW:p==Pose.CROUCHING?EntityDimensions.scalable(.88f,1.94f):type.getDimensions();}
+ @Override void refreshDimensions(){var d=getDefaultDimensions(pose);radius=d.width()/2;height=d.height();}
+ void riseIfClear(){for(Pose p:new Pose[]{Pose.STANDING,Pose.CROUCHING})if(w.getBlockCollisions(this,getDefaultDimensions(p).makeBoundingBox(position()).deflate(.001)).isEmpty()){setPose(p);refreshDimensions();return;}}
 }
 
 '''
@@ -185,20 +196,66 @@ TAIL = r'''class TraversalBench{
   System.out.printf("stepped roof final landing %.2f / %.2f%n",m.p.x,m.p.y);
 
  }
- public static void main(String[] args){unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
+ static void accessDoor(boolean blocked,boolean snow){
+  Level l=new ServerLevel();
+  l.walls.add(new AABB(0,0,-5,1,3,0));l.walls.add(new AABB(0,0,1,1,3,5));
+  l.walls.add(new AABB(0,blocked?.7:1,0,1,3,1));
+  l.walls.add(new AABB(1,2,-3,8,3,3));
+  if(snow)l.walls.add(new AABB(-2,0,0,1,.125,1));
+  NightStalker m=new NightStalker(l,new Vec3(-1.5,snow?.125:0,.75),new Vec3(4,0,3.5));m.escape=true;m.setPose(Pose.CROUCHING);m.refreshDimensions();
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  boolean planned=false;for(int j=0;j<20&&!planned;j++){planned=g.canUse();if(!planned)l.time+=4;}
+  check(planned==!blocked,"offset doorway plan, blocked="+blocked+", snow="+snow);
+  if(!planned)return;
+  g.start();for(int j=0;j<110&&g.canContinueToUse();j++){g.tick();m.move();}
+  g.stop();check(m.escaped&&m.p.x>1.4&&!m.low(),"low access crossed "+m.p.x+"/"+m.p.y);
+  System.out.printf("alternate low access through %s -> %.2f / %.2f%n",snow?"snow":"offset opening",m.p.x,m.p.y);
+ }
+ static void roofAccess(boolean blocked){
+  Level l=new ServerLevel();
+  // Enclosed house with one 1x1 shaft in a flat roof; the known target is INSIDE.
+  l.walls.add(new AABB(0,0,-2,1,4,4));l.walls.add(new AABB(5,0,-2,6,4,4));
+  l.walls.add(new AABB(1,0,-2,5,4,-1));l.walls.add(new AABB(1,0,3,5,4,4));
+  l.walls.add(new AABB(0,3,-2,2,4,4));l.walls.add(new AABB(3,3,-2,6,4,4));
+  l.walls.add(new AABB(2,3,-2,3,4,1));l.walls.add(new AABB(2,3,2,3,4,4));
+  if(blocked)l.walls.add(new AABB(2,3,1,3,4,2));
+  NightStalker m=new NightStalker(l,new Vec3(-1.5,0,1.5),new Vec3(2.5,0,1.5));
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  for(int j=0;j<20&&g.ledgeHint()==null;j++){g.canUse();l.time+=4;}
+  check((g.ledgeHint()!=null)==!blocked,"roof access hint when target is below roof");
+  if(blocked)return;
+  StalkerLedge jump=new StalkerLedge(m);
+  check(jump.canUse(),"roof route handed to actual ledge goal");
+  jump.start();for(int j=0;j<90&&jump.canContinueToUse();j++){jump.tick();m.move();}jump.stop();
+  check(m.p.y>=3.9,"roof access roof landing "+m.p.y);
+  boolean planned=false;for(int j=0;j<24&&!planned;j++){planned=g.canUse();if(!planned){m.move();l.time+=3;}}
+  check(planned,"roof access approach from ledge "+m.p.x+"/"+m.p.y+"/"+m.p.z);
+  g.start();for(int j=0;j<100&&g.canContinueToUse();j++){g.tick();m.move();}
+  g.stop();check(m.p.y<.2&&m.p.x>2&&m.p.x<3&&m.p.z>1&&m.p.z<2&&!m.low(),"roof drop "+m.p.x+"/"+m.p.y+"/"+m.p.z);
+  System.out.printf("roof bypass with player below: physical drop at %.2f / %.2f / %.2f%n",m.p.x,m.p.y,m.p.z);
+ }
+ static void excludeAccess(){
+  Level l=new ServerLevel();l.walls.add(new AABB(0,0,-5,1,3,0));l.walls.add(new AABB(0,0,1,1,3,5));l.walls.add(new AABB(0,1,0,1,3,1));
+  NightStalker m=new NightStalker(l,new Vec3(-1.5,0,.5),new Vec3(4,0,.5));m.escape=true;m.cover=false;
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  for(int j=0;j<20;j++){check(!g.canUse(),"unverified shelter rejected");l.time+=4;}
+  m.cover=true;l.loaded=false;for(int j=0;j<20;j++){check(!g.canUse(),"unloaded entrance refused");l.time+=4;}
+  l.loaded=true;l.safe=false;for(int j=0;j<20;j++){check(!g.canUse(),"SAFE crossing refused");l.time+=4;}
+ }
+ public static void main(String[] args){excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
 }
 '''
 
 def main():
     source = HEAD
-    for name in ("Traversal", "CrawlerFence", "StalkerLedge", "MutantDuck"):
+    for name in ("Traversal", "CrawlerFence", "StalkerLedge", "MutantDuck", "StalkerAccessGeometry", "StalkerAccess"):
         code = (SRC / f"{name}.java").read_text()
         start = "public final class" if name in ("CrawlerFence","MutantDuck") else "final class"
         source += "\n" + code[code.index(start):].replace("public final class CrawlerFence", "final class CrawlerFence").replace("public final class MutantDuck","final class MutantDuck")
     with tempfile.TemporaryDirectory() as folder:
         generated = pathlib.Path(folder) / "TraversalBench.java"
         generated.write_text(source + TAIL, encoding="utf-8")
-        deps = [str(SRC / f"{name}.java") for name in ("LeapArc", "CombatMath", "EliteRules", "Preset")]
+        deps = [str(SRC / f"{name}.java") for name in ("LeapArc", "CombatMath", "EliteRules", "Preset", "StalkerRules")]
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", folder, *deps, str(generated)], check=True)
         subprocess.run(["java", "-cp", folder, "dev.hz.undead.TraversalBench"], check=True)
 

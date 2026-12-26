@@ -36,6 +36,12 @@ final class StalkerSurvival extends Goal {
         setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));
     }
     boolean fleeing(){return escaping;}
+    boolean accessSeeking(){return escaping&&!rest&&!entrance.active();}
+    boolean accessShelter(Vec3 point){
+        return mob.level() instanceof ServerLevel level && accessSeeking() && cover.inRange(point)
+                && StalkerCover.usable(level,point,day,danger) && cover.screened(level,point,danger);
+    }
+    void accessPassed(long now){clearPath(now);check=now;}
     boolean running(){return escaping && !rest && destination!=null && !mob.getNavigation().isDone();}
     Vec3 destination(){
         if(rest || entrance.active())return null;
@@ -139,7 +145,7 @@ final class StalkerSurvival extends Goal {
                 sight=p.position();
             }else if(day && now>=alertUntil) danger=null;
         }
-        if(destination!=null && !cover.breakingAway()){
+        if(destination!=null && !cover.breakingAway() && !mob.accessRunning()){
             exposedChecks=cover.screened(level,destination,danger)?0:exposedChecks+1;
             if(exposedChecks>=2){
                 Vec3 exposed=destination;
@@ -147,7 +153,7 @@ final class StalkerSurvival extends Goal {
                 cover.reject(exposed,now);
             }
         }
-        boolean covered=!entrance.active() && sheltered(level,now);
+        boolean covered=!entrance.active() && !mob.accessRunning() && sheltered(level,now);
         if(covered!=rest){
             rest=covered;
             clearPath(now);
