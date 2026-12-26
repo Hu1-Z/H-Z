@@ -72,23 +72,39 @@ final class EliteRules {
     }
 
     static boolean common(Mutant role) {
-        return role==Mutant.CRAWLER||role==Mutant.BLISTER||role==Mutant.ROTTEN||role==Mutant.SPLIT;
+        return role==Mutant.CRAWLER||role==Mutant.BLISTER||role==Mutant.ROTTEN||role==Mutant.SPLIT
+                ||role==Mutant.SPITTER||role==Mutant.BRUTE;
     }
     static boolean ducking(Mutant role) {
         return role==Mutant.BLISTER||role==Mutant.ROTTEN||role==Mutant.SPLIT;
     }
-    // Allocate the same common-zombie pool mass, preserving the rare-mutant entries.
-    // Order: zombie, crawler, blister, rotten, split. Largest-remainder rounding.
+    // Roll denominator for the common variants BEFORE population/path/visibility work.
+    // 0 = disallowed, 1 = no roll, 2 = half, 4 = quarter, 16 = scarce crawler.
+    static int commonRegion(Preset preset,Mutant role) {
+        if(!common(role))return 0;
+        return switch(preset) {
+            case OUTBREAK -> 1;
+            case MILITARY -> 2;
+            case CITY -> 4;
+            case VILLAGE -> role==Mutant.CRAWLER?16:0;
+            case FOREST,SAFE -> 0;
+        };
+    }
+    static boolean regionRoll(int denominator,int roll) {
+        return denominator>0 && roll==0;
+    }
+    // Preserve the combined common-infected pool mass. Relative to zombie=100:
+    // crawler, blister, rotten, split, spitter, brute. Largest remainder rounding.
     static int[] commonWeights(int total,boolean[] present) {
-        int[] ratio={100,80,55,35,20},result=new int[5],remainders=new int[5];
-        int sum=0;for(int i=0;i<5;i++)if(present[i])sum+=ratio[i];
+        int[] ratio={100,80,55,35,20,10,5},result=new int[7],remainders=new int[7];
+        int sum=0;for(int i=0;i<ratio.length;i++)if(present[i])sum+=ratio[i];
         if(total<=0||sum==0)return result;
         int left=total;
-        for(int i=0;i<5;i++)if(present[i]){
+        for(int i=0;i<ratio.length;i++)if(present[i]){
             long scaled=(long)total*ratio[i];
             result[i]=(int)(scaled/sum);remainders[i]=(int)(scaled%sum);left-=result[i];
         }else remainders[i]=-1;
-        while(left-->0){int best=0;for(int i=1;i<5;i++)if(remainders[i]>remainders[best])best=i;
+        while(left-->0){int best=0;for(int i=1;i<ratio.length;i++)if(remainders[i]>remainders[best])best=i;
             result[best]++;remainders[best]=-1;}
         return result;
     }

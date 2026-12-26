@@ -60,6 +60,27 @@ public final class PopulationPersistenceTest {
         if(RegionData.load(nbt,null).siegeAt(a))throw new AssertionError("old region defaults to protected");
         if(!regions.setPreset("city",Preset.SAFE)||regions.siegeAt(a)||regions.setSiege("city",true)||!regions.safeAt(b))
             throw new AssertionError("SAFE always protected");
+        // Spatial lookup must be exact at edges, across negative chunk coordinates,
+        // under density/preset edits, and when a previously empty chunk is marked.
+        var cache=new RegionData();
+        var left=new net.minecraft.core.BlockPos(-16,0,-1);
+        var leftEnd=new net.minecraft.core.BlockPos(-9,0,0);
+        var right=new net.minecraft.core.BlockPos(-8,0,-1);
+        var rightEnd=new net.minecraft.core.BlockPos(-1,0,0);
+        if(cache.at(left)!=null||!cache.add("left",left,leftEnd,Preset.FOREST)
+                ||!cache.add("right",right,rightEnd,Preset.CITY))throw new AssertionError("cache registration");
+        if(cache.at(left).preset()!=Preset.FOREST||cache.at(right).preset()!=Preset.CITY
+                ||cache.at(new net.minecraft.core.BlockPos(-17,0,-1))!=null)
+            throw new AssertionError("exact negative chunk edge");
+        if(!cache.setDensity("right",31)||cache.at(right).density()!=31
+                ||!cache.setPreset("right",Preset.SAFE)||!cache.safeAt(right)||cache.safeAt(left)
+                ||!cache.remove("right")||cache.at(right)!=null||cache.safeAt(right))
+            throw new AssertionError("region cache invalidation");
+        for(int i=0;i<RegionData.CHUNK_CACHE_LIMIT+200;i++)
+            cache.at(new net.minecraft.core.BlockPos(i*16,0,99));
+        if(cache.cachedChunks()>RegionData.CHUNK_CACHE_LIMIT||cache.at(left).preset()!=Preset.FOREST)
+            throw new AssertionError("bounded cache and eviction");
+        System.out.println("Region spatial cache: adjacent regions, negative coordinates, mutation and eviction passed");
         System.out.println("Region siege NBT migration and SAFE protection passed");
         System.out.println("Population NBT v3 to v4 migration, refunds, idempotence and cap passed");
     }

@@ -141,20 +141,37 @@ final class EliteRulesTest {
         for (int w = -2; w <= 8; w++)
             check(EliteRules.validWeight(w) == (w == 1 || w == 2 || w == 4), "ledger weight " + w);
         for(var role:EliteRules.Mutant.values()){
-            boolean common=role==EliteRules.Mutant.CRAWLER||role==EliteRules.Mutant.BLISTER||role==EliteRules.Mutant.ROTTEN||role==EliteRules.Mutant.SPLIT;
+            boolean common=role!=EliteRules.Mutant.MUTANT_BRUTE;
             check(EliteRules.common(role)==common,"common type "+role);
         }
         for(int total:new int[]{95,135,190,290,400}){
-            int[] distributed=EliteRules.commonWeights(total,new boolean[]{true,true,true,true,true});
+            int[] distributed=EliteRules.commonWeights(total,new boolean[]{true,true,true,true,true,true,true});
             check(java.util.Arrays.stream(distributed).sum()==total,"preserve biome pool mass");
-            for(int i=1;i<5;i++)check(distributed[i-1]>distributed[i],"common spawn ordering");
+            for(int i=1;i<distributed.length;i++)check(distributed[i-1]>distributed[i],"common spawn ordering");
         }
+        int[] outbreak=EliteRules.commonWeights(305,new boolean[]{true,true,true,true,true,true,true});
+        check(java.util.Arrays.equals(outbreak,new int[]{100,80,55,35,20,10,5}),"outbreak relative weights");
+        for(var role:EliteRules.Mutant.values())for(var region:Preset.values()){
+            int expected=role==EliteRules.Mutant.MUTANT_BRUTE?0:switch(region){
+                case OUTBREAK -> 1;case MILITARY -> 2;case CITY -> 4;
+                case VILLAGE -> role==EliteRules.Mutant.CRAWLER?16:0;
+                default -> 0;
+            };
+            int given=EliteRules.commonRegion(region,role);
+            check(given==expected,"common region "+region+"/"+role);
+            int accepted=0;
+            for(int j=0;j<16;j++)if(given>0&&EliteRules.regionRoll(given,j%given))accepted++;
+            check(accepted==(given==0?0:16/given),"precise region suppression "+region+"/"+role);
+        }
+        check(EliteRules.commonRegion(Preset.VILLAGE,null)==0,"ordinary zombie is not variant");
+        int[] absent=EliteRules.commonWeights(290,new boolean[]{true,true,true,true,true,false,false});
+        check(java.util.Arrays.equals(absent,new int[]{100,80,55,35,20,0,0}),"optional dependency preserves prior pool");
         check(EliteRules.STALKER_WEIGHT==4 && EliteRules.MUTANT_WEIGHT==2, "resident weights");
         check(EliteRules.savedWeight(3,5)==4 && EliteRules.savedWeight(3,3)==2
                 && EliteRules.savedWeight(3,1)==1 && EliteRules.savedWeight(4,4)==4
                 && EliteRules.savedWeight(4,2)==2 && EliteRules.savedWeight(3,4)==0, "legacy residents");
         check(Preset.CITY.eliteChance==5 && Preset.MILITARY.eliteChance==8 && Preset.OUTBREAK.eliteChance==12
-                && Preset.SAFE.eliteChance==0 && Preset.FOREST.eliteChance==0 && Preset.VILLAGE.eliteChance==1,"region rolls");
+                && Preset.SAFE.eliteChance==0 && Preset.FOREST.eliteChance==0 && Preset.VILLAGE.eliteChance==0,"region rolls");
         check(CombatMath.alert(0,Long.MIN_VALUE/2,0) && !CombatMath.alert(100,91,0)
                 && !CombatMath.alert(130,20,160) && CombatMath.alert(160,20,160),"first sight and call cooldown");
         for(int layers=1;layers<=8;layers++)

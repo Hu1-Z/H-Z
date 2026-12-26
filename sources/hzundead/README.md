@@ -1,6 +1,6 @@
-# H-Z Undead Rework 0.6.3-alpha.1
+# H-Z Undead Rework 1.0.0-beta.1
 
-This candidate builds on 0.5.9-alpha.1 (branch `undead/shelter-doorways-059`, commit `66ddc4d`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Keep FieldMedicine 1.8.0 and GeckoLib 4.9.5. The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
+This candidate builds on 0.6.3-alpha.1 (branch `undead/window-climb-shelter-063`, commit `1db02cfc`). Install the mod on both sides of a **test** instance running Minecraft 1.21.1, NeoForge 21.1.x and Java 21. Keep one version of hzundead. Back up the world, including entity chunks and SavedData. Use exactly FieldMedicine 1.9.0-alpha.12 and GeckoLib 4.9.5 (remove the old FieldMedicine JAR). The release workflow only stages the JAR for Ilya. No approval of a production install or runtime performance is implied.
 
 ## Audit and implementation order
 
@@ -40,7 +40,7 @@ The Mutant Brute ignores body hits. Two non-persistent attackable entities follo
 
 A 1.5-second burst sends ten widening pulses up to seven blocks. Each pulse traces solid obstacles, steers partway toward a visible target and samples the floor. Direct hits apply nausea and a six-second corrosive effect. Death produces a player-only splash and impulse within 4.5 blocks and scatters pools. The attack leaves terrain intact. Pools last 5–10 seconds, radius 1.28, maximum 48 per level. The four-frame sprite grows from 14% to full radius in 7 ticks and fades over the last 16 ticks. Contact range grows with it. The attack layers vanilla slime, honey and splash sounds. Server and client share an 8×8 support mask sampled on placement. The outer pixel edge is decorative. A pool uses a stationary, non-persistent display entity and expires if its centre loses support. They disappear on chunk unload or restart.
 
-Only survival-like players receive acid. Poll pools every five ticks. One effect handles all overlaps, with a three-second residue from stepping in a pool. Once per second it deals 2 base magic damage to a leg while standing in acid, otherwise 1 to a randomly chosen arm or leg. Field Medicine 1.8.0 processes ordinary health scaling, injury probability and sync. The body-part mixin only handles our acid source. Bile increases priority in the existing visual search. Cover and sight still apply.
+Only survival-like players receive acid. Poll pools every five ticks. One effect handles all overlaps, with a three-second residue from stepping in a pool. Once per second it deals 2 base magic damage to a leg while standing in acid, otherwise 1 to a randomly chosen arm or leg. Field Medicine 1.9.0-alpha.12 processes ordinary health scaling, injury probability and sync. The body-part mixin only handles our acid source. Bile increases priority in the existing visual search. Cover and sight still apply.
 
 ## Grabs
 
@@ -195,3 +195,32 @@ Replaces 0.4.0-alpha.1. Operator confirmed Axiom 6.2.1 resolved the previous cli
 - Prefer a continuous free wall climb when there is no ceiling obstruction; retain the ballistic eave traversal when a real overhang prevents normal climbing. Raise openings 0.65–3.5 blocks above the outside floor are considered nearby; blocked and too-small windows are rejected.
 - Daytime cover access scans the current 32-block radius progressively without resetting its distant cursor during scouting, revisits nearby apertures, and searches near temporarily remembered inaccessible dark destinations. It checks interior floor for up to 16 blocks forward and 4 blocks to either side, retaining the validated dark location after entering. The actual rest check still requires light at most 8 and concealment from observers. No global light/stealth nerf.
 - Existing roof descent, claw and leap parameters, mutant spawning, destruction rules and other mutant behavior are unchanged. Headless regression fixtures exercise raised apertures (including 2-block sills), blocked windows, deep and distant covered rooms, and preservation of the old roof and low-entry cases. Actual Minecraft/NeoForge playtesting and Spark profiling remain necessary.
+
+## 1.0.0-beta.1 — Stability & Optimization
+
+### Двойные двери
+
+- Проверять реально открытые створки DoorBlock, включая два соседних блока с общей осью. Выбирать середину пары, а не центр одной створки, учитывать ступени/тонкий снег и реальные коллизии на каждой части маршрута. Волдырь, Гнилой и Расколотый используют прежнее пригибание 1,78; Ползун сохраняет исходный хитбокс. Другие мутанты могут воспользоваться проходом только если реально помещаются без уменьшения тела. Закрывшаяся створка прерывает манёвр; физически непроходимый проём не превращается в телепорт. Закрытые деревянные двери/стекло по-прежнему разрушаются только по старым правилам осады, SAFE не изменён.
+- Неподходящий дверной маршрут не меняет остальной AI, а локальный повторный поиск ограничен 16 тиками либо перемещением более 2 блоков. Общий лимит тяжёлых проверок двери/пригибания/забора — 2 на уровень за тик. Проверка модели воспроизводит смещённый подход, пару створок толщиной 3/16, ступени, снег, закрытие на ходу, слишком широкий корпус и старые маршруты Прыгуна.
+
+### Относительные веса природного спавна
+
+| Тип | OutBreak | Military | City | Village | Forest |
+|---|---:|---:|---:|---:|---:|
+| Зомби | 100 | 100 | 100 | 100 | 100 |
+| Ползун | 80 | 40 | 20 | 5 | 0 |
+| Волдырь | 55 | 27,5 | 13,75 | 0 | 0 |
+| Гнилой | 35 | 17,5 | 8,75 | 0 | 0 |
+| Расколотый | 20 | 10 | 5 | 0 | 0 |
+| Плеватель | 10 | 5 | 2,5 | 0 | 0 |
+| Зверозомби | 5 | 2,5 | 1,25 | 0 | 0 |
+
+- Это номинальные относительные веса, не проценты появления за тик. Общая масса существующего биомного пула семи видов сохраняется с целочисленным округлением. Перед дорогими проверками естественного спавна дополнительный региональный коэффициент допуска 1, 1/2, 1/4, 1/16 только для ползуна в Village или запрет. Физические условия, нативные настройки биома, лимиты популяции, видимость и дневной штраф продолжают влиять на фактическую частоту. В SAFE естественного спавна нет.
+- Плеватель и Зверозомби теперь стоят одну единицу популяции и не проходят отдельный elite-roll. Сохранённые резиденты пересчитываются по UUID при загрузке/сверке. Мутант зверь и Прыгун сохраняют прежние веса и elite-roll для City/Military/OutBreak; в Village/Forest их естественный спавн запрещён. Прыгун по-прежнему естественно спавнится только в тёмные часы. Ручной призыв/яйца и старые сущности не удаляются ради новых правил.
+
+### Field Medicine и оптимизация
+
+- CI компилирует с точным JAR FieldMedicine 1.9.0-alpha.12 из уже опубликованной поставки Руслана (read-only checkout коммита main `307bed9d128aace07d19323282dd28992e65bdb3`, SHA-256 `738f50da9642028d4ba61b7ae187ec6297f80a87a4ef80eed815bc199fbc45e6`). Проверяет версию, сигнатуры выбора конечности, температурного mixin и массивов рук/ног. Не изменяется поставка Руслана, не включается FieldMedicine в JAR HZUndead, не допускается одновременно установка 1.8.0 и 1.9.0-alpha.12.
+- Региональные запросы используют LRU-кэш до 4096 чанков без загрузки чанков; точная проверка координат сохраняется на границах, кэш очищается при смене региона/плотности/типа. NBT без изменения формата. Дешёвые фильтры спавна выполняются до проверок видимости и учёта. /hzundead ai stats показывает отказ по лимиту путей, проверок доступов и дверей/заборов; это счётчики, а не измерения времени тика.
+- Регрессия лимитов на 50, 100, 200 запросах за тик: пути <=8, альтернативный доступ Прыгуна <=1, двери/заборы <=2, проверка крыши <=1. Это тест бюджета, не замер TPS реального Minecraft.
+- Перед серверной эксплуатацией: два клиента с точными версиями модов, кислота и травмы конечностей, костёр и температура, открытые/закрытые двери, регионы и SAFE, TaCZ/Superb Warfare/NPC, загрузка старого мира. Замеры Spark при 50/100/200 заражённых остаются задачей очного игрового теста. Полноценное разрушение остальных блоков и аддон Охотника вне scope.

@@ -94,8 +94,16 @@ public final class Undead {
         if(mob instanceof NightStalker && (!EliteRules.stalkerRegion(preset) || !EliteRules.darkHours(level.getDayTime()))){
             deny(e);return;
         }
-        boolean elite=mob instanceof NightStalker || mob.getType().is(ELITE) && !EliteRules.common(EliteCombat.role(mob));
-        if(elite && (preset.eliteChance==0 || level.random.nextInt(100)>=preset.eliteChance)){deny(e);return;}
+        var role=EliteCombat.role(mob);
+        if(EliteRules.common(role)){
+            int denominator=EliteRules.commonRegion(preset,role);
+            if(denominator==0 || denominator>1 && !EliteRules.regionRoll(denominator,level.random.nextInt(denominator))){
+                deny(e);return;
+            }
+        }else if(mob instanceof NightStalker || mob.getType().is(ELITE) || role!=null){
+            // The rare variants keep the old elite roll, but never spawn in a village/forest.
+            if(!EliteRules.stalkerRegion(preset) || level.random.nextInt(100)>=preset.eliteChance){deny(e);return;}
+        }
         long time=Math.floorMod(level.getDayTime(),24000L),now=level.getGameTime();
         if((time<12000 || time>=23000) && level.random.nextInt(5)!=0){deny(e);return;}
         if(blocked(level,pos,now)){deny(e);return;}
