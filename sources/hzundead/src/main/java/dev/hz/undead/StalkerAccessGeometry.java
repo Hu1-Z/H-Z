@@ -9,7 +9,11 @@ import net.minecraft.world.phys.Vec3;
 /** Geometry only: no target acquisition, no chunk loads, no moving through solid blocks. */
 final class StalkerAccessGeometry {
     static final Vec3[] DIRECTIONS={new Vec3(1,0,0),new Vec3(-1,0,0),new Vec3(0,0,1),new Vec3(0,0,-1)};
-    record Portal(Vec3 entry,Vec3 exit,Vec3 shaft) { boolean roof(){return shaft!=null;} }
+    record Portal(Vec3 entry,Vec3 exit,Vec3 shaft,Vec3 lip,Vec3 inside) {
+        Portal(Vec3 entry,Vec3 exit,Vec3 shaft){this(entry,exit,shaft,null,null);}
+        boolean roof(){return shaft!=null;}
+        boolean raised(){return lip!=null;}
+    }
     private static final double[] FOOT={0,-.385,.385};
     private StalkerAccessGeometry(){}
     static boolean clear(NightStalker m,Vec3 a,Vec3 b,boolean low){
@@ -72,6 +76,55 @@ final class StalkerAccessGeometry {
             if(clear(m,exit,exit,false))return new Portal(entry,exit,null);
         }
         return null;
+    }
+    /** A window sill, not a jump target: climb outside the wall, then crawl across
+     * the aperture and land on a checked interior floor (possibly lower). */
+    static Portal raised(NightStalker m,Vec3 floor,Vec3 dir){
+        Vec3 outside=floor.subtract(dir);
+        Vec3 lip=new Vec3(outside.x,floor.y,outside.z);
+        Vec3 entry=surface(m,outside.x,outside.z,floor.y-.65,floor.y-3.5);
+        if(entry==null||floor.y-entry.y<.65||!clear(m,entry,entry,false)
+                ||!clear(m,entry,lip,true)||!clear(m,lip,floor,true))return null;
+        // A lintel above the aperture distinguishes a window from an open roof.
+        if(clear(m,floor,floor.add(0,2.1,0),true))return null;
+        // The entire ascent must have a wall within arm's reach.
+        for(double y=entry.y;y<lip.y-.06;y+=.31){
+            if(!wallContact(m,new Vec3(entry.x,y,entry.z),dir))return null;
+        }
+        Vec3 prev=floor;
+        for(int n=1;n<=4;n++){
+            Vec3 inside=floor.add(dir.scale(n));
+            if(!clear(m,prev,inside,true))return null;
+            Vec3 exit=surface(m,inside.x,inside.z,inside.y+.03,inside.y-2.6);
+            if(exit==null||!clear(m,inside,exit,true))return null;
+            if(clear(m,exit,exit,false))return new Portal(entry,exit,null,lip,inside);
+            // Do not hover over an unsupported longer tunnel.
+            if(Math.abs(exit.y-inside.y)>.16||!walk(m,prev,inside,true))return null;
+            prev=inside;
+        }
+        return null;
+    }
+    static boolean wallContact(NightStalker m,Vec3 at,Vec3 dir){
+        var box=NightStalker.LOW.makeBoundingBox(at).deflate(.008);
+        // Include hands just below the feet at the final centimetres of a sill.
+        return m.level().getBlockCollisions(m,box.move(dir.scale(.27)).move(0,-.045,0)).iterator().hasNext();
+    }
+    static boolean ordinaryClimb(NightStalker m,Vec3 target){
+        Vec3 here=m.position(),delta=target.subtract(here).multiply(1,0,1);
+        double height=target.y-here.y;
+        if(height<1.1||height>10||delta.lengthSqr()<.04||delta.lengthSqr()>16)return false;
+        Vec3 dir=delta.normalize();
+        // Only prefer climbing at an actual wall, and only if the tall body can
+        // move up without hitting an eave. Keep the existing overhang jump.
+        if(!NightVision.loaded(m.level(),here,target)||!Sanctuary.clear(m.level(),here,target))return false;
+        var body=Traversal.body(m,here);
+        var feet=new AABB(body.minX,here.y+.12,body.minZ,body.maxX,here.y+.65,body.maxZ);
+        if(!m.level().getBlockCollisions(m,feet.move(dir.scale(.35))).iterator().hasNext())return false;
+        if(!Traversal.clear(m,here,here.add(0,height+.05,0)))return false;
+        for(double y=.3;y<height-.4;y+=.5){
+            if(!m.level().getBlockCollisions(m,feet.move(dir.scale(.35)).move(0,y,0)).iterator().hasNext())return false;
+        }
+        return true;
     }
     /** Find a genuine shaft in a roof, with an adjacent supported launch/approach tile. */
     static Portal roof(NightStalker m,Vec3 column,Vec3 target){

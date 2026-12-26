@@ -47,6 +47,8 @@ final class StalkerCover {
         reset();
     }
 
+    void prefer(Vec3 point){options.add(new Spot(BlockPos.containing(point),-100));}
+
     Vec3 passageHint(long now) { return opening != null && now < openingUntil && inRange(opening) ? opening : null; }
 
     boolean inRange(Vec3 point) {
@@ -123,6 +125,10 @@ final class StalkerCover {
                 Vec3 delta=point.subtract(here);
                 double cost=StalkerRules.probeCost(delta.length(),away,heading.dot(delta.normalize()),light,
                         !level.canSeeSky(head),prior!=null && point.distanceToSqr(prior)<36);
+                Vec3 hint=passageHint(now);
+                // When standing navigation failed to a real dark location, bias
+                // scouting toward its vicinity rather than racing away from it.
+                if(hint!=null)cost+=Math.min(32,point.distanceTo(hint))*1.6;
                 routes.add(new Spot(pos,cost));
                 break;
             }
@@ -278,9 +284,10 @@ final class StalkerCover {
         // A low passage can be traversable by the crawl goal but not by standing navigation.
         // Offer only a nearby direction for its own swept-box check, never follow a partial path.
         Vec3 point = Vec3.atBottomCenterOf(targets.iterator().next());
-        if (point.distanceToSqr(mob.position())<=36 && now>=openingUntil) {
-            opening = point;
-            openingUntil = now + 10;
+        if (!leg && inRange(point) && (now>=openingUntil || opening==null
+                || point.distanceToSqr(mob.position())<opening.distanceToSqr(mob.position()))) {
+            opening = surface(level,BlockPos.containing(point));
+            openingUntil = now + 80;
         }
         return null;
     }

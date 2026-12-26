@@ -114,11 +114,12 @@ class Mob{
 }
 class NightStalker extends Mob{
  static final EntityDimensions LOW=EntityDimensions.scalable(.78f,.82f);
- static final byte LAND=1,FLIGHT=2,NORMAL=0;long leapReady,lipUntil;int leapCount;String leapStatus;NightThreat.Context budget;
+ static final byte LAND=1,FLIGHT=2,NORMAL=0,CLIMB=3;long leapReady,lipUntil;int leapCount;String leapStatus;NightThreat.Context budget;
  NightStalker(Level w,Vec3 p,Vec3 aim){super(w,p,.44,2.1);budget=new NightThreat.Brain(this,aim).context;}
- boolean escape=false;boolean escaped=false;boolean cover=true;StalkerAccess access;
- boolean hunting(){return !escape;}boolean indoors(){return false;}boolean low(){return pose==Pose.SWIMMING;}int getUUID(){return 1;}void pose(byte a){}
- boolean accessSeeking(){return escape;}boolean accessShelter(Vec3 p){return cover&&p.x>1.5;}void accessPassed(long t){escaped=true;}
+ boolean escape=false;boolean escaped=false;boolean cover=true;double shadeAt=1.5;Vec3 hint,plannedShelter;boolean climbed;StalkerAccess access;
+ boolean hunting(){return !escape;}boolean indoors(){return false;}boolean low(){return pose==Pose.SWIMMING;}int getUUID(){return 1;}void pose(byte a){climbed|=a==CLIMB;}
+ boolean accessSeeking(){return escape;}boolean accessShelter(Vec3 p){return cover&&p.x>shadeAt;}Vec3 accessCoverHint(){return hint;}void accessPassed(long t,Vec3 s){escaped=true;plannedShelter=s;}
+ boolean accessClimb(){return access!=null&&access.climbPending();}
  Vec3 accessLedge(){return access==null?null:access.ledgeHint();}
  Mob getTarget(){return null;}boolean canClaw(Mob m){return false;}
  EntityDimensions getDefaultDimensions(Pose p){return p==Pose.SWIMMING?LOW:p==Pose.CROUCHING?EntityDimensions.scalable(.88f,1.94f):type.getDimensions();}
@@ -242,7 +243,60 @@ TAIL = r'''class TraversalBench{
   m.cover=true;l.loaded=false;for(int j=0;j<20;j++){check(!g.canUse(),"unloaded entrance refused");l.time+=4;}
   l.loaded=true;l.safe=false;for(int j=0;j<20;j++){check(!g.canUse(),"SAFE crossing refused");l.time+=4;}
  }
- public static void main(String[] args){excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
+ static void raisedAccess(double sill,boolean blocked,boolean escape){
+  Level l=new ServerLevel();
+  l.walls.add(new AABB(0,0,-5,1,sill+3,0));l.walls.add(new AABB(0,0,1,1,sill+3,5));
+  l.walls.add(new AABB(0,0,0,1,sill,1));l.walls.add(new AABB(0,sill+(blocked?.7:1),0,1,sill+3,1));
+  l.walls.add(new AABB(1,sill+1.1,-3,10,sill+2.1,3));
+  NightStalker m=new NightStalker(l,new Vec3(-1.5,0,.75),new Vec3(4,0,.5));m.escape=escape;
+  if(escape){m.setPose(Pose.CROUCHING);m.refreshDimensions();}
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  boolean planned=false;for(int j=0;j<20&&!planned;j++){planned=g.canUse();if(!planned)l.time+=4;}
+  check(planned==!blocked,"raised window planned "+sill+"/"+blocked);
+  if(!planned)return;
+  g.start();
+  double maxY=0;
+  for(int j=0;j<170&&g.canContinueToUse();j++){g.tick();m.move();maxY=Math.max(maxY,m.p.y);}
+  g.stop();
+  check(m.climbed&&maxY>=sill-.05&&m.p.x>1.4&&m.p.y<.2&&!m.low()&&m.leapCount==0,"climb through raised window "+m.p.x+"/"+m.p.y);
+  check(!escape||m.escaped,"raised shelter accepted after crossing");
+  System.out.printf("raised window %.1f -> %.2f / %.2f, climbed, no pounce%n",sill,m.p.x,m.p.y);
+ }
+ static void deepShade(){
+  Level l=new ServerLevel();
+  l.walls.add(new AABB(0,0,-8,1,3,0));l.walls.add(new AABB(0,0,1,1,3,8));l.walls.add(new AABB(0,1,0,1,3,1));
+  l.walls.add(new AABB(1,3,-8,20,4,8));
+  NightStalker m=new NightStalker(l,new Vec3(-1.5,0,.75),null);m.escape=true;m.shadeAt=10;m.hint=new Vec3(15.5,0,.5);
+  m.setPose(Pose.CROUCHING);m.refreshDimensions();
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  boolean planned=false;for(int j=0;j<25&&!planned;j++){planned=g.canUse();if(!planned)l.time+=4;}
+  check(planned,"find deep room beyond light from aperture");
+  g.start();for(int j=0;j<120&&g.canContinueToUse();j++){g.tick();m.move();}
+  g.stop();check(m.escaped&&m.p.x>1.4&&m.plannedShelter!=null&&m.plannedShelter.x>10,"cross and remember deep shade");
+  System.out.printf("deep hallway shelter retained at %.2f%n",m.plannedShelter.x);
+ }
+ static void distantShade(){
+  Level l=new ServerLevel();
+  l.walls.add(new AABB(0,0,-12,1,5,0));l.walls.add(new AABB(0,0,1,1,5,12));l.walls.add(new AABB(0,1,0,1,5,1));
+  l.walls.add(new AABB(1,4,-12,20,5,12));
+  NightStalker m=new NightStalker(l,new Vec3(-13.5,0,.5),null);m.escape=true;m.shadeAt=10;m.hint=new Vec3(12.5,0,.5);
+  m.setPose(Pose.CROUCHING);m.refreshDimensions();
+  StalkerAccess g=new StalkerAccess(m);m.access=g;
+  boolean planned=false;for(int j=0;j<135&&!planned;j++){planned=g.canUse();if(!planned)l.time+=4;}
+  check(planned,"find one-block entrance beyond old six-block search radius");
+  g.start();for(int j=0;j<220&&g.canContinueToUse();j++){g.tick();m.move();}
+  g.stop();check(m.escaped&&m.p.x>1.4&&m.plannedShelter.x>10,"cross distant entrance");
+  System.out.printf("distant one-block entrance crossed from 13 blocks%n");
+ }
+ static void climbPreference(){
+  Level wall=new ServerLevel();wall.walls.add(new AABB(0,0,-4,4,4,4));
+  NightStalker m=new NightStalker(wall,new Vec3(-.5,0,.5),new Vec3(1.5,4,.5));
+  check(StalkerAccessGeometry.ordinaryClimb(m,new Vec3(1.5,4,.5)),"unobstructed wall preferred");
+  check(!new StalkerLedge(m).canUse(),"no unnecessary roof jump on climbable wall");
+  wall.walls.add(new AABB(-1,3,-4,4,4,4));
+  check(!StalkerAccessGeometry.ordinaryClimb(m,new Vec3(1.5,4,.5)),"eave requires ledge jump");
+ }
+ public static void main(String[] args){climbPreference();raisedAccess(1,false,false);raisedAccess(1,false,true);raisedAccess(2,false,false);raisedAccess(1,true,false);deepShade();distantShade();excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
 }
 '''
 
