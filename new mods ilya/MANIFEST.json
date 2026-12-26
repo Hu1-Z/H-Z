@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.6.1-alpha.1.jar",
-      "sha256": "aed06b63f97fa6505e82c778c91c0adeda66901ffe15ac69fb9e7bcf1ba58b2b",
-      "run_id": 51934021035,
-      "head_sha": "59ae72cf38f1fc792f1b55af1f386ba6c3772b50",
+      "file": "hz-undead-rework-0.6.2-alpha.1.jar",
+      "sha256": "96ba9b3bde36a7620a932155ac6c5ba6ec0f5ee643ed5578e9419adb551c46e6",
+      "run_id": 51938936505,
+      "head_sha": "85d57296b0b0a503fab8e8b8d4d31a4fb1c348af",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.6.1-alpha.1 Roof pursuit, ducking and common infected spawn balance; CI build, NBT migration and reweight, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
+      "status": "0.6.2-alpha.1 Alternate low entrances and roof shafts; successful CI build, NBT/math, full traversal model, compiled integration and package checks; in-game and Spark tests pending"
     }
   ]
 }
