@@ -25,18 +25,9 @@ abstract class FlatDropMixin {
       if (Kit.localMode.getAsBoolean()) {
          var4.pushPose();
          boolean gun=dev.fieldmed.Pockets.gun(var1.getItem());
-         double lift=0.048;
-         if(gun){
-            lift=0.10;
-            var pos=var1.blockPosition();
-            for(var p:new net.minecraft.core.BlockPos[]{pos,pos.below()}){
-               var state=var1.level().getBlockState(p);
-               if(state.is(net.minecraft.world.level.block.Blocks.SNOW)){
-                  double top=p.getY()+state.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS)/8.0;
-                  lift=Math.max(lift,Math.min(1.0,top-var1.getY()+0.10));
-               }
-            }
-         }
+         double lift=gun?0.10:0.048;
+         double renderY=net.minecraft.util.Mth.lerp((double)var3,var1.yo,var1.getY());
+         lift+=dev.fieldmed.SnowItemSurface.visualCorrection(var1.level(),var1.blockPosition(),renderY);
          var4.translate(0.0,lift,0.0);
          var4.mulPose(Axis.YP.rotationDegrees(var1.getUUID().hashCode() % 180));
          var4.mulPose(Axis.XP.rotationDegrees(-90.0F));

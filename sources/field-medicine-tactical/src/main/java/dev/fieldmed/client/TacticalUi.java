@@ -154,14 +154,15 @@ final class TacticalUi {
     }
     /** Front and rear integrity use the real FP plate values, not armor-item damage. */
     static void plateGauge(GuiGraphics g,int x,int y,int w,int h,float integrity,String side){
-        if(!Float.isFinite(integrity)||integrity<0f)return;
-        float ratio=Math.clamp(integrity,0f,1f);
+        // The HUD reserves these two positions even with no carrier/plate.
+        boolean absent=!Float.isFinite(integrity)||integrity<0f;
+        float ratio=absent?0f:Math.clamp(integrity,0f,1f);
         int color=ratio<=.25f?RED:ACCENT;
         int filled=Math.round(ratio*(h-2));
         for(int row=0;row<h;row++){
             int inset=row<3?3-row:row>=h-2?row-(h-3):0;
             int l=x+inset,r=x+w-inset;
-            g.fill(l,y+row,r,y+row+1,EDGE);
+            g.fill(l,y+row,r,y+row+1,absent?DISABLED:EDGE);
             if(row>0&&row<h-1&&r-l>2){
                 int inside=row>=h-1-filled?color:DARK;
                 g.fill(l+1,y+row,r-1,y+row+1,inside);
@@ -170,7 +171,7 @@ final class TacticalUi {
         var pose=g.pose();pose.pushPose();
         try{
             pose.translate(x+w/2f,y+h/2f,0);pose.scale(.65f,.65f,1);
-            g.drawString(font(),side,-font().width(side)/2,-4,ratio>=.55f?DARK:INK,false);
+            g.drawString(font(),side,-font().width(side)/2,-4,absent?MUTED:ratio>=.55f?DARK:INK,false);
         }finally{pose.popPose();}
     }
     static void arrow(GuiGraphics g,int x,int y,int color){

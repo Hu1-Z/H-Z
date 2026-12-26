@@ -15,11 +15,21 @@ class ExternalPocketLayoutTest {
                 assertTrue(Math.abs(x-ExternalPocketLayout.x(j))>=18||Math.abs(y-ExternalPocketLayout.y(j))>=18);
         }
         assertEquals(27,cells.size());
-        assertEquals(29,ExternalPocketLayout.y(27));
-        assertEquals(86,ExternalPocketLayout.y(18));
-        assertEquals(143,ExternalPocketLayout.y(9));
+        assertEquals(27,ExternalPocketLayout.y(27));
+        assertEquals(87,ExternalPocketLayout.y(18));
+        assertEquals(147,ExternalPocketLayout.y(9));
         assertFalse(ExternalPocketLayout.isPocketIndex(8));
         assertFalse(ExternalPocketLayout.isPocketIndex(36));
+    }
+    @Test void separatorsAndHotbarNeverTouchSlots(){
+        for(int visual=1;visual<3;visual++){
+            int previousIndex=9+(3-visual)*9+8;
+            int y=ExternalPocketLayout.separatorY(visual);
+            assertTrue(y>=ExternalPocketLayout.y(previousIndex)+18);
+            assertTrue(y<ExternalPocketLayout.headingY(visual)-1);
+        }
+        assertTrue(ExternalPocketLayout.HOTBAR_Y+17<ExternalPocketLayout.HEIGHT);
+        assertTrue(ExternalPocketLayout.HOTBAR_Y-12>=18+3*18);
     }
     @Test void onlyRealWornGroupsAreAvailableInFieldKit(){
         for(int mask=0;mask<8;mask++){

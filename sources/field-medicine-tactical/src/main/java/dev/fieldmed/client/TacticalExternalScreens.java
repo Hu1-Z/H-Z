@@ -37,7 +37,7 @@ final class TacticalExternalScreens {
         ExternalPockets pockets=ExternalPockets.of(menu);
         if(pockets!=null&&(pockets.restricted()||!pockets.ready()&&KitClient.enabled())){
             for(int i=1;i<3;i++){
-                int y=top+ExternalPocketLayout.headingY(i)-6;
+                int y=top+ExternalPocketLayout.separatorY(i);
                 g.fill(left+186,y,left+ExternalPocketLayout.WIDTH-6,y+1,TacticalUi.EDGE);
             }
         }

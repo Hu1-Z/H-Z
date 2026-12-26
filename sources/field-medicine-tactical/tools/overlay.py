@@ -12,7 +12,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.11"
+VERSION="1.9.0-alpha.12"
 
 def protocol10(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -44,7 +44,7 @@ def patch_resources(source,assets):
     # Keep old registry IDs and old mixins. The new server hooks have no new packets.
     with zipfile.ZipFile(source) as jar:
         config=json.loads(jar.read("fieldmed.mixins.json"))
-        for name in ("NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin"):
+        for name in ("NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"):
             if name not in config["mixins"]:config["mixins"].append(name)
         for name in ("TacticalHudMixin","ExternalRecipeScreenMixin"):
             if name not in config["client"]:config["client"].append(name)
@@ -71,7 +71,9 @@ def main():
               "dev/fieldmed/ExternalPocketLayout.class","dev/fieldmed/ExternalPocketAccess.class",
               "dev/fieldmed/mixin/ExternalPocketMenuMixin.class","dev/fieldmed/mixin/ExternalRecipeBookMixin.class",
               "dev/fieldmed/mixin/ExternalRecipeScreenMixin.class","dev/fieldmed/mixin/GearStorageCommitMixin.class",
-              "dev/fieldmed/mixin/PlateSnapshotMixin.class","dev/fieldmed/PlateStatus.class","dev/fieldmed/PlateValues.class"}
+              "dev/fieldmed/mixin/PlateSnapshotMixin.class","dev/fieldmed/PlateStatus.class","dev/fieldmed/PlateValues.class",
+              "dev/fieldmed/mixin/ExternalSlotPositionMixin.class","dev/fieldmed/mixin/SnowItemCollisionMixin.class",
+              "dev/fieldmed/SnowItemSurface.class","dev/fieldmed/SnowLayerHeight.class"}
     if not required<=compiled.keys():raise SystemExit("required compiled replacement classes are missing")
     roots={p[:-6].split("$",1)[0] for p in compiled}
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -98,11 +100,11 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.11"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="1.9.0-alpha.12"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"10-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         cfg=json.loads(jar.read("fieldmed.mixins.json"))
         assert {"TacticalHudMixin","ExternalRecipeScreenMixin"}<=set(cfg["client"])
-        assert {"ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin"}<=set(cfg["mixins"])
+        assert {"ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"}<=set(cfg["mixins"])
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue
             if name.endswith(".class") and name[:-6].split("$",1)[0] in roots:continue

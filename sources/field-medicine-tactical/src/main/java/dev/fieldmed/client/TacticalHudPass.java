@@ -21,6 +21,7 @@ public final class TacticalHudPass {
     static void renderInventory(GuiGraphics previous,float kitScale){
         renderPass(previous,true,kitScale);
     }
+    private static int plateBand(float value){return value<0?0:value==0?1:value<=.25f?2:3;}
     private static void renderPass(GuiGraphics previous,boolean inventory,float kitScale){
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||mc.level==null||mc.options.hideGui||mc.player.isSpectator()
@@ -47,7 +48,8 @@ public final class TacticalHudPass {
                     TacticalUi.vitalsAt(g,mc.player,state,0,0);
                     g.flush();
                 }finally{g.pose().popPose();}
-                // The kit already shows real front/back plates beside the vest.
+                TacticalGear.plateHudInventory(g,mc.player,kitScale);
+                g.flush();
             }else{
                 TacticalUi.vitals(g,mc.player,state);
                 TacticalGear.plateHud(g,mc.player);
@@ -61,10 +63,15 @@ public final class TacticalHudPass {
                 signature=signature*4+(state.getInt("blood")<=1000?0:state.getInt("blood")<=2000?1:2);
                 signature=signature*4+Math.clamp(state.getInt("bleed"),0,3);
                 for(BodyPart part:BodyPart.ALL)if(!part.extra())signature=signature*4+Math.clamp(state.getByte(part.name()+"_grade"),0,3);
+                // Include changes in the plate status (absent/broken/low/healthy).
+                var chest=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+                float f=dev.fieldmed.PlateStatus.resolve(state,chest,true),b=dev.fieldmed.PlateStatus.resolve(state,chest,false);
+                signature=signature*4+plateBand(f);
+                signature=signature*4+plateBand(b);
                 if(signature!=lastSignature){
                     lastSignature=signature;
-                    LogUtils.getLogger().info("Field Medicine HUD: rendered, grade signature={}, snapshot={}, blood={}, bleed={}",
-                        signature,state.contains("blood",99),state.getInt("blood"),state.getInt("bleed"));
+                    LogUtils.getLogger().info("Field Medicine HUD: rendered, signature={}, snapshot={}, blood={}, bleed={}, F={}, B={}, chest={}",
+                        signature,state.contains("blood",99),state.getInt("blood"),state.getInt("bleed"),f,b,chest.getItem());
                 }
             }
         }finally{

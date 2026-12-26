@@ -26,9 +26,10 @@ public final class PlateStatus {
     private static final class Bridge{
         static float integrity(ItemStack armor,boolean front){
             var side=front?PlateCarrier.Side.FRONT:PlateCarrier.Side.BACK;
-            if(!PlateCarrier.hasSide(armor,side))return -1f;
+            if(armor.isEmpty())return -1f;
             var data=PlateCarrier.get(armor,side);
-            return PlateValues.normalize(data==null?0f:Math.max(0f,data.integrity()));
+            if(data!=null)return PlateValues.normalize(Math.max(0f,data.integrity()));
+            return PlateCarrier.hasSide(armor,side)?0f:-1f;
         }
     }
 }

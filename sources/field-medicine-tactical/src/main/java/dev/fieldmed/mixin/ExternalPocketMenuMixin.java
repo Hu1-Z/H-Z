@@ -32,8 +32,13 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess {
     @ModifyVariable(method="addSlot",at=@At("HEAD"),argsOnly=true)
     private Slot fieldmed$replaceMainInventory(Slot original){
         AbstractContainerMenu menu=(AbstractContainerMenu)(Object)this;
-        if(!(original.container instanceof Inventory inv)||!ExternalPockets.supports(menu)
-            ||!ExternalPocketLayout.isPocketIndex(original.getContainerSlot()))return original;
+        if(!(original.container instanceof Inventory inv)||!ExternalPockets.supports(menu))return original;
+        int index=original.getContainerSlot();
+        if(index>=0&&index<9){
+            ((ExternalSlotPositionMixin)original).fieldmed$setY(ExternalPocketLayout.HOTBAR_Y);
+            return original;
+        }
+        if(!ExternalPocketLayout.isPocketIndex(index))return original;
         if(fieldmed$external==null){
             fieldmed$external=new ExternalPockets(inv);
             addDataSlot(fieldmed$external.data());

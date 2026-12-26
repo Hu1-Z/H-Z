@@ -29,25 +29,41 @@ final class TacticalGear {
     static void plateIndicators(GuiGraphics g,ItemStack armor,int x,int y,int w,int h,int gap){
         if(!Pockets.FP)return;
         var status=FieldMedicineClient.condition();
-        TacticalUi.plateGauge(g,x,y,w,h,PlateStatus.resolve(status,armor,true),"F");
-        TacticalUi.plateGauge(g,x+w+gap,y,w,h,PlateStatus.resolve(status,armor,false),"B");
+        float front=PlateStatus.resolve(status,armor,true),back=PlateStatus.resolve(status,armor,false);
+        // Keep the existing vest-cell appearance; only the permanent HUD
+        // shows placeholder outlines for absent/unsupported sides.
+        if(front>=0f)TacticalUi.plateGauge(g,x,y,w,h,front,"F");
+        if(back>=0f)TacticalUi.plateGauge(g,x+w+gap,y,w,h,back,"B");
     }
     static void plateHud(GuiGraphics g,Player player){
+        int offhand=!player.getOffhandItem().isEmpty()&&player.getMainArm()==net.minecraft.world.entity.HumanoidArm.RIGHT?30:0;
+        float x=Math.max(2,g.guiWidth()/2f-91-offhand-34),y=g.guiHeight()-20;
+        plateHudAt(g,player,x,y,1f);
+    }
+    static void plateHudInventory(GuiGraphics g,Player player,float kitScale){
+        float x=g.guiWidth()/2f-(92+34)*kitScale;
+        plateHudAt(g,player,Math.max(2,x),g.guiHeight()-20*kitScale,kitScale);
+    }
+    private static void plateHudAt(GuiGraphics g,Player player,float x,float y,float scale){
         if(!Pockets.FP||player==null||player.isSpectator()||!Bridge.hudEnabled())return;
-        int offhand=player.getOffhandItem().isEmpty()?0:30;
-        int x=Math.max(2,g.guiWidth()/2-91-offhand-34),y=g.guiHeight()-20;
-        // Isolate from the preceding textured vitals and FP hit-feedback state.
+        var state=FieldMedicineClient.condition();
+        var armor=player.getItemBySlot(EquipmentSlot.CHEST);
+        float front=PlateStatus.resolve(state,armor,true),back=PlateStatus.resolve(state,armor,false);
+        // Separate state, flush between the background and the text. Do not
+        // translate in Z: GUI fill uses a different render type from textures.
         g.flush();
         g.pose().pushPose();
         try{
-            g.pose().translate(0,0,400);
+            g.pose().translate(x,y,0);
+            g.pose().scale(scale,scale,1);
             RenderSystem.colorMask(true,true,true,true);
             RenderSystem.setShaderColor(1f,1f,1f,1f);
             g.setColor(1f,1f,1f,1f);
             RenderSystem.disableDepthTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            plateIndicators(g,player.getItemBySlot(EquipmentSlot.CHEST),x,y,13,18,3);
+            TacticalUi.plateGauge(g,0,0,13,18,front,"F");
+            TacticalUi.plateGauge(g,16,0,13,18,back,"B");
             g.flush();
         }finally{g.pose().popPose();}
     }
