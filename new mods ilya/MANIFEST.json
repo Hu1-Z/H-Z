@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-1.0.0-beta.1.jar",
-      "sha256": "54377d7790812ec9a95da2dbd4421b132d311e73eb7025dd05b6979e1695c951",
-      "run_id": 51953403863,
-      "head_sha": "58a54385077eeca5d4dd6dd4982c2918e1c5dfa5",
+      "file": "hz-undead-rework-1.0.0-beta.2.jar",
+      "sha256": "250b95667ca21db112c8dc568be1e0ee79a120b0f9518c375f5c10cae8883cd0",
+      "run_id": 51973926660,
+      "head_sha": "b9c62783c333aa6f795580b004503ad18370ad96",
       "artifact": "hz-undead-rework-beta",
-      "status": "1.0.0-beta.1 Double door traversal, regional common infected balance, FieldMedicine 1.9.0-alpha.12 (pinned), bounded region cache; successful CI build, NBT/math, traversal and budget model, compiled integrations and package checks; in-game and Spark tests pending"
+      "status": "1.0.0-beta.2 Night Stalker egg, five numbered fixed horde eggs, operator region editor and shared region selections; successful CI build, recipe/region/NBT tests, horde and traversal geometry models, FieldMedicine 1.9.0-alpha.12 and packaged assets verified; in-game spawning, GUI and multiplayer tests pending"
     }
   ]
 }
