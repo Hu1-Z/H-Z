@@ -8,7 +8,8 @@
     "AcidLimbMixin",
     "MutantVolumeMixin",
     "CrawlerClimbMixin",
-    "NativeGriefMixin"
+    "NativeGriefMixin",
+    "MutantDuckDimensionsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -23,6 +24,7 @@
     "RottenMutantPoseMixin",
     "SpitterPoseMixin",
     "ZombieBrutePoseMixin",
-    "MutantBrutePoseMixin"
+    "MutantBrutePoseMixin",
+    "MutantDuckRendererMixin"
   ]
 }

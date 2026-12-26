@@ -42,7 +42,7 @@ public final class NightStalker extends Monster implements GeoEntity {
     private boolean sampled, moving, running;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private long actionEnd, roarReady;
-    long leapReady;
+    long leapReady,lipUntil;
     int leapCount, pins;
     private boolean right;
     String leapStatus = "ожидание";
@@ -56,11 +56,11 @@ public final class NightStalker extends Monster implements GeoEntity {
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(0, new StalkerLeap(this));
         goalSelector.addGoal(0, new StalkerLedge(this));
+        goalSelector.addGoal(0, new StalkerLeap(this));
         passage=new StalkerPassage(this);
         goalSelector.addGoal(0, passage);
-        goalSelector.addGoal(0, new StalkerClimb(this));
+        goalSelector.addGoal(1, new StalkerClimb(this));
         instinct=new StalkerSurvival(this);
         goalSelector.addGoal(1, instinct);
         melee = new EliteCombat.Strike(this, 1.43, null);

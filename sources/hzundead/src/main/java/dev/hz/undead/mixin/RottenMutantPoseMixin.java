@@ -23,5 +23,6 @@ abstract class RottenMutantPoseMixin {
     @Inject(method="setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V",at=@At("TAIL"),remap=false,require=1)
     private void hzundead$attack(Entity mob,float limb,float amount,float age,float yaw,float pitch,CallbackInfo ci) {
         AttackVisual.pose(mob,age,torso,head,left_arm,right_arm);
+        AttackVisual.duck(mob,age,torso,head,left_arm,right_arm);
     }
 }

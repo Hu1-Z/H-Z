@@ -52,7 +52,7 @@ final class StalkerTypes {
             case BRUTE,MUTANT_BRUTE -> 2.35f;
             case CRAWLER -> 2.5f;
             case BLISTER -> 2.85f;
-            case SPITTER -> 1.65f;
+            case SPITTER -> 2.85f;
             default -> 1.95f;
         };
         mob.playSound(ALERTS.get(role).get(),volume,.94f+mob.getRandom().nextFloat()*.12f);

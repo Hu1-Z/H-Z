@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.6.0-alpha.1'
+version = '0.6.1-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -20,7 +20,7 @@ if archive:
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
                  'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','AcidPatch','AcidPatchRenderer',
-                 'Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
+                 'CommonSpawns','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
@@ -28,6 +28,11 @@ base = 'assets/hzundead/'
 entity = 'hzundead:night_stalker'
 for tag in ['infected', 'elite']:
     assert data(f'data/hzundead/tags/entity_type/{tag}.json')['values'].count(entity) == 1
+common = {'mutantszombies:'+name for name in ('crawler','blister_zombie','rotten_mutant','split_head_zombie')}
+def ids(tag):
+    return {entry if isinstance(entry,str) else entry['id'] for entry in data(f'data/hzundead/tags/entity_type/{tag}.json')['values']}
+assert common <= ids('infected') and not (common & ids('elite'))
+assert data('data/hzundead/neoforge/biome_modifier/common_infected.json') == {'type':'hzundead:common_infected'}
 spawn = data('data/hzundead/neoforge/biome_modifier/stalker.json')['spawners']
 assert spawn['type'] == entity and spawn['minCount'] == spawn['maxCount'] == 1
 model = data(base+'geo/night_stalker.geo.json')['minecraft:geometry'][0]
@@ -54,6 +59,7 @@ assert clips['climb']['loop'] and clips['pin']['loop'] and clips['land']['animat
 assert clips['left']['animation_length'] == clips['right']['animation_length'] == .4
 mixins = data('hzundead.mixins.json')
 assert 'AcidLimbMixin' in mixins['mixins'] and {'BruteArmsMixin','BruteEventMixin'} <= set(mixins['client'])
+assert 'MutantDuckDimensionsMixin' in mixins['mixins'] and 'MutantDuckRendererMixin' in mixins['client']
 assert 'MutantMotionMixin' in mixins['client']
 assert 'MutantVolumeMixin' in mixins['mixins']
 assert {'CrawlerClimbMixin','NativeGriefMixin'} <= set(mixins['mixins'])

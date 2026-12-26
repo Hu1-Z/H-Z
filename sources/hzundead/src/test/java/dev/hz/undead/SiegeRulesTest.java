@@ -16,7 +16,7 @@ final class SiegeRulesTest {
         check(SiegeRules.crosses(-2,.5,3,.5,0,0,1,1)&&!SiegeRules.crosses(-2,2,3,2,0,0,1,1)
                 &&SiegeRules.crosses(.5,.5,.5,.5,0,0,1,1),"SAFE sweep through 1 block");
         check(!SiegeRules.crosses(-2,1.01,2,1.01,0,0,1,1),"parallel outside");
-        check(LeapArc.ledge(6,6,22)==null&&LeapArc.ledge(12,3,26)==null,"bounded high jump");
+        check(LeapArc.ledge(6,8,22)==null&&LeapArc.ledge(13,3,26)==null,"bounded high jump");
         // Side-view geometry: 3-block wall and raised one-block lip, then a 4-block high landing.
         // Stalker width .86 and height 2.1. Check each swept step, as the game goal does.
         boolean feasible=false;

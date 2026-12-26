@@ -62,6 +62,18 @@ public final class AttackVisual {
         part.zRot+=roll*w;
     }
 
+    public static void duck(Entity entity,float age,ModelPart trunk,ModelPart... upper){
+        if(!(entity instanceof Mob mob)||mob.isDeadOrDying())return;
+        float amount=DuckVisual.amount(mob,age-mob.tickCount);
+        if(amount<=0)return;
+        trunk.xRot+=.24f*amount;trunk.z-=1.1f*amount;
+        for(int i=0;i<upper.length;i++){
+            ModelPart part=upper[i];
+            part.z-=1.6f*amount;
+            part.xRot+=(i==0||upper.length==2?-.12f:-.25f)*amount;
+        }
+    }
+
     /** The split model has two independent jaws and no arm joints. */
     public static void jaws(Entity entity,float age,ModelPart trunk,ModelPart a,ModelPart b) {
         trunk.resetPose(); head(a); head(b);

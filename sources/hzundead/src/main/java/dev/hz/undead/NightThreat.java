@@ -54,6 +54,7 @@ final class NightThreat {
         final NightSearchGoal goal;
         final SiegeGoal siegeGoal;
         CrawlerFence fence;
+        MutantDuck duck;
         Vec3 outside;
         long siegeRetry;
         final EliteRules.Mutant role;
@@ -65,7 +66,7 @@ final class NightThreat {
         float face,body,pitch,yaw;
         boolean settled;
         Vanguard guard;
-        Vec3 memory,waypoint,lastPathStart;
+        Vec3 memory,waypoint,lastPathStart,lastVisual;
         Kind kind;
         long expires,lastSight=Long.MIN_VALUE/2,nextUpdate,nextAlert,nextPath,revengeUntil;
         UUID seenPlayer,revengePlayer,cachedPlayer;
@@ -93,9 +94,9 @@ final class NightThreat {
             if(kind!=Kind.SIGHT||memory==null||!player.getUUID().equals(seenPlayer)
                 ||memory.distanceToSqr(player.position())>4||searching)remember(player.position(),Kind.SIGHT,now);
             else{memory=player.position();expires=now+1200;}
-            lastSight=now;seenPlayer=player.getUUID();
+            lastVisual=player.position();lastSight=now;seenPlayer=player.getUUID();
         }
-        void clear(){memory=null;waypoint=null;lastPathStart=null;kind=null;searching=false;attempts=0;failures=0;}
+        void clear(){memory=null;lastVisual=null;waypoint=null;lastPathStart=null;kind=null;searching=false;attempts=0;failures=0;}
         boolean active(long now){return memory!=null&&now<expires;}
     }
     void join(ServerLevel level,Mob mob){
@@ -115,6 +116,7 @@ final class NightThreat {
         c.brains.put(mob.getUUID(),b);c.schedule.add(b);
         if(mob instanceof net.minecraft.world.entity.monster.Zombie z)z.setCanBreakDoors(false);
         if(b.role==EliteRules.Mutant.CRAWLER){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
+        if(EliteRules.ducking(b.role)){b.duck=new MutantDuck(b);mob.goalSelector.addGoal(0,b.duck);}
         mob.goalSelector.addGoal(mob instanceof NightStalker?1:0,b.siegeGoal);
         mob.goalSelector.addGoal(2,b.goal);
     }
@@ -129,6 +131,7 @@ final class NightThreat {
         b.mob.goalSelector.removeGoal(b.goal);
         b.mob.goalSelector.removeGoal(b.siegeGoal);
         if(b.fence!=null)b.mob.goalSelector.removeGoal(b.fence);
+        if(b.duck!=null)b.mob.goalSelector.removeGoal(b.duck);
         if(b.guard!=null){b.mob.goalSelector.removeGoal(b.guard);b.guard.detach();}
         if(b.mob instanceof NightStalker stalker)stalker.budget=null;
         modifier(b.mob.getAttribute(Attributes.MOVEMENT_SPEED),SPEED,0);
@@ -264,6 +267,7 @@ final class NightThreat {
         var b=ctx==null?null:ctx.brains.get(mob.getUUID());
         if(b==null||b.mob!=mob)return;
         if(!Sanctuary.enforce(level,b))return;
+        if(b.duck!=null)b.duck.recover();
         long now=level.getGameTime();
         if(b.guard!=null&&b.lastTurn!=now)b.guard.follow(level,now);
         boolean calm=!b.siegeGoal.active()&&mob.getTarget()==null&&NightVision.applicable(mob)&&!mob.isPassenger()
@@ -358,7 +362,7 @@ final class NightThreat {
             if(b==null){s.sendFailure(Component.literal("Night Threat: заражённый не зарегистрирован."));return 0;}
             long now=s.getLevel().getGameTime();
             if(e instanceof NightStalker stalker)s.sendSuccess(()->Component.literal(stalker.diagnostic(now)),false);
-            String phase=b.siegeGoal.active()?"SIEGE":b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
+            String phase=b.duck!=null&&b.duck.active()?"DUCK":b.siegeGoal.active()?"SIEGE":b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
             s.sendSuccess(()->Component.literal("Night Threat | "+phase+" | источник: "+b.kind+
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);
             s.sendSuccess(()->Component.literal(String.format(Locale.ROOT,"Память: %s | маршрут: %s | попыток: %d | путь: %s",
