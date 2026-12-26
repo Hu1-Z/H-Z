@@ -70,9 +70,9 @@ jobs:
           grep -F -A1 'private static dev.fieldmed.BodyPart environmentalPart(' /tmp/fieldmed.txt | grep -F '(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/damagesource/DamageSource;)Ldev/fieldmed/BodyPart;'
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-0.6.2-alpha.1.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-0.6.3-alpha.1.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-0.6.2-alpha.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-0.6.3-alpha.1.jar
           if-no-files-found: error

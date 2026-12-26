@@ -41,7 +41,11 @@ final class StalkerSurvival extends Goal {
         return mob.level() instanceof ServerLevel level && accessSeeking() && cover.inRange(point)
                 && StalkerCover.usable(level,point,day,danger) && cover.screened(level,point,danger);
     }
-    void accessPassed(long now){clearPath(now);check=now;}
+    Vec3 accessCoverHint(){return cover.passageHint(mob.level().getGameTime());}
+    void accessPassed(long now,Vec3 shelter){
+        clearPath(now);check=now;
+        if(shelter!=null)cover.prefer(shelter);
+    }
     boolean running(){return escaping && !rest && destination!=null && !mob.getNavigation().isDone();}
     Vec3 destination(){
         if(rest || entrance.active())return null;
@@ -203,7 +207,7 @@ final class StalkerSurvival extends Goal {
             if(!escaping || wasDay!=day)begin(now);
             if(mob.getTarget()!=null)mob.setTarget(null);
             if(now>=check)checkShelter(level,now);
-            if(now>=swing-5)mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
+            if(now>=swing-5 && !mob.accessRunning())mob.pose(rest?NightStalker.REST:NightStalker.NORMAL);
             defend(level,now);
         }else{
             // The first rage tick can occur mid-retreat, facing away from the shooter.

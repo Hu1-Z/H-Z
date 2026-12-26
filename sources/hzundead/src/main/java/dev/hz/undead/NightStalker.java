@@ -59,15 +59,15 @@ public final class NightStalker extends Monster implements GeoEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         access=new StalkerAccess(this);
         goalSelector.addGoal(0, access);
-        goalSelector.addGoal(0, new StalkerLedge(this));
-        goalSelector.addGoal(0, new StalkerLeap(this));
+        goalSelector.addGoal(1, new StalkerLedge(this));
+        goalSelector.addGoal(1, new StalkerLeap(this));
         passage=new StalkerPassage(this);
-        goalSelector.addGoal(0, passage);
-        goalSelector.addGoal(1, new StalkerClimb(this));
+        goalSelector.addGoal(1, passage);
+        goalSelector.addGoal(2, new StalkerClimb(this));
         instinct=new StalkerSurvival(this);
-        goalSelector.addGoal(1, instinct);
+        goalSelector.addGoal(2, instinct);
         melee = new EliteCombat.Strike(this, 1.43, null);
-        goalSelector.addGoal(2, melee);
+        goalSelector.addGoal(3, melee);
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, .85) {
             @Override public boolean canUse() { return hunting() && super.canUse(); }
         });
@@ -80,10 +80,12 @@ public final class NightStalker extends Monster implements GeoEntity {
         return pose==Pose.SWIMMING ? LOW : super.getDefaultDimensions(pose);
     }
     boolean accessRunning(){return access!=null&&access.running();}
+    boolean accessClimb(){return access!=null&&access.climbPending();}
+    Vec3 accessCoverHint(){return instinct==null?null:instinct.accessCoverHint();}
     Vec3 accessLedge(){return access==null?null:access.ledgeHint();}
     boolean accessSeeking(){return instinct!=null&&instinct.accessSeeking();}
     boolean accessShelter(Vec3 point){return instinct!=null&&instinct.accessShelter(point);}
-    void accessPassed(long now){if(instinct!=null)instinct.accessPassed(now);}
+    void accessPassed(long now,Vec3 shelter){if(instinct!=null)instinct.accessPassed(now,shelter);}
     boolean low() { return getPose()==Pose.SWIMMING; }
 
     // Minecraft plans a three-block-tall route for the normal 2.1-block body.
@@ -217,7 +219,7 @@ public final class NightStalker extends Monster implements GeoEntity {
             RawAnimation clip = ACTIONS.get(action());
             cadence = 1;
             if (isDeadOrDying()) clip = DEATH;
-            else if (low() && (action()!=LEFT && action()!=RIGHT)) {
+            else if (low() && (action()!=LEFT && action()!=RIGHT && action()!=CLIMB)) {
                 clip = CRAWL;
                 cadence = moving ? StalkerRules.tempo(travelSpeed,10,4.3) : 0;
             } else if (clip == null) {

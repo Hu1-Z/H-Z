@@ -32,7 +32,11 @@ final class StalkerClimb extends Goal {
                 && p.getY()>mob.getY()+1 && mob.distanceToSqr(p)<225
                 && NightVision.loaded(mob.level(),mob.position(),p.position()) && mob.getSensing().hasLineOfSight(p))
             aim=p.position();
-        else if (b!=null && b.active(now()) && b.kind==NightThreat.Kind.SIGHT) aim=b.memory;
+        else if (b!=null) {
+            aim=SiegeGoal.intent(b,now());
+            if(aim==null && b.active(now()) && b.kind==NightThreat.Kind.SIGHT)aim=b.memory;
+            if(aim==null && b.lastVisual!=null && now()-b.lastSight<=400)aim=b.lastVisual;
+        }
         Vec3 access=mob.accessLedge();if(access!=null)aim=access;
         if (aim==null || aim.y-mob.getY()<1.1 || aim.y-mob.getY()>10) return false;
         Vec3 d=aim.subtract(mob.position()).multiply(1,0,1);

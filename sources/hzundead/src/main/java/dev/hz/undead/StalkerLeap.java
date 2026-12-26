@@ -32,6 +32,7 @@ final class StalkerLeap extends Goal {
         Vec3 delta=p.position().subtract(mob.position());
         if (!CombatMath.canLeap(delta.horizontalDistance(),delta.y)) return reject("вне дистанции");
         if (!visible(p)) return reject("цель скрыта");
+        if (mob.accessClimb() || StalkerAccessGeometry.ordinaryClimb(mob,p.position())) return reject("подъём по стене");
         // Resolve an actual landing surface even when the target is jumping.
         Vec3 foot=p.position();
         Vec3 lead=new Vec3(p.getX()-p.xo,0,p.getZ()-p.zo).scale(5);

@@ -42,7 +42,7 @@ final class StalkerLedge extends Goal {
     }
     @Override public boolean canUse(){
         // The combat pounce's 4–6 s cooldown is independent from roof traversal.
-        if(now()<retry||!eligible()||!mob.onGround()||mob.budget==null)return false;
+        if(now()<retry||!eligible()||!mob.onGround()||mob.budget==null||mob.accessClimb())return false;
         retry=now()+5;reposition=false;
         var b=mob.budget.brains.get(mob.getUUID());
         if(b==null)return false;
@@ -52,6 +52,7 @@ final class StalkerLedge extends Goal {
         if(d.lengthSqr()>100)return false;
         Vec3 heading=d.lengthSqr()<.01?new Vec3(1,0,0):d.normalize(),side=new Vec3(-heading.z,0,heading.x);
         if(!NightVision.loaded(mob.level(),here,target)||!Sanctuary.clear(mob.level(),here,target))return false;
+        if(mob.accessLedge()==null && StalkerAccessGeometry.ordinaryClimb(mob,target))return false;
         if(!b.context.siege.roof(now()))return false;
         known=target;arcBudget=110;
         ArrayList<Vec3> shelves=new ArrayList<>();

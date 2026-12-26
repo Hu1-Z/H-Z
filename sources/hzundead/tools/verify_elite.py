@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.6.2-alpha.1'
+version = '0.6.3-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
