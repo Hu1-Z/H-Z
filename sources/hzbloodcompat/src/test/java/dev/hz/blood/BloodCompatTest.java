@@ -57,6 +57,8 @@ public final class BloodCompatTest {
                 Vec3 impact=exact.add(0,-0.014,0);
                 if(SnowSurface.matchesRaisedTop(stair,owner,impact)!=high)
                     throw new AssertionError("incorrect high/low stair owner selection");
+                if(SnowSurface.matchesRaisedTop(stair,owner,exact.add(0,-0.10,0))!=high)
+                    throw new AssertionError("incorrect inside-cap hit owner");
                 if(SnowSurface.matchesRaisedTop(stair,owner,exact.add(0,0.10,0)))
                     throw new AssertionError("incorrect elevated owner match");
             }

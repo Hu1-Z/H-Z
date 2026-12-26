@@ -54,7 +54,7 @@ public final class SnowSurface {
         if(direction!=Direction.UP)return guessed;
         double localY=point.y-guessed.getY();
         // Vast majority of ordinary blood hits cannot belong to an overhanging stair.
-        if(localY<0.08 || localY>0.17)return guessed;
+        if(localY<0.0 || localY>0.17)return guessed;
         BlockPos below=guessed.below();
         BlockState stair=level.getBlockState(below);
         if(!isSnowRealMagic(stair,"stairs"))return guessed;
@@ -71,7 +71,9 @@ public final class SnowSurface {
         double z=Math.clamp(point.z,owner.getZ()+0.001,owner.getZ()+0.999);
         BlockHitResult top=outline.clip(new Vec3(x,owner.getY()+1.6,z),new Vec3(x,owner.getY()-0.01,z),owner);
         return top!=null && top.getDirection()==Direction.UP && top.getLocation().y>owner.getY()+1.001
-                && Math.abs(top.getLocation().y-point.y)<=0.035;
+                // Short blood-flight rays may first collide from inside the protruding snow.
+                // Accept the cap's actual thickness, but never a hit above it (apart from epsilon).
+                && point.y<=top.getLocation().y+0.035;
     }
     // Geometry independent of the loader's registries: also exercised by the headless CI test.
     static VoxelShape visibleLayer(VoxelShape collision, int n, boolean vanilla) {
