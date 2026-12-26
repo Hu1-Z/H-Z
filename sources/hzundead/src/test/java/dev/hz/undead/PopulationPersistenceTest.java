@@ -35,6 +35,22 @@ public final class PopulationPersistenceTest {
         if (!restored.admit(new UUID(1, 4), city, 400, 4) || !restored.admit(new UUID(1, 2),city,500,2)
                 || restored.canSpawn(city,600,2) || !restored.admit(new UUID(1,1),city,600,1)
                 || cell.population != 14 || restored.canSpawn(city, 800, 1)) throw new AssertionError("cap exceeded");
+        var costs=new PopulationData();
+        var common=new UUID(3,1);var rare=new UUID(3,2);var manual=new UUID(3,3);
+        if(!costs.admit(common,city,100,2)||!costs.admit(rare,city,200,2))throw new AssertionError("old common/elite");
+        costs.adoptExternal(manual,city,200,2,true);
+        var before=costs.getCell(city,300);
+        // External adoption is clamped by the normal next reconciliation tick.
+        // Establish that invariant before asserting an exact natural refund.
+        costs.advance(before,city,300);
+        int credit=before.credits;
+        if(before.population!=6||credit!=800)throw new AssertionError("initial common/elite/external cap");
+        costs.reweight(common,city,1);costs.reweight(common,city,1);costs.reweight(manual,city,1);
+        if(before.population!=4||before.credits!=credit+100)throw new AssertionError("common cost once, no external refund");
+        var reload=PopulationData.load(costs.save(new CompoundTag(),null),null);
+        reload.reweight(common,city,1);
+        if(reload.getCell(city,400).population!=4||reload.getCell(city,400).credits!=credit+100)
+            throw new AssertionError("reprice survives load");
         var regions=new RegionData();var a=new net.minecraft.core.BlockPos(0,0,0);var b=new net.minecraft.core.BlockPos(4,0,4);
         if(!regions.add("city",a,b,Preset.CITY)||regions.siegeAt(a)||!regions.setSiege("city",true)||!regions.siegeAt(a))
             throw new AssertionError("region opt-in");

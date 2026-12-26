@@ -23,7 +23,7 @@ final class StalkerClimb extends Goal {
     }
     @Override public boolean canUse() {
         if(mob.indoors())return false;
-        if (mob.low() || !mob.hunting() || now()<retry || mob.budget==null || mob.isPassenger()
+        if (mob.low() || !mob.hunting() || now()<retry || now()<mob.lipUntil || mob.budget==null || mob.isPassenger()
                 || mob.isInWaterOrBubble() || Clinch.busy(mob)) return false;
         retry=now()+4;
         var b=mob.budget.brains.get(mob.getUUID());
@@ -60,6 +60,11 @@ final class StalkerClimb extends Goal {
         boolean contact=wall(.33);
         double up=0, push=.24;
         if (contact) {
+            // A real ceiling above the climbing body is not another wall to push into.
+            if(!Traversal.clear(mob,mob.position(),mob.position().add(0,.34,0))){
+                mob.lipUntil=now()+45;mob.leapStatus="карниз: нужен заход";
+                mob.setDeltaMovement(0,Math.min(0,mob.getDeltaMovement().y),0);until=now();return;
+            }
             onWall=true;
             mob.pose(NightStalker.CLIMB);
             up=.38; push=.14;

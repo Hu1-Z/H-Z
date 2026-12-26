@@ -71,6 +71,28 @@ final class EliteRules {
         }
     }
 
+    static boolean common(Mutant role) {
+        return role==Mutant.CRAWLER||role==Mutant.BLISTER||role==Mutant.ROTTEN||role==Mutant.SPLIT;
+    }
+    static boolean ducking(Mutant role) {
+        return role==Mutant.BLISTER||role==Mutant.ROTTEN||role==Mutant.SPLIT;
+    }
+    // Allocate the same common-zombie pool mass, preserving the rare-mutant entries.
+    // Order: zombie, crawler, blister, rotten, split. Largest-remainder rounding.
+    static int[] commonWeights(int total,boolean[] present) {
+        int[] ratio={100,80,55,35,20},result=new int[5],remainders=new int[5];
+        int sum=0;for(int i=0;i<5;i++)if(present[i])sum+=ratio[i];
+        if(total<=0||sum==0)return result;
+        int left=total;
+        for(int i=0;i<5;i++)if(present[i]){
+            long scaled=(long)total*ratio[i];
+            result[i]=(int)(scaled/sum);remainders[i]=(int)(scaled%sum);left-=result[i];
+        }else remainders[i]=-1;
+        while(left-->0){int best=0;for(int i=1;i<5;i++)if(remainders[i]>remainders[best])best=i;
+            result[best]++;remainders[best]=-1;}
+        return result;
+    }
+
     static Mutant mutant(String path) {
         return switch (path) {
             case "crawler" -> Mutant.CRAWLER;

@@ -83,13 +83,24 @@ final class PopulationData extends SavedData {
     }
     void reconcile(ServerLevel level,UUID id,Profile p,long now,int weight,boolean natural){
         Resident old=residents.get(id);
-        if(old!=null){move(level,id,p,now);return;}
+        if(old!=null){move(level,id,p,now);reweight(id,p,weight);return;}
         Cell c=getCell(p,now);if(c==null)return;
         c.population+=weight;
         if(natural)c.credits=Math.max(0,c.credits-weight*SCALE);
         else c.credits=Math.min(c.credits,Math.max(0,p.cap-c.population)*SCALE);
         c.reconciled++;
         residents.put(id,new Resident(p.key,weight,natural));setDirty();
+    }
+    // Existing schema-4 records store only cost and UUID, not entity type. Reprice
+    // once the actual entity loads; unloaded records remain conservatively counted.
+    void reweight(UUID id,Profile p,int weight){
+        Resident old=residents.get(id);
+        if(old==null||!old.key.equals(p.key)||old.weight==weight||!EliteRules.validWeight(weight))return;
+        Cell cell=cells.get(old.key);if(cell==null)return;
+        cell.population=Math.max(0,cell.population+weight-old.weight);
+        int delta=old.natural?(old.weight-weight)*SCALE:0;
+        cell.credits=Math.clamp(cell.credits+delta,0,Math.max(0,p.cap-cell.population)*SCALE);
+        residents.put(id,new Resident(old.key,weight,old.natural));setDirty();
     }
     void move(ServerLevel level,UUID id,Profile p,long now){
         Resident old=residents.get(id);if(old==null || old.key.equals(p.key))return;

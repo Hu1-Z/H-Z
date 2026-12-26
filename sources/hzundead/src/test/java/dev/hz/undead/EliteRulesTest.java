@@ -140,6 +140,15 @@ final class EliteRulesTest {
             check(group.radius(true) > 0 && group.radius(true) < group.radius(false), "suppression " + group);
         for (int w = -2; w <= 8; w++)
             check(EliteRules.validWeight(w) == (w == 1 || w == 2 || w == 4), "ledger weight " + w);
+        for(var role:EliteRules.Mutant.values()){
+            boolean common=role==EliteRules.Mutant.CRAWLER||role==EliteRules.Mutant.BLISTER||role==EliteRules.Mutant.ROTTEN||role==EliteRules.Mutant.SPLIT;
+            check(EliteRules.common(role)==common,"common type "+role);
+        }
+        for(int total:new int[]{95,135,190,290,400}){
+            int[] distributed=EliteRules.commonWeights(total,new boolean[]{true,true,true,true,true});
+            check(java.util.Arrays.stream(distributed).sum()==total,"preserve biome pool mass");
+            for(int i=1;i<5;i++)check(distributed[i-1]>distributed[i],"common spawn ordering");
+        }
         check(EliteRules.STALKER_WEIGHT==4 && EliteRules.MUTANT_WEIGHT==2, "resident weights");
         check(EliteRules.savedWeight(3,5)==4 && EliteRules.savedWeight(3,3)==2
                 && EliteRules.savedWeight(3,1)==1 && EliteRules.savedWeight(4,4)==4

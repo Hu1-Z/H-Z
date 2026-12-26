@@ -57,7 +57,7 @@ final class HunterTrail {
         for(var t:traces){
             if(t.time<=b.lastClue || t.time<=b.lastSight)break;
             double distance=mob.distanceToSqr(t.point);
-            if(distance>31*31 || Math.abs(mob.getY()-t.point.y)>6)continue;
+            if(distance>31*31 || Math.abs(mob.getY()-t.point.y)>(stalker?10:6))continue;
             long age=now-t.time;
             double hearing=t.moving?HunterRules.hearing(stalker,t.sprint,t.quiet,t.wet,false,age):0;
             double scent=t.wet?0:HunterRules.scent(stalker,age,t.quiet,t.invisible);
