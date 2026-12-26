@@ -2,12 +2,12 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hz-undead-rework-0.6.3-alpha.1.jar",
-      "sha256": "81130e0909d69177f7868ddaa0b6722ee5044d99ace629e5afde28e6d5ccc7a4",
-      "run_id": 51941682761,
-      "head_sha": "1db02cfc3a8dd4b5bf1d52849effb0def8dda879",
-      "artifact": "hz-undead-rework-alpha",
-      "status": "0.6.3-alpha.1 Raised window climbs and deep daylight low-entrance search; successful CI build, NBT/math, full traversal model, compiled integration and package checks; in-game and Spark tests pending"
+      "file": "hz-undead-rework-1.0.0-beta.1.jar",
+      "sha256": "54377d7790812ec9a95da2dbd4421b132d311e73eb7025dd05b6979e1695c951",
+      "run_id": 51953403863,
+      "head_sha": "58a54385077eeca5d4dd6dd4982c2918e1c5dfa5",
+      "artifact": "hz-undead-rework-beta",
+      "status": "1.0.0-beta.1 Double door traversal, regional common infected balance, FieldMedicine 1.9.0-alpha.12 (pinned), bounded region cache; successful CI build, NBT/math, traversal and budget model, compiled integrations and package checks; in-game and Spark tests pending"
     }
   ]
 }
