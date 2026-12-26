@@ -20,6 +20,7 @@ final class StalkerLedge extends Goal {
     private boolean eligible(){return mob.hunting()&&!mob.indoors()&&!mob.low()&&!mob.isPassenger()
             &&!mob.isInWaterOrBubble()&&!Clinch.busy(mob)&&mob.isAlive();}
     private Vec3 aim(NightThreat.Brain b){
+        Vec3 access=mob.accessLedge();if(access!=null)return access;
         Vec3 point=SiegeGoal.intent(b,now());
         if(point!=null)return point;
         if(b.active(now())&&b.clue()&&now()-b.rememberedAt<=100&&b.memory.y>mob.getY()+1.1)return b.memory;

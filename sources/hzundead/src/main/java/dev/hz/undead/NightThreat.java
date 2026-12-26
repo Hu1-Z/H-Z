@@ -39,7 +39,12 @@ final class NightThreat {
         final ArrayDeque<Noise> noises=new ArrayDeque<>();
         final Map<NoiseKey,Long> cooldown=new HashMap<>();
         long pathTick=Long.MIN_VALUE,updates,shots,explosions,groups,alerts,paths,denied,dropped;
-        int pathCount;
+        int pathCount,accessCount;
+        long accessTick=Long.MIN_VALUE;
+        boolean reserveAccess(long now){
+            if(accessTick!=now){accessTick=now;accessCount=0;}
+            return accessCount++<1;
+        }
         long quiet,roars;
         String lastShot="-";
         boolean reservePath(long now){
