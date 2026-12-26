@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51953403863,
-      "head_sha": "58a54385077eeca5d4dd6dd4982c2918e1c5dfa5",
+      "run_id": 51973926660,
+      "head_sha": "b9c62783c333aa6f795580b004503ad18370ad96",
       "artifact": "hz-undead-rework-beta",
-      "status": "1.0.0-beta.1 Double door traversal, regional common infected balance, FieldMedicine 1.9.0-alpha.12 (pinned), bounded region cache; successful CI build, NBT/math, traversal and budget model, compiled integrations and package checks; in-game and Spark tests pending"
+      "status": "1.0.0-beta.2 Night Stalker egg, five numbered fixed horde eggs, operator region editor and shared region selections; successful CI build, recipe/region/NBT tests, horde and traversal geometry models, FieldMedicine 1.9.0-alpha.12 and packaged assets verified; in-game spawning, GUI and multiplayer tests pending"
     }
   ]
 }
