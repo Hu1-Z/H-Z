@@ -40,7 +40,11 @@ public final class PopulationPersistenceTest {
         if(!costs.admit(common,city,100,2)||!costs.admit(rare,city,200,2))throw new AssertionError("old common/elite");
         costs.adoptExternal(manual,city,200,2,true);
         var before=costs.getCell(city,300);
+        // External adoption is clamped by the normal next reconciliation tick.
+        // Establish that invariant before asserting an exact natural refund.
+        costs.advance(before,city,300);
         int credit=before.credits;
+        if(before.population!=6||credit!=800)throw new AssertionError("initial common/elite/external cap");
         costs.reweight(common,city,1);costs.reweight(common,city,1);costs.reweight(manual,city,1);
         if(before.population!=4||before.credits!=credit+100)throw new AssertionError("common cost once, no external refund");
         var reload=PopulationData.load(costs.save(new CompoundTag(),null),null);

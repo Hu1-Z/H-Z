@@ -176,6 +176,14 @@ TAIL = r'''class TraversalBench{
   for(int j=0;j<90&&g.canContinueToUse();j++){g.tick();m.move();}
   g.stop();check(m.p.y>=4&&m.p.x>=-1.1,"staged roof "+m.p.x+" "+m.p.y);
   System.out.printf("stepped roof first landing %.2f / %.2f%n",m.p.x,m.p.y);
+  for(int j=0;j<8;j++)m.move();
+  check(g.canUse(),"second-stage roof plan "+m.p.x+"/"+m.p.y);
+  g.start();
+  for(int j=0;j<90&&g.canContinueToUse();j++){g.tick();m.move();}
+  g.stop();
+  check(m.p.y>=7.9,"second-stage roof landing "+m.p.x+"/"+m.p.y);
+  System.out.printf("stepped roof final landing %.2f / %.2f%n",m.p.x,m.p.y);
+
  }
  public static void main(String[] args){unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
 }
