@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '0.6.3-alpha.1'
+version = '1.0.0-beta.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -20,15 +20,16 @@ if archive:
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
                  'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','StalkerAccess','StalkerAccessGeometry','StalkerAccessGeometry$Portal','AcidPatch','AcidPatchRenderer',
-                 'CommonSpawns','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
+                 'CommonSpawns','OpenDoorway','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
+assert 'versionRange="[1.9.0-alpha.12]"' in read('META-INF/neoforge.mods.toml').decode()
 base = 'assets/hzundead/'
 entity = 'hzundead:night_stalker'
 for tag in ['infected', 'elite']:
     assert data(f'data/hzundead/tags/entity_type/{tag}.json')['values'].count(entity) == 1
-common = {'mutantszombies:'+name for name in ('crawler','blister_zombie','rotten_mutant','split_head_zombie')}
+common = {'mutantszombies:'+name for name in ('crawler','blister_zombie','rotten_mutant','split_head_zombie','spitter','zombie_brute')}
 def ids(tag):
     return {entry if isinstance(entry,str) else entry['id'] for entry in data(f'data/hzundead/tags/entity_type/{tag}.json')['values']}
 assert common <= ids('infected') and not (common & ids('elite'))

@@ -20,10 +20,20 @@ final class RegionData extends SavedData {
     private final Map<String,Region> regions=new LinkedHashMap<>();
     private final Set<String> siegeEnabled=new HashSet<>();
     private List<Region> safe=List.of();
-    private void rebuildSafe(){safe=regions.values().stream().filter(r->r.preset==Preset.SAFE).toList();}
+    // Bounded, non-persistent spatial cache. A chunk may straddle multiple
+    // regions: retain every intersecting region and always check exact coordinates.
+    static final int CHUNK_CACHE_LIMIT=4096;
+    private final Map<Long,List<Region>> chunks=new LinkedHashMap<>(128,.75f,true){
+        @Override protected boolean removeEldestEntry(Map.Entry<Long,List<Region>> eldest){return size()>CHUNK_CACHE_LIMIT;}
+    };
+    private void rebuildSafe(){
+        safe=regions.values().stream().filter(r->r.preset==Preset.SAFE).toList();
+        chunks.clear();
+    }
+    int cachedChunks(){return chunks.size();}
     boolean safeAt(BlockPos p){
-        for(Region r:safe)if(r.contains(p.getX(),p.getZ()))return true;
-        return false;
+        if(safe.isEmpty())return false;
+        Region r=at(p);return r!=null&&r.preset==Preset.SAFE;
     }
     boolean safeCrossing(Vec3 a,Vec3 b){
         for(Region r:safe)if(SiegeRules.crosses(a.x,a.z,b.x,b.z,r.minX,r.minZ,r.maxX+1.0-1e-7,r.maxZ+1.0-1e-7))return true;
@@ -44,7 +54,16 @@ final class RegionData extends SavedData {
         return level.getDataStorage().computeIfAbsent(FACTORY,"hzundead_regions");
     }
     Region at(BlockPos p) {
-        for (Region r:regions.values()) if(r.contains(p.getX(),p.getZ())) return r;
+        int cx=Math.floorDiv(p.getX(),16),cz=Math.floorDiv(p.getZ(),16);
+        long key=((long)cx<<32)|(cz&0xffffffffL);
+        List<Region> possible=chunks.get(key);
+        if(possible==null){
+            int x=cx*16,z=cz*16;
+            possible=regions.values().stream()
+                    .filter(r->r.minX<=x+15&&r.maxX>=x&&r.minZ<=z+15&&r.maxZ>=z).toList();
+            chunks.put(key,possible);
+        }
+        for(Region r:possible)if(r.contains(p.getX(),p.getZ()))return r;
         return null;
     }
     Collection<Region> all() { return Collections.unmodifiableCollection(regions.values()); }
@@ -62,7 +81,7 @@ final class RegionData extends SavedData {
     }
     boolean setDensity(String id,int density) {
         Region r=regions.get(id); if(r==null || density<0 || density>32 || (r.preset==Preset.SAFE && density!=0))return false;
-        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,r.preset,density));setDirty();return true;
+        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,r.preset,density));rebuildSafe();setDirty();return true;
     }
     static RegionData load(CompoundTag tag,HolderLookup.Provider lookup) {
         RegionData data=new RegionData();

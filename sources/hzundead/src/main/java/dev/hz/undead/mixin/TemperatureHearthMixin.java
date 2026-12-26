@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Exact FieldMedicine 1.8.0 integration. Skip the ordinary exposure scan only inside a burning hearth zone. */
+/** Exact FieldMedicine 1.9.0-alpha.12 integration. Skip the ordinary exposure scan only inside a burning hearth zone. */
 @Mixin(targets="dev.fieldmed.Temperature",remap=false)
 abstract class TemperatureHearthMixin {
     @Shadow int units;

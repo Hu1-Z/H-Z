@@ -24,7 +24,8 @@ record CommonSpawns() implements BiomeModifier {
             DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS,"hzundead");
     private static final Supplier<MapCodec<CommonSpawns>> CODEC=REGISTRY.register("common_infected",()->MapCodec.unit(new CommonSpawns()));
     private static final String[] IDS={"minecraft:zombie","mutantszombies:crawler","mutantszombies:blister_zombie",
-            "mutantszombies:rotten_mutant","mutantszombies:split_head_zombie"};
+            "mutantszombies:rotten_mutant","mutantszombies:split_head_zombie",
+            "mutantszombies:spitter","mutantszombies:zombie_brute"};
     static void register(IEventBus bus){REGISTRY.register(bus);}
     private static int index(EntityType<?> type){
         String id=BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
@@ -35,9 +36,9 @@ record CommonSpawns() implements BiomeModifier {
     @Override public void modify(Holder<Biome> biome,Phase phase,ModifiableBiomeInfo.BiomeInfo.Builder builder){
         if(phase!=Phase.MODIFY||!biome.is(BiomeTags.IS_OVERWORLD))return;
         var entries=builder.getMobSpawnSettings().getSpawner(MobCategory.MONSTER);
-        int total=0;SpawnerData zombie=null;boolean[] present=new boolean[5];
-        EntityType<?>[] types=new EntityType<?>[5];
-        for(int i=0;i<5;i++){
+        int total=0;SpawnerData zombie=null;boolean[] present=new boolean[IDS.length];
+        EntityType<?>[] types=new EntityType<?>[IDS.length];
+        for(int i=0;i<IDS.length;i++){
             var key=ResourceLocation.parse(IDS[i]);
             if(BuiltInRegistries.ENTITY_TYPE.containsKey(key))types[i]=BuiltInRegistries.ENTITY_TYPE.get(key);
         }
@@ -49,12 +50,12 @@ record CommonSpawns() implements BiomeModifier {
             present[slot]=true;
         }
         if(zombie==null||total<15||types[1]==null)return;
-        // The four forms belong to the same zombie pool even in biomes where
+        // The six forms belong to the same zombie pool even in biomes where
         // their original add-spawn modifier omitted them. Their native rules/config still apply.
-        for(int i=0;i<5;i++)present[i]=types[i]!=null;
+        for(int i=0;i<IDS.length;i++)present[i]=types[i]!=null;
         int[] weights=EliteRules.commonWeights(total,present);
-        List<SpawnerData> replacements=new ArrayList<>(5);
-        for(int i=0;i<5;i++)if(weights[i]>0)replacements.add(new SpawnerData(types[i],weights[i],zombie.minCount,zombie.maxCount));
+        List<SpawnerData> replacements=new ArrayList<>(IDS.length);
+        for(int i=0;i<IDS.length;i++)if(weights[i]>0)replacements.add(new SpawnerData(types[i],weights[i],zombie.minCount,zombie.maxCount));
         entries.removeIf(e->index(e.type)>=0);
         entries.addAll(replacements);
     }

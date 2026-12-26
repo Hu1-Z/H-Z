@@ -38,18 +38,19 @@ final class NightThreat {
         final LinkedHashSet<Brain> schedule=new LinkedHashSet<>();
         final ArrayDeque<Noise> noises=new ArrayDeque<>();
         final Map<NoiseKey,Long> cooldown=new HashMap<>();
-        long pathTick=Long.MIN_VALUE,updates,shots,explosions,groups,alerts,paths,denied,dropped;
+        long pathTick=Long.MIN_VALUE,updates,shots,explosions,groups,alerts,paths,denied,dropped,pathBudgetDenied,accessChecks,accessBudgetDenied;
         int pathCount,accessCount;
         long accessTick=Long.MIN_VALUE;
         boolean reserveAccess(long now){
             if(accessTick!=now){accessTick=now;accessCount=0;}
-            return accessCount++<1;
+            if(accessCount>=1){accessBudgetDenied++;return false;}
+            accessCount++;accessChecks++;return true;
         }
         long quiet,roars;
         String lastShot="-";
         boolean reservePath(long now){
             if(pathTick!=now){pathTick=now;pathCount=0;}
-            if(pathCount>=8)return false;
+            if(pathCount>=8){pathBudgetDenied++;return false;}
             pathCount++;paths++;return true;
         }
     }
@@ -120,8 +121,9 @@ final class NightThreat {
         }
         c.brains.put(mob.getUUID(),b);c.schedule.add(b);
         if(mob instanceof net.minecraft.world.entity.monster.Zombie z)z.setCanBreakDoors(false);
+        // Open doorway traversal takes priority over fence climbing and siege.
+        if(b.role!=null){b.duck=new MutantDuck(b);mob.goalSelector.addGoal(0,b.duck);}
         if(b.role==EliteRules.Mutant.CRAWLER){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
-        if(EliteRules.ducking(b.role)){b.duck=new MutantDuck(b);mob.goalSelector.addGoal(0,b.duck);}
         mob.goalSelector.addGoal(mob instanceof NightStalker?1:0,b.siegeGoal);
         mob.goalSelector.addGoal(2,b.goal);
     }
@@ -367,7 +369,7 @@ final class NightThreat {
             if(b==null){s.sendFailure(Component.literal("Night Threat: заражённый не зарегистрирован."));return 0;}
             long now=s.getLevel().getGameTime();
             if(e instanceof NightStalker stalker)s.sendSuccess(()->Component.literal(stalker.diagnostic(now)),false);
-            String phase=b.duck!=null&&b.duck.active()?"DUCK":b.siegeGoal.active()?"SIEGE":b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
+            String phase=b.duck!=null&&b.duck.doorway()?"DOORWAY":b.duck!=null&&b.duck.active()?"DUCK":b.siegeGoal.active()?"SIEGE":b.mob.getTarget()!=null?"CHASE":!b.active(now)?"IDLE":b.searching?"SEARCH":"INVESTIGATE";
             s.sendSuccess(()->Component.literal("Night Threat | "+phase+" | источник: "+b.kind+
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);
             s.sendSuccess(()->Component.literal(String.format(Locale.ROOT,"Память: %s | маршрут: %s | попыток: %d | путь: %s",
@@ -379,8 +381,8 @@ final class NightThreat {
         ai.then(Commands.literal("stats").executes(c->{
             var s=c.getSource();Context ctx=levels.get(s.getLevel());
             String msg=ctx==null?"Night Threat: нет активного контекста":String.format(Locale.ROOT,
-                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d siegeHits=%d siegeBreaks=%d cracks=%d",
-                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars,ctx.siege.totalHits,ctx.siege.totalBreaks,ctx.siege.active());
+                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d siegeHits=%d siegeBreaks=%d cracks=%d pathBudgetDenied=%d accessChecks=%d accessBudgetDenied=%d traverseChecks=%d traverseBudgetDenied=%d",
+                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars,ctx.siege.totalHits,ctx.siege.totalBreaks,ctx.siege.active(),ctx.pathBudgetDenied,ctx.accessChecks,ctx.accessBudgetDenied,ctx.siege.totalTraversals,ctx.siege.deniedTraversals);
             s.sendSuccess(()->Component.literal(msg),false);return 1;
         }));
         event.getDispatcher().register(Commands.literal("hzundead").requires(s->s.hasPermission(2)).then(ai));

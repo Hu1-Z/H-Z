@@ -23,12 +23,12 @@ final class Siege {
     private final Map<BlockPos,Damage> cracks=new HashMap<>();
     private long tick=Long.MIN_VALUE;
     private int probes,traversals,roofs,hits,breaks,nextId=-1000;
-    long totalHits,totalBreaks;
+    long totalHits,totalBreaks,totalTraversals,deniedTraversals;
     private void reset(long now){
         if(tick!=now){tick=now;probes=traversals=roofs=hits=breaks=0;}
     }
     boolean probe(long now){reset(now);if(probes>=SiegeRules.MAX_PROBES)return false;probes++;return true;}
-    boolean traverse(long now){reset(now);if(traversals>=2)return false;traversals++;return true;}
+    boolean traverse(long now){reset(now);if(traversals>=2){deniedTraversals++;return false;}traversals++;totalTraversals++;return true;}
     boolean roof(long now){reset(now);if(roofs>=1)return false;roofs++;return true;}
     int active(){return cracks.size();}
     static BlockPos canonical(ServerLevel l,BlockPos pos){

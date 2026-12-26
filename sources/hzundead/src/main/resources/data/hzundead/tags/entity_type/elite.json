@@ -2,14 +2,6 @@
   "replace": false,
   "values": [
     {
-      "id": "mutantszombies:spitter",
-      "required": false
-    },
-    {
-      "id": "mutantszombies:zombie_brute",
-      "required": false
-    },
-    {
       "id": "mutantszombies:mutant_brute",
       "required": false
     },

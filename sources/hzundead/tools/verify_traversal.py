@@ -43,6 +43,8 @@ class Level{
  static final String OVERWORLD="overworld";
  long time;
  ArrayList<AABB>walls=new ArrayList<>();boolean loaded=true,safe=true;
+ Map<BlockPos,BlockState> doors=new HashMap<>();
+ BlockState getBlockState(BlockPos p){return doors.getOrDefault(p,new BlockState(false,false,Direction.EAST));}
  Level(){walls.add(new AABB(-30,-1,-30,30,0,30));}
  long getGameTime(){return time;} Level getWorldBorder(){return this;}
  boolean isWithinBounds(AABB b){return true;} boolean containsAnyLiquid(AABB b){return false;}
@@ -61,17 +63,40 @@ class Sanctuary{static boolean inside(Mob m){return false;}static boolean clear(
 class Clinch{static boolean busy(Mob m){return false;}}
 class SiegeGoal{static Vec3 intent(NightThreat.Brain b,long now){return b.aim;}}
 class NightThreat{
- static class Context{Map<Integer,Brain> brains=new HashMap<>();Siege siege=new Siege();boolean reserveAccess(long t){return true;}boolean reservePath(long t){return true;}}
+ static class Context{Map<Integer,Brain> brains=new HashMap<>();Siege siege=new Siege();long pathTick=Long.MIN_VALUE,accessTick=Long.MIN_VALUE,paths,pathBudgetDenied,accessChecks,accessBudgetDenied;int pathCount,accessCount;/*ACCESS_BUDGET*/ /*PATH_BUDGET*/}
  static class Brain{Mob mob;Context context;Vec3 aim,memory,lastVisual;long rememberedAt,lastSight;boolean active(long now){return false;}boolean clue(){return false;}Brain(Mob m,Vec3 aim){mob=m;this.aim=aim;context=new Context();context.brains.put(1,this);}}
 }
-class Siege{boolean traverse(long t){return true;}boolean roof(long t){return true;}}
+class Siege{long tick=Long.MIN_VALUE,totalTraversals,deniedTraversals;int probes,traversals,roofs,hits,breaks;/*SIEGE_RESET*/ /*TRAVERSE_BUDGET*/ /*ROOF_BUDGET*/}
 abstract class Goal{
  enum Flag{MOVE,LOOK,JUMP}void setFlags(EnumSet<Flag> f){}
  public abstract boolean canUse();public abstract boolean canContinueToUse();public abstract boolean requiresUpdateEveryTick();
  public abstract void start();public abstract void tick();public abstract void stop();
 }
 enum Pose{STANDING,CROUCHING,SWIMMING}
-record BlockPos(int x,int y,int z){static BlockPos containing(Vec3 p){return new BlockPos((int)Math.floor(p.x),(int)Math.floor(p.y),(int)Math.floor(p.z));}}
+record BlockPos(int x,int y,int z){
+ static BlockPos containing(Vec3 p){return new BlockPos((int)Math.floor(p.x),(int)Math.floor(p.y),(int)Math.floor(p.z));}
+ BlockPos offset(int a,int b,int c){return new BlockPos(x+a,y+b,z+c);}
+}
+enum Direction {
+ EAST(1,0),WEST(-1,0),NORTH(0,-1),SOUTH(0,1);final int x,z;
+ Direction(int x,int z){this.x=x;this.z=z;}int getStepX(){return x;}int getStepZ(){return z;}
+}
+enum DoubleBlockHalf{LOWER,UPPER}
+class Property<T>{}
+class DoorBlock{
+ static final Property<Boolean> OPEN=new Property<>();
+ static final Property<DoubleBlockHalf> HALF=new Property<>();
+ static final Property<Direction> FACING=new Property<>();
+}
+record BlockState(boolean door,boolean open,Direction facing){
+ Object getBlock(){return door?new DoorBlock():new Object();}
+ @SuppressWarnings("unchecked") <T>T getValue(Property<T> p){
+  if(p==DoorBlock.OPEN)return (T)Boolean.valueOf(open);
+  if(p==DoorBlock.HALF)return (T)DoubleBlockHalf.LOWER;
+  if(p==DoorBlock.FACING)return (T)facing;
+  throw new IllegalArgumentException();
+ }
+}
 class Path{boolean canReach(){return true;}BlockPos getTarget(){return new BlockPos(0,0,0);}}
 record EntityDimensions(float width,float height){
  static EntityDimensions scalable(float w,float h){return new EntityDimensions(w,h);}
@@ -79,9 +104,9 @@ record EntityDimensions(float width,float height){
  AABB makeBoundingBox(Vec3 p){return new AABB(p.x-width/2,p.y,p.z-width/2,p.x+width/2,p.y+height,p.z+width/2);}
 }
 record EntityType(EntityDimensions dimensions){EntityDimensions getDimensions(){return dimensions;}}
-class EliteCombat{static EliteRules.Mutant role(Mob m){return EliteRules.Mutant.BLISTER;}}
+class EliteCombat{static EliteRules.Mutant role(Mob m){return m.role;}}
 class Mob{
- Level w;Vec3 p,v=Vec3.ZERO;double radius,height;EntityType type;Pose pose=Pose.STANDING; boolean ground=true,hasImpulse,horizontalCollision,verticalCollision;float fallDistance;
+ Level w;Vec3 p,v=Vec3.ZERO;EliteRules.Mutant role=EliteRules.Mutant.BLISTER;double radius,height;EntityType type;Pose pose=Pose.STANDING; boolean ground=true,hasImpulse,horizontalCollision,verticalCollision;float fallDistance;
  Mob(Level w,Vec3 p,double r,double h){this.w=w;this.p=p;radius=r;height=h;type=new EntityType(new EntityDimensions((float)(2*r),(float)h));}
  Level level(){return w;}Vec3 position(){return p;}double getY(){return p.y;}boolean onGround(){return ground;}
  EntityType getType(){return type;}Pose getPose(){return pose;}void setPose(Pose p){pose=p;}void refreshDimensions(){height=pose==Pose.CROUCHING?MutantDuck.HEIGHT:type.getDimensions().height();}
@@ -172,6 +197,46 @@ TAIL = r'''class TraversalBench{
   for(int j=0;j<55&&g.canContinueToUse();j++){g.tick();m.move();lowered|=m.getPose()==Pose.CROUCHING;}
   g.stop();check(lowered&&m.p.x>1.45&&m.getPose()==Pose.STANDING,"door crossing "+height+" at "+m.p.x);
   System.out.printf("duck %.1f -> x %.2f and standing%n",height,m.p.x);
+ }
+ static void box(Level l,boolean swap,double x,double y,double z,double X,double Y,double Z){
+  l.walls.add(swap?new AABB(z,y,x,Z,Y,X):new AABB(x,y,z,X,Y,Z));
+ }
+ static Vec3 point(boolean swap,double x,double y,double z){return swap?new Vec3(z,y,x):new Vec3(x,y,z);}
+ static void doubleDoor(boolean swap,boolean stairs,boolean blocked,boolean close,EliteRules.Mutant role,double radius,double height,boolean expected){
+  Level l=new ServerLevel();
+  double y=stairs?1:0; Direction facing=swap?Direction.SOUTH:Direction.EAST;
+  // Full 2-wide doorway, both opened leaves consume 3/16 of a block.
+  box(l,swap,0,0,-5,1,y+4,0);box(l,swap,0,0,2,1,y+4,6);
+  box(l,swap,0,y+2,0,1,y+4,2);
+  box(l,swap,0,y,0,1,y+2,.1875);
+  if(blocked)box(l,swap,0,y,1,.1875,y+2,2);
+  else box(l,swap,0,y,1.8125,1,y+2,2);
+  if(stairs){
+   box(l,swap,-2,0,0,-1,0.5,2);
+   box(l,swap,-1,0,0,0,1,2);
+   box(l,swap,0,0,-5,7,1,6);
+   // Thin snow outside the steps.
+   box(l,swap,-5,0,-2,-2,.125,4);
+  }
+  BlockPos first=BlockPos.containing(point(swap,.5,y,.5)),second=BlockPos.containing(point(swap,.5,y,1.5));
+  l.doors.put(first,new BlockState(true,true,facing));l.doors.put(second,new BlockState(true,!blocked,facing));
+  Mob m=new Mob(l,point(swap,-2.75,stairs?.125:0,.68),radius,height);m.role=role;
+  MutantDuck g=new MutantDuck(new NightThreat.Brain(m,point(swap,3,y,1)));
+  boolean planned=g.canUse();
+  check(planned==expected,"double-door plan "+role+" stairs="+stairs+" swap="+swap+" blocked="+blocked);
+  if(!planned)return;
+  g.start();boolean door=g.doorway(),ducked=false;
+  for(int j=0;j<90&&g.canContinueToUse();j++){
+   if(close&&j==5){box(l,swap,0,y,0,.1875,y+2,2);l.doors.put(first,new BlockState(true,false,facing));l.doors.put(second,new BlockState(true,false,facing));}
+   g.tick();m.move();ducked|=m.getPose()==Pose.CROUCHING;
+  }
+  g.stop();
+  double forward=swap?m.p.z:m.p.x;
+  check(door,"uses doorway rather than legacy single-width route");
+  if(close){check(forward<-.15,"closed while approaching, not passed");return;}
+  check(forward>1.3 && Math.abs(m.p.y-y)<.15 && (!EliteRules.ducking(role)||ducked),"double doorway crossed "+m.p.x+"/"+m.p.y+"/"+m.p.z+" "+role);
+  check(m.getPose()==Pose.STANDING,"restore normal body after double door");
+  System.out.printf("double door %s stairs=%s swap=%s -> %.2f / %.2f%n",role,stairs,swap,forward,m.p.y);
  }
  static void roofSteps(){
   Level l=new ServerLevel();
@@ -296,13 +361,50 @@ TAIL = r'''class TraversalBench{
   wall.walls.add(new AABB(-1,3,-4,4,4,4));
   check(!StalkerAccessGeometry.ordinaryClimb(m,new Vec3(1.5,4,.5)),"eave requires ledge jump");
  }
- public static void main(String[] args){climbPreference();raisedAccess(1,false,false);raisedAccess(1,false,true);raisedAccess(2,false,false);raisedAccess(1,true,false);deepShade();distantShade();excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
+ static void budget(){
+  for(int actors:new int[]{50,100,200}){
+   NightThreat.Context c=new NightThreat.Context();
+   for(int t=0;t<40;t++){
+    int paths=0,access=0,travel=0,roof=0;
+    for(int actor=0;actor<actors;actor++){
+     if(c.reservePath(t))paths++;
+     if(c.reserveAccess(t))access++;
+     if(c.siege.traverse(t))travel++;
+     if(c.siege.roof(t))roof++;
+    }
+    check(paths==8&&access==1&&travel==2&&roof==1,"per-tick budgets under "+actors+" requests");
+   }
+   check(c.paths==320&&c.accessChecks==40&&c.siege.totalTraversals==80
+     &&c.pathBudgetDenied==(actors-8)*40&&c.accessBudgetDenied==(actors-1)*40
+     &&c.siege.deniedTraversals==(actors-2)*40,"budget observability "+actors);
+   System.out.printf("budget stress %d candidate requests/tick: paths<=8, access<=1, door/fence<=2, roof<=1%n",actors);
+  }
+ }
+ public static void main(String[] args){budget();doubleDoor(false,true,false,false,EliteRules.Mutant.BLISTER,.45,2.3,true);doubleDoor(false,true,false,false,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(true,true,false,false,EliteRules.Mutant.ROTTEN,.45,2.7,true);doubleDoor(false,false,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(true,true,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(false,true,true,false,EliteRules.Mutant.SPLIT,.45,2.5,false);doubleDoor(false,true,false,true,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(false,true,false,false,EliteRules.Mutant.BRUTE,1,2.7,false);climbPreference();raisedAccess(1,false,false);raisedAccess(1,false,true);raisedAccess(2,false,false);raisedAccess(1,true,false);deepShade();distantShade();excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
 }
 '''
 
+def method(source, name):
+    """Reuse production budget code, not a separately copied implementation."""
+    import re
+    match = re.search(r'(?:private )?(?:boolean|void) ' + name + r'\(long now\)\s*\{', source)
+    assert match, name
+    start = match.start()
+    depth = 1
+    end = match.end()
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
+
 def main():
     source = HEAD
-    for name in ("Traversal", "CrawlerFence", "StalkerLedge", "MutantDuck", "StalkerAccessGeometry", "StalkerAccess"):
+    threat=(SRC/'NightThreat.java').read_text()
+    siege=(SRC/'Siege.java').read_text()
+    for placeholder,code,name in [('ACCESS_BUDGET',threat,'reserveAccess'),('PATH_BUDGET',threat,'reservePath'),
+            ('SIEGE_RESET',siege,'reset'),('TRAVERSE_BUDGET',siege,'traverse'),('ROOF_BUDGET',siege,'roof')]:
+        source=source.replace('/*'+placeholder+'*/',method(code,name))
+    for name in ("Traversal", "CrawlerFence", "StalkerLedge", "MutantDuck", "OpenDoorway", "StalkerAccessGeometry", "StalkerAccess"):
         code = (SRC / f"{name}.java").read_text()
         start = "public final class" if name in ("CrawlerFence","MutantDuck") else "final class"
         source += "\n" + code[code.index(start):].replace("public final class CrawlerFence", "final class CrawlerFence").replace("public final class MutantDuck","final class MutantDuck")
