@@ -17,6 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -91,6 +93,9 @@ final class HordeEgg extends Item {
             ||Sanctuary.inside(mob)||!Sanctuary.clear(level,Vec3.atCenterOf(origin),mob.position())
             ||!level.noCollision(mob,box)||level.containsAnyLiquid(box)
             ||level.noCollision(mob,box.move(0,-.08,0)))return false;
+        // Don't scatter a horde across walls or onto the roof of the clicked room.
+        Vec3 from=Vec3.atCenterOf(origin),to=mob.position().add(0,Math.min(.5,mob.getBbHeight()*.5),0);
+        if(!NightVision.loaded(level,from,to)||level.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mob)).getType()!=HitResult.Type.MISS)return false;
         // Exclude other living entities (noCollision is not sufficient for every mob).
         if(!level.getEntities(mob,box.inflate(.10),e->e instanceof net.minecraft.world.entity.LivingEntity && e.isAlive()).isEmpty())return false;
         for(Mob other:planned)if(other.getBoundingBox().inflate(.12).intersects(box))return false;
