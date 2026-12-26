@@ -1,10 +1,10 @@
 {
   "builds": [
     {
-      "run_id": 51864027826,
-      "head_sha": "e72d17c30f486f452fa2f78d5218e8d2918ac899",
+      "run_id": 51934021035,
+      "head_sha": "59ae72cf38f1fc792f1b55af1f386ba6c3772b50",
       "artifact": "hz-undead-rework-alpha",
-      "status": "0.6.0-alpha.1 Siege & Combat; CI build, NBT migration, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
+      "status": "0.6.1-alpha.1 Roof pursuit, ducking and common infected spawn balance; CI build, NBT migration and reweight, traversal model, AI math, bytecode and packaged resource checks passed; in-game and Spark tests pending"
     }
   ]
 }
