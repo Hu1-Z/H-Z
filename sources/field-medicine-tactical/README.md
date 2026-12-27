@@ -1,5 +1,16 @@
-# Field Medicine Tactical UI (1.9.0-alpha.12)
+# HZSurvival 2.1.0
+
+## Survival balance and feedback
+
+- FracturePoint medium chest 7/2, light chest 6/1, medium helmet 2/2, light helmet 2/1. Heavy original values preserved; Insurgency Commander chest and helmet are heavy. Armor definition accessors feed PackEngine material and FracturePoint Curios.
+- TaCZ slots 0–2 add class weight: pistol 3, SMG 7, shotgun 9, rifle 10, sniper/DMR 13, MG/launcher 16 percent; fallback class 10. Cargo weight remains normalized by full stacks; equipped guns in these slots are not counted twice.
+- Load >80% applies separate −15% movement speed; >90% also blocks sprint; ≥100% applies −30% movement. Existing leg effects remain intact. At exactly zero energy before an accepted melee swing, direct player melee damage is 75% of normal.
+- HUD silhouette uses the medical snapshot for six parts. Local prioritized audio includes head ringing, chest strain/gasp, two pain samples, breathing, exhaustion and heartbeat. Original generated SFX are trimmed and mono Vorbis encoded. Audio thresholds use actual synced grades and energy.
+- All clients and servers must update together; mod ID remains fieldmed. In-game testing is required.
+
+## Tactical UI overlay
 
 Client-focused redesign of the operator-owned Field Medicine 1.8.0 JAR for Minecraft 1.21.1 / NeoForge 21.1.268. The repository has decompiled source only, not the original build project. This overlay compiles selected replacement classes against the exact original JAR and preserves all other classes, assets, mod ID and networking. Original JAR is pinned by SHA-256. Install on both client and server because the menu adds fixed accessory slots. Do not install alongside 1.8.0.
 
 Normal item cells are 18 GUI units, 16-unit icons, never upscale the screen above 1x; smaller windows fit down uniformly. Existing container IDs and pocket indices are preserved. No new inventory or medical state is invented. Native hotbar functionality uses resource-only replacement sprites. Curios slots only activate when backed by actual registered handlers. See docs/FIELD-MEDICINE-UI.md for limitations and testing requirements.
+

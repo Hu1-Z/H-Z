@@ -1,7 +1,7 @@
 """Original 128x128 antialiased pictograms and native-sized Minecraft HUD sprites."""
 from pathlib import Path
 import base64, json, zlib, hashlib
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 S=4
 N=64
@@ -248,6 +248,26 @@ def make_icons(out):
             im.resize((128,128),Image.Resampling.LANCZOS).save(out/(name+"_"+str(level)+".png"))
     for name in ("food","health","blood"):gauge(name,name,20)
     gauge("temperature","temperature",4)
+    # Six separate anatomical masks; same bounds/scale as the other HUD gauges.
+    # Screen-left corresponds to LEFT_ARM/LEFT_LEG, as on HealthScreen.
+    body={
+        "head": [(24,4),(40,4),(45,9),(45,18),(40,23),(24,23),(19,18),(19,9)],
+        "chest": [(22,25),(42,25),(40,43),(24,43)],
+        "left_arm": [(21,25),(18,40),(7,45),(3,41),(7,32),(17,25)],
+        "right_arm": [(43,25),(46,40),(57,45),(61,41),(57,32),(47,25)],
+        "left_leg": [(24,45),(31,45),(31,58),(28,62),(16,62),(16,57),(22,54)],
+        "right_leg": [(33,45),(40,45),(42,54),(48,57),(48,62),(36,62),(33,58)],
+    }
+    union=Image.new("L",(N*S,N*S))
+    for part,points in body.items():
+        mask=Image.new("L",(N*S,N*S))
+        ImageDraw.Draw(mask).polygon([(x*S,y*S) for x,y in points],fill=255)
+        union=ImageChops.lighter(union,mask)
+        im=Image.new("RGBA",mask.size,(255,255,255,0));im.putalpha(mask)
+        im.resize((128,128),Image.Resampling.LANCZOS).save(out/("body_"+part+".png"))
+    outline=union.filter(ImageFilter.MaxFilter(13))
+    im=Image.new("RGBA",outline.size,(255,255,255,0));im.putalpha(outline)
+    im.resize((128,128),Image.Resampling.LANCZOS).save(out/"body_outline.png")
     for png in out.glob("*.png"):
         png.with_suffix(".png.mcmeta").write_text('{"texture":{"blur":true,"clamp":true}}',encoding="utf-8")
 
@@ -293,3 +313,4 @@ def make_hotbar(out):
 def build(root):
     make_icons(root/"assets/fieldmed/textures/gui/tactical")
     make_hotbar(root/"assets/minecraft/textures/gui/sprites/hud")
+

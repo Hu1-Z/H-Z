@@ -20,16 +20,32 @@ public final class StaminaSync {
         };
         public Type<Update> type(){return TYPE;}
     }
+    record RepeatHit(int signal) implements CustomPacketPayload {
+        static final Type<RepeatHit> TYPE=new Type<>(FieldMedicine.id("grey_hit"));
+        static final StreamCodec<RegistryFriendlyByteBuf,RepeatHit> CODEC=new StreamCodec<>(){
+            public RepeatHit decode(RegistryFriendlyByteBuf b){return new RepeatHit(b.readUnsignedByte());}
+            public void encode(RegistryFriendlyByteBuf b,RepeatHit u){b.writeByte(u.signal);}
+        };
+        public Type<RepeatHit> type(){return TYPE;}
+    }
+    private static WeakReference<Player> hitOwner=new WeakReference<>(null);
+    private static int hitCount;
+    public static boolean consumeGreyHit(Player player){
+        if(hitOwner.get()!=player||hitCount==0)return false;
+        hitCount=0;return true;
+    }
     // This state belongs to the current local player object, not shared entity NBT.
     // Respawn, dimension refresh and reconnect cannot carry a previous player's sprint lock.
     private static WeakReference<Player> owner=new WeakReference<>(null);
     private static Update view;
     @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("2.0.1").playToClient(Update.TYPE,Update.CODEC,(u,ctx)->ctx.enqueueWork(()->{
+        event.registrar("2.1.0").playToClient(Update.TYPE,Update.CODEC,(u,ctx)->ctx.enqueueWork(()->{
             Player p=ctx.player();
             owner=new WeakReference<>(p);
-            view=new Update(Math.clamp(u.amount,0,10000),Math.clamp(u.load,0,7500),u.locked);
+            view=new Update(Math.clamp(u.amount,0,10000),Math.clamp(u.load,0,12300),u.locked);
             if(view.locked)p.setSprinting(false);
+        })).playToClient(RepeatHit.TYPE,RepeatHit.CODEC,(u,ctx)->ctx.enqueueWork(()->{
+            hitOwner=new WeakReference<>(ctx.player());hitCount=1;
         }));
     }
     private static Update snapshot(Player p){return p.level().isClientSide&&owner.get()==p?view:null;}
@@ -38,3 +54,4 @@ public final class StaminaSync {
     public static double load(Player p){Update s=snapshot(p);return s==null?0:s.load/100.0;}
     public static boolean blocked(Player p){Update s=snapshot(p);return s!=null&&s.locked;}
 }
+

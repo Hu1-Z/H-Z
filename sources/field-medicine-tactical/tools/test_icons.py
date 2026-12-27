@@ -13,6 +13,7 @@ class IconTests(unittest.TestCase):
             path=root/"assets/fieldmed/textures/gui/tactical"
             names={"backpack","vest","jacket","pants","boots","helmet","mask","belt","factions","quests","craft","health","rifle","pistol","hand","plate","shoulders","goggles","nvg","dogtag","loot","move","drop","realistic","reset","settings","snowflake","wound","accessory","close","stamina","load"}
             names.update(f"{kind}_{level}" for kind in ("food","health","blood") for level in range(21))
+            names.update("body_"+part for part in ("head","chest","left_arm","right_arm","left_leg","right_leg","outline"))
             names.update(f"temperature_{level}" for level in range(5))
             self.assertEqual(names,{p.stem for p in path.glob("*.png")})
             for name in names:
@@ -36,3 +37,4 @@ class IconTests(unittest.TestCase):
                     if name=="hotbar_selection":self.assertEqual(0,im.getpixel((12*4,12*4))[3])
 
 if __name__=="__main__":unittest.main()
+

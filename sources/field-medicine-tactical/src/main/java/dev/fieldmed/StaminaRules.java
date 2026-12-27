@@ -7,7 +7,23 @@ final class StaminaRules {
     boolean exhausted;
     static double validEnergy(double value){return Double.isFinite(value)?Math.clamp(value,0,100):100;}
     static double stacks(int count,int max){return Math.max(0,count)/(double)Math.max(1,max);}
-    static double load(int armor,double stacks){return Math.min(35,armor)+Math.min(40,stacks*.5);}
+    static double load(int armor,double stacks){return load(armor,stacks,0);}
+    static double load(int armor,double stacks,int weapons){
+        return Math.min(35,armor)+Math.min(40,stacks*.5)+Math.max(0,weapons);
+    }
+    static int overload(double load){long visible=Math.round(load*100);return visible>=10000?2:visible>8000?1:0;}
+    static boolean overloadBlocks(double load){return Math.round(load*100)>9000;}
+    static int weaponWeight(String type){
+        return switch(type.toLowerCase(java.util.Locale.ROOT)){
+            case "pistol" -> 3;
+            case "smg" -> 7;
+            case "shotgun" -> 9;
+            case "sniper","sniper_rifle","dmr" -> 13;
+            case "mg","machine_gun","lmg","hmg","launcher","rpg" -> 16;
+            default -> 10;
+        };
+    }
+    static float meleeMultiplier(double before){return before<=0?.75f:1f;}
     static int temperature(int degrees){
         if(degrees<3200)return -3;
         if(degrees<3350)return -2;
@@ -41,3 +57,4 @@ final class StaminaRules {
     double balance(){return Math.clamp(value/20,0,1);}
     double resistance(){return .65+.35*balance();}
 }
+

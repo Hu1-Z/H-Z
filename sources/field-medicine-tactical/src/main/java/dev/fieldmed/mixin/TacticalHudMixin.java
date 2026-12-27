@@ -35,7 +35,7 @@ abstract class TacticalHudMixin {
         int width=Math.clamp(Math.round(hzsurvival$shown*182),0,182),top=g.guiHeight()-29;
         g.blitSprite(hzsurvival$track,left,top,182,5);
         if(width==0)return;
-        boolean low=value<.20f;
+        boolean low=value<=.20f;
         if(low){g.flush();g.setColor(1f,.45f,.25f,1f);}
         try{g.blitSprite(hzsurvival$fill,182,5,0,0,left,top,width,5);}
         finally{if(low){g.flush();g.setColor(1f,1f,1f,1f);}}
@@ -46,3 +46,4 @@ abstract class TacticalHudMixin {
         TacticalHudPass.render(graphics);
     }
 }
+
