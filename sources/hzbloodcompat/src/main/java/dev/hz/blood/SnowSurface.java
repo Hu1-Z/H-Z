@@ -1,10 +1,13 @@
 package dev.hz.blood;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,9 +36,44 @@ public final class SnowSurface {
         }
         return 0;
     }
-    public static VoxelShape surface(BlockState state, VoxelShape collision) {
+    private static boolean isSnowRealMagic(BlockState state,String path) {
+        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return id.getNamespace().equals("snowrealmagic") && id.getPath().equals(path);
+    }
+    public static VoxelShape surface(BlockState state, BlockGetter level, BlockPos pos, VoxelShape collision) {
+        // Snow Real Magic 12.2.8 has dedicated blocks with NO "layers" property:
+        // their outline is the visible snow cap, while collision is deliberately bare.
+        // On a stair the two top planes are y+0.625 and y+1.125; never flatten it.
+        if(isSnowRealMagic(state,"slab") || isSnowRealMagic(state,"stairs"))
+            return state.getShape(level,pos);
         int n=layers(state);
         return n<=0 ? collision : visibleLayer(collision,n,state.getBlock()==Blocks.SNOW);
+    }
+    /** The top face of a snow-covered upper stair may be inside the air block above it. */
+    public static BlockPos faceOwner(BlockGetter level,BlockPos guessed,Direction direction,Vec3 point) {
+        if(direction!=Direction.UP)return guessed;
+        double localY=point.y-guessed.getY();
+        // Vast majority of ordinary blood hits cannot belong to an overhanging stair.
+        if(localY<0.0 || localY>0.17)return guessed;
+        BlockPos below=guessed.below();
+        BlockState stair=level.getBlockState(below);
+        if(!isSnowRealMagic(stair,"stairs"))return guessed;
+        BlockState upper=level.getBlockState(guessed);
+        // Keep real upper surfaces (including a separate snow layer) and do not paint through solids.
+        if(!upper.isAir() && !collision(upper,level,guessed).isEmpty())return guessed;
+        return matchesRaisedTop(stair.getShape(level,below),below,point) ? below : guessed;
+    }
+    static boolean matchesRaisedTop(VoxelShape outline,BlockPos owner,Vec3 point) {
+        double localY=point.y-owner.getY();
+        if(localY<1.0 || localY>1.25)return false;
+        // Exact X/Z column; a lower step is not a valid owner for an upper-step hit.
+        double x=Math.clamp(point.x,owner.getX()+0.001,owner.getX()+0.999);
+        double z=Math.clamp(point.z,owner.getZ()+0.001,owner.getZ()+0.999);
+        BlockHitResult top=outline.clip(new Vec3(x,owner.getY()+1.6,z),new Vec3(x,owner.getY()-0.01,z),owner);
+        return top!=null && top.getDirection()==Direction.UP && top.getLocation().y>owner.getY()+1.001
+                // Short blood-flight rays may first collide from inside the protruding snow.
+                // Accept the cap's actual thickness, but never a hit above it (apart from epsilon).
+                && point.y<=top.getLocation().y+0.035;
     }
     // Geometry independent of the loader's registries: also exercised by the headless CI test.
     static VoxelShape visibleLayer(VoxelShape collision, int n, boolean vanilla) {
@@ -47,7 +85,7 @@ public final class SnowSurface {
     public static ClipContext flightContext(ClipContext original) {
         return new ClipContext(original.getFrom(),original.getTo(),ClipContext.Block.COLLIDER,ClipContext.Fluid.ANY,CollisionContext.empty()){
             @Override public VoxelShape getBlockShape(BlockState state,BlockGetter level,BlockPos pos){
-                return SnowSurface.surface(state,super.getBlockShape(state,level,pos));
+                return SnowSurface.surface(state,level,pos,super.getBlockShape(state,level,pos));
             }
         };
     }
@@ -55,7 +93,7 @@ public final class SnowSurface {
     public static ClipContext medicalDripContext(ClipContext original) {
         return new ClipContext(original.getFrom(),original.getTo(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,CollisionContext.empty()){
             @Override public VoxelShape getBlockShape(BlockState state,BlockGetter level,BlockPos pos){
-                return SnowSurface.surface(state,original.getBlockShape(state,level,pos));
+                return SnowSurface.surface(state,level,pos,original.getBlockShape(state,level,pos));
             }
             @Override public VoxelShape getFluidShape(FluidState state,BlockGetter level,BlockPos pos){
                 return original.getFluidShape(state,level,pos);
@@ -63,6 +101,6 @@ public final class SnowSurface {
         };
     }
     public static VoxelShape collision(BlockState state, BlockGetter level, BlockPos pos) {
-        return surface(state,state.getCollisionShape(level,pos));
+        return surface(state,level,pos,state.getCollisionShape(level,pos));
     }
 }
