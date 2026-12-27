@@ -1,22 +1,22 @@
 {
   "builds": [
     {
-      "run_id": 51977693529,
-      "head_sha": "f6e2e55f48dde780801a940f508f897d7acc2031",
-      "artifact": "hz-undead-rework-beta",
-      "status": "1.0.0-beta.2 UI hotfix (same version): single vanilla blur before opaque region panel and text; compiled render-order verification, complete CI build, recipe/region/NBT, horde/traversal model and packaging checks passed. FieldMedicine 1.9.0-alpha.12 unchanged; in-game visual verification pending."
+      "run_id": 52154342388,
+      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
+      "artifact": "hzsurvival",
+      "status": "HZSurvival 2.0.0, replaces Field Medicine, preserves fieldmed ID. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
     },
     {
-      "run_id": 52016988564,
-      "head_sha": "98d60d8ef4f76fd99d20d437b258e338d8a6bad7",
+      "run_id": 52154342388,
+      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
+      "artifact": "hz-undead-rework-beta",
+      "status": "Undead 1.1.0-beta.4 with stamina resistance and crowd balance. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
+    },
+    {
+      "run_id": 52154342388,
+      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
       "artifact": "hz-blood-compat",
-      "status": "0.1.2 SRM 12.2.8 visible slab and two stair tread outlines, correct overhanging upper-step face ownership including inside-cap flight impacts. Keeps 0.1.1 FieldMedicine multipliers and prior standard snow/BloodOverlay hooks. Normal snow working per operator screenshots; new SRM visuals require in-game check. Publication only after selected CI success."
-    },
-    {
-      "run_id": 52144874497,
-      "head_sha": "0e7b6e533a02eff518d23c78dbb3c014fd806cff",
-      "artifact": "hz-undead-rework-beta",
-      "status": "1.1.0-beta.3 TEST ALTERNATIVE to 1.0.0-beta.2 (same mod ID; install only one). Target-aware paired arm animations, victim resistance, bounded holder alignment, geometry tests and CI passed. Actual Minecraft visual contact, custom models, multiplayer/Spark pending."
+      "status": "Blood Compat 0.1.3, requires HZSurvival 2.0.0. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
     }
   ]
 }
