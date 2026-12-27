@@ -11,8 +11,18 @@ final class StaminaRules {
     static double load(int armor,double stacks,int weapons){
         return Math.min(35,armor)+Math.min(40,stacks*.5)+Math.max(0,weapons);
     }
-    static int overload(double load){return load>=100?2:load>80?1:0;}
-    static boolean overloadBlocks(double load){return load>90;}
+    static int overload(double load){long visible=Math.round(load*100);return visible>=10000?2:visible>8000?1:0;}
+    static boolean overloadBlocks(double load){return Math.round(load*100)>9000;}
+    static int weaponWeight(String type){
+        return switch(type.toLowerCase(java.util.Locale.ROOT)){
+            case "pistol" -> 3;
+            case "smg" -> 7;
+            case "shotgun" -> 9;
+            case "sniper","sniper_rifle","dmr" -> 13;
+            case "mg","machine_gun","lmg","hmg","launcher","rpg" -> 16;
+            default -> 10;
+        };
+    }
     static float meleeMultiplier(double before){return before<=0?.75f:1f;}
     static int temperature(int degrees){
         if(degrees<3200)return -3;

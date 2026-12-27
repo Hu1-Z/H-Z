@@ -52,6 +52,17 @@ class StaminaRulesTest {
         assertNull(ArmorLoad.classify("UNIFORM","ratnik_uniform"));
         assertNull(ArmorLoad.classify("BOOTS","beta7_boots"));
     }
+    @Test void taczWeaponClasses(){
+        assertEquals(3,StaminaRules.weaponWeight("pistol"));
+        assertEquals(7,StaminaRules.weaponWeight("smg"));
+        assertEquals(9,StaminaRules.weaponWeight("shotgun"));
+        assertEquals(10,StaminaRules.weaponWeight("rifle"));
+        assertEquals(13,StaminaRules.weaponWeight("sniper"));
+        assertEquals(13,StaminaRules.weaponWeight("dmr"));
+        assertEquals(16,StaminaRules.weaponWeight("mg"));
+        assertEquals(16,StaminaRules.weaponWeight("rpg"));
+        assertEquals(10,StaminaRules.weaponWeight("unknown-addon"));
+    }
     @Test void newArmorAndLoadBands(){
         assertEquals(new ArmorLoad(3,20),ArmorLoad.classify("CHESTPLATE","insurgency_commander_chestplate"));
         assertEquals(new ArmorLoad(3,10),ArmorLoad.classify("HELMET","insurgency_commander_helmet"));
@@ -64,6 +75,7 @@ class StaminaRulesTest {
         assertNull(ArmorLoad.balanced("SHOULDERPADS","beta7_shoulderpads"));
         assertEquals(110,StaminaRules.load(35,80,35));
         assertEquals(0,StaminaRules.overload(80));
+        assertEquals(0,StaminaRules.overload(80.00000000001));
         assertEquals(1,StaminaRules.overload(80.01));
         assertFalse(StaminaRules.overloadBlocks(90));
         assertTrue(StaminaRules.overloadBlocks(90.01));
