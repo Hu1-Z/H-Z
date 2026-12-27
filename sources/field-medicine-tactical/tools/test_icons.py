@@ -11,7 +11,7 @@ class IconTests(unittest.TestCase):
             root=Path(td)
             build(root)
             path=root/"assets/fieldmed/textures/gui/tactical"
-            names={"backpack","vest","jacket","pants","boots","helmet","mask","belt","factions","quests","craft","health","rifle","pistol","hand","plate","shoulders","goggles","nvg","dogtag","loot","move","drop","realistic","reset","settings","snowflake","wound","accessory","close"}
+            names={"backpack","vest","jacket","pants","boots","helmet","mask","belt","factions","quests","craft","health","rifle","pistol","hand","plate","shoulders","goggles","nvg","dogtag","loot","move","drop","realistic","reset","settings","snowflake","wound","accessory","close","stamina","load"}
             names.update(f"{kind}_{level}" for kind in ("food","health","blood") for level in range(21))
             names.update(f"temperature_{level}" for level in range(5))
             self.assertEqual(names,{p.stem for p in path.glob("*.png")})

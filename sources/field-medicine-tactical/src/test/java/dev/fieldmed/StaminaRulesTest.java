@@ -4,6 +4,41 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StaminaRulesTest {
+    @Test void cadenceRecoversAndHeartbeats(){
+        var c=new StaminaCadence();
+        assertTrue(c.refreshLoad(false));
+        assertTrue(c.shouldSend(false,false));
+        c.loaded();c.sent();
+        assertFalse(c.refreshLoad(true));
+        for(int i=1;i<=19;i++){
+            // Entity age is deliberately irrelevant to this clock.
+            c.tick();
+            assertEquals(i>=2,c.refreshLoad(true));
+            assertEquals(i>=4,c.shouldSend(true,false));
+            assertFalse(c.shouldSend(false,false));
+            assertTrue(c.shouldSend(false,true));
+        }
+        c.tick();
+        assertTrue(c.refreshLoad(false));
+        assertTrue(c.shouldSend(false,false));
+        c.sent();c.loaded();
+        assertFalse(c.shouldSend(false,false));
+        c.resync();
+        assertTrue(c.shouldSend(false,false));
+        assertTrue(c.refreshLoad(false));
+    }
+    @Test void invalidSavedValueIsRecovered(){
+        assertEquals(100,StaminaRules.validEnergy(Double.NaN));
+        assertEquals(100,StaminaRules.validEnergy(Double.POSITIVE_INFINITY));
+        assertEquals(0,StaminaRules.validEnergy(-1));
+        assertEquals(50,StaminaRules.validEnergy(50));
+    }
+    @Test void onlyRealBackpackSlot(){
+        assertTrue(BackpackSlotPolicy.allows(true,"backpack"));
+        assertFalse(BackpackSlotPolicy.allows(true,"back"));
+        assertFalse(BackpackSlotPolicy.allows(true,"belt"));
+        assertTrue(BackpackSlotPolicy.allows(false,"back"));
+    }
     @Test void gearClasses(){
         for(String id:new String[]{"beta7_shoulderpads","beta7_shoulderpads_ash","beta7_shoulderpads_slate",
                 "insurgency_commander_shoulderpads","nato_shoulderpads","nato_shoulderpads_woodland",

@@ -22,7 +22,7 @@ final class KitEquipmentRules {
         return switch(id){
             case "mask" -> 181;
             case "uniform" -> 182;
-            case "backpack","back" -> 183;
+            case "backpack" -> 183;
             case "belt" -> 184;
             case "shoulderpads" -> 185;
             case "dogtag","dog_tag" -> 186;

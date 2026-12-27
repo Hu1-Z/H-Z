@@ -19,6 +19,8 @@ class KitChestSlotTest {
             assertTrue(KitEquipmentRules.isEquipment(target));
             for(int j:slots)assertEquals(j==target,KitEquipmentRules.accepts(j,target));
         }
+        assertEquals(183,KitEquipmentRules.targetForCurio("backpack"));
+        assertFalse(KitEquipmentRules.accepts(KitEquipmentRules.targetForCurio("back"),183));
         assertEquals(186,KitEquipmentRules.targetForCurio("dogtag"));
         assertEquals(186,KitEquipmentRules.targetForCurio("dog_tag"));
         assertFalse(KitEquipmentRules.isEquipment(36));

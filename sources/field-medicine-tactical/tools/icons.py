@@ -199,6 +199,16 @@ def make_icons(out):
     if digest.hexdigest()!="0867865c8a11f02f14ef9703f757f913cab1027c60cdd21b5acc53f55aa5510b":
         raise ValueError("reference mask digest mismatch")
 
+    # The two operator-provided monochrome pictures, isolated as tintable HUD masks.
+    survival=json.loads(Path(__file__).with_name("survival_icons.json").read_text(encoding="utf-8"))
+    for name in ("stamina","load"):
+        packed=zlib.decompress(base64.b64decode(survival[name],validate=True))
+        if len(packed)!=8192:raise ValueError("invalid survival icon "+name)
+        alpha=bytes(v*17 for byte in packed for v in (byte>>4,byte&15))
+        texture=Image.new("RGBA",(128,128),(255,255,255,0))
+        texture.putalpha(Image.frombytes("L",(128,128),alpha))
+        texture.save(out/(name+".png"))
+
     # Exact approved B (SIDE RAIL) concept, extracted from the supplied image.
     # Only the background/frame/label were removed. The 128px alpha preserves
     # the contour and relative stroke width; tint is provided by TacticalUi.
