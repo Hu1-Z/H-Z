@@ -1,22 +1,22 @@
 {
   "builds": [
     {
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.0.1: health footer pictograms, stamina heartbeat and lifecycle repair, backpack-only slot guard. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "HZSurvival 2.1.0: armor balance, weapon weight, overload, zero-stamina melee, anatomical HUD and priority injury audio. CI passed; in-game test pending. Install all three together."
     },
     {
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hz-undead-rework-beta",
-      "status": "Undead 1.1.0-beta.5: same gameplay, compiled against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "HZUndead 1.1.0-beta.6: unchanged gameplay, compiled against HZSurvival 2.1.0. CI passed; in-game test pending. Install all three together."
     },
     {
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hz-blood-compat",
-      "status": "Blood Compat 0.1.4: same gameplay, verified against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "H-Z Blood Compat 0.1.5: unchanged gameplay, verified against HZSurvival 2.1.0. CI passed; in-game test pending. Install all three together."
     }
   ]
 }
