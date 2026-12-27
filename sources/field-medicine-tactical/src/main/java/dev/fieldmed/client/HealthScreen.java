@@ -137,15 +137,20 @@ final class HealthScreen extends Screen {
             var player=minecraft.player;
             double load=dev.fieldmed.StaminaSync.load(player);
             int energy=Math.round(dev.fieldmed.StaminaSync.fraction(player)*100);
-            String line=String.format(Locale.ROOT,"Выносливость %d/100   Нагрузка +%.2f%%",energy,load);
-            g.drawCenteredString(font,line,230,y+5,energy<20?TacticalUi.RED:TacticalUi.INK);
+            int energyColor=energy<20?TacticalUi.RED:TacticalUi.INK;
+            // Keep both values within the leftmost 114-pixel footer zone.
+            TacticalUi.icon(g,"stamina",8,y+2,13,energyColor);
+            g.drawString(font,dev.fieldmed.StaminaSync.ready(player)?energy+"/100":"—/100",23,y+5,energyColor,false);
+            TacticalUi.icon(g,"load",65,y+2,13,TacticalUi.INK);
+            String loadText=dev.fieldmed.StaminaSync.ready(player)?String.format(Locale.ROOT,"+%.2f%%",load):"—%";
+            g.drawString(font,loadText,80,y+5,TacticalUi.INK,false);
         }
         if(BodyPart.byId(state.getInt("target"))!=null)iconButton(g,"reset",374,y,false);
         if(expanded()){
-            iconButton(g,"temperature_4",8,y,state.getBoolean("thermal"));
-            if(state.getBoolean("thermalAdmin"))iconButton(g,"settings",30,y,false);
-            iconButton(g,"health",52,y,false);
-            iconButton(g,"snowflake",74,y,false);
+            iconButton(g,"temperature_4",278,y,state.getBoolean("thermal"));
+            if(state.getBoolean("thermalAdmin"))iconButton(g,"settings",300,y,false);
+            iconButton(g,"health",322,y,false);
+            iconButton(g,"snowflake",344,y,false);
         }
     }
     @Override public void render(GuiGraphics g,int x,int y,float partial){
@@ -165,12 +170,14 @@ final class HealthScreen extends Screen {
         if(inside(374,33,18,18))tooltip=Component.translatable(expanded()?"fieldmed.screen.disable":"fieldmed.screen.realistic");
         else if(inside(374,TacticalLayout.PANEL_BOTTOM-22,18,18)&&BodyPart.byId(state.getInt("target"))!=null)tooltip=Component.translatable("fieldmed.screen.reset");
         else if(inside(8,33,87,20))tooltip=HealthHud.bloodStatus(state);
+        else if(inside(8,TacticalLayout.PANEL_BOTTOM-22,58,18))tooltip=Component.literal("Выносливость");
+        else if(inside(65,TacticalLayout.PANEL_BOTTOM-22,55,18))tooltip=Component.literal("Нагрузка экипировки и переносимых вещей");
         else if(expanded()){
             int cy=TacticalLayout.PANEL_BOTTOM-22;
-            if(inside(8,cy,18,18))tooltip=Component.translatable("fieldmed.temp.toggle");
-            else if(state.getBoolean("thermalAdmin")&&inside(30,cy,18,18))tooltip=Component.translatable("fieldmed.temp.settings");
-            else if(inside(52,cy,18,18))tooltip=Component.translatable("fieldmed.heal.button");
-            else if(inside(74,cy,18,18))tooltip=Component.literal("Обморожение — приводит к гибели персонажа");
+            if(inside(278,cy,18,18))tooltip=Component.translatable("fieldmed.temp.toggle");
+            else if(state.getBoolean("thermalAdmin")&&inside(300,cy,18,18))tooltip=Component.translatable("fieldmed.temp.settings");
+            else if(inside(322,cy,18,18))tooltip=Component.translatable("fieldmed.heal.button");
+            else if(inside(344,cy,18,18))tooltip=Component.literal("Обморожение — приводит к гибели персонажа");
         }
         if(tooltip!=null)g.renderTooltip(font,tooltip,x,y);
     }
@@ -190,12 +197,12 @@ final class HealthScreen extends Screen {
         }
         if(expanded()){
             int cy=TacticalLayout.PANEL_BOTTOM-22;
-            if(inside(8,cy,18,18)){FieldMedicineClient.select(-4);return true;}
-            if(inside(30,cy,18,18)&&FieldMedicineClient.condition().getBoolean("thermalAdmin")){
+            if(inside(278,cy,18,18)){FieldMedicineClient.select(-4);return true;}
+            if(inside(300,cy,18,18)&&FieldMedicineClient.condition().getBoolean("thermalAdmin")){
                 minecraft.setScreen(new ThermalScreen(this));return true;
             }
-            if(inside(52,cy,18,18)){FieldMedicineClient.select(-3);return true;}
-            if(inside(74,cy,18,18)){
+            if(inside(322,cy,18,18)){FieldMedicineClient.select(-3);return true;}
+            if(inside(344,cy,18,18)){
                 minecraft.setScreen(new ConfirmScreen(confirmed->{
                     if(confirmed){FieldMedicineClient.select(-5);minecraft.setScreen(null);}
                     else minecraft.setScreen(this);

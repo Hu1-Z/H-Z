@@ -5,6 +5,7 @@ final class StaminaRules {
     double value=100, load;
     int delay;
     boolean exhausted;
+    static double validEnergy(double value){return Double.isFinite(value)?Math.clamp(value,0,100):100;}
     static double stacks(int count,int max){return Math.max(0,count)/(double)Math.max(1,max);}
     static double load(int armor,double stacks){return Math.min(35,armor)+Math.min(40,stacks*.5);}
     static int temperature(int degrees){

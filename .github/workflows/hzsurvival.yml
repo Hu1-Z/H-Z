@@ -60,7 +60,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: hzsurvival
-          path: sources/field-medicine-tactical/build/libs/hzsurvival-2.0.0.jar
+          path: sources/field-medicine-tactical/build/libs/hzsurvival-2.0.1.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -103,7 +103,7 @@ jobs:
           gradle-version: '8.12'
       - name: Build
         working-directory: sources/hzundead
-        run: gradle --no-daemon clean build "-PfieldMedicineJar=../../.survival/hzsurvival-2.0.0.jar"
+        run: gradle --no-daemon clean build "-PfieldMedicineJar=../../.survival/hzsurvival-2.0.1.jar"
       - name: Verify traversal geometry regression model
         working-directory: sources/hzundead
         run: |
@@ -132,8 +132,8 @@ jobs:
           grep -F "dev/hz/undead/StalkerAccess" /tmp/stalker.txt >/dev/null
           javap -p -c -classpath build/classes/java/main dev.hz.undead.StalkerLedge > /tmp/ledge.txt
           grep -F "dev/hz/undead/NightStalker.accessLedge:" /tmp/ledge.txt >/dev/null
-          FM="../../.survival/hzsurvival-2.0.0.jar"
-          unzip -p "$FM" META-INF/neoforge.mods.toml | grep -F 'version="2.0.0"'
+          FM="../../.survival/hzsurvival-2.0.1.jar"
+          unzip -p "$FM" META-INF/neoforge.mods.toml | grep -F 'version="2.0.1"'
           javap -p -s -classpath "$FM" dev.fieldmed.FieldMedicine > /tmp/fieldmed.txt
           grep -F -A1 'private static dev.fieldmed.BodyPart environmentalPart(' /tmp/fieldmed.txt | grep -F '(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/damagesource/DamageSource;)Ldev/fieldmed/BodyPart;'
           javap -p -c -s -classpath "$FM" dev.fieldmed.Temperature > /tmp/temperature.txt
@@ -150,11 +150,11 @@ jobs:
           grep -F 'dev/hz/undead/EliteRules.commonRegion:' /tmp/undead-bytecode.txt
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.1.0-beta.4.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.1.0-beta.5.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-beta
-          path: sources/hzundead/build/libs/hz-undead-rework-1.1.0-beta.4.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-1.1.0-beta.5.jar
           if-no-files-found: error
   blood:
     needs: build
@@ -189,16 +189,16 @@ jobs:
           gradle-version: '8.12'
       - name: Verify actual Mixin and medical target signatures
         run: |
-          python3 sources/hzbloodcompat/tools/verify_targets.py modpack/mods/betterbloodoverlay-neoforge-1.21.1-3.0.1.jar ".survival/hzsurvival-2.0.0.jar" modpack/mods/SnowRealMagic-1.21.1-NeoForge-12.2.8.jar
+          python3 sources/hzbloodcompat/tools/verify_targets.py modpack/mods/betterbloodoverlay-neoforge-1.21.1-3.0.1.jar ".survival/hzsurvival-2.0.1.jar" modpack/mods/SnowRealMagic-1.21.1-NeoForge-12.2.8.jar
       - name: Compile and test blood-only snow geometry and guard
         working-directory: sources/hzbloodcompat
         run: gradle --no-daemon clean build
       - name: Verify artifact
         working-directory: sources/hzbloodcompat
         run: |
-          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.1.3.jar
+          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.1.4.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-blood-compat
-          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.1.3.jar
+          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.1.4.jar
           if-no-files-found: error

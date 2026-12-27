@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'dev.fieldmed'
-version = '2.0.0'
+version = '2.0.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories { mavenCentral() }
 neoForge {
@@ -29,5 +29,5 @@ tasks.named('test', Test) { useJUnitPlatform() }
 tasks.register('patchedJar', Exec) {
     dependsOn classes, test
     commandLine 'python3', 'tools/overlay.py', '../../modpack/mods/field-medicine-1.8.0.jar',
-        'build/classes/java/main', 'build/libs/hzsurvival-2.0.0.jar'
+        'build/classes/java/main', 'build/libs/hzsurvival-2.0.1.jar'
 }
