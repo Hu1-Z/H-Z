@@ -2,28 +2,28 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hzsurvival-2.0.1.jar",
-      "sha256": "dbc9b39fd5fd0225a131c1f973fe5d1a0378dabed94c37e534b6e005adcf1b9e",
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "file": "hzsurvival-2.1.0.jar",
+      "sha256": "d4621cfa5c8d59553c8be9f18ce0eea923da889db3d71ae5a5b104c79047579e",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.0.1: health footer pictograms, stamina heartbeat and lifecycle repair, backpack-only slot guard. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "HZSurvival 2.1.0: armor balance, weapon weight, overload, zero-stamina melee, anatomical HUD and priority injury audio. CI passed; in-game test pending. Install all three together."
     },
     {
-      "file": "hz-undead-rework-1.1.0-beta.5.jar",
-      "sha256": "6bc8ff5bf21054c1fc06b5f500bb74e5e6b270912938d3759982ea6ea186d239",
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "file": "hz-undead-rework-1.1.0-beta.6.jar",
+      "sha256": "a735379d280b5b1fcf3b0284ea7dd6e7a6d9609b31c76292a948e34a62b14519",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hz-undead-rework-beta",
-      "status": "Undead 1.1.0-beta.5: same gameplay, compiled against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "HZUndead 1.1.0-beta.6: unchanged gameplay, compiled against HZSurvival 2.1.0. CI passed; in-game test pending. Install all three together."
     },
     {
-      "file": "hz-blood-compat-0.1.4.jar",
-      "sha256": "ea22e11d6656033a0184737068b83c4099a006b507435fc14ee0287c1812427d",
-      "run_id": 52158505422,
-      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
+      "file": "hz-blood-compat-0.1.5.jar",
+      "sha256": "ff0a9c52de9299c2c67ca3ecc4007f2edb9a356d0574e06cd598de081d80009d",
+      "run_id": 52174779697,
+      "head_sha": "ec82aa6bff3e4d7b9177b194fe6cc85701f8549e",
       "artifact": "hz-blood-compat",
-      "status": "Blood Compat 0.1.4: same gameplay, verified against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
+      "status": "H-Z Blood Compat 0.1.5: unchanged gameplay, verified against HZSurvival 2.1.0. CI passed; in-game test pending. Install all three together."
     }
   ]
 }
