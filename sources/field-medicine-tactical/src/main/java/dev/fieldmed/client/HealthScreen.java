@@ -53,7 +53,7 @@ final class HealthScreen extends Screen {
     }
     private boolean inside(int x,int y,int w,int h){return mx>=x&&mx<x+w&&my>=y&&my<y+h;}
     private static int color(BodyPart.Grade grade){
-        return switch(grade){case GREEN->TacticalUi.ACCENT;case YELLOW->0xFFC6AB6E;case RED->TacticalUi.RED;case GREY->0xFF778084;};
+        return TacticalUi.limbColor(grade);
     }
     private void label(GuiGraphics g,Component text,int x,int y,int max,int color){
         g.drawString(font,font.plainSubstrByWidth(text.getString(),max),x,y,color,false);
@@ -137,13 +137,14 @@ final class HealthScreen extends Screen {
             var player=minecraft.player;
             double load=dev.fieldmed.StaminaSync.load(player);
             int energy=Math.round(dev.fieldmed.StaminaSync.fraction(player)*100);
-            int energyColor=energy<20?TacticalUi.RED:TacticalUi.INK;
+            int energyColor=energy<=20?TacticalUi.RED:TacticalUi.INK;
             // Keep both values within the leftmost 114-pixel footer zone.
             TacticalUi.icon(g,"stamina",8,y+2,13,energyColor);
             g.drawString(font,dev.fieldmed.StaminaSync.ready(player)?energy+"/100":"—/100",23,y+5,energyColor,false);
             TacticalUi.icon(g,"load",65,y+2,13,TacticalUi.INK);
             String loadText=dev.fieldmed.StaminaSync.ready(player)?String.format(Locale.ROOT,"+%.2f%%",load):"—%";
-            g.drawString(font,loadText,80,y+5,TacticalUi.INK,false);
+            if(font.width(loadText)>36)loadText=String.format(Locale.ROOT,"+%.0f%%",load);
+            g.drawString(font,loadText,80,y+5,load>=100?TacticalUi.RED:load>80?0xFFC6AB6E:TacticalUi.INK,false);
         }
         if(BodyPart.byId(state.getInt("target"))!=null)iconButton(g,"reset",374,y,false);
         if(expanded()){
@@ -223,3 +224,4 @@ final class HealthScreen extends Screen {
         boolean inside(int mx,int my){return mx>=x&&mx<x+CARD_W&&my>=y&&my<y+CARD_H;}
     }
 }
+

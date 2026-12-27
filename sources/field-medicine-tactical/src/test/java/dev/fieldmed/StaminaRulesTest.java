@@ -52,6 +52,27 @@ class StaminaRulesTest {
         assertNull(ArmorLoad.classify("UNIFORM","ratnik_uniform"));
         assertNull(ArmorLoad.classify("BOOTS","beta7_boots"));
     }
+    @Test void newArmorAndLoadBands(){
+        assertEquals(new ArmorLoad(3,20),ArmorLoad.classify("CHESTPLATE","insurgency_commander_chestplate"));
+        assertEquals(new ArmorLoad(3,10),ArmorLoad.classify("HELMET","insurgency_commander_helmet"));
+        assertNull(ArmorLoad.balanced("HELMET","insurgency_commander_helmet"));
+        assertNull(ArmorLoad.balanced("CHESTPLATE","insurgency_commander_chestplate"));
+        assertEquals(new ArmorLoad.ArmorStats(7,2),ArmorLoad.balanced("CHESTPLATE","iz_chestplate_desert"));
+        assertEquals(new ArmorLoad.ArmorStats(6,1),ArmorLoad.balanced("VEST","ratnik_crew_vest"));
+        assertEquals(new ArmorLoad.ArmorStats(2,2),ArmorLoad.balanced("HELMET","iz_helmet_desert"));
+        assertEquals(new ArmorLoad.ArmorStats(2,1),ArmorLoad.balanced("HELMET","ratnik_crew_helmet"));
+        assertNull(ArmorLoad.balanced("SHOULDERPADS","beta7_shoulderpads"));
+        assertEquals(110,StaminaRules.load(35,80,35));
+        assertEquals(0,StaminaRules.overload(80));
+        assertEquals(1,StaminaRules.overload(80.01));
+        assertFalse(StaminaRules.overloadBlocks(90));
+        assertTrue(StaminaRules.overloadBlocks(90.01));
+        assertEquals(1,StaminaRules.overload(99.99));
+        assertEquals(2,StaminaRules.overload(100));
+        assertEquals(2,StaminaRules.overload(110));
+        assertEquals(.75f,StaminaRules.meleeMultiplier(0));
+        assertEquals(1f,StaminaRules.meleeMultiplier(.01));
+    }
     @Test void splitInventoryAndCap(){
         for(int max:new int[]{1,16,64,99}){
             double pieces=0;
@@ -91,3 +112,4 @@ class StaminaRulesTest {
         assertEquals(.94,StaminaRules.recovery(12,3000,0),1e-8);
     }
 }
+

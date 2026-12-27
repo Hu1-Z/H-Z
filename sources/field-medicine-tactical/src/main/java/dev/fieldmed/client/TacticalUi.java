@@ -108,6 +108,18 @@ final class TacticalUi {
         String mark=switch(Math.min(3,severity)){case 1->"I";case 2->"II";default->"III";};
         g.drawString(font(),mark,x+size-3,y+size-7,RED,true);
     }
+    private static final BodyPart[] HUD_PARTS={BodyPart.HEAD,BodyPart.CHEST,BodyPart.LEFT_ARM,BodyPart.RIGHT_ARM,BodyPart.LEFT_LEG,BodyPart.RIGHT_LEG};
+    static int limbColor(BodyPart.Grade grade){
+        return switch(grade){case GREEN->ACCENT;case YELLOW->0xFFC6AB6E;case RED->RED;case GREY->0xFF778084;};
+    }
+    static void body(GuiGraphics g,CompoundTag state,int x,int y,int size){
+        icon(g,"body_outline",x,y,size,DARK);
+        for(BodyPart part:HUD_PARTS){
+            String key=part.name()+"_grade";
+            int color=state.contains(key,99)?limbColor(BodyPart.Grade.byId(state.getByte(key))):MUTED;
+            icon(g,"body_"+part.name().toLowerCase(java.util.Locale.ROOT),x,y,size,color);
+        }
+    }
     static void vitals(GuiGraphics g,Player player,CompoundTag state){
         HudPlacement.Position p=HudPlacement.world(g.guiWidth(),g.guiHeight(),player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
         g.pose().pushPose();
@@ -123,15 +135,6 @@ final class TacticalUi {
         int bleed=synced?state.getInt("bleed"):0;
         // Reserve the bleeding position, so the four base gauges never jump during combat.
         float food=player.getFoodData().getFoodLevel()/20f;
-        float fallback=player.getHealth()/Math.max(1f,player.getMaxHealth());
-        float sum=0,max=0;
-        for(BodyPart part:BodyPart.ALL){
-            if(part.extra()||!state.contains(part.name(),99))continue;
-            float hp=state.getFloat(part.name());
-            if(!Float.isFinite(hp))continue;
-            sum+=Math.clamp(hp,0f,part.max);max+=part.max;
-        }
-        float hp=HealthRatio.ratio(sum,max,fallback);
         outlinedIcon(g,"food_"+level(food),x,y,18,grade(food));
         if(synced){
             temperature(g,x+20,y,18,Temperature.stage(state.getInt("degrees")),state.getBoolean("thermal"));
@@ -141,7 +144,7 @@ final class TacticalUi {
             outlinedIcon(g,"temperature_0",x+20,y,18,MUTED);
             outlinedIcon(g,"blood_0",x+40,y,18,MUTED);
         }
-        outlinedIcon(g,"health_"+level(hp),x+60,y,18,grade(hp));
+        body(g,state,x+60,y,18);
         if(bleed>0)bleeding(g,x+80,y,18,bleed);
         int rate=state.getInt("netRate");
         if(rate!=0&&state.getBoolean("thermal")){
@@ -190,3 +193,4 @@ final class TacticalUi {
         else if(tab==2||tab==3){TacticalNpcScreens.open(tab);}
     }
 }
+

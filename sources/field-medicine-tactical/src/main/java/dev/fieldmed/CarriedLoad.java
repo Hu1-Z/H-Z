@@ -23,15 +23,20 @@ public final class CarriedLoad {
     }
     static double calculate(ServerPlayer p){
         double stacks=units(p.getOffhandItem());
-        for(ItemStack item:p.getInventory().items)stacks+=units(item);
-        return Pockets.FP?Bridge.worn(p,stacks):StaminaRules.load(0,stacks);
+        int weapons=0;
+        for(int slot=0;slot<p.getInventory().items.size();slot++){
+            ItemStack item=p.getInventory().items.get(slot);
+            if(slot<3&&Pockets.gun(item))weapons+=GunLoad.percent(item);
+            else stacks+=units(item);
+        }
+        return Pockets.FP?Bridge.worn(p,stacks,weapons):StaminaRules.load(0,stacks,weapons);
     }
     private static final class Bridge {
         static ArmorLoad rating(ItemStack item){
             var def=Gear.of(item);
             return def==null?null:ArmorLoad.classify(def.category().name(),def.info().id());
         }
-        static double worn(ServerPlayer p,double stacks){
+        static double worn(ServerPlayer p,double stacks,int weapons){
             int armor=0;
             for(ItemStack item:FractureGear.worn(p)){
                 ArmorLoad r=rating(item);
@@ -44,7 +49,8 @@ public final class CarriedLoad {
                     if(storage!=pockets)stacks+=contents(storage);
                 }
             }
-            return StaminaRules.load(armor,stacks);
+            return StaminaRules.load(armor,stacks,weapons);
         }
     }
 }
+

@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.1.0-beta.5'
+version = '1.1.0-beta.6'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -24,7 +24,7 @@ if archive:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
-assert 'versionRange="[2.0.1]"' in read('META-INF/neoforge.mods.toml').decode()
+assert 'versionRange="[2.1.0]"' in read('META-INF/neoforge.mods.toml').decode()
 base = 'assets/hzundead/'
 # Original egg textures, models and all item/tool translations.
 items=['night_stalker_spawn_egg']+[f'horde_{i}_spawn_egg' for i in range(1,6)]+['region_tool']
@@ -174,3 +174,4 @@ for lang in ('ru_ru','en_us'):
     assert strings['hint.hzundead.escape'] and strings['effect.hzundead.bile'] and strings['effect.hzundead.infection']
     assert strings['entity.hzundead.night_stalker'] and strings[sound['subtitle']] and strings[burst['subtitle']]
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')
+
