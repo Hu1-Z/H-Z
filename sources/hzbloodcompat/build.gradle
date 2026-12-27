@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '0.1.5'
+version = '0.1.6'
 base { archivesName = 'hz-blood-compat' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -21,4 +21,5 @@ tasks.register('verifyBloodCompat', JavaExec) {
     mainClass = 'dev.hz.blood.BloodCompatTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyBloodCompat') }
+
 

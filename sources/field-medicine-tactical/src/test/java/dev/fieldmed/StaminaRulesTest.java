@@ -73,7 +73,7 @@ class StaminaRulesTest {
         assertEquals(new ArmorLoad.ArmorStats(2,2),ArmorLoad.balanced("HELMET","iz_helmet_desert"));
         assertEquals(new ArmorLoad.ArmorStats(2,1),ArmorLoad.balanced("HELMET","ratnik_crew_helmet"));
         assertNull(ArmorLoad.balanced("SHOULDERPADS","beta7_shoulderpads"));
-        assertEquals(110,StaminaRules.load(35,80,35));
+        assertEquals(115,StaminaRules.load(35,80,35));
         assertEquals(0,StaminaRules.overload(80));
         assertEquals(0,StaminaRules.overload(80.00000000001));
         assertEquals(1,StaminaRules.overload(80.01));
@@ -91,9 +91,15 @@ class StaminaRulesTest {
             for(int i=0;i<max;i++)pieces+=StaminaRules.stacks(1,max);
             assertEquals(StaminaRules.stacks(max,max),pieces,1e-10);
         }
-        assertEquals(.5,StaminaRules.load(0,1));
-        assertEquals(75,StaminaRules.load(35,400));
-        assertEquals(25.5,StaminaRules.load(12,27));
+        assertEquals(1.3,StaminaRules.load(0,1));
+        assertEquals(80,StaminaRules.load(35,400));
+        assertEquals(47.1,StaminaRules.load(12,27),1e-8);
+        assertEquals(4.5,StaminaRules.load(0,0,0,9),1e-8);
+        assertEquals(4.5,StaminaRules.load(0,0,0,54),1e-8);
+        assertEquals(2.5,StaminaRules.load(0,0,0,5),1e-8);
+        assertEquals(100.9,StaminaRules.load(35,33,23,0),1e-8);
+        assertTrue(StaminaRules.load(35,33,35,0)>=100);
+        assertTrue(StaminaRules.load(35,24,35,9)<StaminaRules.load(35,33,35,0));
     }
     @Test void sprintAndRest(){
         var e=new StaminaRules();
@@ -124,4 +130,5 @@ class StaminaRulesTest {
         assertEquals(.94,StaminaRules.recovery(12,3000,0),1e-8);
     }
 }
+
 

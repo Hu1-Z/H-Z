@@ -39,10 +39,10 @@ public final class StaminaSync {
     private static WeakReference<Player> owner=new WeakReference<>(null);
     private static Update view;
     @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("2.1.0").playToClient(Update.TYPE,Update.CODEC,(u,ctx)->ctx.enqueueWork(()->{
+        event.registrar("2.1.1").playToClient(Update.TYPE,Update.CODEC,(u,ctx)->ctx.enqueueWork(()->{
             Player p=ctx.player();
             owner=new WeakReference<>(p);
-            view=new Update(Math.clamp(u.amount,0,10000),Math.clamp(u.load,0,12300),u.locked);
+            view=new Update(Math.clamp(u.amount,0,10000),Math.clamp(u.load,0,13250),u.locked);
             if(view.locked)p.setSprinting(false);
         })).playToClient(RepeatHit.TYPE,RepeatHit.CODEC,(u,ctx)->ctx.enqueueWork(()->{
             hitOwner=new WeakReference<>(ctx.player());hitCount=1;
@@ -54,4 +54,5 @@ public final class StaminaSync {
     public static double load(Player p){Update s=snapshot(p);return s==null?0:s.load/100.0;}
     public static boolean blocked(Player p){Update s=snapshot(p);return s!=null&&s.locked;}
 }
+
 

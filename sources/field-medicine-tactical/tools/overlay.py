@@ -12,7 +12,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="2.1.0"
+VERSION="2.1.1"
 
 def protocol10(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -44,7 +44,7 @@ def patch_resources(source,assets):
     # Keep old registry IDs and old mixins. Stamina uses its own owner-only payload.
     with zipfile.ZipFile(source) as jar:
         config=json.loads(jar.read("fieldmed.mixins.json"))
-        for name in ("PackArmorBalanceMixin","GreyHitMixin","BackpackCuriosMixin","LoadChangeMixin","StaminaSprintMixin","NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"):
+        for name in ("TaczPocketAmmoMixin","TaczInventoryFeedMixin","KitTargetMixin","PackArmorBalanceMixin","GreyHitMixin","BackpackCuriosMixin","LoadChangeMixin","StaminaSprintMixin","NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"):
             if name not in config["mixins"]:config["mixins"].append(name)
         for name in ("LegacyChestAudioMixin","TacticalHudMixin","ExternalRecipeScreenMixin"):
             if name not in config["client"]:config["client"].append(name)
@@ -52,16 +52,15 @@ def patch_resources(source,assets):
         # Original audio remains intact except the intentionally replaced client cue.
         audio_name="assets/fieldmed/sounds.json"
         sounds=json.loads(jar.read(audio_name)) if audio_name in jar.namelist() else {}
-        names=("head_ring","chest_strain","chest_critical","stamina_breath","exhaustion","heartbeat")
+        names=("head_ring","chest_strain","chest_critical","stamina_breath","exhaustion","heartbeat","limb_pain")
         for event in names:
             sounds["survival."+event]={"sounds":["fieldmed:survival/"+event]}
-        sounds["survival.limb_pain"]={"sounds":["fieldmed:survival/limb_pain_1","fieldmed:survival/limb_pain_2"]}
         (assets/audio_name).parent.mkdir(parents=True,exist_ok=True)
         (assets/audio_name).write_text(json.dumps(sounds,indent=2)+"\n",encoding="utf-8")
         import shutil
         audio_dir=assets/"assets/fieldmed/sounds/survival"
         audio_dir.mkdir(parents=True,exist_ok=True)
-        for name in (*names,"limb_pain_1","limb_pain_2"):
+        for name in names:
             path=Path(__file__).with_name("sfx")/(name+".ogg")
             if path.read_bytes()[:4]!=b"OggS":raise ValueError("invalid audio "+name)
             shutil.copyfile(path,audio_dir/path.name)
@@ -75,7 +74,7 @@ def main():
     if hashlib.sha256(source.read_bytes()).hexdigest()!=PIN:
         raise SystemExit("Field Medicine base SHA-256 mismatch; refusing to patch another build")
     compiled={p.relative_to(classes).as_posix():p for p in classes.rglob("*.class")}
-    required={"dev/fieldmed/mixin/PackArmorBalanceMixin.class","dev/fieldmed/mixin/GreyHitMixin.class","dev/fieldmed/mixin/LegacyChestAudioMixin.class","dev/fieldmed/client/InjuryAudio.class","dev/fieldmed/GunLoad.class","dev/fieldmed/BackpackSlotPolicy.class","dev/fieldmed/mixin/BackpackCuriosMixin.class","dev/fieldmed/StaminaCadence.class","dev/fieldmed/Stamina.class","dev/fieldmed/StaminaSync.class","dev/fieldmed/client/LoadTooltip.class","dev/fieldmed/mixin/StaminaSprintMixin.class","dev/fieldmed/KitMenu.class","dev/fieldmed/client/KitScreen.class","dev/fieldmed/client/HealthScreen.class",
+    required={"dev/fieldmed/PocketAmmo.class","dev/fieldmed/PickupTarget.class","dev/fieldmed/mixin/TaczPocketAmmoMixin.class","dev/fieldmed/mixin/TaczInventoryFeedMixin.class","dev/fieldmed/mixin/KitTargetMixin.class","dev/fieldmed/mixin/PackArmorBalanceMixin.class","dev/fieldmed/mixin/GreyHitMixin.class","dev/fieldmed/mixin/LegacyChestAudioMixin.class","dev/fieldmed/client/InjuryAudio.class","dev/fieldmed/GunLoad.class","dev/fieldmed/BackpackSlotPolicy.class","dev/fieldmed/mixin/BackpackCuriosMixin.class","dev/fieldmed/StaminaCadence.class","dev/fieldmed/Stamina.class","dev/fieldmed/StaminaSync.class","dev/fieldmed/client/LoadTooltip.class","dev/fieldmed/mixin/StaminaSprintMixin.class","dev/fieldmed/KitMenu.class","dev/fieldmed/client/KitScreen.class","dev/fieldmed/client/HealthScreen.class",
               "dev/fieldmed/client/KitClient.class","dev/fieldmed/client/HealthHud.class","dev/fieldmed/client/VitalGauges.class",
               "dev/fieldmed/client/GunPreview.class","dev/fieldmed/KitEquipmentRouting.class",
               "dev/fieldmed/HudSync.class","dev/fieldmed/client/HealthRatio.class",
@@ -123,11 +122,11 @@ def main():
             for file in audio["survival."+key]["sounds"]:
                 assert jar.read("assets/"+file.replace(":", "/sounds/")+".ogg")[:4]==b"OggS"
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="2.1.0"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="2.1.1"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"10-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         cfg=json.loads(jar.read("fieldmed.mixins.json"))
         assert {"LegacyChestAudioMixin","TacticalHudMixin","ExternalRecipeScreenMixin"}<=set(cfg["client"])
-        assert {"PackArmorBalanceMixin","GreyHitMixin","BackpackCuriosMixin","LoadChangeMixin","StaminaSprintMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"}<=set(cfg["mixins"])
+        assert {"TaczPocketAmmoMixin","TaczInventoryFeedMixin","KitTargetMixin","PackArmorBalanceMixin","GreyHitMixin","BackpackCuriosMixin","LoadChangeMixin","StaminaSprintMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"}<=set(cfg["mixins"])
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue
             if name.endswith(".class") and name[:-6].split("$",1)[0] in roots:continue
@@ -135,4 +134,5 @@ def main():
     print(target.name,hashlib.sha256(target.read_bytes()).hexdigest(),target.stat().st_size,"bytes")
 
 if __name__=="__main__":main()
+
 
