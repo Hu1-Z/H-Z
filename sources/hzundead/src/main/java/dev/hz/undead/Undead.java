@@ -50,6 +50,7 @@ public final class Undead {
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);
         modBus.addListener(RegionNetwork::register);
+        modBus.addListener(CrowdNetwork::register);
         CommonSpawns.register(modBus);
         Afflictions.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Bile::burst);
@@ -72,7 +73,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);
         NeoForge.EVENT_BUS.addListener(threat::commands);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();threat.clear();Clinch.clear();Bile.clear();});
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();threat.clear();Clinch.clear();CrowdCombat.clear();Bile.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -142,6 +143,7 @@ public final class Undead {
         Hearths.damage(e);
         threat.damage(e);
         Clinch.damage(e);
+        CrowdCombat.damage(e);
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
         if(e.getSource().getEntity() instanceof ServerPlayer attacker && attacker!=p){
             pause(l,p.blockPosition(),l.getGameTime());if(attacker.level()==l)pause(l,attacker.blockPosition(),l.getGameTime());
@@ -171,6 +173,7 @@ public final class Undead {
         }
         rt(l).loaded.put(mob.getUUID(),mob);
         EliteCombat.apply(mob);
+        CrowdCombat.install(mob);
         threat.join(l,mob);
         if(!e.loadedFromDisk())rt(l).pending.put(mob.getUUID(),new Pending(mob,now));
     }
@@ -227,6 +230,7 @@ public final class Undead {
         r.despawnAttempts.entrySet().removeIf(entry->entry.getValue()<now);
         threat.tick(l,now);
         Clinch.tick(l,now);
+        CrowdCombat.tick(l,now);
         Bile.tick(l,now);
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);

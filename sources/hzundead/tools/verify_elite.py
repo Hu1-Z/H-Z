@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.0.0-beta.2'
+version = '1.1.0-beta.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -20,7 +20,7 @@ if archive:
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
                  'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','StalkerAccess','StalkerAccessGeometry','StalkerAccessGeometry$Portal','AcidPatch','AcidPatchRenderer',
-                 'UndeadItems','HordeEgg','HordePlan','RegionTool','RegionScreen','RegionNetwork','RegionEdit','RegionClient','CommonSpawns','OpenDoorway','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
+                 'CrowdCombat','CrowdRules','CrowdMedicine','CrowdVisual','CrowdNetwork','CrowdClient','mixin/CrowdMeleeMixin','mixin/CrowdRenderMixin','UndeadItems','HordeEgg','HordePlan','RegionTool','RegionScreen','RegionNetwork','RegionEdit','RegionClient','CommonSpawns','OpenDoorway','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
@@ -39,6 +39,10 @@ for lang in ['ru_ru','en_us']:
     translations=data(base+f'lang/{lang}.json')
     for key in ['title','regions','create','population','filter','current','apply','siege_on','siege_off','delete','confirm_delete','pos1_here','pos2_here','refresh','status.invalid_create','status.invalid_siege','status.invalid_density']:
         assert 'gui.hzundead.region.'+key in translations
+assert 'CrowdMeleeMixin' in data('hzundead.mixins.json')['mixins']
+assert 'CrowdRenderMixin' in data('hzundead.mixins.json')['client']
+for lang in ['ru_ru','en_us']:
+    assert 'key.hzundead.struggle' in data(base+f'lang/{lang}.json')
 print('Seven item models, original 16x16 textures and both locale sets passed')
 # The base Screen.render owns widget drawing and calls the background pass.
 # Rendering panel text before super.render would blur the text a second time.

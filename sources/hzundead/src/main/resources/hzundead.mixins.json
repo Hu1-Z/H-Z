@@ -9,7 +9,8 @@
     "MutantVolumeMixin",
     "CrawlerClimbMixin",
     "NativeGriefMixin",
-    "MutantDuckDimensionsMixin"
+    "MutantDuckDimensionsMixin",
+    "CrowdMeleeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -25,6 +26,7 @@
     "SpitterPoseMixin",
     "ZombieBrutePoseMixin",
     "MutantBrutePoseMixin",
-    "MutantDuckRendererMixin"
+    "MutantDuckRendererMixin",
+    "CrowdRenderMixin"
   ]
 }

@@ -131,11 +131,12 @@ final class EliteCombat {
         @Override protected void checkAndPerformAttack(LivingEntity target) { hit(target,false); }
         boolean hit(LivingEntity target, boolean ram) {
             long now = mob.level().getGameTime();
-            if (now < ready || !inReach(target)) return false;
+            if (now < ready || Clinch.busy(mob) || !inReach(target)) return false;
             boolean beast = role == EliteRules.Mutant.MUTANT_BRUTE;
             ready = now + (beast && Vanguard.phase(mob)==2 ? 12 : interval);
             if (!ram && role == EliteRules.Mutant.BRUTE && target instanceof ServerPlayer player
                     && Clinch.tryLift(mob, player)) return true;
+            if (!ram && target instanceof ServerPlayer player && CrowdCombat.tryGrab(mob,player)) return true;
             if (mob instanceof NightStalker stalker) {
                 stalker.lookAt(target,90,55);
                 stalker.setYBodyRot(stalker.getYRot());

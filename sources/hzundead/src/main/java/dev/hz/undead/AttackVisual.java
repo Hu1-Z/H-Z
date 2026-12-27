@@ -131,6 +131,7 @@ public final class AttackVisual {
             reach(right,t,-tilt-.35f,-.21f,-.44f+tilt);
             return;
         }
+        if(CrowdVisual.infected(entity,age,trunk,skull,left,right))return;
         float hit=recoil(entity,age);
         float pace=Math.min(1,(float)mob.getDeltaMovement().horizontalDistance()*5);
         float gait=(float)Math.sin(age*.51)*pace;

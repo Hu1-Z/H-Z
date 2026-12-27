@@ -78,5 +78,7 @@
   "gui.hzundead.region.status.unknown": "Unknown region",
   "gui.hzundead.region.status.saved": "Settings saved",
   "gui.hzundead.region.status.invalid_density": "SAFE: only 0; other regions: 0–32",
-  "gui.hzundead.region.status.invalid_siege": "Siege cannot be enabled in SAFE"
+  "gui.hzundead.region.status.invalid_siege": "Siege cannot be enabled in SAFE",
+  "key.categories.hzundead": "H-Z Undead",
+  "key.hzundead.struggle": "Break free from grapple"
 }

@@ -78,5 +78,7 @@
   "gui.hzundead.region.status.unknown": "Регион не найден",
   "gui.hzundead.region.status.saved": "Настройки сохранены",
   "gui.hzundead.region.status.invalid_density": "SAFE: только 0; другие регионы: 0–32",
-  "gui.hzundead.region.status.invalid_siege": "Осаду в SAFE включить нельзя"
+  "gui.hzundead.region.status.invalid_siege": "Осаду в SAFE включить нельзя",
+  "key.categories.hzundead": "H-Z Undead",
+  "key.hzundead.struggle": "Вырваться из захвата"
 }
