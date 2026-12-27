@@ -22,8 +22,14 @@ public final class CrowdRulesTest {
         near(slow(.60,3,true),.80,"movement remains possible");
         near(slow(0,1,false),.18,"single grip");
         near(slow(0,1,true),.30,"leg grip");
-        near(chance(1,false,true,false,0,false),0,"solo moving target keeps normal hits");
-        near(chance(2,false,false,false,0,false),.07,"solo pair low chance");
+        near(chance(1,false,true,false,0,false),.08,"moving solo still low chance");
+        near(chance(1,false,false,false,0,false),.18,"stationary solo can grab front");
+        near(chance(2,false,false,false,0,false),.22,"pair chance");
+        check(!rollSucceeds(.99,3,false,true,false,0,false,1),"two misses allowed");
+        check(rollSucceeds(.99,3,false,true,false,0,false,2),"third valid group attempt succeeds");
+        check(!rollSucceeds(.99,1,false,true,false,0,false,99),"solo stays probabilistic");
+        check(!rollSucceeds(0,8,true,false,true,MAX_HOLDS,true,99),"no override holder cap");
+        check(HOLD_TOLERANCE>0,"hold hysteresis");
         check(chance(6,true,false,true,0,false)>chance(6,false,false,false,0,false),"rear/group bonus");
         near(chance(12,true,false,true,MAX_HOLDS,true),0,"fourth holder prohibited");
         check(escapeRequired(1)==3&&escapeRequired(3)==5,"escape budget");

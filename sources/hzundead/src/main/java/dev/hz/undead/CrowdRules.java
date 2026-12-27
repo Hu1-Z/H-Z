@@ -4,6 +4,7 @@ package dev.hz.undead;
 final class CrowdRules {
     static final int SAMPLE_TICKS=5, MAX_CONTACTS=16, MAX_HOLDS=3;
     static final int HOLD_TICKS=60, GROUP_TICKS=80, ESCAPE_GRACE=60, ATTEMPT_TICKS=30, REUSE_TICKS=100;
+    static final double HOLD_TOLERANCE=.25;
     static final int PRESS_INTERVAL=5, POSE_REFRESH=10, POSE_TIMEOUT=24;
     static final byte FRONT=-80, BACK=-81, LEGS=-82, RELEASE_HOLDER=-83;
     static final byte VICTIM_FRONT=-84, VICTIM_BACK=-85, VICTIM_LEGS=-86, VICTIM_GROUP=-87, RELEASE_VICTIM=-88, STRUGGLE=-79;
@@ -33,10 +34,15 @@ final class CrowdRules {
     }
     static double chance(int contacts,boolean surrounded,boolean moving,boolean rear,int grips,boolean crawler){
         if(grips>=MAX_HOLDS || contacts<1)return 0;
-        if(contacts==1)return (!moving&&(rear||crawler))?.065:0;
-        if(moving&&contacts<3&&grips==0)return 0;
-        return Math.min(.42,(contacts>=5?.24:contacts>=3?.15:.07)
-                +(surrounded?.08:0)+(rear||crawler?.04:0)+(grips>0?.06:0)-(moving?.04:0));
+        if(contacts==1)return moving?.08:rear||crawler?.26:.18;
+        return Math.min(.65,(contacts>=5?.42:contacts>=3?.32:.22)
+                +(surrounded?.10:0)+(rear||crawler?.06:0)+(grips>0?.08:0)-(moving?.06:0));
+    }
+    // Only valid melee attempts count. A group cannot repeatedly miss forever;
+    // solo attempts remain probabilistic and anti-chain cooldowns still apply.
+    static boolean rollSucceeds(double roll,int contacts,boolean surrounded,boolean moving,boolean rear,int grips,boolean crawler,int misses){
+        double odds=chance(contacts,surrounded,moving,rear,grips,crawler);
+        return odds>0&&(roll<odds||contacts>=3&&misses>=2);
     }
     static int escapeRequired(int grips){return 3+Math.max(0,grips-1);}
     // 0=healthy, 1=yellow, 2=red, 3=disabled. A wounded player always retains a way out.

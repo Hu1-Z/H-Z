@@ -22,7 +22,7 @@ public final class CrowdClient {
         var client=Minecraft.getInstance();
         boolean pressed=false;
         while(STRUGGLE.consumeClick())pressed=true;
-        if(pressed&&client.player!=null&&client.screen==null&&CrowdVisual.captive(client.player))
+        if(pressed&&client.player!=null&&client.screen==null)
             PacketDistributor.sendToServer(new CrowdNetwork.Struggle());
     }
 }

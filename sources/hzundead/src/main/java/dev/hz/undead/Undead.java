@@ -58,6 +58,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(Clinch::logout);
         NeoForge.EVENT_BUS.addListener(NightStalker::exposed);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,Sanctuary::damage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH,CrowdCombat::incoming);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,threat::incoming);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::turn);
         if(net.neoforged.fml.ModList.get().isLoaded("tacz"))BruteHead.Tacz.connect();
@@ -69,6 +70,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(this::tick);
         NeoForge.EVENT_BUS.addListener(this::damage);
         NeoForge.EVENT_BUS.addListener(RegionCommands::register);
+        NeoForge.EVENT_BUS.addListener(CrowdCombat::commands);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,RegionTool::clickBlock);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);

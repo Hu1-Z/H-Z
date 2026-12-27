@@ -2,6 +2,12 @@ package dev.hz.undead;
 
 import java.util.*;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +35,8 @@ public final class CrowdCombat {
     private static final class State {
         final ServerPlayer p;
         final List<Hold> grips=new ArrayList<>(MAX_HOLDS);
-        int contacts,sectors;
+        int contacts,sectors,misses,attempts,started;
+        String last="no melee attempt",lastRelease="none";
         double pressure,effort,slow=-1,handPenalty=-1,jumpPenalty=-1;
         long groupStart,grace,lastPress=Long.MIN_VALUE/2;
         boolean shift;
@@ -70,15 +77,21 @@ public final class CrowdCombat {
                 &&!p.isRemoved()&&!p.isPassenger()&&!p.isSleeping()&&!p.isFallFlying()&&!p.isInWaterOrBubble();
     }
     private static boolean nearby(Mob m,ServerPlayer p){
+        return nearby(m,p,0);
+    }
+    private static boolean nearby(Mob m,ServerPlayer p,double tolerance){
         return NightVision.applicable(m)&&m.getTarget()==p&&m.level()==p.level()&&m.canAttack(p)
                 &&!m.isPassenger()&&!m.isInWaterOrBubble()
                 &&Math.abs(m.getY()-p.getY())<=.95
-                &&m.distanceToSqr(p)<=Math.pow(1.70+m.getBbWidth()*.5,2)
+                &&m.distanceToSqr(p)<=Math.pow(1.70+m.getBbWidth()*.5+tolerance,2)
                 &&m.getBoundingBox().maxY>p.getBoundingBox().minY+.15
                 &&p.getBoundingBox().maxY>m.getBoundingBox().minY+.15;
     }
     private static boolean contact(Mob m,ServerPlayer p){
-        if(!nearby(m,p)||Sanctuary.inside(m)||!NightVision.loaded(m.level(),m.position(),p.position())
+        return contact(m,p,0);
+    }
+    private static boolean contact(Mob m,ServerPlayer p,double tolerance){
+        if(!nearby(m,p,tolerance)||Sanctuary.inside(m)||!NightVision.loaded(m.level(),m.position(),p.position())
                 ||!Sanctuary.clear(m.level(),m.position(),p.position()))return false;
         // Collision trace (not visual cover) prevents hands reaching through glass, closed doors or solid walls.
         Vec3 from=m.position().add(0,m.getBbHeight()*.6,0),to=p.position().add(0,p.getBbHeight()*.55,0);
@@ -86,7 +99,7 @@ public final class CrowdCombat {
     }
     private static boolean reach(Mob m,ServerPlayer p){
         return contact(m,p)&&m.onGround()&&p.onGround()&&p.getForcedPose()==null
-                &&m.isWithinMeleeAttackRange(p)&&m.distanceToSqr(p)<=Math.pow(1.15+Math.max(0,m.getBbWidth()-.6)*.5,2)
+                &&m.isWithinMeleeAttackRange(p)
                 &&m.getSensing().hasLineOfSight(p);
     }
     static void install(Mob mob){
@@ -111,24 +124,45 @@ public final class CrowdCombat {
         if(!vanilla(mob)||mob.level().isClientSide)return false;
         return holding(mob)||target instanceof ServerPlayer p&&tryGrab(mob,p);
     }
-    static boolean tryGrab(Mob mob,ServerPlayer p){
-        if(!(mob.level() instanceof ServerLevel level)||!canGrip(mob)||Clinch.busy(mob)||!eligible(p)
-                ||Clinch.protectedFromGrab(p))return false;
-        State s=players.get(p);
+    // Some attack replacements invoke LivingEntity.hurt directly. Catch only direct vanilla
+    // mob melee; the normal hook has already set the attempt cooldown, so no second roll.
+    static void incoming(LivingIncomingDamageEvent event){
+        var source=event.getSource();
+        if(event.getEntity() instanceof ServerPlayer p && source.getEntity() instanceof Mob mob
+                && source.getDirectEntity()==mob && source.is(DamageTypes.MOB_ATTACK)
+                && interceptVanilla(mob,p))event.setCanceled(true);
+    }
+    static boolean tryGrab(Mob mob,ServerPlayer p){return tryGrab(mob,p,false);}
+    private static boolean reject(State s,String why){s.last=why;return false;}
+    private static boolean tryGrab(Mob mob,ServerPlayer p,boolean force){
+        if(!(mob.level() instanceof ServerLevel level)||!eligible(p)||mob.level()!=p.level())return false;
+        State s=players.computeIfAbsent(p,State::new);
         long now=level.getGameTime();
-        if(s==null||s.contacts==0||s.grips.size()>=MAX_HOLDS||now<s.grace
-                ||!s.grips.isEmpty()&&now-s.groupStart>=GROUP_TICKS-20
-                ||now<retry.getOrDefault(mob,0L)||!reach(mob,p))return false;
+        if(!canGrip(mob))return reject(s,"unsupported infected");
+        if(Clinch.busy(mob)||Clinch.protectedFromGrab(p))return reject(s,"special grip or holder busy");
+        if(s.grips.size()>=MAX_HOLDS)return reject(s,"holder cap");
+        if(!force&&now<s.grace)return reject(s,"victim recovery");
+        if(!s.grips.isEmpty()&&now-s.groupStart>=GROUP_TICKS-20)return reject(s,"group near timeout");
+        if(!force&&now<retry.getOrDefault(mob,0L))return false;
+        if(!contact(mob,p))return reject(s,"no direct physical contact / wrong target / SAFE");
+        if(!reach(mob,p))return reject(s,"outside melee reach / airborne / blocked pose");
         retry.put(mob,now+ATTEMPT_TICKS);
+        s.attempts++;
+        // A valid attacking mob is itself one contact even before the next staggered sample.
+        int contacts=Math.max(1,s.contacts);
         boolean crawler=EliteCombat.role(mob)==EliteRules.Mutant.CRAWLER;
         Vec3 to=mob.position().subtract(p.position()).multiply(1,0,1).normalize();
         Vec3 forward=Vec3.directionFromRotation(0,p.getYRot());
         boolean rear=forward.dot(to)<-.28;
         boolean moving=p.isSprinting()||Math.hypot(p.getX()-p.xo,p.getZ()-p.zo)>.10;
-        if(mob.getRandom().nextDouble()>=chance(s.contacts,surrounded(s.sectors),moving,rear,s.grips.size(),crawler))return false;
+        if(!force&&!rollSucceeds(mob.getRandom().nextDouble(),contacts,surrounded(s.sectors),moving,rear,s.grips.size(),crawler,s.misses)){
+            s.misses=contacts>=3?Math.min(2,s.misses+1):0;return reject(s,"chance miss");
+        }
+        s.misses=0;s.started++;s.last=force?"forced start":"started";
         byte pose=crawler?LEGS:rear?BACK:FRONT;
         if(s.grips.isEmpty()){
             s.groupStart=now;s.effort=0;s.shift=p.isShiftKeyDown();s.lastPress=now-PRESS_INTERVAL;
+            p.displayClientMessage(Component.translatable("message.hzundead.grabbed"),true);
         }
         Hold h=new Hold(mob,s,now,pose);
         holders.put(mob,h);s.grips.add(h);
@@ -170,9 +204,14 @@ public final class CrowdCombat {
         byte pose=s.grips.isEmpty()?RELEASE_VICTIM:s.grips.size()>1?VICTIM_GROUP:
                 switch(s.grips.getFirst().pose){case LEGS -> VICTIM_LEGS;case BACK -> VICTIM_BACK;default -> VICTIM_FRONT;};
         if(pose!=s.pose||changed||pose!=RELEASE_VICTIM&&now%POSE_REFRESH==0){
-            if(!s.p.isRemoved())s.p.level().broadcastEntityEvent(s.p,pose);
+            if(!s.p.isRemoved())victimEvent(s.p,pose);
             s.pose=pose;
         }
+    }
+    private static void victimEvent(ServerPlayer p,byte event){
+        p.level().broadcastEntityEvent(p,event);
+        // Explicit self delivery: tracking-only render updates must not gate a victim's own feedback.
+        p.connection.send(new ClientboundEntityEventPacket(p,event));
     }
     static void tick(ServerLevel level,long now){
         for(ServerPlayer p:level.players()){
@@ -186,9 +225,10 @@ public final class CrowdCombat {
             if(Math.floorMod(now+p.getId(),SAMPLE_TICKS)==0)sample(s);
             for(Hold h:List.copyOf(s.grips)){
                 Mob m=h.mob;
-                if(expired(now,h.start,s.groupStart)||!contact(m,p)
-                        ||!m.onGround()||p.getForcedPose()!=null||m.distanceToSqr(p)>Math.pow(1.75+Math.max(0,m.getBbWidth()-.6)*.5,2)||m.isRemoved()){
-                    release(h,true);continue;
+                if(expired(now,h.start,s.groupStart)){s.lastRelease="timeout";release(h,true);continue;}
+                // Use contact geometry with a small hysteresis, not a smaller radius than the start.
+                if(!contact(m,p,HOLD_TOLERANCE)||p.getForcedPose()!=null||m.isRemoved()){
+                    s.lastRelease="lost contact / invalid pose";release(h,true);continue;
                 }
                 m.getNavigation().stop();
                 m.getLookControl().setLookAt(p,60,45);
@@ -207,8 +247,8 @@ public final class CrowdCombat {
         if(!canPress(now,s.lastPress))return;
         s.lastPress=now;
         s.effort+=CrowdMedicine.effort(p,s.legs());
-        p.level().broadcastEntityEvent(p,STRUGGLE);
-        if(s.effort>=escapeRequired(s.grips.size()))releaseAll(s,true);
+        victimEvent(p,STRUGGLE);
+        if(s.effort>=escapeRequired(s.grips.size())){s.lastRelease="resisted";releaseAll(s,true);}
     }
     private static void release(Hold h,boolean grace){
         if(!holders.remove(h.mob,h))return;
@@ -219,7 +259,8 @@ public final class CrowdCombat {
         if(!h.mob.isRemoved())h.mob.level().broadcastEntityEvent(h.mob,RELEASE_HOLDER);
         if(s.grips.isEmpty()){
             if(grace)s.grace=now+ESCAPE_GRACE;
-            s.effort=0;
+            s.effort=0;s.misses=0;
+            if(grace&&!s.p.isRemoved())s.p.displayClientMessage(Component.translatable("message.hzundead.released"),true);
         }
         sync(s,now,true);
         apply(s);
@@ -229,21 +270,45 @@ public final class CrowdCombat {
     }
     static void special(ServerPlayer p){
         State s=players.get(p);if(s==null)return;
-        releaseAll(s,false);s.contacts=0;s.pressure=0;apply(s);
+        s.lastRelease="elite special";releaseAll(s,false);s.contacts=0;s.pressure=0;apply(s);
     }
     static void damage(LivingDamageEvent.Post e){
         if(e.getEntity().level().isClientSide||!(e.getEntity() instanceof Mob m))return;
         Hold h=holders.get(m);
-        if(h!=null&&e.getNewDamage()>0&&(h.damage+=e.getNewDamage())>=4)release(h,true);
+        if(h!=null&&e.getNewDamage()>0&&(h.damage+=e.getNewDamage())>=4){h.state.lastRelease="holder injured";release(h,true);}
     }
     static void cancel(Entity entity){
         if(entity instanceof Mob mob){
-            Hold h=holders.get(mob);if(h!=null)release(h,true);retry.remove(mob);
+            Hold h=holders.get(mob);if(h!=null){h.state.lastRelease="holder removed";release(h,true);}retry.remove(mob);
         }
         if(entity instanceof ServerPlayer p){
             State s=players.remove(p);
             if(s!=null){releaseAll(s,false);modifier(p,Attributes.MOVEMENT_SPEED,PRESSURE,0);modifier(p,Attributes.ATTACK_SPEED,HANDS,0);modifier(p,Attributes.JUMP_STRENGTH,LEGS_LOCK,0);}
         }
+    }
+    static void commands(RegisterCommandsEvent event){
+        event.getDispatcher().register(Commands.literal("hzundead").requires(s->s.hasPermission(2))
+                .then(Commands.literal("crowd")
+                    .then(Commands.literal("status").executes(c->{
+                        var src=c.getSource();var p=src.getPlayerOrException();State s=players.get(p);
+                        String info=s==null?"Crowd inactive (mode, dimension or SAFE).":
+                                "Contacts="+s.contacts+" sectors="+Integer.toBinaryString(s.sectors)
+                                +" pressure="+Math.round(s.pressure*100)+"% holders="+s.grips.size()
+                                +" attempts="+s.attempts+" starts="+s.started+" misses="+s.misses
+                                +" last="+s.last+" lastRelease="+s.lastRelease;
+                        src.sendSuccess(()->Component.literal(info),false);return 1;
+                    }))
+                    .then(Commands.literal("force").executes(c->{
+                        var src=c.getSource();var p=src.getPlayerOrException();
+                        if(!eligible(p)){src.sendFailure(Component.literal("Requires survival outside SAFE in Overworld."));return 0;}
+                        var list=p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(3,1,3),m->canGrip(m)&&!holding(m)&&reach(m,p));
+                        list.sort(Comparator.comparingDouble(p::distanceToSqr));
+                        for(Mob m:list)if(tryGrab(m,p,true)){
+                            src.sendSuccess(()->Component.literal("Test hold started: "+m.getName().getString()),false);return 1;
+                        }
+                        src.sendFailure(Component.literal("No valid attacking infected in direct melee contact, or holder/special limit."));
+                        return 0;
+                    }))));
     }
     static void clear(){
         for(ServerPlayer p:List.copyOf(players.keySet()))cancel(p);
