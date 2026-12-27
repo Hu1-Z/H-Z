@@ -18,12 +18,12 @@
       "status": "0.1.2 SRM 12.2.8 visible slab and two stair tread outlines, correct overhanging upper-step face ownership including inside-cap flight impacts. Keeps 0.1.1 FieldMedicine multipliers and prior standard snow/BloodOverlay hooks. Normal snow working per operator screenshots; new SRM visuals require in-game check. Publication only after selected CI success."
     },
     {
-      "file": "hz-undead-rework-1.1.0-beta.2.jar",
-      "sha256": "260461c76c87b57e1fcc9e965f011b45c1d9037a405e7b6a5ec7442dfbdbadbf",
-      "run_id": 52134823174,
-      "head_sha": "84bdfee0905dbd4e17bf8e992320b9f889309b1b",
+      "file": "hz-undead-rework-1.1.0-beta.3.jar",
+      "sha256": "6713a947fc613f4c6fa50077018cd7e27c71cad1b4271f4d674d1fc7a9264778",
+      "run_id": 52144874497,
+      "head_sha": "0e7b6e533a02eff518d23c78dbb3c014fd806cff",
       "artifact": "hz-undead-rework-beta",
-      "status": "1.1.0-beta.2 TEST ALTERNATIVE to 1.0.0-beta.2 (same mod ID; install only one). Grapple initiation and retention fix, direct melee fallback, increased grab odds, victim feedback, operator crowd status/force; CI passed. Minecraft runtime, animations, multiplayer and Spark require testing."
+      "status": "1.1.0-beta.3 TEST ALTERNATIVE to 1.0.0-beta.2 (same mod ID; install only one). Target-aware paired arm animations, victim resistance, bounded holder alignment, geometry tests and CI passed. Actual Minecraft visual contact, custom models, multiplayer/Spark pending."
     }
   ]
 }
