@@ -1,22 +1,22 @@
 {
   "builds": [
     {
-      "run_id": 52154342388,
-      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
+      "run_id": 52158505422,
+      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.0.0, replaces Field Medicine, preserves fieldmed ID. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
+      "status": "HZSurvival 2.0.1: health footer pictograms, stamina heartbeat and lifecycle repair, backpack-only slot guard. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
     },
     {
-      "run_id": 52154342388,
-      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
+      "run_id": 52158505422,
+      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
       "artifact": "hz-undead-rework-beta",
-      "status": "Undead 1.1.0-beta.4 with stamina resistance and crowd balance. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
+      "status": "Undead 1.1.0-beta.5: same gameplay, compiled against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
     },
     {
-      "run_id": 52154342388,
-      "head_sha": "5788eb4169ba254224783adff65bcd47a225e56e",
+      "run_id": 52158505422,
+      "head_sha": "72c2d46c17a01571e1160236bf1c5e3bcff1b3ef",
       "artifact": "hz-blood-compat",
-      "status": "Blood Compat 0.1.3, requires HZSurvival 2.0.0. Install these three together instead of earlier builds. Minecraft and multiplayer checks pending."
+      "status": "Blood Compat 0.1.4: same gameplay, verified against HZSurvival 2.0.1. CI passed. Operator requested fixes; in-game regressions pending. Install all three together."
     }
   ]
 }
