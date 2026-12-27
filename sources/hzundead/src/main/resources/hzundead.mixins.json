@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.hz.undead.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TemperatureHearthMixin",
+    "AcidLimbMixin",
+    "MutantVolumeMixin",
+    "CrawlerClimbMixin",
+    "NativeGriefMixin",
+    "MutantDuckDimensionsMixin",
+    "CrowdMeleeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "BruteEventMixin",
+    "BruteArmsMixin",
+    "MutantMotionMixin",
+    "BlisterZombiePoseMixin",
+    "SplitHeadZombiePoseMixin",
+    "CrawlerPoseMixin",
+    "RottenMutantPoseMixin",
+    "SpitterPoseMixin",
+    "ZombieBrutePoseMixin",
+    "MutantBrutePoseMixin",
+    "MutantDuckRendererMixin",
+    "CrowdRenderMixin"
+  ]
+}

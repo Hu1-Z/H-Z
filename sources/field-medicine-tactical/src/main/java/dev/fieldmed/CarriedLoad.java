@@ -1,0 +1,50 @@
+package dev.fieldmed;
+
+import com.raiiiden.fracturepoint.init.FPComponents;
+import com.raiiiden.fracturepoint.pack.Gear;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+
+public final class CarriedLoad {
+    private CarriedLoad(){}
+    public static ArmorLoad rating(ItemStack item){
+        if(!Pockets.FP||item.isEmpty())return null;
+        return Bridge.rating(item);
+    }
+    private static double units(ItemStack s){
+        return s.isEmpty()?0:StaminaRules.stacks(s.getCount(),s.getMaxStackSize());
+    }
+    private static double contents(ItemContainerContents items){
+        double count=0;
+        if(items!=null)for(ItemStack s:items.nonEmptyItems())count+=units(s);
+        return count;
+    }
+    static double calculate(ServerPlayer p){
+        double stacks=units(p.getOffhandItem());
+        for(ItemStack item:p.getInventory().items)stacks+=units(item);
+        return Pockets.FP?Bridge.worn(p,stacks):StaminaRules.load(0,stacks);
+    }
+    private static final class Bridge {
+        static ArmorLoad rating(ItemStack item){
+            var def=Gear.of(item);
+            return def==null?null:ArmorLoad.classify(def.category().name(),def.info().id());
+        }
+        static double worn(ServerPlayer p,double stacks){
+            int armor=0;
+            for(ItemStack item:FractureGear.worn(p)){
+                ArmorLoad r=rating(item);
+                if(r!=null)armor+=r.percent();
+                // Use canonical components, never menu mirrors or preview copies.
+                if(Pockets.group(item)>=0){
+                    var pockets=item.get(DataComponents.CONTAINER);
+                    var storage=item.get(FPComponents.STORAGE.get());
+                    stacks+=contents(pockets);
+                    if(storage!=pockets)stacks+=contents(storage);
+                }
+            }
+            return StaminaRules.load(armor,stacks);
+        }
+    }
+}

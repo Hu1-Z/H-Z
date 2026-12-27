@@ -1,0 +1,59 @@
+{
+  "stalker_call": {
+    "subtitle": "subtitles.hzundead.stalker_call",
+    "sounds": [
+      "hzundead:stalker_call"
+    ]
+  },
+  "alert_crawler": {
+    "subtitle": "subtitles.hzundead.alert_crawler",
+    "sounds": [
+      "hzundead:alert_crawler"
+    ]
+  },
+  "alert_blister": {
+    "subtitle": "subtitles.hzundead.alert_blister",
+    "sounds": [
+      "hzundead:alert_blister"
+    ]
+  },
+  "alert_split": {
+    "subtitle": "subtitles.hzundead.alert_split",
+    "sounds": [
+      "hzundead:alert_split"
+    ]
+  },
+  "alert_rotten": {
+    "subtitle": "subtitles.hzundead.alert_rotten",
+    "sounds": [
+      "hzundead:alert_rotten"
+    ]
+  },
+  "alert_spitter": {
+    "subtitle": "subtitles.hzundead.alert_spitter",
+    "sounds": [
+      "hzundead:alert_spitter"
+    ]
+  },
+  "alert_brute": {
+    "subtitle": "subtitles.hzundead.alert_brute",
+    "sounds": [
+      "hzundead:alert_brute"
+    ]
+  },
+  "alert_mutant_brute": {
+    "subtitle": "subtitles.hzundead.alert_mutant_brute",
+    "sounds": [
+      "hzundead:alert_mutant_brute"
+    ]
+  },
+  "spitter_burst": {
+    "subtitle": "subtitles.hzundead.spitter_burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
+  }
+}
