@@ -1,0 +1,34 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="hzbloodcompat"
+version="0.1.2"
+displayName="H-Z Blood Compat"
+description="Blood-only snow-surface and Field Medicine bleeding compatibility."
+[[dependencies.hzbloodcompat]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hzbloodcompat]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hzbloodcompat]]
+modId="betterbloodoverlay_1_20_1"
+type="required"
+versionRange="[3.0.1]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.hzbloodcompat]]
+modId="fieldmed"
+type="required"
+versionRange="[1.9.0-alpha.12]"
+ordering="AFTER"
+side="BOTH"
+[[mixins]]
+config="hzbloodcompat.mixins.json"

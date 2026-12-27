@@ -1,0 +1,200 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hzundead.night_stalker",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     1,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "hips",
+     "parent": "root",
+     "pivot": [
+      0,
+      14,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "spine",
+     "parent": "hips",
+     "pivot": [
+      0,
+      16,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "neck",
+     "parent": "spine",
+     "pivot": [
+      0,
+      25,
+      -1
+     ],
+     "cubes": []
+    },
+    {
+     "name": "head",
+     "parent": "neck",
+     "pivot": [
+      0,
+      27,
+      -3
+     ],
+     "cubes": []
+    },
+    {
+     "name": "jaw",
+     "parent": "head",
+     "pivot": [
+      0,
+      27.6,
+      -4
+     ],
+     "cubes": []
+    },
+    {
+     "name": "arm_r",
+     "parent": "spine",
+     "pivot": [
+      -6,
+      24,
+      -0.2
+     ],
+     "cubes": []
+    },
+    {
+     "name": "fore_r",
+     "parent": "arm_r",
+     "pivot": [
+      -6.9,
+      17,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "hand_r",
+     "parent": "fore_r",
+     "pivot": [
+      -7,
+      10,
+      -0.7
+     ],
+     "cubes": []
+    },
+    {
+     "name": "leg_r",
+     "parent": "hips",
+     "pivot": [
+      -2.5,
+      13.7,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "shin_r",
+     "parent": "leg_r",
+     "pivot": [
+      -2.6,
+      7,
+      -0.2
+     ],
+     "cubes": []
+    },
+    {
+     "name": "foot_r",
+     "parent": "shin_r",
+     "pivot": [
+      -2.7,
+      1,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "arm_l",
+     "parent": "spine",
+     "pivot": [
+      6,
+      24,
+      -0.2
+     ],
+     "cubes": []
+    },
+    {
+     "name": "fore_l",
+     "parent": "arm_l",
+     "pivot": [
+      6.9,
+      17,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "hand_l",
+     "parent": "fore_l",
+     "pivot": [
+      7,
+      10,
+      -0.7
+     ],
+     "cubes": []
+    },
+    {
+     "name": "leg_l",
+     "parent": "hips",
+     "pivot": [
+      2.5,
+      13.7,
+      0
+     ],
+     "cubes": []
+    },
+    {
+     "name": "shin_l",
+     "parent": "leg_l",
+     "pivot": [
+      2.6,
+      7,
+      -0.2
+     ],
+     "cubes": []
+    },
+    {
+     "name": "foot_l",
+     "parent": "shin_l",
+     "pivot": [
+      2.7,
+      1,
+      0
+     ],
+     "cubes": []
+    }
+   ]
+  }
+ ]
+}
