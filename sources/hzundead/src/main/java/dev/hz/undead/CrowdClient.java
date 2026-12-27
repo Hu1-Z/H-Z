@@ -16,6 +16,7 @@ import org.lwjgl.glfw.GLFW;
 public final class CrowdClient {
     private static final KeyMapping STRUGGLE=new KeyMapping("key.hzundead.struggle",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_G,"key.categories.hzundead");
     @SubscribeEvent public static void register(RegisterKeyMappingsEvent e){
+        CrowdNetwork.clientPose=CrowdVisual::link;
         e.register(STRUGGLE);NeoForge.EVENT_BUS.addListener(CrowdClient::tick);
     }
     private static void tick(ClientTickEvent.Post e){

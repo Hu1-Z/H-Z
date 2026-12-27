@@ -39,6 +39,18 @@ public final class CrowdRulesTest {
         check(!expired(159,100,100)&&expired(160,100,100)&&expired(180,170,100),"holder/group timeout");
         check(ESCAPE_GRACE>=40&&REUSE_TICKS>=HOLD_TICKS,"anti-chain recovery");
         check(ease(0)==0&&ease(1)==1&&ease(.5f)==.5f&&POSE_TIMEOUT>POSE_REFRESH,"animation envelope and fail-safe");
+        near(CrowdPoseMath.localX(1,0,0),1,"model left at yaw 0");
+        near(CrowdPoseMath.localZ(0,1,0),-1,"model forward at yaw 0");
+        near(CrowdPoseMath.localZ(-1,0,Math.PI/2),-1,"model forward at yaw 90");
+        near(CrowdPoseMath.aim(0,0,-10,false,11,1.4).pitch(),-Math.PI/2,"forward reach");
+        near(CrowdPoseMath.aim(0,0,10,true,11,1.4).pitch(),Math.PI/2,"rear reach");
+        check(CrowdPoseMath.aim(5,0,-10,false,11,1.4).yaw()<0,"left arm target");
+        var extension=CrowdPoseMath.aim(0,0,-30,false,11,1.4);
+        near(extension.dz(),-1.4,"bounded model correction");
+        near(CrowdPoseMath.spacing(.6,.6),.86,"humanoid contact spacing");
+        near(CrowdPoseMath.approach(2,.86),.11,"bounded approach");
+        near(CrowdPoseMath.approach(.2,.86),-.085,"bounded separation");
+        near(CrowdPoseMath.approach(.86,.86),0,"stable contact");
         System.out.println("Crowd rules: direction, weight, cap, grip odds, effort, timers, recovery and animation passed");
     }
 }

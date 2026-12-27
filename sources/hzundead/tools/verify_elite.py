@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.1.0-beta.2'
+version = '1.1.0-beta.3'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -20,7 +20,7 @@ if archive:
     for name in ['StalkerClient', 'StalkerTypes', 'NightStalker', 'StalkerLeap', 'EliteCombat', 'WeaponNoise$Tacz',
                  'StalkerClimb', 'Maneuver', 'Bile$Spray', 'Afflictions$AcidDamage', 'GripVisual', 'Clinch',
                  'HunterRules','HunterTrail','HunterTrail$Trace','StalkerSurvival','StalkerEntrance','StalkerCover','StalkerRules','StalkerRules$Clock','BruteHead','BruteHead$Tacz','StalkerMesh','Vanguard','AttackVisual','StalkerPassage','StalkerAccess','StalkerAccessGeometry','StalkerAccessGeometry$Portal','AcidPatch','AcidPatchRenderer',
-                 'CrowdCombat','CrowdRules','CrowdMedicine','CrowdVisual','CrowdNetwork','CrowdClient','mixin/CrowdMeleeMixin','mixin/CrowdRenderMixin','UndeadItems','HordeEgg','HordePlan','RegionTool','RegionScreen','RegionNetwork','RegionEdit','RegionClient','CommonSpawns','OpenDoorway','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
+                 'CrowdCombat','CrowdRules','CrowdPoseMath','CrowdMedicine','CrowdVisual','CrowdNetwork','CrowdNetwork$PoseLink','CrowdClient','mixin/CrowdMeleeMixin','mixin/CrowdRenderMixin','UndeadItems','HordeEgg','HordePlan','RegionTool','RegionScreen','RegionNetwork','RegionEdit','RegionClient','CommonSpawns','OpenDoorway','MutantDuck','DuckVisual','mixin/MutantDuckDimensionsMixin','mixin/MutantDuckRendererMixin','Siege','SiegeGoal','SiegeRules','Sanctuary','CrawlerFence','StalkerLedge','Traversal','mixin/CrawlerClimbMixin','mixin/NativeGriefMixin','mixin/AcidLimbMixin', 'mixin/BruteArmsMixin', 'mixin/BruteEventMixin']:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()

@@ -21,6 +21,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import static dev.hz.undead.CrowdRules.*;
 
@@ -169,6 +170,7 @@ public final class CrowdCombat {
         mob.getNavigation().stop();
         mob.getLookControl().setLookAt(p,75,45);
         level.broadcastEntityEvent(mob,pose);
+        CrowdNetwork.link(mob,p,pose,0);
         sync(s,now,true);
         apply(s);
         return true;
@@ -232,13 +234,35 @@ public final class CrowdCombat {
                 }
                 m.getNavigation().stop();
                 m.getLookControl().setLookAt(p,60,45);
-                if(now%POSE_REFRESH==0)level.broadcastEntityEvent(m,h.pose);
+                alignHands(m,p);
+                if(now%POSE_REFRESH==0){
+                    level.broadcastEntityEvent(m,h.pose);
+                    CrowdNetwork.link(m,p,h.pose,now-h.start);
+                }
             }
             if(!s.grips.isEmpty()&&!s.shift&&p.isShiftKeyDown())struggle(p);
             s.shift=p.isShiftKeyDown();
             sync(s,now,false);
             apply(s);
         }
+    }
+    // Close the visual gap by moving ONLY the holder with bounded ordinary velocity.
+    // No player relocation, velocity lock, collision bypass, new path search or damage.
+    private static void alignHands(Mob m,ServerPlayer p){
+        Vec3 line=p.position().subtract(m.position()).multiply(1,0,1);
+        double distance=line.length();
+        if(distance<.01)return;
+        float yaw=(float)(Math.atan2(-line.x,line.z)*180/Math.PI);
+        float body=Mth.rotLerp(.45f,m.yBodyRot,yaw);
+        m.setYBodyRot(body);m.setYRot(body);m.setYHeadRot(body);
+        if(!m.onGround()||!p.onGround())return;
+        double spacing=CrowdPoseMath.spacing(m.getBbWidth(),p.getBbWidth());
+        Vec3 velocity=m.getDeltaMovement();
+        // Keep external knockback; a holding infected must not become an immovable object.
+        if(Math.hypot(velocity.x,velocity.z)>.15)return;
+        Vec3 step=line.scale(CrowdPoseMath.approach(distance,spacing)/distance);
+        if(step.lengthSqr()>1e-6&&m.level().noCollision(m,m.getBoundingBox().move(step)))
+            m.setDeltaMovement(velocity.add(step));
     }
     static void struggle(ServerPlayer p){
         State s=players.get(p);
@@ -257,6 +281,7 @@ public final class CrowdCombat {
         long now=s.p.level().getGameTime();
         retry.put(h.mob,now+REUSE_TICKS);
         if(!h.mob.isRemoved())h.mob.level().broadcastEntityEvent(h.mob,RELEASE_HOLDER);
+        CrowdNetwork.link(h.mob,s.p,RELEASE_HOLDER,now-h.start);
         if(s.grips.isEmpty()){
             if(grace)s.grace=now+ESCAPE_GRACE;
             s.effort=0;s.misses=0;
