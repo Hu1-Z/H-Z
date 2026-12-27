@@ -9,7 +9,13 @@ final class StaminaRules {
     static double stacks(int count,int max){return Math.max(0,count)/(double)Math.max(1,max);}
     static double load(int armor,double stacks){return load(armor,stacks,0);}
     static double load(int armor,double stacks,int weapons){
-        return Math.min(35,armor)+Math.min(40,stacks*.5)+Math.max(0,weapons);
+        return load(armor,stacks,weapons,0);
+    }
+    static double load(int armor,double bodyStacks,int weapons,double backpackStacks){
+        // Count at most nine full-stack equivalents in the backpack, regardless
+        // of slot order. Splitting or moving stacks cannot bypass their weight.
+        return Math.min(35,armor)+Math.min(45,bodyStacks*1.3)+Math.max(0,weapons)
+            +Math.min(9,backpackStacks)*.5;
     }
     static int overload(double load){long visible=Math.round(load*100);return visible>=10000?2:visible>8000?1:0;}
     static boolean overloadBlocks(double load){return Math.round(load*100)>9000;}
@@ -57,4 +63,5 @@ final class StaminaRules {
     double balance(){return Math.clamp(value/20,0,1);}
     double resistance(){return .65+.35*balance();}
 }
+
 

@@ -38,19 +38,24 @@ public final class CarriedLoad {
         }
         static double worn(ServerPlayer p,double stacks,int weapons){
             int armor=0;
+            double backpack=0;
             for(ItemStack item:FractureGear.worn(p)){
                 ArmorLoad r=rating(item);
                 if(r!=null)armor+=r.percent();
                 // Use canonical components, never menu mirrors or preview copies.
-                if(Pockets.group(item)>=0){
+                int group=Pockets.group(item);
+                if(group>=0){
                     var pockets=item.get(DataComponents.CONTAINER);
                     var storage=item.get(FPComponents.STORAGE.get());
-                    stacks+=contents(pockets);
-                    if(storage!=pockets)stacks+=contents(storage);
+                    double carried=contents(pockets);
+                    if(storage!=pockets)carried+=contents(storage);
+                    if(group==3)backpack+=carried;
+                    else stacks+=carried;
                 }
             }
-            return StaminaRules.load(armor,stacks,weapons);
+            return StaminaRules.load(armor,stacks,weapons,backpack);
         }
     }
 }
+
 
