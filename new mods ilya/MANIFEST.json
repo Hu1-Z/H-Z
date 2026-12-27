@@ -16,6 +16,14 @@
       "head_sha": "98d60d8ef4f76fd99d20d437b258e338d8a6bad7",
       "artifact": "hz-blood-compat",
       "status": "0.1.2 SRM 12.2.8 visible slab and two stair tread outlines, correct overhanging upper-step face ownership including inside-cap flight impacts. Keeps 0.1.1 FieldMedicine multipliers and prior standard snow/BloodOverlay hooks. Normal snow working per operator screenshots; new SRM visuals require in-game check. Publication only after selected CI success."
+    },
+    {
+      "file": "hz-undead-rework-1.1.0-beta.1.jar",
+      "sha256": "ab1a35472dff3f4219b6f04f98d0f3727e0808ad5e7874651f81c1b6fceaee01",
+      "run_id": 52089547526,
+      "head_sha": "5d70b7cad3fc389170871f068f1d94aa806cb47e",
+      "artifact": "hz-undead-rework-beta",
+      "status": "1.1.0-beta.1 TEST ALTERNATIVE to 1.0.0-beta.2 (same mod ID; install only one). Crowd pressure, animated group and leg grabs, server escape and FieldMedicine limb resistance; CI and local simulated rules/animation verified, real multiplayer/Spark not yet tested."
     }
   ]
 }
