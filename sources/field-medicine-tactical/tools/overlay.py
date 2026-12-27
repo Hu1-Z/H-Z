@@ -41,7 +41,7 @@ def protocol10(data):
     return data[:a]+b"\x01"+struct.pack(">H",len(value))+value+data[b:]
 
 def patch_resources(source,assets):
-    # Keep old registry IDs and old mixins. The new server hooks have no new packets.
+    # Keep old registry IDs and old mixins. Stamina uses its own owner-only payload.
     with zipfile.ZipFile(source) as jar:
         config=json.loads(jar.read("fieldmed.mixins.json"))
         for name in ("LoadChangeMixin","StaminaSprintMixin","NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"):

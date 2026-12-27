@@ -4,6 +4,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StaminaRulesTest {
+    @Test void gearClasses(){
+        for(String id:new String[]{"beta7_shoulderpads","beta7_shoulderpads_ash","beta7_shoulderpads_slate",
+                "insurgency_commander_shoulderpads","nato_shoulderpads","nato_shoulderpads_woodland",
+                "ru_shoulderpads","sso_shoulderpads"}){
+            assertEquals(new ArmorLoad(3,5),ArmorLoad.classify("SHOULDERPADS",id));
+        }
+        assertEquals(new ArmorLoad(1,3),ArmorLoad.classify("CHESTPLATE","ratnik_crew_vest"));
+        assertEquals(new ArmorLoad(2,8),ArmorLoad.classify("CHESTPLATE","ratnik_chestplate_variant"));
+        assertEquals(new ArmorLoad(3,20),ArmorLoad.classify("CHESTPLATE","nato_mg_chestplate_woodland"));
+        assertEquals(new ArmorLoad(3,10),ArmorLoad.classify("HELMET","rys_t_camo_helmet"));
+        assertNull(ArmorLoad.classify("UNIFORM","ratnik_uniform"));
+        assertNull(ArmorLoad.classify("BOOTS","beta7_boots"));
+    }
     @Test void splitInventoryAndCap(){
         for(int max:new int[]{1,16,64,99}){
             double pieces=0;

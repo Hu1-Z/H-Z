@@ -21,7 +21,7 @@ public final class Stamina {
     private static final class State {
         final StaminaRules energy=new StaminaRules();
         double x,y,z;
-        int checked,changes=-1,lastSync=-100;
+        int checked=-20,changes=-1,lastSync=-100;
         boolean dirty=true;
         StaminaSync.Update sent;
         State(ServerPlayer p){
@@ -36,7 +36,9 @@ public final class Stamina {
         void position(ServerPlayer p){x=p.getX();y=p.getY();z=p.getZ();}
         void refresh(ServerPlayer p){
             int revision=p.getInventory().getTimesChanged();
-            if(dirty||p.tickCount-checked>=20||changes!=revision){
+            // Coalesce repeated slot updates during shift-clicks and burst fire.
+            int age=p.tickCount-checked;
+            if(age>=20||age>=2&&(dirty||changes!=revision)){
                 energy.load=CarriedLoad.calculate(p);
                 changes=revision;checked=p.tickCount;dirty=false;
             }
@@ -121,7 +123,7 @@ public final class Stamina {
             }
         }
         var n=p.getPersistentData();
-        if(!n.contains("hzEnergy")||n.getDouble("hzEnergy")!=e.value||n.getInt("hzRestDelay")!=e.delay){
+        if(!n.contains("hzEnergy")||n.getDouble("hzEnergy")!=e.value||n.getInt("hzRestDelay")!=e.delay||n.getBoolean("hzEnergyLock")!=e.exhausted){
             n.putDouble("hzEnergy",e.value);n.putBoolean("hzEnergyLock",e.exhausted);n.putInt("hzRestDelay",e.delay);
         }
         s.sync(p);
