@@ -1,6 +1,7 @@
 package dev.hz.undead.mixin;
 
 import dev.hz.undead.AttackVisual;
+import dev.hz.undead.CrowdVisual;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -15,8 +16,10 @@ abstract class MutantMotionMixin {
             at=@At("TAIL"),remap=false,require=1)
     private void hzundead$onEvent(ClientboundEntityEventPacket packet,CallbackInfo ci) {
         byte id=packet.getEventId();
-        if(id < -96 || id > -89)return;
         var level=Minecraft.getInstance().level;
-        if(level!=null) AttackVisual.play(packet.getEntity(level),id);
+        if(level==null)return;
+        if(id>=-88&&id<=-79){CrowdVisual.event(packet.getEntity(level),id);return;}
+        if(id < -96 || id > -89)return;
+        AttackVisual.play(packet.getEntity(level),id);
     }
 }

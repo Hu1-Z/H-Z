@@ -38,7 +38,11 @@ final class Clinch {
         crouching = player.isShiftKeyDown();
     }
 
-    static boolean busy(Mob mob) { return holders.containsKey(mob.getUUID()); }
+    static boolean busy(Mob mob) { return holders.containsKey(mob.getUUID())||CrowdCombat.holding(mob); }
+    static boolean hasVictim(ServerPlayer p){return victims.containsKey(p.getUUID());}
+    static boolean protectedFromGrab(ServerPlayer p){
+        return hasVictim(p)||p.getPersistentData().getLong(IMMUNITY)>p.level().getGameTime();
+    }
     static boolean tryLift(Mob mob, ServerPlayer p) {
         long now = mob.level().getGameTime();
         if (now < mob.getPersistentData().getLong(LIFT) || !start(mob,p,false)) return false;
@@ -53,6 +57,7 @@ final class Clinch {
                 || p.getForcedPose()!=null || busy(mob) || victims.containsKey(p.getUUID())
                 || p.getPersistentData().getLong(IMMUNITY)>now || !mob.getSensing().hasLineOfSight(p)) return false;
         if (!pin && !p.level().noCollision(p,p.getBoundingBox().expandTowards(0,1.3,0))) return false;
+        CrowdCombat.special(p);
         Clinch hold = new Clinch(mob,p,pin);
         holders.put(mob.getUUID(),hold);
         victims.put(p.getUUID(),hold);
@@ -139,12 +144,13 @@ final class Clinch {
             c.release(false);
     }
     private static void cancel(Entity entity) {
+        CrowdCombat.cancel(entity);
         var holder = holders.get(entity.getUUID());
         var victim = victims.get(entity.getUUID());
         if (holder != null && holder.mob==entity) holder.release(false);
         if (victim != null && victim.player==entity) victim.release(false);
     }
-    static void leave(EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide() && !holders.isEmpty()) cancel(e.getEntity()); }
+    static void leave(EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide()) cancel(e.getEntity()); }
     static void death(LivingDeathEvent e) { if (!e.getEntity().level().isClientSide) cancel(e.getEntity()); }
     static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (!e.getEntity().level().isClientSide) cancel(e.getEntity()); }
     static void interrupt(Mob mob) { cancel(mob); }

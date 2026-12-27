@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.0.0-beta.2'
+version = '1.1.0-beta.3'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -41,3 +41,19 @@ tasks.register('verifyItems', JavaExec) {
     mainClass = 'dev.hz.undead.ItemsTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyItems') }
+
+tasks.register('verifyCrowdRules', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.CrowdRulesTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyCrowdRules') }
+
+// Ensure the required vanilla mixin call sites really exist in the mapped version.
+tasks.register('verifyCrowdTargets', Exec) {
+    dependsOn classes
+    doFirst {
+        commandLine 'python3', 'tools/verify_crowd_targets.py', sourceSets.main.compileClasspath.asPath
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyCrowdTargets') }
