@@ -25,7 +25,7 @@ final class Clinch {
     private final long start;
     private final Vec3 axis;
     private float damage;
-    private int struggles;
+    private double struggles;
     private boolean crouching;
 
     private Clinch(Mob mob, ServerPlayer player, boolean pin) {
@@ -100,7 +100,7 @@ final class Clinch {
             release(false);
             return;
         }
-        if (!crouching && player.isShiftKeyDown()) struggles++;
+        if (!crouching && player.isShiftKeyDown()) struggles+=dev.fieldmed.Stamina.resist(player);
         crouching = player.isShiftKeyDown();
         if (struggles >= (pin ? 3 : 2)) { release(false); return; }
         if (age >= (pin ? CombatMath.PIN_TICKS : CombatMath.LIFT_TICKS)) { release(!pin); return; }

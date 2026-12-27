@@ -133,6 +133,13 @@ final class HealthScreen extends Screen {
     /** No instructional footer; retain only operational controls. */
     private void controls(GuiGraphics g,CompoundTag state){
         int y=TacticalLayout.PANEL_BOTTOM-22;
+        if(minecraft!=null&&minecraft.player!=null){
+            var player=minecraft.player;
+            double load=dev.fieldmed.StaminaSync.load(player);
+            int energy=Math.round(dev.fieldmed.StaminaSync.fraction(player)*100);
+            String line=String.format(Locale.ROOT,"Выносливость %d/100   Нагрузка +%.2f%%",energy,load);
+            g.drawCenteredString(font,line,230,y+5,energy<20?TacticalUi.RED:TacticalUi.INK);
+        }
         if(BodyPart.byId(state.getInt("target"))!=null)iconButton(g,"reset",374,y,false);
         if(expanded()){
             iconButton(g,"temperature_4",8,y,state.getBoolean("thermal"));

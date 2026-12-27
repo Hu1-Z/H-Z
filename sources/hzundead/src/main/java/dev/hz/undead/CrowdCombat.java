@@ -1,6 +1,7 @@
 package dev.hz.undead;
 
 import java.util.*;
+import dev.fieldmed.Stamina;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -194,7 +195,10 @@ public final class CrowdCombat {
         if(amount>0)a.addTransientModifier(new AttributeModifier(id,-amount,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
     private static void apply(State s){
-        double slow=slow(s.pressure,s.grips.size(),s.legs());
+        // Tired players lose footing more easily under crowd pressure. No passive slow.
+        double pressure=s.pressure;
+        if(pressure>0)pressure*=1+.25*(1-Stamina.balance(s.p));
+        double slow=slow(pressure,s.grips.size(),s.legs());
         double hands=s.grips.isEmpty()||s.grips.stream().allMatch(h->h.pose==LEGS)?0:.28;
         if(slow!=s.slow){modifier(s.p,Attributes.MOVEMENT_SPEED,PRESSURE,slow);s.slow=slow;}
         if(hands!=s.handPenalty){modifier(s.p,Attributes.ATTACK_SPEED,HANDS,hands);s.handPenalty=hands;}
@@ -270,7 +274,7 @@ public final class CrowdCombat {
         long now=p.level().getGameTime();
         if(!canPress(now,s.lastPress))return;
         s.lastPress=now;
-        s.effort+=CrowdMedicine.effort(p,s.legs());
+        s.effort+=Math.max(.45,CrowdMedicine.effort(p,s.legs())*Stamina.resist(p));
         victimEvent(p,STRUGGLE);
         if(s.effort>=escapeRequired(s.grips.size())){s.lastRelease="resisted";releaseAll(s,true);}
     }
