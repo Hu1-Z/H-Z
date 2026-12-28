@@ -56,6 +56,7 @@ public final class Undead {
         UndeadItems.register(modBus);
         modBus.addListener(RegionNetwork::register);
         modBus.addListener(CrowdNetwork::register);
+        modBus.addListener(RaidVisualNetwork::register);
         CommonSpawns.register(modBus);
         Afflictions.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Bile::burst);
@@ -251,5 +252,6 @@ public final class Undead {
         }
     }
 }
+
 
 

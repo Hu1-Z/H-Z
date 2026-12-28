@@ -23,3 +23,7 @@ Client-focused redesign of the operator-owned Field Medicine 1.8.0 JAR for Minec
 Normal item cells are 18 GUI units, 16-unit icons, never upscale the screen above 1x; smaller windows fit down uniformly. Existing container IDs and pocket indices are preserved. No new inventory or medical state is invented. Native hotbar functionality uses resource-only replacement sprites. Curios slots only activate when backed by actual registered handlers. See docs/FIELD-MEDICINE-UI.md for limitations and testing requirements.
 
 
+
+
+## 2.1.2
+Revised user-supplied head ring (5 s maximum) and limb pain (0.888 s), permitted by user; see tools/sfx/RAID_AUDIO_PROVENANCE.md. Existing heartbeat, stamina and other symptoms unchanged. Requires matching HZUndead Alpha 3.1 and Blood Compat 0.1.7.

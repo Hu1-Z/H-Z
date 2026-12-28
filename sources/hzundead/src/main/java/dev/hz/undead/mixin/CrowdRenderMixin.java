@@ -26,8 +26,12 @@ abstract class CrowdRenderMixin {
     @Inject(method="render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at=@At(value="INVOKE",target="Lnet/minecraft/client/model/EntityModel;setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V",shift=At.Shift.AFTER),require=1)
     private void hzundead$grapplePose(LivingEntity entity,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light,CallbackInfo ci){
-        if(model instanceof HumanoidModel<?> h)hzundead$restore=CrowdVisual.humanoid(entity,h,partial);
+        if(model instanceof HumanoidModel<?> h){
+            hzundead$restore=CrowdVisual.humanoid(entity,h,partial);
+            if(hzundead$restore==null)hzundead$restore=dev.hz.undead.RaidVisual.humanoid(entity,h,partial);
+        }
     }
     @Inject(method="render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",at=@At("RETURN"))
     private void hzundead$resetAfter(LivingEntity entity,float yaw,float partial,PoseStack stack,MultiBufferSource buffers,int light,CallbackInfo ci){hzundead$reset();}
 }
+

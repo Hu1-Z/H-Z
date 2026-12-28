@@ -12,7 +12,7 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="2.1.1"
+VERSION="2.1.2"
 
 def protocol10(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
@@ -122,7 +122,7 @@ def main():
             for file in audio["survival."+key]["sounds"]:
                 assert jar.read("assets/"+file.replace(":", "/sounds/")+".ogg")[:4]==b"OggS"
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="2.1.1"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b'version="2.1.2"' in jar.read("META-INF/neoforge.mods.toml")
         assert b"10-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         cfg=json.loads(jar.read("fieldmed.mixins.json"))
         assert {"LegacyChestAudioMixin","TacticalHudMixin","ExternalRecipeScreenMixin"}<=set(cfg["client"])
@@ -134,5 +134,6 @@ def main():
     print(target.name,hashlib.sha256(target.read_bytes()).hexdigest(),target.stat().st_size,"bytes")
 
 if __name__=="__main__":main()
+
 
 

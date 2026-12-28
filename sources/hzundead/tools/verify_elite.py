@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.3'
+version = '1.2.0-alpha.3.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -24,7 +24,7 @@ if archive:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
-assert 'versionRange="[2.1.1]"' in read('META-INF/neoforge.mods.toml').decode()
+assert 'versionRange="[2.1.2]"' in read('META-INF/neoforge.mods.toml').decode()
 base = 'assets/hzundead/'
 # Original egg textures, models and all item/tool translations.
 items=['night_stalker_spawn_egg']+[f'horde_{i}_spawn_egg' for i in range(1,6)]+['region_tool']
@@ -234,3 +234,27 @@ if archive:
     for name in ['Raids','RaidRules','mixin/LootZoneGuardMixin','mixin/LootChestGuardMixin']:
         assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
 print('Raid item sprites, damaged safe geometry and raid/loot integration classes passed')
+import gzip, math
+for name in ['lockpick','decoder','c4_charge']:
+    assert data(base+'models/item/'+name+'.json')['parent']=='builtin/entity'
+mesh=gzip.decompress(read(base+'raid/raid_mesh.bin.gz'))
+assert mesh[:8]==b'HZRM'+struct.pack('>I',3)
+offset=8
+for expected in [{0,1,2},{0,3,10,11,12,13,14,15},{0,10,11,12}]:
+    count=struct.unpack_from('>I',mesh,offset)[0];offset+=4
+    groups=set();total=0
+    for _ in range(count):
+        group,colour,n=struct.unpack_from('>BII',mesh,offset);offset+=9
+        assert 0<n<=5000 and colour>>24==255
+        groups.add(group);total+=n
+        for xyz in struct.iter_unpack('>12f',mesh[offset:offset+48*n]):
+            assert all(math.isfinite(v) and abs(v)<=2 for v in xyz)
+        offset+=48*n
+    assert groups==expected and total<=3000,(groups,total)
+assert offset==len(mesh)
+assert struct.unpack('>II',read(base+'raid/white.png')[16:24])==(1,1)
+if archive:
+    for name in ['RaidMesh','RaidVisual','RaidVisualNetwork','RaidRenderers']:
+        assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
+print('Approved Blender raid models, material groups and client renderers passed')
+

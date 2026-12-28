@@ -101,7 +101,7 @@ final class SecurityBlock extends BaseEntityBlock {
         RaidRules.Tool tool=Raids.tool(stack);
         if(tool==null||hand!=InteractionHand.MAIN_HAND)return super.useItemOn(stack,s,level,pos,player,hand,hit);
         if(level instanceof ServerLevel&&player instanceof ServerPlayer p){
-            SecurityEntity lock=lockAt(level,pos);if(lock!=null)Raids.start(p,lock,stack,tool);
+            SecurityEntity lock=lockAt(level,pos);if(lock!=null)Raids.start(p,lock,stack,tool,hit);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
