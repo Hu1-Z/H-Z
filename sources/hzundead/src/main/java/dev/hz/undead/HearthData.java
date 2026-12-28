@@ -14,13 +14,15 @@ final class HearthData extends SavedData {
     private static final Factory<HearthData> FACTORY=new Factory<>(HearthData::new,HearthData::load,null);
     private final Map<BlockPos,UUID> owners=new HashMap<>();
     private final Map<UUID,BlockPos> byOwner=new HashMap<>();
+    private final Map<BlockPos,UUID> identities=new HashMap<>();
+    private final Map<UUID,Set<BlockPos>> controlDoors=new HashMap<>();
     private final Map<Long,Set<BlockPos>> chunks=new HashMap<>();
     static HearthData get(ServerLevel l){return l.getDataStorage().computeIfAbsent(FACTORY,"hzundead_hearths");}
     private static long chunkKey(BlockPos p){return PopulationData.grid(Math.floorDiv(p.getX(),16),Math.floorDiv(p.getZ(),16));}
     UUID owner(BlockPos pos){return owners.get(pos);}
-    private void index(BlockPos p,UUID id){
+    private void index(BlockPos p,UUID id,UUID identity){
         BlockPos key=p.immutable();
-        owners.put(key,id);byOwner.put(id,key);
+        owners.put(key,id);byOwner.put(id,key);identities.put(key,identity);
         chunks.computeIfAbsent(chunkKey(key),k->new HashSet<>()).add(key);
     }
     private Iterable<BlockPos> nearby(BlockPos pos,int radius){
@@ -44,7 +46,7 @@ final class HearthData extends SavedData {
     }
     boolean claim(BlockPos pos,UUID id){
         if(placementError(pos,id)!=null)return false;
-        index(pos,id);setDirty();return true;
+        index(pos,id,UUID.randomUUID());setDirty();return true;
     }
     boolean canTransfer(BlockPos pos,UUID id){
         return owners.containsKey(pos) && !byOwner.containsKey(id);
@@ -56,9 +58,36 @@ final class HearthData extends SavedData {
     }
     void remove(BlockPos pos){
         UUID old=owners.remove(pos);if(old==null)return;
+        UUID identity=identities.remove(pos);controlDoors.remove(identity);
         byOwner.remove(old,pos);long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
+    }
+    UUID identity(BlockPos pos){return identities.get(pos);}
+    BlockPos claimAt(BlockPos pos){
+        for(BlockPos hearth:nearby(pos,HearthMath.HORIZONTAL)){
+            if(HearthMath.covers(pos.getX()-hearth.getX(),pos.getY()-hearth.getY(),pos.getZ()-hearth.getZ()))return hearth;
+        }
+        return null;
+    }
+    boolean isControl(BlockPos hearth,UUID identity,BlockPos door){
+        return identity!=null&&identity.equals(identities.get(hearth))&&controlDoors.getOrDefault(identity,Set.of()).contains(door);
+    }
+    Set<BlockPos> controlDoors(BlockPos hearth){
+        UUID id=identities.get(hearth);return id==null?Set.of():Set.copyOf(controlDoors.getOrDefault(id,Set.of()));
+    }
+    boolean setControl(BlockPos hearth,UUID identity,BlockPos door,boolean enabled,int radius,int limit){
+        if(identity==null||!identity.equals(identities.get(hearth)))return false;
+        if(!enabled){
+            Set<BlockPos> set=controlDoors.get(identity);
+            if(set!=null&&set.remove(door)){if(set.isEmpty())controlDoors.remove(identity);setDirty();}
+            return true;
+        }
+        if(!LockRules.controlDistance(door.getX()-hearth.getX(),door.getY()-hearth.getY(),door.getZ()-hearth.getZ(),radius))return false;
+        Set<BlockPos> set=controlDoors.computeIfAbsent(identity,k->new HashSet<>());
+        if(set.contains(door))return true;
+        if(set.size()>=limit)return false;
+        set.add(door.immutable());setDirty();return true;
     }
     boolean activeAt(ServerLevel level,BlockPos pos){
         if(owners.isEmpty())return false;
@@ -70,20 +99,35 @@ final class HearthData extends SavedData {
         }
         return false;
     }
-    private static HearthData load(CompoundTag tag,HolderLookup.Provider lookup){
+    static HearthData load(CompoundTag tag,HolderLookup.Provider lookup){
         HearthData data=new HearthData();ListTag list=tag.getList("hearths",Tag.TAG_COMPOUND);
         for(int i=0;i<list.size();i++){
             CompoundTag entry=list.getCompound(i);if(!entry.hasUUID("owner"))continue;
             BlockPos pos=BlockPos.of(entry.getLong("pos"));UUID id=entry.getUUID("owner");
-            if(!data.owners.containsKey(pos) && !data.byOwner.containsKey(id))data.index(pos,id);
+            if(!data.owners.containsKey(pos) && !data.byOwner.containsKey(id)){
+                UUID identity=entry.hasUUID("identity")?entry.getUUID("identity"):UUID.randomUUID();
+                data.index(pos,id,identity);
+                if(!entry.hasUUID("identity"))data.setDirty();
+                for(long value:entry.getLongArray("controlDoors")){
+                    BlockPos door=BlockPos.of(value);
+                    if(LockRules.controlDistance(door.getX()-pos.getX(),door.getY()-pos.getY(),door.getZ()-pos.getZ(),16)){
+                        var set=data.controlDoors.computeIfAbsent(identity,k->new HashSet<>());
+                        if(set.size()<16)set.add(door);
+                    }
+                }
+            }
         }
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup){
         ListTag list=new ListTag();
         for(var e:owners.entrySet()){
-            CompoundTag item=new CompoundTag();item.putLong("pos",e.getKey().asLong());item.putUUID("owner",e.getValue());list.add(item);
+            CompoundTag item=new CompoundTag();item.putLong("pos",e.getKey().asLong());item.putUUID("owner",e.getValue());
+            UUID id=identities.get(e.getKey());item.putUUID("identity",id);
+            item.putLongArray("controlDoors",controlDoors.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
+            list.add(item);
         }
-        tag.putInt("schema",1);tag.put("hearths",list);return tag;
+        tag.putInt("schema",2);tag.put("hearths",list);return tag;
     }
 }
+

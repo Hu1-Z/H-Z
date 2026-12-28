@@ -53,6 +53,7 @@ final class HearthEntity extends BaseContainerBlockEntity {
         return (int)Math.min(Integer.MAX_VALUE,result);
     }
     ContainerData data(){return data;}
+    boolean captureInProgress(){return captor!=null;}
     void showInfo(ServerPlayer p){
         String ownerText=isOwner(p)?"вы":String.valueOf(owner());
         p.sendSystemMessage(Component.literal("Очаг | "+(burning()?"горит":"погас")+" | владелец: "+ownerText+
@@ -132,3 +133,4 @@ final class HearthEntity extends BaseContainerBlockEntity {
         ListTag list=new ListTag();for(UUID id:trusted)list.add(NbtUtils.createUUID(id));tag.put("trusted",list);
     }
 }
+
