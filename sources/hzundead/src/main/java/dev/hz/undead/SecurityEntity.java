@@ -36,10 +36,50 @@ final class SecurityEntity extends BlockEntity {
     SecurityEntity(BlockPos pos,BlockState state){
         super(SecurityBlocks.ENTITY.get(),pos,state);
         storage=new SimpleContainer(((SecurityBlock)state.getBlock()).kind.slots);
-        storage.addListener(container->setChanged());
+        storage.addListener(container->{setChanged();scheduleEmpty();});
     }
     SecurityBlock.Kind kind(){return ((SecurityBlock)getBlockState().getBlock()).kind;}
+    boolean damaged(){return getBlockState().getValue(SecurityBlock.DAMAGED);}
+    boolean doorBreached(){return kind()==SecurityBlock.Kind.DOOR&&damaged();}
+    boolean publicLoot(){return kind()!=SecurityBlock.Kind.DOOR&&damaged();}
     boolean configured(){return configured;}
+    BlockPos raidHearth(){
+        if(liveBinding())return hearth;
+        return level instanceof ServerLevel l?HearthData.get(l).claimAt(worldPosition):null;
+    }
+    boolean underRaid(){
+        BlockPos h=raidHearth();
+        return h!=null&&level instanceof ServerLevel l&&HearthData.get(l).raidActive(h,l.getGameTime());
+    }
+    boolean canRepair(Player p){return doorBreached()&&manager(p)&&!underRaid()&&!Raids.busy(this);}
+    boolean reclaimable(Player p){
+        return kind()!=SecurityBlock.Kind.DOOR&&liveBinding()&&manager(p)&&!p.getUUID().equals(custodian)&&!remembered(p);
+    }
+    boolean breachable(Player p){return !damaged()&&custodian!=null&&(!manager(p)||reclaimable(p));}
+    private void setDamage(ServerLevel l,boolean damaged){
+        BlockState s=getBlockState();
+        l.setBlock(worldPosition,s.setValue(SecurityBlock.DAMAGED,damaged).setValue(SecurityBlock.OPEN,damaged&&kind()==SecurityBlock.Kind.DOOR),3);
+        if(kind().tall){
+            BlockState upper=l.getBlockState(worldPosition.above());
+            if(upper.is(s.getBlock()))l.setBlock(worldPosition.above(),upper.setValue(SecurityBlock.DAMAGED,damaged).setValue(SecurityBlock.OPEN,damaged&&kind()==SecurityBlock.Kind.DOOR),3);
+        }
+        closeAt=0;setChanged();
+    }
+    boolean finishBreach(ServerPlayer p,RaidRules.Tool tool){
+        if(!validNear(p)||!breachable(p))return false;
+        if(kind()==SecurityBlock.Kind.DOOR||tool==RaidRules.Tool.CHARGE){
+            revision++;remembered.clear();
+            setDamage(p.serverLevel(),true);scheduleEmpty();
+        }else{
+            // Breach grants access, never the owner's PIN or management rights.
+            remembered.grant(p.getUUID());failures=0;blockedUntil=0;setChanged();
+        }
+        return true;
+    }
+    private void scheduleEmpty(){
+        if(level instanceof ServerLevel l&&!isRemoved()&&publicLoot()&&storage.isEmpty()&&l.hasChunkAt(worldPosition))
+            l.scheduleTick(worldPosition,getBlockState().getBlock(),1);
+    }
     int revision(){return revision;}
     int slots(){return storage.getContainerSize();}
     SimpleContainer inventory(){return storage;}
@@ -57,7 +97,8 @@ final class SecurityEntity extends BlockEntity {
         super.onLoad();
         if(!(level instanceof ServerLevel l))return;
         registerSafe(); // Alpha 2 safes are indexed on the first load after upgrading.
-        if(kind()==SecurityBlock.Kind.DOOR&&getBlockState().getValue(SecurityBlock.OPEN)){
+        scheduleEmpty();
+        if(kind()==SecurityBlock.Kind.DOOR&&!damaged()&&getBlockState().getValue(SecurityBlock.OPEN)){
             if(closeAt<=0){closeAt=l.getGameTime()+SecurityConfig.autoClose();setChanged();}
             scheduleClose(l);
         }
@@ -69,7 +110,7 @@ final class SecurityEntity extends BlockEntity {
             if(!l.hasChunkAt(worldPosition.above()))return false;
             BlockState upper=l.getBlockState(worldPosition.above());
             if(!upper.is(getBlockState().getBlock())||upper.getValue(SecurityBlock.HALF)!=DoubleBlockHalf.UPPER||
-                upper.getValue(SecurityBlock.FACING)!=getBlockState().getValue(SecurityBlock.FACING))return false;
+                upper.getValue(SecurityBlock.FACING)!=getBlockState().getValue(SecurityBlock.FACING)||upper.getValue(SecurityBlock.DAMAGED)!=damaged())return false;
         }
         return player.distanceToSqr(worldPosition.getX()+0.5,worldPosition.getY()+0.5,worldPosition.getZ()+0.5)<=36;
     }
@@ -83,7 +124,7 @@ final class SecurityEntity extends BlockEntity {
         return p.getUUID().equals(owner);
     }
     private BlockPos controlHearth(Player p){
-        if(kind()!=SecurityBlock.Kind.DOOR||!manager(p)||!(level instanceof ServerLevel l))return null;
+        if(kind()!=SecurityBlock.Kind.DOOR||underRaid()||Raids.busy(this)||!manager(p)||!(level instanceof ServerLevel l))return null;
         HearthData data=HearthData.get(l);
         // Existing unbound doors may be explicitly linked after placing a hearth.
         // An orphaned old binding must never silently attach to a replacement hearth.
@@ -110,9 +151,9 @@ final class SecurityEntity extends BlockEntity {
         long remaining=blockedUntil-level.getGameTime();
         return remaining<=0?0:(int)Math.min(30,(remaining+19)/20);
     }
-    boolean remembered(Player p){return configured&&pin!=null&&remembered.contains(p.getUUID());}
+    boolean remembered(Player p){return !damaged()&&remembered.contains(p.getUUID());}
     boolean authenticate(Player p,String candidate){
-        if(!validNear(p)||!configured||pin==null||level==null||cooldown()>0||!LockPin.valid(candidate))return false;
+        if(!validNear(p)||damaged()||!configured||pin==null||level==null||cooldown()>0||!LockPin.valid(candidate))return false;
         if(pin.matches(candidate)){remembered.grant(p.getUUID());failures=0;blockedUntil=0;setChanged();return true;}
         if(blockedUntil!=0&&level.getGameTime()>=blockedUntil){failures=0;blockedUntil=0;}
         failures=LockRules.nextFailures(failures);
@@ -120,14 +161,21 @@ final class SecurityEntity extends BlockEntity {
         setChanged();return false;
     }
     boolean setPin(ServerPlayer p,String value,int expectedRevision,boolean authenticated){
-        if(!validNear(p)||!manager(p)||expectedRevision!=revision||(configured&&(!authenticated||!remembered(p)))||!LockPin.valid(value))return false;
+        if(!validNear(p)||!manager(p)||underRaid()||Raids.busy(this)||publicLoot()||expectedRevision!=revision||(configured&&!canRepair(p)&&(!authenticated||!remembered(p)))||!LockPin.valid(value))return false;
+        if(doorBreached())setDamage(p.serverLevel(),false);
         pin=LockPin.create(value);configured=true;custodian=p.getUUID();remembered.resetTo(p.getUUID());revision++;failures=0;blockedUntil=0;
         if(kind()==SecurityBlock.Kind.DOOR&&getBlockState().getValue(SecurityBlock.OPEN))setDoorOpen(p.serverLevel(),false);
         setChanged();return true;
     }
     void openKeypad(ServerPlayer p){
         if(!validNear(p))return;
-        if(!configured&&!manager(p)){Hearths.tell(p,"Замок ещё не настроен владельцем.");return;}
+        if(publicLoot()){
+            p.openMenu(new SimpleMenuProvider((id,inv,player)->new SafeMenu(id,inv,this,revision),Component.literal("Повреждённый сейф")));
+            return;
+        }
+        if(doorBreached()&&!canRepair(p)){Hearths.tell(p,"Дверь взломана и открыта.");return;}
+        if(!configured&&!manager(p)&&!remembered(p)){Hearths.tell(p,"Замок ещё не настроен владельцем.");return;}
+        if(remembered(p)&&!p.isShiftKeyDown()){openUnlocked(p,revision);return;}
         p.openMenu(new SimpleMenuProvider((id,inv,player)->new KeypadMenu(id,inv,this),getBlockState().getBlock().getName()));
     }
     void openUnlocked(ServerPlayer p,int expectedRevision){
@@ -156,12 +204,13 @@ final class SecurityEntity extends BlockEntity {
         long left=closeAt-l.getGameTime();
         l.scheduleTick(worldPosition,getBlockState().getBlock(),(int)Math.clamp(left,1,200));
     }
-    void tickDoor(ServerLevel l){
-        if(kind()!=SecurityBlock.Kind.DOOR||!getBlockState().getValue(SecurityBlock.OPEN))return;
+    void tickSecurity(ServerLevel l){
+        if(publicLoot()){if(storage.isEmpty())l.removeBlock(worldPosition,false);return;}
+        if(kind()!=SecurityBlock.Kind.DOOR||damaged()||!getBlockState().getValue(SecurityBlock.OPEN))return;
         if(closeAt>l.getGameTime())scheduleClose(l);else setDoorOpen(l,false);
     }
     boolean dismantle(ServerPlayer p,int expectedRevision,boolean authenticated){
-        if(!validNear(p)||!manager(p)||revision!=expectedRevision||(configured&&(!authenticated||!remembered(p)))||!storage.isEmpty())return false;
+        if(!validNear(p)||damaged()||underRaid()||Raids.busy(this)||!manager(p)||revision!=expectedRevision||(configured&&(!authenticated||!remembered(p)))||!storage.isEmpty())return false;
         if(isControl()&&!canControl(p))return false;
         ItemStack item=new ItemStack(getBlockState().getBlock().asItem());
         ServerLevel l=p.serverLevel();
@@ -191,7 +240,7 @@ final class SecurityEntity extends BlockEntity {
         failures=Math.clamp(tag.getInt("failures"),0,LockRules.MAX_FAILURES);
         blockedUntil=Math.max(0,tag.getLong("blockedUntil"));closeAt=Math.max(0,tag.getLong("closeAt"));
         remembered.clear();ListTag access=tag.getList("rememberedPlayers",Tag.TAG_INT_ARRAY);
-        if(pin!=null)for(int i=0;i<access.size()&&i<RememberedAccess.LIMIT;i++){
+        for(int i=0;i<access.size()&&i<RememberedAccess.LIMIT;i++){
             try{remembered.grant(NbtUtils.loadUUID(access.get(i)));}catch(IllegalArgumentException ignored){}
         }
         NonNullList<ItemStack> contents=NonNullList.withSize(slots(),ItemStack.EMPTY);
@@ -214,3 +263,4 @@ final class SecurityEntity extends BlockEntity {
         ContainerHelper.saveAllItems(tag,contents,lookup);
     }
 }
+

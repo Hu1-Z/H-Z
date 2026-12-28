@@ -34,14 +34,14 @@ public final class HearthBlock extends AbstractFurnaceBlock {
     }
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){
         if(level instanceof ServerLevel l && Hearths.overworld(l) && placer instanceof ServerPlayer player){
-            if(!HearthData.get(l).claim(pos,player.getUUID()))Hearths.tell(player,"Очаг не зарегистрирован. Проверьте владельца и границы.");
+            if(Hearths.placementError(l,pos,player.getUUID())!=null||!HearthData.get(l).claim(pos,player.getUUID()))Hearths.tell(player,"Очаг не зарегистрирован. Проверьте владельца и границы.");
         }
     }
     @Override protected void openContainer(Level level,BlockPos pos,Player p){
         if(level instanceof ServerLevel l && p instanceof ServerPlayer player && Hearths.overworld(l)
             && level.getBlockEntity(pos) instanceof HearthEntity entity){
             if(entity.owner()==null){
-                String error=HearthData.get(l).placementError(pos,player.getUUID());
+                String error=Hearths.placementError(l,pos,player.getUUID());
                 if(error!=null){Hearths.tell(player,error);return;}
                 if(!HearthData.get(l).claim(pos,player.getUUID()))return;
                 entity.clearTrust();
@@ -71,3 +71,4 @@ public final class HearthBlock extends AbstractFurnaceBlock {
         }
     }
 }
+

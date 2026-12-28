@@ -17,6 +17,7 @@ final class HearthData extends SavedData {
     private final Map<BlockPos,UUID> identities=new HashMap<>();
     private final Map<UUID,Set<BlockPos>> controlDoors=new HashMap<>();
     private final Map<UUID,Set<BlockPos>> safes=new HashMap<>();
+    private final Map<UUID,Long> raids=new HashMap<>();
     private final Map<Long,Set<BlockPos>> chunks=new HashMap<>();
     static HearthData get(ServerLevel l){return l.getDataStorage().computeIfAbsent(FACTORY,"hzundead_hearths");}
     private static long chunkKey(BlockPos p){return PopulationData.grid(Math.floorDiv(p.getX(),16),Math.floorDiv(p.getZ(),16));}
@@ -55,17 +56,22 @@ final class HearthData extends SavedData {
     boolean transfer(BlockPos pos,UUID id){
         if(!canTransfer(pos,id))return false;
         UUID old=owners.put(pos.immutable(),id);
-        byOwner.remove(old,pos);byOwner.put(id,pos.immutable());setDirty();return true;
+        byOwner.remove(old,pos);byOwner.put(id,pos.immutable());raids.remove(identities.get(pos));setDirty();return true;
     }
     void remove(BlockPos pos){
         UUID old=owners.remove(pos);if(old==null)return;
-        UUID identity=identities.remove(pos);controlDoors.remove(identity);safes.remove(identity);
+        UUID identity=identities.remove(pos);controlDoors.remove(identity);safes.remove(identity);raids.remove(identity);
         byOwner.remove(old,pos);long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
     }
+    boolean raidActive(BlockPos pos,long now){return raids.getOrDefault(identities.get(pos),0L)>now;}
+    void touchRaid(BlockPos pos,long now){
+        UUID id=identities.get(pos);if(id!=null){raids.put(id,now+RaidRules.WINDOW);setDirty();}
+    }
     UUID identity(BlockPos pos){return identities.get(pos);}
     BlockPos claimAt(BlockPos pos){
+        if(owners.isEmpty())return null;
         for(BlockPos hearth:nearby(pos,HearthMath.HORIZONTAL)){
             if(HearthMath.covers(pos.getX()-hearth.getX(),pos.getY()-hearth.getY(),pos.getZ()-hearth.getZ()))return hearth;
         }
@@ -125,6 +131,7 @@ final class HearthData extends SavedData {
             if(!data.owners.containsKey(pos) && !data.byOwner.containsKey(id)){
                 UUID identity=entry.hasUUID("identity")?entry.getUUID("identity"):UUID.randomUUID();
                 data.index(pos,id,identity);
+                if(entry.getLong("raidUntil")>0)data.raids.put(identity,entry.getLong("raidUntil"));
                 if(!entry.hasUUID("identity"))data.setDirty();
                 for(long value:entry.getLongArray("safes")){
                     BlockPos safe=BlockPos.of(value);
@@ -146,11 +153,12 @@ final class HearthData extends SavedData {
         ListTag list=new ListTag();
         for(var e:owners.entrySet()){
             CompoundTag item=new CompoundTag();item.putLong("pos",e.getKey().asLong());item.putUUID("owner",e.getValue());
-            UUID id=identities.get(e.getKey());item.putUUID("identity",id);
+            UUID id=identities.get(e.getKey());item.putUUID("identity",id);item.putLong("raidUntil",raids.getOrDefault(id,0L));
             item.putLongArray("controlDoors",controlDoors.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
             item.putLongArray("safes",safes.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
             list.add(item);
         }
-        tag.putInt("schema",3);tag.put("hearths",list);return tag;
+        tag.putInt("schema",4);tag.put("hearths",list);return tag;
     }
 }
+

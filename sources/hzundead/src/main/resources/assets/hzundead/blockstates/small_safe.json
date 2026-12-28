@@ -1,63 +1,123 @@
 {
   "variants": {
-    "facing=north,half=lower,open=false": {
+    "facing=north,half=lower,open=false,damaged=false": {
       "model": "hzundead:block/small_safe"
     },
-    "facing=north,half=lower,open=true": {
+    "facing=north,half=lower,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged"
+    },
+    "facing=north,half=lower,open=true,damaged=false": {
       "model": "hzundead:block/small_safe"
     },
-    "facing=north,half=upper,open=false": {
+    "facing=north,half=lower,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged"
+    },
+    "facing=north,half=upper,open=false,damaged=false": {
       "model": "hzundead:block/small_safe"
     },
-    "facing=north,half=upper,open=true": {
+    "facing=north,half=upper,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged"
+    },
+    "facing=north,half=upper,open=true,damaged=false": {
       "model": "hzundead:block/small_safe"
     },
-    "facing=east,half=lower,open=false": {
+    "facing=north,half=upper,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged"
+    },
+    "facing=east,half=lower,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 90
     },
-    "facing=east,half=lower,open=true": {
+    "facing=east,half=lower,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 90
     },
-    "facing=east,half=upper,open=false": {
+    "facing=east,half=lower,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 90
     },
-    "facing=east,half=upper,open=true": {
+    "facing=east,half=upper,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 90
     },
-    "facing=south,half=lower,open=false": {
+    "facing=east,half=upper,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 90
+    },
+    "facing=south,half=lower,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 180
     },
-    "facing=south,half=lower,open=true": {
+    "facing=south,half=lower,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 180
     },
-    "facing=south,half=upper,open=false": {
+    "facing=south,half=lower,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 180
+    },
+    "facing=south,half=upper,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 180
     },
-    "facing=south,half=upper,open=true": {
+    "facing=south,half=upper,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 180
     },
-    "facing=west,half=lower,open=false": {
+    "facing=south,half=upper,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 180
+    },
+    "facing=west,half=lower,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 270
     },
-    "facing=west,half=lower,open=true": {
+    "facing=west,half=lower,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 270
     },
-    "facing=west,half=upper,open=false": {
+    "facing=west,half=lower,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 270
+    },
+    "facing=west,half=upper,open=false,damaged=false": {
       "model": "hzundead:block/small_safe",
       "y": 270
     },
-    "facing=west,half=upper,open=true": {
+    "facing=west,half=upper,open=false,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,damaged=false": {
       "model": "hzundead:block/small_safe",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,damaged=true": {
+      "model": "hzundead:block/small_safe_damaged",
       "y": 270
     }
   }

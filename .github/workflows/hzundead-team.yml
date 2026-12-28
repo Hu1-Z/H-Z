@@ -19,6 +19,8 @@ jobs:
             /modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar
             /modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
             /modpack/mods/hiddennames-1.21.0-1.0.6.jar
+            /modpack/mods/loot-zones-1.2.0.jar
+            /modpack/mods/lootchest-admin-1.5.0.jar
           sparse-checkout-cone-mode: false
           lfs: false
       - uses: actions/download-artifact@v4
@@ -29,7 +31,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Verify pinned compile dependencies
         run: |
-          git lfs pull --include="modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/hiddennames-1.21.0-1.0.6.jar" --exclude=""
+          git lfs pull --include="modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/hiddennames-1.21.0-1.0.6.jar,modpack/mods/loot-zones-1.2.0.jar,modpack/mods/lootchest-admin-1.5.0.jar" --exclude=""
 
 
           echo "e0631256277d4e7f595ed0d6bb1e46d3d6e7a1a830cc87c87d59d87f99fd5246  modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar" | sha256sum -c -
@@ -37,6 +39,8 @@ jobs:
           echo "f07dc9cab8c3baa27bbbb740e38c30512cae38972d5d4792a3c0d21bc82ad601  modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar" | sha256sum -c -
           echo "af91573fb2d86d9f37f47e373bbeba4ce153d084db27b60fd82fa6ef2e5f9563  modpack/mods/hiddennames-1.21.0-1.0.6.jar" | sha256sum -c -
           echo "cae2af504e920c2652b6af1a9b77812bf3096f6b79650f90054c0b3d16e144cf  .survival/hzsurvival-2.1.1.jar" | sha256sum -c -
+          echo "0180372d8b5ccd669f8cab53bd8627101ba0d3f71cb5984a6bbbb6ab8b877503  modpack/mods/loot-zones-1.2.0.jar" | sha256sum -c -
+          echo "7b0bcb49adf8fbea8525155918bc8a3e92f774b4c50737afe4297aa00039d9ba  modpack/mods/lootchest-admin-1.5.0.jar" | sha256sum -c -
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,13 +102,22 @@ jobs:
           grep -F 'getNameForDisplay(net.minecraft.client.multiplayer.PlayerInfo)' /tmp/hidden-tab.txt
           grep -F 'NameData.DATA:' /tmp/hidden-tab.txt
           javap -p -c -classpath build/classes/java/main dev.hz.undead.Undead | grep -F 'dev/hz/undead/HZTeams.register:'
+      - name: Verify pinned loot integration bytecode
+        run: |
+          javap -p -s -classpath modpack/mods/loot-zones-1.2.0.jar dev.lootzones.Placement > /tmp/lootzone.txt
+          grep -F -A1 'boolean free(' /tmp/lootzone.txt | grep -F '(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z'
+          grep -F -A1 'boolean fits(' /tmp/lootzone.txt | grep -F '(Lnet/minecraft/server/level/ServerLevel;Ljava/util/Map;)Z'
+          grep -F -A1 'void fill(' /tmp/lootzone.txt | grep -F '(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/neoforged/neoforge/items/IItemHandler;)V'
+          javap -p -c -s -classpath modpack/mods/lootchest-admin-1.5.0.jar dev.lootchest.admin.LootChestAdmin > /tmp/lootchest.txt
+          grep -F -A1 'boolean keepActive(' /tmp/lootchest.txt | grep -F '(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)Z'
+          grep -F 'LootRule.generate:(Lnet/neoforged/neoforge/items/IItemHandler;Lnet/minecraft/util/RandomSource;)V' /tmp/lootchest.txt
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.2.0-alpha.2.1.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.2.0-alpha.3.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-1.2.0-alpha.2.1.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-1.2.0-alpha.3.jar
           if-no-files-found: error
 
 

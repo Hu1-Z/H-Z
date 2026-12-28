@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.2.1'
+version = '1.2.0-alpha.3'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -192,7 +192,7 @@ if archive:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
 for name in ['small_safe','large_safe','steel_door']:
     variants=data(base+'blockstates/'+name+'.json')['variants']
-    assert len(variants)==16
+    assert len(variants)==32
     for v in variants.values():
         model=data(base+'models/'+v['model'].split(':')[1]+'.json')
         for tex in model['textures'].values():
@@ -219,3 +219,18 @@ for model_name,min_parts,max_y in [('block/small_safe',30,13),('block/large_safe
 for lang in ['ru_ru','en_us']:
     assert data(base+'lang/'+lang+'.json')['gui.hzundead.hearth.security'].count('%s')==2
 print('Three-dimensional safe geometry, model materials, access cache and hearth counter locales passed')
+
+
+for name in ['lockpick','decoder','c4_charge']:
+    assert data(base+'models/item/'+name+'.json')['textures']['layer0']=='hzundead:item/'+name
+    assert struct.unpack('>II',read(base+'textures/item/'+name+'.png')[16:24])==(16,16)
+    for lang in ['ru_ru','en_us']:
+        assert data(base+'lang/'+lang+'.json')['item.hzundead.'+name]
+for model in ['small_safe','large_safe_lower','large_safe_upper']:
+    damaged=data(base+'models/block/'+model+'_damaged.json')
+    assert len(damaged['elements'])>=6
+    assert all(0<=a<b<=16 for e in damaged['elements'] for a,b in zip(e['from'],e['to']))
+if archive:
+    for name in ['Raids','RaidRules','mixin/LootZoneGuardMixin','mixin/LootChestGuardMixin']:
+        assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
+print('Raid item sprites, damaged safe geometry and raid/loot integration classes passed')

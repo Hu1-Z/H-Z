@@ -25,7 +25,7 @@ final class KeypadMenu extends AbstractContainerMenu {
     KeypadMenu(int id,Inventory inventory){this(id,inventory,null);}
     KeypadMenu(int id,Inventory inventory,SecurityEntity lock){
         super(SecurityBlocks.KEYPAD.get(),id);this.lock=lock;viewer=inventory.player;
-        if(lock!=null){revision=lock.revision();authenticated=lock.remembered(viewer);mode=authenticated?AUTH:lock.configured()?ENTRY:SET;}
+        if(lock!=null){revision=lock.revision();authenticated=lock.remembered(viewer);mode=lock.canRepair(viewer)?SET:authenticated?AUTH:lock.configured()?ENTRY:SET;}
         data=lock==null?new SimpleContainerData(FIELDS):new ContainerData(){
             @Override public int get(int i){return switch(i){
                 case 0->mode;case 1->digits.length();case 2->status;case 3->lock.cooldown();
@@ -97,3 +97,4 @@ final class KeypadMenu extends AbstractContainerMenu {
         digits.setLength(0);first="";authenticated=false;super.removed(p);
     }
 }
+
