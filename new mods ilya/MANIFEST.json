@@ -10,12 +10,12 @@
       "status": "HZSurvival 2.1.1: jacket/vest TaCZ ammo, collision-aware grass pickup, rebalanced backpack and body load, louder injury audio and independent heartbeat. CI passed; in-game test pending. Install all three together."
     },
     {
-      "file": "hz-undead-rework-1.2.0-alpha.2.jar",
-      "sha256": "e20c7a5bf151c85bec1a82dd3139b7391499cdbdcad3652be76e2d86ec6c8ea0",
-      "run_id": 52329744077,
-      "head_sha": "d17c01274fa121f0fba9b48e8fa31152d11b5cfc",
+      "file": "hz-undead-rework-1.2.0-alpha.2.1.jar",
+      "sha256": "6f9aa44a912ad33ca109ad12cf886ceec18d1616a624ac89a78b4e9d45b9555b",
+      "run_id": 52336028188,
+      "head_sha": "d0efb3f63ca3a4b1023dde4b1022c73f39c91b16",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 2: 9/27-slot PIN safes, steel doors, persistent hearth identities and control-door links. CI passed; multiplayer testing pending. Requires HZSurvival 2.1.1."
+      "status": "HZUndead 1.2.0 Alpha 2.1: detailed safe models, remembered PINs with revocation, automatic steel-door closure, persistent hearth counts and operator standalone safes. CI passed; multiplayer testing pending. Requires HZSurvival 2.1.1."
     },
     {
       "file": "hz-blood-compat-0.1.6.jar",
