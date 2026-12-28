@@ -98,7 +98,7 @@ final class HearthData extends SavedData {
         if(identity==null||!identity.equals(identities.get(hearth)))return false;
         if(!enabled){
             Set<BlockPos> set=controlDoors.get(identity);
-            if(set!=null&&set.remove(door)){if(set.isEmpty())controlDoors.remove(identity);safes.remove(identity);setDirty();}
+            if(set!=null&&set.remove(door)){if(set.isEmpty())controlDoors.remove(identity);setDirty();}
             return true;
         }
         if(!LockRules.controlDistance(door.getX()-hearth.getX(),door.getY()-hearth.getY(),door.getZ()-hearth.getZ(),radius))return false;
