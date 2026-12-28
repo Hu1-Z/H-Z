@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.1.0-beta.7'
+version = '1.2.0-alpha.1'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -59,3 +59,21 @@ tasks.register('verifyCrowdTargets', Exec) {
 tasks.named('check') { dependsOn tasks.named('verifyCrowdTargets') }
 
 
+
+tasks.register('verifyTeamBook', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.TeamBookTest'
+}
+tasks.register('verifyTeamData', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hz.undead.TeamDataTest'
+}
+tasks.register('verifyTeamTargets', Exec) {
+    dependsOn classes
+    doFirst {
+        commandLine 'python3', 'tools/verify_team_targets.py', sourceSets.main.compileClasspath.asPath
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyTeamBook'), tasks.named('verifyTeamData'), tasks.named('verifyTeamTargets') }

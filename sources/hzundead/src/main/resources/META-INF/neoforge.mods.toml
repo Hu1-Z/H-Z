@@ -3,9 +3,9 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzundead"
-version="1.1.0-beta.7"
+version="1.2.0-alpha.1"
 displayName="H-Z Undead Rework"
-description="Regional infected population control for H-Z."
+description="Regional infected population control and HZTeam for H-Z."
 [[dependencies.hzundead]]
 modId="neoforge"
 type="required"

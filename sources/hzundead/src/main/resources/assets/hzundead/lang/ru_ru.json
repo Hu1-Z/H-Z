@@ -82,5 +82,6 @@
   "key.categories.hzundead": "H-Z Undead",
   "key.hzundead.struggle": "Вырваться из захвата",
   "message.hzundead.grabbed": "Вас схватили! Нажимайте клавишу сопротивления или приседание.",
-  "message.hzundead.released": "Вы освободились!"
+  "message.hzundead.released": "Вы освободились!",
+  "hzundead.team.prefix": "[%s] "
 }

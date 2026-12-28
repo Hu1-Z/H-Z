@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.1.0-beta.7'
+version = '1.2.0-alpha.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -176,3 +176,13 @@ for lang in ('ru_ru','en_us'):
 print('Elite resource checks passed:', len(bones), 'bones,', len(clips), 'animations, mono Vorbis, tags, spawns and translations')
 
 
+
+if archive:
+    for name in ['HZTeams','TeamBook','TeamData','TeamCommands','TeamConfig','TeamPresentation','mixin/TeamChatMixin','mixin/TeamTabMixin']:
+        assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
+    assert not any(n.startswith('github/pitbox46/hiddennames/') for n in archive.namelist())
+assert 'TeamChatMixin' in data('hzundead.mixins.json')['mixins']
+assert 'TeamTabMixin' in data('hzundead.mixins.json')['client']
+for lang in ['ru_ru','en_us']:
+    assert data(base+f'lang/{lang}.json')['hzundead.team.prefix'] == '[%s] '
+print('HZTeam classes, marker, client/server mixins and no bundled HiddenNames verified')
