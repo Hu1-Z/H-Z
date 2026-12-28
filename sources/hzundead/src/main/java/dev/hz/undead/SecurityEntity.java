@@ -1,0 +1,169 @@
+package dev.hz.undead;
+
+import java.util.Objects;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+/** Server-owned inventory and lock. Deliberately not a Container and no item-handler capability. */
+final class SecurityEntity extends BlockEntity {
+    private final SimpleContainer storage;
+    private UUID custodian,hearthIdentity;
+    private BlockPos hearth;
+    private LockPin pin;
+    private boolean configured;
+    private int revision,failures;
+    private long blockedUntil;
+    SecurityEntity(BlockPos pos,BlockState state){
+        super(SecurityBlocks.ENTITY.get(),pos,state);
+        storage=new SimpleContainer(((SecurityBlock)state.getBlock()).kind.slots);
+        storage.addListener(container->setChanged());
+    }
+    SecurityBlock.Kind kind(){return ((SecurityBlock)getBlockState().getBlock()).kind;}
+    boolean configured(){return configured;}
+    int revision(){return revision;}
+    int slots(){return storage.getContainerSize();}
+    SimpleContainer inventory(){return storage;}
+    void initialize(ServerPlayer p,BlockPos bound){
+        custodian=p.getUUID();hearth=bound==null?null:bound.immutable();
+        hearthIdentity=hearth==null?null:HearthData.get(p.serverLevel()).identity(hearth);
+        pin=null;configured=false;failures=0;blockedUntil=0;revision++;
+        storage.clearContent();setChanged();
+    }
+    boolean validNear(Player player){
+        if(!(level instanceof ServerLevel l)||player.level()!=l||!player.isAlive()||player.isSpectator()||isRemoved()
+            ||custodian==null||!l.hasChunkAt(worldPosition)||l.getBlockEntity(worldPosition)!=this)return false;
+        if(kind().tall){
+            if(!l.hasChunkAt(worldPosition.above()))return false;
+            BlockState upper=l.getBlockState(worldPosition.above());
+            if(!upper.is(getBlockState().getBlock())||upper.getValue(SecurityBlock.HALF)!=DoubleBlockHalf.UPPER||
+                upper.getValue(SecurityBlock.FACING)!=getBlockState().getValue(SecurityBlock.FACING))return false;
+        }
+        return player.distanceToSqr(worldPosition.getX()+0.5,worldPosition.getY()+0.5,worldPosition.getZ()+0.5)<=36;
+    }
+    private boolean liveBinding(){
+        return level instanceof ServerLevel l&&hearth!=null&&hearthIdentity!=null&&
+            hearthIdentity.equals(HearthData.get(l).identity(hearth));
+    }
+    boolean manager(Player p){
+        if(!(level instanceof ServerLevel l)||custodian==null)return false;
+        UUID owner=liveBinding()?HearthData.get(l).owner(hearth):custodian;
+        return p.getUUID().equals(owner);
+    }
+    private BlockPos controlHearth(Player p){
+        if(kind()!=SecurityBlock.Kind.DOOR||!manager(p)||!(level instanceof ServerLevel l))return null;
+        HearthData data=HearthData.get(l);
+        // Existing unbound doors may be explicitly linked after placing a hearth.
+        // An orphaned old binding must never silently attach to a replacement hearth.
+        BlockPos target=liveBinding()?hearth:hearthIdentity==null?data.claimAt(worldPosition):null;
+        if(target==null||!p.getUUID().equals(data.owner(target))||!target.equals(data.claimAt(worldPosition.above())))return null;
+        if(!LockRules.controlDistance(worldPosition.getX()-target.getX(),worldPosition.getY()-target.getY(),worldPosition.getZ()-target.getZ(),SecurityConfig.radius())&&!isControl())return null;
+        return l.hasChunkAt(target)&&l.getBlockEntity(target) instanceof HearthEntity entity&&!entity.captureInProgress()?target:null;
+    }
+    boolean canControl(Player p){return controlHearth(p)!=null;}
+    boolean isControl(){
+        return liveBinding()&&level instanceof ServerLevel l&&HearthData.get(l).isControl(hearth,hearthIdentity,worldPosition);
+    }
+    boolean toggleControl(ServerPlayer p){
+        if(!validNear(p))return false;
+        BlockPos target=controlHearth(p);if(target==null)return false;
+        HearthData data=HearthData.get(p.serverLevel());UUID identity=data.identity(target);
+        boolean linked=!isControl();
+        if(!data.setControl(target,identity,worldPosition,linked,SecurityConfig.radius(),SecurityConfig.limit()))return false;
+        if(linked&&!liveBinding()){hearth=target.immutable();hearthIdentity=identity;setChanged();}
+        return true;
+    }
+    int cooldown(){
+        if(level==null)return 0;
+        long remaining=blockedUntil-level.getGameTime();
+        return remaining<=0?0:(int)Math.min(30,(remaining+19)/20);
+    }
+    boolean authenticate(String candidate){
+        if(!configured||pin==null||level==null||cooldown()>0||!LockPin.valid(candidate))return false;
+        if(pin.matches(candidate)){failures=0;blockedUntil=0;setChanged();return true;}
+        if(blockedUntil!=0&&level.getGameTime()>=blockedUntil){failures=0;blockedUntil=0;}
+        failures=LockRules.nextFailures(failures);
+        if(failures>=LockRules.MAX_FAILURES)blockedUntil=level.getGameTime()+LockRules.COOLDOWN_TICKS;
+        setChanged();return false;
+    }
+    boolean setPin(ServerPlayer p,String value,int expectedRevision,boolean authenticated){
+        if(!validNear(p)||!manager(p)||expectedRevision!=revision||(configured&&!authenticated)||!LockPin.valid(value))return false;
+        pin=LockPin.create(value);configured=true;custodian=p.getUUID();revision++;failures=0;blockedUntil=0;setChanged();return true;
+    }
+    void openKeypad(ServerPlayer p){
+        if(!validNear(p))return;
+        if(!configured&&!manager(p)){Hearths.tell(p,"Замок ещё не настроен владельцем.");return;}
+        p.openMenu(new SimpleMenuProvider((id,inv,player)->new KeypadMenu(id,inv,this),getBlockState().getBlock().getName()));
+    }
+    void openUnlocked(ServerPlayer p,int expectedRevision){
+        if(!validNear(p)||!configured||revision!=expectedRevision)return;
+        if(kind()==SecurityBlock.Kind.DOOR){
+            BlockState s=getBlockState();boolean open=!s.getValue(SecurityBlock.OPEN);
+            level.setBlock(worldPosition,s.setValue(SecurityBlock.OPEN,open),3);
+            level.setBlock(worldPosition.above(),level.getBlockState(worldPosition.above()).setValue(SecurityBlock.OPEN,open),3);
+            level.playSound(null,worldPosition,open?SoundEvents.IRON_DOOR_OPEN:SoundEvents.IRON_DOOR_CLOSE,SoundSource.BLOCKS,1,1);
+            p.closeContainer();
+        }else{
+            level.playSound(null,worldPosition,SoundEvents.IRON_TRAPDOOR_OPEN,SoundSource.BLOCKS,0.65F,0.9F);
+            p.openMenu(new SimpleMenuProvider((id,inv,player)->new SafeMenu(id,inv,this,expectedRevision),getBlockState().getBlock().getName()));
+        }
+    }
+    boolean dismantle(ServerPlayer p,int expectedRevision,boolean authenticated){
+        if(!validNear(p)||!manager(p)||revision!=expectedRevision||(configured&&!authenticated)||!storage.isEmpty())return false;
+        if(isControl()&&!canControl(p))return false;
+        ItemStack item=new ItemStack(getBlockState().getBlock().asItem());
+        ServerLevel l=p.serverLevel();
+        if(!l.removeBlock(worldPosition,false))return false;
+        p.closeContainer();
+        if(!p.isCreative()&&!p.getInventory().add(item))p.drop(item,false);
+        return true;
+    }
+    void removedFromWorld(){
+        if(level instanceof ServerLevel l&&liveBinding())HearthData.get(l).setControl(hearth,hearthIdentity,worldPosition,false,0,0);
+        // No contents are dropped by unauthorized/administrative block removal.
+        revision++;storage.clearContent();
+    }
+    // Private information and items are never present in a block-entity update packet.
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup){return new CompoundTag();}
+    @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup){
+        super.loadAdditional(tag,lookup);
+        custodian=tag.hasUUID("custodian")?tag.getUUID("custodian"):null;
+        hearth=tag.contains("hearth")?BlockPos.of(tag.getLong("hearth")):null;
+        hearthIdentity=tag.hasUUID("hearthIdentity")?tag.getUUID("hearthIdentity"):null;
+        configured=tag.getBoolean("configured")||tag.contains("digest");
+        pin=LockPin.load(tag.getByteArray("salt"),tag.getByteArray("digest"));
+        failures=Math.clamp(tag.getInt("failures"),0,LockRules.MAX_FAILURES);
+        blockedUntil=Math.max(0,tag.getLong("blockedUntil"));
+        NonNullList<ItemStack> contents=NonNullList.withSize(slots(),ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag,contents,lookup);
+        for(int i=0;i<slots();i++)storage.setItem(i,contents.get(i));
+        revision++;
+    }
+    @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup){
+        super.saveAdditional(tag,lookup);
+        if(custodian!=null)tag.putUUID("custodian",custodian);
+        if(hearth!=null)tag.putLong("hearth",hearth.asLong());
+        if(hearthIdentity!=null)tag.putUUID("hearthIdentity",hearthIdentity);
+        tag.putBoolean("configured",configured);
+        if(pin!=null){tag.putByteArray("salt",pin.salt());tag.putByteArray("digest",pin.digest());}
+        tag.putInt("failures",failures);tag.putLong("blockedUntil",blockedUntil);
+        NonNullList<ItemStack> contents=NonNullList.withSize(slots(),ItemStack.EMPTY);
+        for(int i=0;i<slots();i++)contents.set(i,storage.getItem(i));
+        ContainerHelper.saveAllItems(tag,contents,lookup);
+    }
+}

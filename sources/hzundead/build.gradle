@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.1'
+version = '1.2.0-alpha.2'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -77,3 +77,16 @@ tasks.register('verifyTeamTargets', Exec) {
     }
 }
 tasks.named('check') { dependsOn tasks.named('verifyTeamBook'), tasks.named('verifyTeamData'), tasks.named('verifyTeamTargets') }
+
+
+tasks.register('verifyLockRules', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.LockRulesTest'
+}
+tasks.register('verifyHearthSecurity', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hz.undead.HearthSecurityTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyLockRules'), tasks.named('verifyHearthSecurity') }

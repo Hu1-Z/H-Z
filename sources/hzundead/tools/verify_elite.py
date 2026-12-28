@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.1'
+version = '1.2.0-alpha.2'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -186,3 +186,20 @@ assert 'TeamTabMixin' in data('hzundead.mixins.json')['client']
 for lang in ['ru_ru','en_us']:
     assert data(base+f'lang/{lang}.json')['hzundead.team.prefix'] == '[%s] '
 print('HZTeam classes, marker, client/server mixins and no bundled HiddenNames verified')
+
+if archive:
+    for name in ['SecurityBlocks','SecurityBlock','SecurityEntity','LockPin','LockRules','SecurityConfig','KeypadMenu','KeypadScreen','SafeMenu','SafeScreen','SecurityClient']:
+        assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
+for name in ['small_safe','large_safe','steel_door']:
+    variants=data(base+'blockstates/'+name+'.json')['variants']
+    assert len(variants)==16
+    for v in variants.values():
+        model=data(base+'models/'+v['model'].split(':')[1]+'.json')
+        for tex in model['textures'].values():
+            assert read(base+'textures/'+tex.split(':')[1]+'.png').startswith(b'\x89PNG')
+    assert data(base+'models/item/'+name+'.json')
+    for lang in ['en_us','ru_ru']:
+        assert data(base+'lang/'+lang+'.json')['block.hzundead.'+name]
+    for tag in ['wither_immune','dragon_immune']:
+        assert 'hzundead:'+name in data('data/minecraft/tags/block/'+tag+'.json')['values']
+print('Security classes, complete model variants, textures, localized blocks and immunity tags passed')

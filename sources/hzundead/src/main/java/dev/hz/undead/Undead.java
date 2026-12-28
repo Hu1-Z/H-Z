@@ -50,6 +50,8 @@ public final class Undead {
         TeamConfig.register(container);
         HZTeams.register();
         Hearths.register(modBus);
+        SecurityConfig.register(container);
+        SecurityBlocks.register(modBus);
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);
         modBus.addListener(RegionNetwork::register);
@@ -248,3 +250,4 @@ public final class Undead {
         }
     }
 }
+
