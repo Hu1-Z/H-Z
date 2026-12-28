@@ -7,10 +7,10 @@
       "status": "HZSurvival 2.1.1: jacket/vest TaCZ ammo, collision-aware grass pickup, rebalanced backpack and body load, louder injury audio and independent heartbeat. CI passed; in-game test pending. Install all three together."
     },
     {
-      "run_id": 52182258863,
-      "head_sha": "995668e57c9da184b256a28a0bae52a8d659eff4",
-      "artifact": "hz-undead-rework-beta",
-      "status": "HZUndead 1.1.0-beta.7: unchanged gameplay, compiled against HZSurvival 2.1.1. CI passed; in-game test pending. Install all three together."
+      "run_id": 52274904837,
+      "head_sha": "5e13736346dbda2b05e91be719d556eb4b115440",
+      "artifact": "hz-undead-rework-alpha",
+      "status": "HZUndead 1.2.0 Alpha 1: persistent HZTeam, invitations, roster leadership, unique TAB/chat tags and HiddenNames-compatible TAB rendering. CI passed; multiplayer testing pending. Requires HZSurvival 2.1.1."
     },
     {
       "run_id": 52182258863,
