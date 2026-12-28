@@ -82,5 +82,6 @@
   "key.categories.hzundead": "H-Z Undead",
   "key.hzundead.struggle": "Break free from grapple",
   "message.hzundead.grabbed": "Grabbed! Press your struggle key or tap Sneak to break free.",
-  "message.hzundead.released": "Released!"
+  "message.hzundead.released": "Released!",
+  "hzundead.team.prefix": "[%s] "
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -45,7 +46,9 @@ public final class Undead {
     private Runtime rt(ServerLevel l){return runtime.computeIfAbsent(l,k->new Runtime());}
     private static boolean managedLevel(ServerLevel l){return l.dimension().equals(Level.OVERWORLD);}
     private static int weight(Mob mob){return mob instanceof NightStalker ? EliteRules.STALKER_WEIGHT : mob.getType().is(ELITE) && !EliteRules.common(EliteCombat.role(mob))?EliteRules.MUTANT_WEIGHT:1;}
-    public Undead(IEventBus modBus) {
+    public Undead(IEventBus modBus,ModContainer container) {
+        TeamConfig.register(container);
+        HZTeams.register();
         Hearths.register(modBus);
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);
