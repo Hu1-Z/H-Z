@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
     HearthScreen(HearthMenu menu,Inventory inventory,Component title){
-        super(menu,inventory,title);imageWidth=176;imageHeight=184;inventoryLabelY=87;
+        super(menu,inventory,title);imageWidth=176;imageHeight=200;inventoryLabelY=103;
     }
     @Override protected void renderBg(GuiGraphics graphics,float partialTick,int mouseX,int mouseY){
         int x=leftPos,y=topPos;
@@ -15,8 +15,8 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
         graphics.fill(x+1,y+1,x+imageWidth-1,y+imageHeight-1,0xFFC6C6C6);
         graphics.fill(x+5,y+5,x+imageWidth-5,y+imageHeight-5,0xFF8B8B8B);
         graphics.fill(x+7,y+7,x+imageWidth-7,y+imageHeight-7,0xFFC6C6C6);
-        for(int i=0;i<9;i++){
-            int sx=x+7+i*18,sy=y+23;
+        for(var slot:menu.slots){
+            int sx=x+slot.x-1,sy=y+slot.y-1;
             graphics.fill(sx,sy,sx+18,sy+18,0xFF373737);
             graphics.fill(sx+1,sy+1,sx+17,sy+17,0xFF8B8B8B);
         }
@@ -31,12 +31,14 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
     }
     @Override protected void renderLabels(GuiGraphics graphics,int mouseX,int mouseY){
         graphics.drawString(font,title,8,7,0xFF404040,false);
-        graphics.drawString(font,Component.literal("Топливо"),8,13,0xFF404040,false);
+        Component fuel=Component.literal("Топливо");
+        graphics.drawString(font,fuel,imageWidth-8-font.width(fuel),7,0xFF404040,false);
         int remaining=menu.burnRemaining(),duration=menu.burnDuration(),total=menu.totalFuelTicks();
         String current=remaining>0?formatTime(remaining)+" / "+formatTime(duration):"нет";
         graphics.drawString(font,Component.literal("Горение: "+current),8,49,0xFF303030,false);
         graphics.drawString(font,Component.literal("Запас: "+formatTime(total)),8,72,0xFF303030,false);
-        graphics.drawString(font,Component.translatable("container.inventory"),8,87,0xFF404040,false);
+        graphics.drawString(font,Component.translatable("gui.hzundead.hearth.security",menu.controlCount(),menu.safeCount()),8,85,0xFF303030,false);
+        graphics.drawString(font,Component.translatable("container.inventory"),8,103,0xFF404040,false);
     }
     private static String formatTime(int ticks){
         int seconds=Math.max(0,(ticks+19)/20),hours=seconds/3600,minutes=(seconds%3600)/60,secs=seconds%60;

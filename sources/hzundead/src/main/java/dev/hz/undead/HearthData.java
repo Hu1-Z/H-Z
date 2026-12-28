@@ -16,6 +16,7 @@ final class HearthData extends SavedData {
     private final Map<UUID,BlockPos> byOwner=new HashMap<>();
     private final Map<BlockPos,UUID> identities=new HashMap<>();
     private final Map<UUID,Set<BlockPos>> controlDoors=new HashMap<>();
+    private final Map<UUID,Set<BlockPos>> safes=new HashMap<>();
     private final Map<Long,Set<BlockPos>> chunks=new HashMap<>();
     static HearthData get(ServerLevel l){return l.getDataStorage().computeIfAbsent(FACTORY,"hzundead_hearths");}
     private static long chunkKey(BlockPos p){return PopulationData.grid(Math.floorDiv(p.getX(),16),Math.floorDiv(p.getZ(),16));}
@@ -58,7 +59,7 @@ final class HearthData extends SavedData {
     }
     void remove(BlockPos pos){
         UUID old=owners.remove(pos);if(old==null)return;
-        UUID identity=identities.remove(pos);controlDoors.remove(identity);
+        UUID identity=identities.remove(pos);controlDoors.remove(identity);safes.remove(identity);
         byOwner.remove(old,pos);long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
@@ -75,6 +76,23 @@ final class HearthData extends SavedData {
     }
     Set<BlockPos> controlDoors(BlockPos hearth){
         UUID id=identities.get(hearth);return id==null?Set.of():Set.copyOf(controlDoors.getOrDefault(id,Set.of()));
+    }
+    int controlCount(BlockPos hearth){
+        UUID id=identities.get(hearth);return id==null?0:controlDoors.getOrDefault(id,Set.of()).size();
+    }
+    int safeCount(BlockPos hearth){
+        UUID id=identities.get(hearth);return id==null?0:safes.getOrDefault(id,Set.of()).size();
+    }
+    boolean observeSafe(BlockPos hearth,UUID identity,BlockPos safe){
+        if(identity==null||!identity.equals(identities.get(hearth))||
+            !HearthMath.covers(safe.getX()-hearth.getX(),safe.getY()-hearth.getY(),safe.getZ()-hearth.getZ()))return false;
+        if(safes.computeIfAbsent(identity,k->new HashSet<>()).add(safe.immutable()))setDirty();
+        return true;
+    }
+    void removeSafe(BlockPos hearth,UUID identity,BlockPos safe){
+        if(identity==null||!identity.equals(identities.get(hearth)))return;
+        Set<BlockPos> set=safes.get(identity);
+        if(set!=null&&set.remove(safe)){if(set.isEmpty())safes.remove(identity);setDirty();}
     }
     boolean setControl(BlockPos hearth,UUID identity,BlockPos door,boolean enabled,int radius,int limit){
         if(identity==null||!identity.equals(identities.get(hearth)))return false;
@@ -108,6 +126,11 @@ final class HearthData extends SavedData {
                 UUID identity=entry.hasUUID("identity")?entry.getUUID("identity"):UUID.randomUUID();
                 data.index(pos,id,identity);
                 if(!entry.hasUUID("identity"))data.setDirty();
+                for(long value:entry.getLongArray("safes")){
+                    BlockPos safe=BlockPos.of(value);
+                    if(HearthMath.covers(safe.getX()-pos.getX(),safe.getY()-pos.getY(),safe.getZ()-pos.getZ()))
+                        data.safes.computeIfAbsent(identity,k->new HashSet<>()).add(safe);
+                }
                 for(long value:entry.getLongArray("controlDoors")){
                     BlockPos door=BlockPos.of(value);
                     if(LockRules.controlDistance(door.getX()-pos.getX(),door.getY()-pos.getY(),door.getZ()-pos.getZ(),16)){
@@ -125,9 +148,9 @@ final class HearthData extends SavedData {
             CompoundTag item=new CompoundTag();item.putLong("pos",e.getKey().asLong());item.putUUID("owner",e.getValue());
             UUID id=identities.get(e.getKey());item.putUUID("identity",id);
             item.putLongArray("controlDoors",controlDoors.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
+            item.putLongArray("safes",safes.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
             list.add(item);
         }
-        tag.putInt("schema",2);tag.put("hearths",list);return tag;
+        tag.putInt("schema",3);tag.put("hearths",list);return tag;
     }
 }
-

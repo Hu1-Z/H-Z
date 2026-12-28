@@ -106,5 +106,6 @@
   "gui.hzundead.lock.control_limit": "Limit / distance / raid",
   "gui.hzundead.lock.remove_hint": "Press again to dismantle",
   "gui.hzundead.lock.not_empty": "Not empty or unavailable",
-  "gui.hzundead.lock.hint": "PIN is required for every access"
+  "gui.hzundead.lock.hint": "Access lasts until PIN changes",
+  "gui.hzundead.hearth.security": "Control doors: %s  |  Safes: %s"
 }

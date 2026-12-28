@@ -27,7 +27,7 @@ final class SafeMenu extends AbstractContainerMenu {
         for(int c=0;c<9;c++)addSlot(new Slot(inv,c,8+c*18,y+58));
     }
     int rows(){return size/9;}
-    @Override public boolean stillValid(Player p){return lock==null||(p==viewer&&lock.validNear(p)&&lock.configured()&&lock.revision()==revision);}
+    @Override public boolean stillValid(Player p){return lock==null||(p==viewer&&lock.validNear(p)&&lock.remembered(p)&&lock.revision()==revision);}
     @Override public void clicked(int slot,int button,ClickType type,Player p){
         if(stillValid(p))super.clicked(slot,button,type,p);
     }
