@@ -25,3 +25,7 @@ Requires unmodified BetterBloodOverlay 3.0.1 (TailorWorks, All Rights Reserved) 
 4. With only FieldMedicine medical bleeding, watch from another client: level I remains unchanged, levels II and III cause 2/3 independent original drip bursts per interval. Verify every snow layer, dry floor, moving player, standing still, no bleeding and treatment. Keep default config (25-tick interval) for the comparison.
 5. Stand on a Snow Real Magic snow-coated lower slab and each tread of straight/inner/outer stairs; check drips and wounds/projectile splatter, rotated shapes, adjacent full blocks and bare slabs/stairs. Confirm upper-tread ownership, no floating blood in air, and no movement/collision change. 
 6. Repeat on a dedicated server, and validate no additional tick warnings.
+
+
+## 0.1.7
+Synchronization only: exact HZSurvival 2.1.2 dependency; no blood gameplay changes.
