@@ -2,28 +2,28 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hzsurvival-2.1.1.jar",
-      "sha256": "cae2af504e920c2652b6af1a9b77812bf3096f6b79650f90054c0b3d16e144cf",
-      "run_id": 52182258863,
-      "head_sha": "995668e57c9da184b256a28a0bae52a8d659eff4",
+      "file": "hzsurvival-2.1.2.jar",
+      "sha256": "53ff53d5a500038d9186c6e5f8e61bba15235d865c9ebb752e7457cdcba26181",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.1.1: jacket/vest TaCZ ammo, collision-aware grass pickup, rebalanced backpack and body load, louder injury audio and independent heartbeat. CI passed; in-game test pending. Install all three together."
+      "status": "HZSurvival 2.1.2: user-authorized revised head ring (max 5s) and pain sound (0.888s), existing stamina and symptoms unchanged. CI passed; in-game test pending. Install all three together."
     },
     {
-      "file": "hz-undead-rework-1.2.0-alpha.3.jar",
-      "sha256": "1182b241ddb56b3a5ea5aeda7940a844b4de74e3515f246aeb05abb18e2bb1bd",
-      "run_id": 52344884451,
-      "head_sha": "842953dd6b82acdccd9f067b9a1c33194734b8e8",
+      "file": "hz-undead-rework-1.2.0-alpha.3.1.jar",
+      "sha256": "9ec5d6d3bbb92d2c0e490faec836a3fc37914bc6311f086a70370f4c572e4227",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 3: timed hearth capture, team superiority, control-door breaches, three raid tools, damaged public loot-only safes, raid alarms and claim-aware LootZones/LootChestAdmin. CI passed; multiplayer testing pending. Requires HZSurvival 2.1.1."
+      "status": "HZUndead 1.2.0 Alpha 3.1: original 3D raid tools, server-synced item/arm animations and mounted charge, sequential LED indicators, optional Explosion Overhaul client effects. Alpha 3 raid rules unchanged. CI passed; multiplayer visual testing pending. Requires HZSurvival 2.1.2."
     },
     {
-      "file": "hz-blood-compat-0.1.6.jar",
-      "sha256": "435a6e0e03f37b292f543624a4119070355ae488ab7ca642f63182f0b54af3ce",
-      "run_id": 52182258863,
-      "head_sha": "995668e57c9da184b256a28a0bae52a8d659eff4",
+      "file": "hz-blood-compat-0.1.7.jar",
+      "sha256": "ae482954ba7391dd456b9f096859242c9b14408c353d612efbf3846730c52300",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hz-blood-compat",
-      "status": "H-Z Blood Compat 0.1.6: unchanged gameplay, verified against HZSurvival 2.1.1. CI passed; in-game test pending. Install all three together."
+      "status": "H-Z Blood Compat 0.1.7: dependency synchronized to HZSurvival 2.1.2, unchanged gameplay. CI passed; in-game test pending. Install all three together."
     }
   ]
 }
