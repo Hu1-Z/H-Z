@@ -107,5 +107,8 @@
   "gui.hzundead.lock.remove_hint": "Нажмите ещё раз",
   "gui.hzundead.lock.not_empty": "Не пуст / недоступно",
   "gui.hzundead.lock.hint": "Доступ сохраняется до смены PIN",
-  "gui.hzundead.hearth.security": "Контр. двери: %s  |  Сейфы: %s"
+  "gui.hzundead.hearth.security": "Контр. двери: %s  |  Сейфы: %s",
+  "item.hzundead.lockpick": "Набор отмычек",
+  "item.hzundead.decoder": "Декодер",
+  "item.hzundead.c4_charge": "Заряд C4"
 }

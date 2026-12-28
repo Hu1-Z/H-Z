@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,13 +39,14 @@ final class SecurityBlock extends BaseEntityBlock {
     static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     static final EnumProperty<DoubleBlockHalf> HALF=BlockStateProperties.DOUBLE_BLOCK_HALF;
     static final BooleanProperty OPEN=BlockStateProperties.OPEN;
+    static final BooleanProperty DAMAGED=BooleanProperty.create("damaged");
     final Kind kind;
     SecurityBlock(Kind kind,Properties props){
         super(props);this.kind=kind;
-        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(HALF,DoubleBlockHalf.LOWER).setValue(OPEN,false));
+        registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(HALF,DoubleBlockHalf.LOWER).setValue(OPEN,false).setValue(DAMAGED,false));
     }
     @Override public MapCodec<SecurityBlock> codec(){return switch(kind){case SMALL->SMALL_CODEC;case LARGE->LARGE_CODEC;case DOOR->DOOR_CODEC;};}
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block,BlockState> b){b.add(FACING,HALF,OPEN);}
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block,BlockState> b){b.add(FACING,HALF,OPEN,DAMAGED);}
     @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){
         return state.getValue(HALF)==DoubleBlockHalf.LOWER?new SecurityEntity(pos,state):null;
@@ -60,6 +63,7 @@ final class SecurityBlock extends BaseEntityBlock {
         BlockPos hearth=data.claimAt(pos),upper=kind.tall?data.claimAt(pos.above()):hearth;
         if(!java.util.Objects.equals(hearth,upper))return "Обе части блока должны находиться в одной территории.";
         if(hearth==null&&kind!=Kind.DOOR&&!p.hasPermissions(2))return "Сейф устанавливается только на территории вашего Очага (вне базы — только администраторы).";
+        if(hearth!=null&&data.raidActive(hearth,l.getGameTime()))return "Новые замки нельзя ставить во время рейда.";
         if(hearth!=null&&!p.getUUID().equals(data.owner(hearth)))return "Устанавливать замки здесь может только владелец Очага.";
         return null;
     }
@@ -81,8 +85,8 @@ final class SecurityBlock extends BaseEntityBlock {
             case SOUTH->box(0,0,13,16,16,16);default->box(0,0,0,3,16,16);};
     }
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random){
-        if(kind==Kind.DOOR&&state.getValue(HALF)==DoubleBlockHalf.LOWER&&level.getBlockEntity(pos) instanceof SecurityEntity lock)
-            lock.tickDoor(level);
+        if(state.getValue(HALF)==DoubleBlockHalf.LOWER&&level.getBlockEntity(pos) instanceof SecurityEntity lock)
+            lock.tickSecurity(level);
     }
     static BlockPos bottom(BlockPos p,BlockState s){return s.getValue(HALF)==DoubleBlockHalf.UPPER?p.below():p;}
     static SecurityEntity lockAt(Level l,BlockPos pos){
@@ -92,6 +96,14 @@ final class SecurityBlock extends BaseEntityBlock {
         BlockPos bottom=bottom(pos,s);
         if(!l.hasChunkAt(bottom)||!(l.getBlockEntity(bottom) instanceof SecurityEntity lock))return null;
         return lock.getBlockState().is(s.getBlock())?lock:null;
+    }
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit){
+        RaidRules.Tool tool=Raids.tool(stack);
+        if(tool==null||hand!=InteractionHand.MAIN_HAND)return super.useItemOn(stack,s,level,pos,player,hand,hit);
+        if(level instanceof ServerLevel&&player instanceof ServerPlayer p){
+            SecurityEntity lock=lockAt(level,pos);if(lock!=null)Raids.start(p,lock,stack,tool);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos p,Player player,BlockHitResult hit){
         if(level instanceof ServerLevel&&player instanceof ServerPlayer sp){
@@ -115,3 +127,4 @@ final class SecurityBlock extends BaseEntityBlock {
         }
     }
 }
+

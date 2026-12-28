@@ -24,10 +24,13 @@ public final class HearthSecurityTest {
         BlockPos safe=h.offset(-4,1,7),big=h.offset(3,0,-12);
         check(data.observeSafe(h,id,safe)&&data.observeSafe(h,id,big)&&data.observeSafe(h,id,safe),"register safe once");
         check(data.safeCount(h)==2&&!data.observeSafe(h,id,h.offset(33,0,0)),"count bounds and idempotence");
+        data.touchRaid(h,100);check(data.raidActive(h,100)&&!data.raidActive(h,100+RaidRules.WINDOW),"raid expiry");
         var restored=HearthData.load(data.save(new CompoundTag(),null),null);
+        check(restored.raidActive(h,101),"raid persists");
         check(restored.safeCount(h)==2&&restored.controlCount(h)==3,"both counts survive restart");
         check(restored.identity(h).equals(id)&&restored.controlDoors(h).equals(Set.of(a,b,c)),"persist stable ID and controls");
         check(restored.transfer(h,next)&&restored.identity(h).equals(id)&&restored.isControl(h,id,c),"transfer retains identity and linked doors");
+        check(!restored.raidActive(h,101),"capture clears raid lockout");
         check(restored.setControl(h,id,b,false,0,0)&&restored.setControl(h,id,d,true,6,3),"unlink and link");
         check(restored.safeCount(h)==2,"capture and control unlink retain safes");
         for(BlockPos control:restored.controlDoors(h))check(restored.setControl(h,id,control,false,0,0),"unlink all");
@@ -41,3 +44,4 @@ public final class HearthSecurityTest {
         System.out.println("Hearth schema migration, claim lookup, control links, ownership transfer and stale identity rejection passed");
     }
 }
+

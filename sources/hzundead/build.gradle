@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.2.1'
+version = '1.2.0-alpha.3'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -97,3 +97,11 @@ tasks.register('verifyRememberedAccess', JavaExec) {
     mainClass = 'dev.hz.undead.RememberedAccessTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyRememberedAccess') }
+
+
+tasks.register('verifyRaidRules', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.RaidRulesTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyRaidRules') }

@@ -11,7 +11,9 @@
     "NativeGriefMixin",
     "MutantDuckDimensionsMixin",
     "CrowdMeleeMixin",
-    "TeamChatMixin"
+    "TeamChatMixin",
+    "LootZoneGuardMixin",
+    "LootChestGuardMixin"
   ],
   "injectors": {
     "defaultRequire": 1

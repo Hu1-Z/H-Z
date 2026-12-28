@@ -107,5 +107,8 @@
   "gui.hzundead.lock.remove_hint": "Press again to dismantle",
   "gui.hzundead.lock.not_empty": "Not empty or unavailable",
   "gui.hzundead.lock.hint": "Access lasts until PIN changes",
-  "gui.hzundead.hearth.security": "Control doors: %s  |  Safes: %s"
+  "gui.hzundead.hearth.security": "Control doors: %s  |  Safes: %s",
+  "item.hzundead.lockpick": "Lockpick kit",
+  "item.hzundead.decoder": "Decoder",
+  "item.hzundead.c4_charge": "C4 charge"
 }
