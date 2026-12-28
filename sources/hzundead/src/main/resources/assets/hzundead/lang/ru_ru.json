@@ -106,5 +106,6 @@
   "gui.hzundead.lock.control_limit": "Лимит / радиус / захват",
   "gui.hzundead.lock.remove_hint": "Нажмите ещё раз",
   "gui.hzundead.lock.not_empty": "Не пуст / недоступно",
-  "gui.hzundead.lock.hint": "PIN нужен при каждом входе"
+  "gui.hzundead.lock.hint": "Доступ сохраняется до смены PIN",
+  "gui.hzundead.hearth.security": "Контр. двери: %s  |  Сейфы: %s"
 }

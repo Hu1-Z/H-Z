@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.2'
+version = '1.2.0-alpha.2.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -203,3 +203,19 @@ for name in ['small_safe','large_safe','steel_door']:
     for tag in ['wither_immune','dragon_immune']:
         assert 'hzundead:'+name in data('data/minecraft/tags/block/'+tag+'.json')['values']
 print('Security classes, complete model variants, textures, localized blocks and immunity tags passed')
+
+if archive:
+    assert read('dev/hz/undead/RememberedAccess.class')[:4] == bytes.fromhex('cafebabe')
+for model_name,min_parts,max_y in [('block/small_safe',30,13),('block/large_safe_lower',15,16),('block/large_safe_upper',15,16),('item/large_safe',45,32)]:
+    model=data(base+'models/'+model_name+'.json')
+    assert len(model['elements'])>=min_parts
+    for elem in model['elements']:
+        assert all(0<=a<b<=limit for a,b,limit in zip(elem['from'],elem['to'],(16,max_y,16))), (model_name,elem)
+        assert all(face['texture'][1:] in model['textures'] for face in elem['faces'].values())
+        if 'rotation' in elem:
+            assert elem['rotation']['angle'] in [-45,-22.5,0,22.5,45]
+    for texture in model['textures'].values():
+        assert read(base+'textures/'+texture.split(':')[1]+'.png').startswith(b'\x89PNG')
+for lang in ['ru_ru','en_us']:
+    assert data(base+'lang/'+lang+'.json')['gui.hzundead.hearth.security'].count('%s')==2
+print('Three-dimensional safe geometry, model materials, access cache and hearth counter locales passed')

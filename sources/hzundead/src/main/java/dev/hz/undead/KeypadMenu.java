@@ -25,7 +25,7 @@ final class KeypadMenu extends AbstractContainerMenu {
     KeypadMenu(int id,Inventory inventory){this(id,inventory,null);}
     KeypadMenu(int id,Inventory inventory,SecurityEntity lock){
         super(SecurityBlocks.KEYPAD.get(),id);this.lock=lock;viewer=inventory.player;
-        if(lock!=null){revision=lock.revision();mode=lock.configured()?ENTRY:SET;}
+        if(lock!=null){revision=lock.revision();authenticated=lock.remembered(viewer);mode=authenticated?AUTH:lock.configured()?ENTRY:SET;}
         data=lock==null?new SimpleContainerData(FIELDS):new ContainerData(){
             @Override public int get(int i){return switch(i){
                 case 0->mode;case 1->digits.length();case 2->status;case 3->lock.cooldown();
@@ -61,7 +61,7 @@ final class KeypadMenu extends AbstractContainerMenu {
             String value=digits.toString();digits.setLength(0);
             if(!LockPin.valid(value)){status=BAD_LENGTH;return true;}
             if(mode==ENTRY){
-                if(lock.authenticate(value)){authenticated=true;mode=AUTH;}
+                if(lock.authenticate(p,value)){authenticated=true;mode=AUTH;}
                 else status=WRONG;
             }else if(mode==SET){
                 if(!lock.manager(p)){status=DENIED;return true;}
@@ -81,7 +81,7 @@ final class KeypadMenu extends AbstractContainerMenu {
             if(!lock.dismantle(server,revision,authenticated))status=NOT_EMPTY;
             return true;
         }
-        if(mode!=AUTH||!authenticated)return false;
+        if(mode!=AUTH||!authenticated||!lock.remembered(p))return false;
         switch(id){
             case OPEN -> lock.openUnlocked(server,revision);
             case CHANGE -> {

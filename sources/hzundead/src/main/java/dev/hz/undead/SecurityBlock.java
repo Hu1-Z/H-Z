@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -58,7 +59,7 @@ final class SecurityBlock extends BaseEntityBlock {
         HearthData data=HearthData.get(l);
         BlockPos hearth=data.claimAt(pos),upper=kind.tall?data.claimAt(pos.above()):hearth;
         if(!java.util.Objects.equals(hearth,upper))return "Обе части блока должны находиться в одной территории.";
-        if(hearth==null&&kind!=Kind.DOOR)return "Сейф устанавливается только на территории вашего Очага.";
+        if(hearth==null&&kind!=Kind.DOOR&&!p.hasPermissions(2))return "Сейф устанавливается только на территории вашего Очага (вне базы — только администраторы).";
         if(hearth!=null&&!p.getUUID().equals(data.owner(hearth)))return "Устанавливать замки здесь может только владелец Очага.";
         return null;
     }
@@ -69,12 +70,19 @@ final class SecurityBlock extends BaseEntityBlock {
         }
     }
     @Override protected VoxelShape getShape(BlockState s,BlockGetter l,BlockPos p,CollisionContext ctx){
-        if(kind==Kind.SMALL)return box(1,0,1,15,13,15);
-        if(kind==Kind.LARGE)return box(1,0,1,15,16,15);
         Direction d=s.getValue(FACING);
+        if(kind!=Kind.DOOR){
+            int h=kind==Kind.SMALL?13:16;
+            return switch(d){case NORTH->box(1,0,0,15,h,15);case EAST->box(1,0,1,16,h,15);
+                case SOUTH->box(1,0,1,15,h,16);default->box(0,0,1,15,h,15);};
+        }
         if(s.getValue(OPEN))d=d.getClockWise();
         return switch(d){case NORTH->box(0,0,0,16,16,3);case EAST->box(13,0,0,16,16,16);
             case SOUTH->box(0,0,13,16,16,16);default->box(0,0,0,3,16,16);};
+    }
+    @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random){
+        if(kind==Kind.DOOR&&state.getValue(HALF)==DoubleBlockHalf.LOWER&&level.getBlockEntity(pos) instanceof SecurityEntity lock)
+            lock.tickDoor(level);
     }
     static BlockPos bottom(BlockPos p,BlockState s){return s.getValue(HALF)==DoubleBlockHalf.UPPER?p.below():p;}
     static SecurityEntity lockAt(Level l,BlockPos pos){

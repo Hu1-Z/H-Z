@@ -21,12 +21,19 @@ public final class HearthSecurityTest {
         check(data.setControl(h,id,a,true,6,3),"idempotent");
         check(!data.setControl(h,id,d,true,6,3)&&!data.setControl(h,id,h.offset(6,1,0),true,6,16),"limit and distance");
         check(data.controlDoors(h).equals(Set.of(a,b,c)),"control registry");
+        BlockPos safe=h.offset(-4,1,7),big=h.offset(3,0,-12);
+        check(data.observeSafe(h,id,safe)&&data.observeSafe(h,id,big)&&data.observeSafe(h,id,safe),"register safe once");
+        check(data.safeCount(h)==2&&!data.observeSafe(h,id,h.offset(33,0,0)),"count bounds and idempotence");
         var restored=HearthData.load(data.save(new CompoundTag(),null),null);
+        check(restored.safeCount(h)==2&&restored.controlCount(h)==3,"both counts survive restart");
         check(restored.identity(h).equals(id)&&restored.controlDoors(h).equals(Set.of(a,b,c)),"persist stable ID and controls");
         check(restored.transfer(h,next)&&restored.identity(h).equals(id)&&restored.isControl(h,id,c),"transfer retains identity and linked doors");
         check(restored.setControl(h,id,b,false,0,0)&&restored.setControl(h,id,d,true,6,3),"unlink and link");
+        check(restored.safeCount(h)==2,"capture retains safes");
+        restored.removeSafe(h,id,safe);check(restored.safeCount(h)==1,"removal");
         restored.remove(h);
-        check(restored.claim(h,old)&&!id.equals(restored.identity(h))&&restored.controlDoors(h).isEmpty(),"new hearth at same position does not inherit locks");
+        check(restored.claim(h,old)&&!id.equals(restored.identity(h))&&restored.controlDoors(h).isEmpty()&&restored.safeCount(h)==0,"new hearth at same position does not inherit locks");
+        check(!restored.observeSafe(h,id,safe),"stale safe not adopted");
         check(!restored.setControl(h,id,a,true,6,3),"stale binding rejected");
         System.out.println("Hearth schema migration, claim lookup, control links, ownership transfer and stale identity rejection passed");
     }

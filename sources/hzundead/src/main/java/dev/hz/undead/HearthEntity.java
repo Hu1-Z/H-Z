@@ -32,10 +32,10 @@ final class HearthEntity extends BaseContainerBlockEntity {
     static final int CAPTURE_TICKS=600,MAX_TRUSTED=32;
     private final ContainerData data=new ContainerData(){
         @Override public int get(int index){
-            return switch(index){case 0->remaining;case 1->duration;case 2->totalFuelTicks();default->0;};
+            return switch(index){case 0->remaining;case 1->duration;case 2->totalFuelTicks();case 3->controlCount();case 4->safeCount()&65535;case 5->safeCount()>>>16;default->0;};
         }
         @Override public void set(int index,int value){}
-        @Override public int getCount(){return 3;}
+        @Override public int getCount(){return 6;}
     };
     HearthEntity(BlockPos pos,BlockState state){super(Hearths.ENTITY.get(),pos,state);}
     UUID owner(){return level instanceof ServerLevel l?HearthData.get(l).owner(worldPosition):null;}
@@ -52,12 +52,15 @@ final class HearthEntity extends BaseContainerBlockEntity {
         for(ItemStack item:items)result+=(long)burnTime(item)*item.getCount();
         return (int)Math.min(Integer.MAX_VALUE,result);
     }
+    private int controlCount(){return level instanceof ServerLevel l?HearthData.get(l).controlCount(worldPosition):0;}
+    private int safeCount(){return level instanceof ServerLevel l?HearthData.get(l).safeCount(worldPosition):0;}
     ContainerData data(){return data;}
     boolean captureInProgress(){return captor!=null;}
     void showInfo(ServerPlayer p){
         String ownerText=isOwner(p)?"вы":String.valueOf(owner());
         p.sendSystemMessage(Component.literal("Очаг | "+(burning()?"горит":"погас")+" | владелец: "+ownerText+
-            " | текущая порция: "+(remaining+19)/20+" сек. | всего топлива: "+totalFuelTicks()/20+" сек. | доверенных: "+trusted.size()));
+            " | текущая порция: "+(remaining+19)/20+" сек. | всего топлива: "+totalFuelTicks()/20+" сек. | доверенных: "+trusted.size()+
+            " | контрольных дверей: "+controlCount()+" | сейфов: "+safeCount()));
     }
     private boolean closeEnough(ServerPlayer p){
         return p.level()==level&&p.isAlive()&&!p.isSpectator()&&p.distanceToSqr(worldPosition.getX()+0.5,worldPosition.getY()+0.5,worldPosition.getZ()+0.5)<=16;
@@ -133,4 +136,3 @@ final class HearthEntity extends BaseContainerBlockEntity {
         ListTag list=new ListTag();for(UUID id:trusted)list.add(NbtUtils.createUUID(id));tag.put("trusted",list);
     }
 }
-
