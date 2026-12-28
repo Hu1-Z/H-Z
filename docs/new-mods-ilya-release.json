@@ -1,22 +1,22 @@
 {
   "builds": [
     {
-      "run_id": 52182258863,
-      "head_sha": "995668e57c9da184b256a28a0bae52a8d659eff4",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.1.1: jacket/vest TaCZ ammo, collision-aware grass pickup, rebalanced backpack and body load, louder injury audio and independent heartbeat. CI passed; in-game test pending. Install all three together."
+      "status": "HZSurvival 2.1.2: user-authorized revised head ring (max 5s) and pain sound (0.888s), existing stamina and symptoms unchanged. CI passed; in-game test pending. Install all three together."
     },
     {
-      "run_id": 52344884451,
-      "head_sha": "842953dd6b82acdccd9f067b9a1c33194734b8e8",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 3: timed hearth capture, team superiority, control-door breaches, three raid tools, damaged public loot-only safes, raid alarms and claim-aware LootZones/LootChestAdmin. CI passed; multiplayer testing pending. Requires HZSurvival 2.1.1."
+      "status": "HZUndead 1.2.0 Alpha 3.1: original 3D raid tools, server-synced item/arm animations and mounted charge, sequential LED indicators, optional Explosion Overhaul client effects. Alpha 3 raid rules unchanged. CI passed; multiplayer visual testing pending. Requires HZSurvival 2.1.2."
     },
     {
-      "run_id": 52182258863,
-      "head_sha": "995668e57c9da184b256a28a0bae52a8d659eff4",
+      "run_id": 52358128520,
+      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
       "artifact": "hz-blood-compat",
-      "status": "H-Z Blood Compat 0.1.6: unchanged gameplay, verified against HZSurvival 2.1.1. CI passed; in-game test pending. Install all three together."
+      "status": "H-Z Blood Compat 0.1.7: dependency synchronized to HZSurvival 2.1.2, unchanged gameplay. CI passed; in-game test pending. Install all three together."
     }
   ]
 }
