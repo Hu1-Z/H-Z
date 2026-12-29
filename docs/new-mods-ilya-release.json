@@ -7,10 +7,10 @@
       "status": "HZSurvival 2.1.2: user-authorized revised head ring (max 5s) and pain sound (0.888s), existing stamina and symptoms unchanged. CI passed; in-game test pending. Install all three together."
     },
     {
-      "run_id": 52358128520,
-      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
+      "run_id": 52607347503,
+      "head_sha": "eeebd0da212a825ce490a6ffd1f681eaec732e91",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 3.1: original 3D raid tools, server-synced item/arm animations and mounted charge, sequential LED indicators, optional Explosion Overhaul client effects. Alpha 3 raid rules unchanged. CI passed; multiplayer visual testing pending. Requires HZSurvival 2.1.2."
+      "status": "HZUndead 1.2.0 Alpha 4: three-stage capture, alarm and raid timeout, construction wrench, tiered fortifications and fixed access zones, 120s raid bed respawn, C4 visuals, lockpick lid and TAB refresh. Full CI passed; live multiplayer and visual tests pending. Requires HZSurvival 2.1.2."
     },
     {
       "run_id": 52358128520,
