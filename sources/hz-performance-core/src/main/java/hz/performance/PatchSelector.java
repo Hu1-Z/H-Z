@@ -12,7 +12,7 @@ public final class PatchSelector implements IMixinConfigPlugin {
         return Boolean.parseBoolean(System.getProperty("hz."+key, "true"));
     }
     @Override public boolean shouldApplyMixin(String target, String mixin) {
-        if (!on("enabled")) return false;
+        if (!hz.performance.profile.OptimizationSwitch.enabledAtStartup()) return false;
         return switch (mixin.substring(mixin.lastIndexOf('.')+1)) {
             case "FoliageMeshMixin" -> on("foliage.pack");
             case "FoliageCurveMixin" -> on("foliage.curve");

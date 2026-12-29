@@ -5,5 +5,9 @@
   "hz_performance.options.profile.quality": "Quality",
   "hz_performance.options.profile.balanced": "Balanced",
   "hz_performance.options.profile.performance": "Performance",
-  "hz_performance.options.profile.tooltip": "Quality preserves upstream settings. Balanced caps weather particles at 750 and radius at 12 blocks, disables windblown leaves and reduces extra snow. Performance caps particles at 250 and radius at 8, disables decorative leaves, streaks and extra snow. Combat particles are unchanged. Apply saves the preset; existing weather particles expire naturally."
+  "hz_performance.options.profile.tooltip": "Quality preserves upstream settings. Balanced caps weather particles at 750 and radius at 12 blocks, disables windblown leaves and reduces extra snow. Performance caps particles at 250 and radius at 8, disables decorative leaves, streaks and extra snow. Combat particles are unchanged. Apply saves the preset; existing weather particles expire naturally.",
+  "hz_performance.options.disable_all": "Disable all H-Z optimizations",
+  "hz_performance.options.disable_all.yes": "Yes",
+  "hz_performance.options.disable_all.no": "No",
+  "hz_performance.options.disable_all.tooltip": "Yes disables every H-Z Performance Core mixin, including weather profiles, caches, foliage, map, weapon and snow patches. Apply and restart Minecraft. No re-enables optimizations after restart. Other mods are unaffected. JVM -Dhz.enabled=false takes precedence."
 }

@@ -3,7 +3,7 @@ loaderVersion="[2,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hz_performance"
-version="0.2.1"
+version="0.2.2"
 displayName="H-Z Performance Core (0.2 series)"
 authors="H-Z"
 description="Client performance patches for H-Z. See README for module switches and validation."

@@ -4,7 +4,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.LoggerFactory;
 
 public final class ClientProfiles {
-    private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("hz.enabled","true"))
+    private static final boolean ENABLED = OptimizationSwitch.enabledAtStartup()
         && Boolean.parseBoolean(System.getProperty("hz.visualProfiles","true"));
     private static final class Holder {
         static final ProfileStore STORE = new ProfileStore(FMLPaths.CONFIGDIR.get().resolve("hz-performance-visual.txt"));

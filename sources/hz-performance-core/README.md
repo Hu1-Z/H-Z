@@ -1,4 +1,4 @@
-# H-Z Performance Core 0.2.1
+# H-Z Performance Core 0.2.2
 
 Клиентский мод для Minecraft 1.21.1 на NeoForge 21.1.x и Java 21. Сборка использует NeoForge 21.1.268. Тестирование в игре ещё требуется.
 
@@ -97,3 +97,6 @@ ThreadEngine is a lazy bounded daemon pool with rejection, idle timeout, and no 
 
 ## Alpha.4 — asynchronous animation control-point precomputation
 Default Xaero cap disabled (set hz.map.budgetMicros explicitly to opt in); earlier foliage and particles preserved. TaCZ 1.2.0-hotfix metadata GPL3 / CC BY-NC-ND 4.0, compile-only original JAR fetched from Git LFS, not redistributed inside add-on. The existing CustomInterpolator.squad calculates two quaternion control points from fixed keyframe triples. On compile, bounded workers precompute candidate control points using the original private math through a Mixin invoker on fresh quaternion instances. Owned snapshot arrays only, no live animation/model state or listeners. Exact float-bit keys; synchronous fallback on miss, no waiting for workers; cache bounded and reset during resource reload. Some animations do not use SQUAD, so expected benefit is workload-dependent; cache lookup and allocation can outweigh savings. This does not parallelize vertex submission, game mechanics or OpenGL. Disable via -Dhz.tacz.squadCache=false. Optional stats on reload via -Dhz.tacz.squadStats=true. Tests cover cache behavior and worker publication; not proof of actual transformed bytecode or FPS. Original mod files unchanged. Remove alpha.3 before installation.
+
+## 0.2.2 — Полностью отключить оптимизацию
+В Sodium → Графика H-Z → Полностью отключить оптимизацию выберите Да, нажмите Apply и полностью перезапустите Minecraft. Это отдельный переключатель, не визуальный профиль: при старте PatchSelector не применяет ни один Mixin H-Z, включая декоративные профили, а счётчики отключаются. Нет + Apply + перезапуск восстанавливает все модули с их прежними индивидуальными параметрами. Состояние хранится в config/hz-performance-disabled.txt, настройки других модов не переписываются. JVM -Dhz.enabled=false имеет приоритет. Перезапуск необходим: уже применённые Mixin нельзя безопасно выгрузить из запущенной JVM. Сам JAR и его проверки зависимостей остаются. CI проверяет компиляцию/чтение и сохранение переключателя; фактическое меню и запуск клиента требуют игровой проверки.

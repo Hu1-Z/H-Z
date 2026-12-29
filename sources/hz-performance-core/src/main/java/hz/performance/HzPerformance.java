@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 public final class HzPerformance {
     public HzPerformance() {
         LoggerFactory.getLogger("H-Z Performance").info(
-            "H-Z Performance 0.2.1 loaded, enabled={}, workers={}, mesh cache MiB={}, stats={}",
-            Boolean.parseBoolean(System.getProperty("hz.enabled", "true")),
+            "H-Z Performance 0.2.2 loaded, enabled={}, workers={}, mesh cache MiB={}, stats={}",
+            hz.performance.profile.OptimizationSwitch.enabledAtStartup(),
             Math.clamp(Integer.getInteger("hz.workers",2),1,8),
             Math.clamp(Integer.getInteger("hz.foliage.cacheMiB",16),0,128),
             Boolean.getBoolean("hz.stats"));

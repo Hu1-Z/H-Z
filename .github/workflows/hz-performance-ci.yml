@@ -1,7 +1,7 @@
 name: H-Z Performance Core CI
 on:
   push:
-    branches: ['dev/hz-performance-foliage', 'dev/hz-performance-0.2.0', 'dev/hz-performance-0.2.1']
+    branches: ['dev/hz-performance-foliage', 'dev/hz-performance-0.2.0', 'dev/hz-performance-0.2.1', 'dev/hz-performance-0.2.2']
     paths:
       - 'sources/hz-performance-core/**'
       - '.github/workflows/hz-performance-ci.yml'
@@ -60,7 +60,7 @@ jobs:
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: hz-performance-core-0.2.1
+          name: hz-performance-core-0.2.2
           path: sources/hz-performance-core/build/libs/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
