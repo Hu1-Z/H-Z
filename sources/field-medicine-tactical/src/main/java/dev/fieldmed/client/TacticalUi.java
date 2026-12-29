@@ -159,6 +159,12 @@ final class TacticalUi {
         int level=absent?-1:Math.round(Math.clamp(integrity,0f,1f)*20);
         image(g,"plate_"+side+"_"+(absent?"absent":level),x,y,w,h,0,0,128,128,128,128,0xFFFFFFFF);
     }
+    /** Existing approved rifle/pistol masks, unobtrusive empty-slot guides. */
+    static void hotbarGhost(GuiGraphics g,int index,int x,int y){
+        int color=0x9F8FA3B0;
+        if(index==0||index==1)wideIcon(g,"rifle",x+1,y+6,16,5,color);
+        else if(index==2)icon(g,"pistol",x+2,y+2,14,color);
+    }
     static void arrow(GuiGraphics g,int x,int y,int color){
         g.fill(x-6,y-1,x+2,y+2,color);
         for(int i=0;i<5;i++)g.fill(x+1+i,y-4+i,x+2+i,y+5-i,color);

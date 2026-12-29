@@ -40,6 +40,8 @@ final class TacticalExternalScreens {
             int x=left+slot.x-1,y=top+slot.y-1;
             boolean active=slot.isActive();
             TacticalUi.cell(g,x,y,18,18,active&&mx>=x&&mx<x+18&&my>=y&&my<y+18,false,active);
+            if(KitClient.enabled()&&active&&slot.container instanceof Inventory&&slot.getContainerSlot()>=0&&slot.getContainerSlot()<3&&slot.getItem().isEmpty())
+                TacticalUi.hotbarGhost(g,slot.getContainerSlot(),x,y);
         }
         ExternalPockets pockets=ExternalPockets.of(menu);
         if(pockets!=null&&(pockets.restricted()||!pockets.ready()&&KitClient.enabled())){

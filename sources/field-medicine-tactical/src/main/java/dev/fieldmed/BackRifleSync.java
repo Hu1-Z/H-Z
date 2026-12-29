@@ -34,7 +34,7 @@ public final class BackRifleSync {
     }
     static State snapshot(ServerPlayer p){
         boolean managed=Kit.active(p)&&!p.isSpectator();
-        boolean show=managed&&p.isAlive()&&p.getInventory().selected>=2;
+        boolean show=BackRiflePolicy.show(p.getInventory().selected,managed,p.isAlive());
         ItemStack a=show?p.getInventory().getItem(0):ItemStack.EMPTY;
         ItemStack b=show?p.getInventory().getItem(1):ItemStack.EMPTY;
         return new State(p.getUUID().toString(),managed,Pockets.gun(a)?a.copy():ItemStack.EMPTY,Pockets.gun(b)?b.copy():ItemStack.EMPTY);

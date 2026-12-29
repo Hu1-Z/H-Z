@@ -84,6 +84,8 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
         if(!item.isEmpty()){
             int itemSize=size<=22?size-2:Math.min(30,size-6);
             TacticalUi.item(g,item,x+(size-itemSize)/2,y+(size-itemSize)/2,itemSize);
+        }else if(id>=36&&id<39&&enabled){
+            TacticalUi.hotbarGhost(g,id-36,x,y);
         }else if(!ghost.isEmpty()){
             int iconSize=size<=22?12:size-3;
             TacticalUi.icon(g,ghost,x+(size-iconSize)/2,y+(size-iconSize)/2,iconSize,enabled?TacticalUi.GHOST:TacticalUi.DISABLED);

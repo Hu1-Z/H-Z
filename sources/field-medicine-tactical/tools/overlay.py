@@ -12,9 +12,9 @@ import zipfile
 from icons import build as build_icons
 
 PIN="f47bf8efe6c9d3e6930ebad079570201de424cf29da661bafdcaa033e1435eac"
-VERSION="1.9.0-alpha.12"
+VERSION="1.9.0-alpha.13"
 
-def protocol10(data):
+def protocol11(data):
     # The pinned HealthNetwork.class uses registrar("8"). Only replace the
     # unique CONSTANT_String payload, leaving code, indices and handlers intact.
     if data[:4]!=bytes.fromhex("cafebabe"):raise ValueError("not a class")
@@ -37,7 +37,7 @@ def protocol10(data):
     matches={index for index in strings if utf[index][2]==b"8"}
     if len(matches)!=1:raise ValueError("expected exact one old network protocol constant")
     index=matches.pop();a,b,_=utf[index]
-    value=b"10-tactical"
+    value=b"11-tactical"
     return data[:a]+b"\x01"+struct.pack(">H",len(value))+value+data[b:]
 
 def patch_resources(source,assets):
@@ -46,7 +46,7 @@ def patch_resources(source,assets):
         config=json.loads(jar.read("fieldmed.mixins.json"))
         for name in ("NoNewRemainsMixin","GearDelayMixin","ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"):
             if name not in config["mixins"]:config["mixins"].append(name)
-        for name in ("TacticalHudMixin","ExternalRecipeScreenMixin"):
+        for name in ("TacticalHudMixin","ExternalRecipeScreenMixin","TaczBackRiflesMixin"):
             if name not in config["client"]:config["client"].append(name)
         (assets/"fieldmed.mixins.json").write_text(json.dumps(config,indent=2)+"\n",encoding="utf-8")
         name="assets/fieldmed/textures/gui/skeleton_regions.png"
@@ -73,7 +73,10 @@ def main():
               "dev/fieldmed/mixin/ExternalRecipeScreenMixin.class","dev/fieldmed/mixin/GearStorageCommitMixin.class",
               "dev/fieldmed/mixin/PlateSnapshotMixin.class","dev/fieldmed/PlateStatus.class","dev/fieldmed/PlateValues.class",
               "dev/fieldmed/mixin/ExternalSlotPositionMixin.class","dev/fieldmed/mixin/SnowItemCollisionMixin.class",
-              "dev/fieldmed/SnowItemSurface.class","dev/fieldmed/SnowLayerHeight.class"}
+              "dev/fieldmed/SnowItemSurface.class","dev/fieldmed/SnowLayerHeight.class",
+              "dev/fieldmed/BackRifleSync.class","dev/fieldmed/BackRiflePolicy.class","dev/fieldmed/client/BackRifleClient.class",
+              "dev/fieldmed/mixin/TaczBackRiflesMixin.class","dev/fieldmed/ExternalPackAccess.class",
+              "dev/fieldmed/StoragePack.class","dev/fieldmed/StoragePackLayout.class"}
     if not required<=compiled.keys():raise SystemExit("required compiled replacement classes are missing")
     roots={p[:-6].split("$",1)[0] for p in compiled}
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -92,7 +95,7 @@ def main():
                     text=data.decode("utf-8")
                     if text.count('version="1.8.0"')!=1:raise ValueError("base version mismatch")
                     data=text.replace('version="1.8.0"','version="'+VERSION+'"').encode("utf-8")
-                elif name=="dev/fieldmed/HealthNetwork.class":data=protocol10(data)
+                elif name=="dev/fieldmed/HealthNetwork.class":data=protocol11(data)
                 new.writestr(info,data)
             for name,p in sorted(compiled.items()):new.write(p,name)
             for name,p in sorted(generated.items()):new.write(p,name)
@@ -100,10 +103,10 @@ def main():
         assert jar.testzip() is None
         assert required<=set(jar.namelist())
         assert len(jar.namelist())==len(set(jar.namelist()))
-        assert b'version="1.9.0-alpha.12"' in jar.read("META-INF/neoforge.mods.toml")
-        assert b"10-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
+        assert b'version="1.9.0-alpha.13"' in jar.read("META-INF/neoforge.mods.toml")
+        assert b"11-tactical" in jar.read("dev/fieldmed/HealthNetwork.class")
         cfg=json.loads(jar.read("fieldmed.mixins.json"))
-        assert {"TacticalHudMixin","ExternalRecipeScreenMixin"}<=set(cfg["client"])
+        assert {"TacticalHudMixin","ExternalRecipeScreenMixin","TaczBackRiflesMixin"}<=set(cfg["client"])
         assert {"ExternalPocketMenuMixin","ExternalRecipeBookMixin","GearStorageCommitMixin","PlateSnapshotMixin","ExternalSlotPositionMixin","SnowItemCollisionMixin"}<=set(cfg["mixins"])
         for name in old.namelist():
             if name in generated or name in ("META-INF/neoforge.mods.toml","dev/fieldmed/HealthNetwork.class"):continue

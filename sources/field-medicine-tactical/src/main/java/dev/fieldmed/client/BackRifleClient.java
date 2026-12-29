@@ -27,7 +27,7 @@ public final class BackRifleClient {
         world();
         if(player==Minecraft.getInstance().player){
             if(!KitClient.enabled())return null;
-            boolean show=player.getInventory().selected>=2&&player.isAlive();
+            boolean show=dev.fieldmed.BackRiflePolicy.show(player.getInventory().selected,true,player.isAlive());
             ItemStack first=show?player.getInventory().getItem(0):ItemStack.EMPTY;
             ItemStack second=show?player.getInventory().getItem(1):ItemStack.EMPTY;
             return new BackRifleSync.State(player.getUUID().toString(),true,Pockets.gun(first)?first:ItemStack.EMPTY,Pockets.gun(second)?second:ItemStack.EMPTY);

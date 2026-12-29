@@ -31,8 +31,8 @@ final class TacticalGear {
         float front=PlateStatus.resolve(status,armor,true),back=PlateStatus.resolve(status,armor,false);
         // Keep the existing vest-cell appearance; only the permanent HUD
         // shows placeholder outlines for absent/unsupported sides.
-        if(front>=0f)TacticalUi.plateGauge(g,x,y,w,h,front,"F");
-        if(back>=0f)TacticalUi.plateGauge(g,x+w+gap,y,w,h,back,"B");
+        if(front>=0f||Bridge.carrier(armor))TacticalUi.plateGauge(g,x,y,w,h,front,"F");
+        if(back>=0f||Bridge.carrier(armor))TacticalUi.plateGauge(g,x+w+gap,y,w,h,back,"B");
     }
     static void plateHud(GuiGraphics g,Player player){
         int offhand=!player.getOffhandItem().isEmpty()&&player.getMainArm()==net.minecraft.world.entity.HumanoidArm.RIGHT?30:0;
@@ -67,6 +67,7 @@ final class TacticalGear {
         }finally{g.pose().popPose();}
     }
     private static final class Bridge{
+        static boolean carrier(ItemStack armor){return !armor.isEmpty()&&PlateCarrier.isCarrier(armor);}
         static ItemStack plate(ItemStack armor,boolean front){
             if(!PlateCarrier.isCarrier(armor))return ItemStack.EMPTY;
             var data=PlateCarrier.get(armor,front?PlateCarrier.Side.FRONT:PlateCarrier.Side.BACK);

@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value=HumanoidOffhandRender.class,remap=false)
 abstract class TaczBackRiflesMixin {
     @Invoker("renderGunItem")
-    private static void fieldmed$renderNative(LivingEntity entity,PoseStack pose,MultiBufferSource buffer,int light,ItemStack stack,LayerGunShow show){throw new AssertionError();}
+    public static void fieldmed$renderNative(LivingEntity entity,PoseStack pose,MultiBufferSource buffer,int light,ItemStack stack,LayerGunShow show){throw new AssertionError();}
     @Invoker("renderHotbarGun")
-    private static void fieldmed$renderOther(LivingEntity entity,PoseStack pose,MultiBufferSource buffer,int light,ItemStack stack,int index){throw new AssertionError();}
+    public static void fieldmed$renderOther(LivingEntity entity,PoseStack pose,MultiBufferSource buffer,int light,ItemStack stack,int index){throw new AssertionError();}
     @Unique private static LayerGunShow fieldmed$mount(int index){
         LayerGunShow show=new LayerGunShow();
         show.getPos().set(index==0?-3f:3f,19f,index==0?6f:7f);

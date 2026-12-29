@@ -51,6 +51,11 @@ public final class TacticalHudPass {
                 TacticalGear.plateHudInventory(g,mc.player,kitScale);
                 g.flush();
             }else{
+                if(mc.screen==null&&KitClient.enabled()){
+                    int x=g.guiWidth()/2-90,y=g.guiHeight()-20;
+                    for(int i=0;i<3;i++)if(mc.player.getInventory().getItem(i).isEmpty())
+                        TacticalUi.hotbarGhost(g,i,x+i*20,y);
+                }
                 TacticalUi.vitals(g,mc.player,state);
                 TacticalGear.plateHud(g,mc.player);
                 g.flush();
