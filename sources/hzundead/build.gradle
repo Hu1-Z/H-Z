@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.4'
+version = '1.2.0-alpha.4.1'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {

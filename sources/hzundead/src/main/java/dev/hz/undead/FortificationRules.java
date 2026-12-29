@@ -4,6 +4,8 @@ package dev.hz.undead;
 final class FortificationRules {
     static final int[] HEALTH={100,200,300,450,600};
     static final int RESOURCE_COUNT=3, UPGRADE=60, MACHINE_GUN=2, CHARGE=150;
+    static boolean placeAdjacent(int tier,boolean ctrl){return tier<0||ctrl;}
+    static boolean instantUpgrade(boolean creative,boolean building){return creative||building;}
     static int hp(int tier){return HEALTH[tier];}
     static int impact(int base,boolean building){return base*(building?10:1);}
     static int cracks(int hp,int tier){return Math.clamp((HEALTH[tier]-hp)*10/HEALTH[tier]+1,1,9);}

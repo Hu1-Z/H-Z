@@ -191,11 +191,11 @@ jobs:
           grep -F 'LootRule.generate:(Lnet/neoforged/neoforge/items/IItemHandler;Lnet/minecraft/util/RandomSource;)V' /tmp/lootchest.txt
       - name: Check packaged elite assets and classes
         working-directory: sources/hzundead
-        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.2.0-alpha.4.jar
+        run: python3 tools/verify_elite.py build/libs/hz-undead-rework-1.2.0-alpha.4.1.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
-          path: sources/hzundead/build/libs/hz-undead-rework-1.2.0-alpha.4.jar
+          path: sources/hzundead/build/libs/hz-undead-rework-1.2.0-alpha.4.1.jar
           if-no-files-found: error
 
 

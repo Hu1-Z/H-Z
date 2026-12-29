@@ -2,8 +2,11 @@ package dev.hz.undead;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,10 +22,30 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 final class BuildTool extends Item {
     private static final Map<UUID,Upgrade> UPGRADES=new HashMap<>();
+    private static final Map<UUID,PlaceIntent> PLACE_INTENTS=new HashMap<>();
+    private record PlaceIntent(BlockPos pos,Direction face,ServerLevel level,long expires){}
     private record Upgrade(ServerPlayer p,BlockPos pos,BlockState initial,int next,UUID claim,long finish){}
     BuildTool(){super(new Item.Properties().stacksTo(1));}
+    @Override public void appendHoverText(ItemStack s,TooltipContext c,List<Component> lines,TooltipFlag flag){
+        lines.add(Component.translatable("item.hzundead.build_tool.place").withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.hzundead.build_tool.upgrade").withStyle(net.minecraft.ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.hzundead.build_tool.remove").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
     static boolean holding(Player p){return p.getMainHandItem().is(UndeadItems.BUILD_TOOL.get());}
-    static void clear(){UPGRADES.clear();}
+    static void clear(){UPGRADES.clear();PLACE_INTENTS.clear();}
+    // Modifier is sent immediately before the normal client interaction. It never grants
+    // placement itself; the server's ordinary validated right-click consumes it once.
+    static void markPlacement(ServerPlayer p,BlockPos pos,Direction face,boolean ctrl){
+        PLACE_INTENTS.remove(p.getUUID());
+        if(!ctrl)return;
+        if(!p.isAlive()||p.isSpectator()||!holding(p))return;
+        if(p.getEyePosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))>100)return;
+        PLACE_INTENTS.put(p.getUUID(),new PlaceIntent(pos.immutable(),face,p.serverLevel(),p.serverLevel().getGameTime()+20));
+    }
+    private static boolean takePlacement(ServerPlayer p,BlockPos pos,Direction face){
+        PlaceIntent mark=PLACE_INTENTS.remove(p.getUUID());
+        return mark!=null&&mark.level==p.serverLevel()&&mark.expires>=p.serverLevel().getGameTime()&&mark.pos.equals(pos)&&mark.face==face;
+    }
     static Item resource(int tier){
         return switch(tier){
             case 0->Items.STICK;case 1->Items.FLINT;case 2->Items.COPPER_INGOT;
@@ -31,10 +54,14 @@ final class BuildTool extends Item {
         };
     }
     private static boolean canBuild(ServerLevel l,BlockPos pos,ServerPlayer p){
-        if(!Hearths.overworld(l)||!p.isAlive()||p.isSpectator()||!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos))return false;
+        if(!Hearths.overworld(l)||!p.isAlive()||p.isSpectator()||!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos)||l.isOutsideBuildHeight(pos))return false;
         var data=HearthData.get(l);
         BlockPos h=data.claimAt(pos);UUID owner=h==null?null:data.owner(h);
-        return owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID()))&&!data.raidActive(h,l.getGameTime());
+        if(h!=null&&data.raidActive(h,l.getGameTime()))return false;
+        // Operators in creative can test fortifications outside a claim, but doors/hearth
+        // access zones and raid lockout still apply. Ordinary creative users need their claim.
+        return (p.isCreative()&&p.hasPermissions(2))||
+            (owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID())));
     }
     private static boolean has(ServerPlayer p,Item item){
         if(item==Items.AIR)return false;
@@ -52,14 +79,17 @@ final class BuildTool extends Item {
         ItemStack s=new ItemStack(item,FortificationRules.RESOURCE_COUNT);if(!p.getInventory().add(s)&&!s.isEmpty())p.drop(s,false);
     }
     private static boolean install(ServerLevel l,ServerPlayer p,BlockPos pos,int tier){
-        if(!consume(p,resource(tier))){Hearths.tell(p,"Недостаточно ресурсов для строительства (3 ед.).");return false;}
-        if(!ProtectionBlocks.install(l,pos,tier)){give(p,resource(tier));return false;}
+        if(!p.isCreative()&&!consume(p,resource(tier))){Hearths.tell(p,"Недостаточно ресурсов для строительства (3 ед.).");return false;}
+        if(!ProtectionBlocks.install(l,pos,tier)){if(!p.isCreative())give(p,resource(tier));return false;}
         l.playSound(null,pos,l.getBlockState(pos).getSoundType().getPlaceSound(),net.minecraft.sounds.SoundSource.BLOCKS,1,.9f);
         return true;
     }
     @Override public InteractionResult useOn(UseOnContext ctx){
         if(ctx.getLevel().isClientSide)return InteractionResult.SUCCESS;
         if(!(ctx.getPlayer() instanceof ServerPlayer p)||ctx.getHand()!=InteractionHand.MAIN_HAND)return InteractionResult.FAIL;
+        return performUse(ctx,p,false);
+    }
+    private static InteractionResult performUse(UseOnContext ctx,ServerPlayer p,boolean placeAdjacent){
         ServerLevel l=p.serverLevel();BlockPos pos=ctx.getClickedPos();BlockState state=l.getBlockState(pos);
         if(l.getBlockEntity(pos) instanceof HearthEntity h){
             if(h.isOwner(p)){p.openMenu(h);Hearths.tell(p,"Демонтаж — кнопка в меню Очага.");}else Hearths.tell(p,"Только владелец управляет Очагом.");
@@ -68,7 +98,7 @@ final class BuildTool extends Item {
         SecurityEntity lock=SecurityBlock.lockAt(l,pos);
         if(lock!=null){lock.openDismantle(p);return InteractionResult.CONSUME;}
         int tier=ProtectionBlocks.tier(state);
-        if(tier<0){
+        if(FortificationRules.placeAdjacent(tier,placeAdjacent)){
             pos=pos.relative(ctx.getClickedFace());
             if(!canBuild(l,pos,p)){Hearths.tell(p,"Строительство доступно только на своей базе вне рейда.");return InteractionResult.FAIL;}
             if(!l.getBlockState(pos).isAir()||!l.isUnobstructed(ProtectionBlocks.TIERS.get(0).get().defaultBlockState(),pos,CollisionContext.empty()))return InteractionResult.FAIL;
@@ -78,11 +108,11 @@ final class BuildTool extends Item {
         }
         if(!canBuild(l,pos,p)){Hearths.tell(p,"Нельзя улучшать чужие укрепления или строить во время рейда.");return InteractionResult.FAIL;}
         if(tier>=4){Hearths.tell(p,"Максимальный уровень укрепления. "+ProtectionLedger.get(l).health(pos,tier)+"/"+FortificationRules.hp(tier)+" HP");return InteractionResult.CONSUME;}
-        if(!has(p,resource(tier+1))){Hearths.tell(p,"Для улучшения необходимо 3 ед. "+new ItemStack(resource(tier+1)).getHoverName().getString());return InteractionResult.FAIL;}
+        if(!p.isCreative()&&!has(p,resource(tier+1))){Hearths.tell(p,"Для улучшения необходимо 3 ед. "+new ItemStack(resource(tier+1)).getHoverName().getString());return InteractionResult.FAIL;}
         String reason=BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(tier+1).get().defaultBlockState());
         if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
         HearthData data=HearthData.get(l);BlockPos h=data.claimAt(pos);
-        if(data.building(h)){install(l,p,pos,tier+1);return InteractionResult.CONSUME;}
+        if(FortificationRules.instantUpgrade(p.isCreative(),h!=null&&data.building(h))){install(l,p,pos,tier+1);return InteractionResult.CONSUME;}
         if(UPGRADES.containsKey(p.getUUID())||UPGRADES.values().stream().anyMatch(u->u.pos.equals(ctx.getClickedPos()))){Hearths.tell(p,"Улучшение уже выполняется.");return InteractionResult.CONSUME;}
         UPGRADES.put(p.getUUID(),new Upgrade(p,pos.immutable(),state,tier+1,data.identity(h),l.getGameTime()+FortificationRules.UPGRADE));
         Hearths.tell(p,"Улучшение: 3 сек. Оставайтесь рядом с блоком.");
@@ -90,7 +120,12 @@ final class BuildTool extends Item {
     }
     static void right(PlayerInteractEvent.RightClickBlock e){
         if(e.getHand()!=InteractionHand.MAIN_HAND||!holding(e.getEntity()))return;
-        InteractionResult result=e.getItemStack().getItem().useOn(new UseOnContext(e.getEntity(),e.getHand(),e.getHitVec()));
+        InteractionResult result=InteractionResult.SUCCESS;
+        if(e.getEntity() instanceof ServerPlayer p){
+            result=performUse(new UseOnContext(p,e.getHand(),e.getHitVec()),p,takePlacement(p,e.getPos(),e.getHitVec().getDirection()));
+        }else if(e.getLevel().isClientSide()){
+            BuildVisualNetwork.clientPlaceIntent.accept(e.getPos(),e.getHitVec().getDirection());
+        }
         e.setCancellationResult(result);e.setCanceled(true);
     }
     static void left(PlayerInteractEvent.LeftClickBlock e){
@@ -103,10 +138,11 @@ final class BuildTool extends Item {
         if(hearth!=null&&pos.getY()==hearth.getY()-1&&BuildZones.contains(BuildZones.hearthBox(hearth),pos.above())){
             Hearths.tell(p,"Нельзя убрать пол под Очагом.");return;
         }
-        for(int i=0;i<=tier;i++)if(resource(i)==Items.AIR){Hearths.tell(p,"Не найден ресурс возврата. Установите Supplementaries.");return;}
-        if(l.removeBlock(pos,false))for(int i=0;i<=tier;i++)give(p,resource(i));
+        if(!p.isCreative())for(int i=0;i<=tier;i++)if(resource(i)==Items.AIR){Hearths.tell(p,"Не найден ресурс возврата. Установите Supplementaries.");return;}
+        if(l.removeBlock(pos,false)&&!p.isCreative())for(int i=0;i<=tier;i++)give(p,resource(i));
     }
     static void tick(ServerLevel l,long now){
+        if(now%20==0)PLACE_INTENTS.values().removeIf(mark->mark.expires<now);
         for(var it=UPGRADES.values().iterator();it.hasNext();){
             Upgrade u=it.next();ServerPlayer p=u.p;
             var data=HearthData.get(l);BlockPos claim=data.claimAt(u.pos);

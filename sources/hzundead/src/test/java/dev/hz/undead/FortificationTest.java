@@ -5,6 +5,13 @@ import net.minecraft.nbt.CompoundTag;
 public final class FortificationTest {
     static void check(boolean yes){if(!yes)throw new AssertionError();}
     public static void main(String[] args){
+        for(int tier=0;tier<5;tier++){
+            check(!FortificationRules.placeAdjacent(tier,false));
+            check(FortificationRules.placeAdjacent(tier,true));
+        }
+        check(FortificationRules.placeAdjacent(-1,false));
+        check(FortificationRules.instantUpgrade(true,false)&&FortificationRules.instantUpgrade(false,true));
+        check(!FortificationRules.instantUpgrade(false,false));
         check(FortificationRules.hp(0)==100&&FortificationRules.hp(4)==600);
         check(FortificationRules.impact(2,true)==20&&FortificationRules.impact(2,false)==2);
         check(FortificationRules.blast(4,0)==100&&FortificationRules.blast(4,6)==0);

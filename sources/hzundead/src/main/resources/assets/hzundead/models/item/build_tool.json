@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "minecraft:block/block",
   "textures": {
     "metal": "minecraft:block/iron_block",
     "grip": "minecraft:block/gray_concrete",
@@ -234,9 +234,43 @@
   "display": {
     "gui": {
       "rotation": [
-        15,
-        25,
-        -35
+        18,
+        22,
+        -42
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
       ],
       "translation": [
         0,
@@ -249,17 +283,91 @@
         0.8
       ]
     },
-    "ground": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -32
+      ],
       "translation": [
         0,
-        2,
+        3,
+        1
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        32
+      ],
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        80,
+        -24
+      ],
+      "translation": [
+        1.2,
+        2.1,
+        1.1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        8,
+        -80,
+        24
+      ],
+      "translation": [
+        1.2,
+        2.1,
+        1.1
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
         0
       ],
       "scale": [
-        0.5,
-        0.5,
-        0.5
+        0.65,
+        0.65,
+        0.65
       ]
     }
-  }
+  },
+  "gui_light": "side"
 }

@@ -2,6 +2,8 @@ package dev.hz.undead;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,9 +29,21 @@ final class BuildVisualNetwork {
         };
         public Type<Zones> type(){return TYPE;}
     }
+    record PlacementIntent(BlockPos pos,Direction face,boolean ctrl) implements CustomPacketPayload{
+        static final Type<PlacementIntent> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("hzundead","build_place_intent"));
+        static final StreamCodec<RegistryFriendlyByteBuf,PlacementIntent> CODEC=new StreamCodec<>(){
+            public PlacementIntent decode(RegistryFriendlyByteBuf b){return new PlacementIntent(b.readBlockPos(),Direction.from3DDataValue(b.readUnsignedByte()),b.readBoolean());}
+            public void encode(RegistryFriendlyByteBuf b,PlacementIntent p){b.writeBlockPos(p.pos);b.writeByte(p.face.get3DDataValue());b.writeBoolean(p.ctrl);}
+        };
+        public Type<PlacementIntent> type(){return TYPE;}
+    }
     static Consumer<Zones> client=p->{};
+    static BiConsumer<BlockPos,Direction> clientPlaceIntent=(pos,face)->{};
     static void register(RegisterPayloadHandlersEvent event){
-        event.registrar("1").playToClient(Zones.TYPE,Zones.CODEC,(p,ctx)->ctx.enqueueWork(()->client.accept(p)));
+        event.registrar("1").playToClient(Zones.TYPE,Zones.CODEC,(p,ctx)->ctx.enqueueWork(()->client.accept(p)))
+            .playToServer(PlacementIntent.TYPE,PlacementIntent.CODEC,(p,ctx)->ctx.enqueueWork(()->{
+                if(ctx.player() instanceof ServerPlayer player)BuildTool.markPlacement(player,p.pos,p.face,p.ctrl);
+            }));
     }
     private static Zone zone(BuildZones.Box b){return new Zone(b.min(),b.max(),b.clear()?1:0);}
     static void tick(ServerLevel l,long now){

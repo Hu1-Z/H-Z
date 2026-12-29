@@ -1,6 +1,8 @@
 package dev.hz.undead;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.AABB;
@@ -14,7 +16,12 @@ public final class BuildVisualClient {
     private static BuildVisualNetwork.Zones zones;
     private static long received;
     private static Object world;
-    static {BuildVisualNetwork.client=BuildVisualClient::receive;}
+    static {
+        BuildVisualNetwork.client=BuildVisualClient::receive;
+        BuildVisualNetwork.clientPlaceIntent=(pos,face)->{
+            PacketDistributor.sendToServer(new BuildVisualNetwork.PlacementIntent(pos,face,Screen.hasControlDown()));
+        };
+    }
     private static void receive(BuildVisualNetwork.Zones packet){
         var level=Minecraft.getInstance().level;if(level==null)return;
         zones=packet;world=level;received=level.getGameTime();

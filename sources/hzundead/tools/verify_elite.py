@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.4'
+version = '1.2.0-alpha.4.1'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -272,8 +272,13 @@ for name in fortifications:
 for i in range(1,10):
     assert data(base+f'models/block/crack_{i}.json')['textures']['crack'] == f'minecraft:block/destroy_stage_{i}'
 assert data('data/hzundead/recipe/build_tool.json')['result']['id'] == 'hzundead:build_tool'
+wrench = data(base+'models/item/build_tool.json')
+assert wrench['parent']=='minecraft:block/block', 'Cuboid item models must not inherit generated/handheld'
+assert len(wrench['elements'])>=5 and all(e['faces'] for e in wrench['elements'])
+assert {'gui','ground','fixed','firstperson_righthand','firstperson_lefthand','thirdperson_righthand','thirdperson_lefthand'} <= set(wrench['display'])
+assert all(0<=a<b<=16 for e in wrench['elements'] for a,b in zip(e['from'],e['to']))
 assert 'RaidRespawnServerMixin' in mixins['mixins'] and 'RaidDeathScreenMixin' in mixins['client']
 if archive:
-    for name in ['BuildTool','BuildZones','BuildVisualClient','ProtectionBlocks','ProtectionLedger','RaidRespawn','RaidRespawnClient','mixin/RaidRespawnServerMixin','mixin/RaidDeathScreenMixin']:
+    for name in ['BuildTool','BuildZones','BuildVisualClient','BuildVisualNetwork$PlacementIntent','ProtectionBlocks','ProtectionLedger','RaidRespawn','RaidRespawnClient','mixin/RaidRespawnServerMixin','mixin/RaidDeathScreenMixin']:
         assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
 print('Fortification models, protection tags, crack layers, construction wrench, locales and respawn hooks passed')
