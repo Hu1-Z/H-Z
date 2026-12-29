@@ -11,7 +11,7 @@ public final class OptimizationSwitch {
         try{
             Path config=FMLPaths.CONFIGDIR.get();
             if(config!=null)return config.resolve("hz-performance-disabled.txt");
-        }catch(RuntimeException ignored){}
+        }catch(RuntimeException | LinkageError ignored){}
         return Path.of("config","hz-performance-disabled.txt");
     }
     private static final OptimizationSwitchStore STORE=new OptimizationSwitchStore(file());
