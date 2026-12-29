@@ -31,7 +31,7 @@ public final class HearthSecurityTest {
         check(restored.raidActive(h,201)&&restored.building(h)&&restored.buildCooldown(h,201)>0,"raid and building persist");
         check(restored.safeCount(h)==2&&restored.identity(h).equals(id),"safe and identity persist");
         check(restored.participating(friend,201)&&restored.respawnUntil(friend)==2650,"respawn persists");
-        check(!restored.toggleBuilding(h,6001),"cannot toggle during raid after cooldown");
+        check(!restored.toggleBuilding(h,6150),"cannot toggle during raid after cooldown");
         check(restored.transfer(h,next)&&restored.identity(h).equals(id),"ownership transfer retains identity");
         check(!restored.raidActive(h,201)&&!restored.building(h),"capture clears raid and construction mode");
         restored.removeSafe(h,id,safe);check(restored.safeCount(h)==1,"removal");

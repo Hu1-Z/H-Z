@@ -96,7 +96,8 @@ assert 'MutantDuckDimensionsMixin' in mixins['mixins'] and 'MutantDuckRendererMi
 assert 'MutantMotionMixin' in mixins['client']
 assert 'MutantVolumeMixin' in mixins['mixins']
 assert {'CrawlerClimbMixin','NativeGriefMixin'} <= set(mixins['mixins'])
-assert data('data/hzundead/tags/block/siege_protected.json') == {'replace': False, 'values': []}
+fortifications = ['fortified_'+tier for tier in ['wood','stone','brick','concrete','iron']]
+assert data('data/hzundead/tags/block/siege_protected.json') == {'replace': False, 'values': ['hzundead:'+name for name in fortifications]}
 dependency='../../modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar'
 if archive:
     volume=read('dev/hz/undead/mixin/MutantVolumeMixin.class')
@@ -258,3 +259,21 @@ if archive:
         assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
 print('Approved Blender raid models, material groups and client renderers passed')
 
+
+# Alpha 4: ensure all fortifications have intact vanilla models, crack layers,
+# protection tags, localizations and the server/client respawn hooks.
+for name in fortifications:
+    state = data(base+'blockstates/'+name+'.json')
+    assert len(state['multipart']) == 10
+    for tag in ['wither_immune','dragon_immune','features_cannot_replace']:
+        assert 'hzundead:'+name in data('data/minecraft/tags/block/'+tag+'.json')['values']
+    for lang in ['en_us','ru_ru']:
+        assert data(base+'lang/'+lang+'.json')['block.hzundead.'+name]
+for i in range(1,10):
+    assert data(base+f'models/block/crack_{i}.json')['textures']['crack'] == f'minecraft:block/destroy_stage_{i}'
+assert data('data/hzundead/recipe/build_tool.json')['result']['id'] == 'hzundead:build_tool'
+assert 'RaidRespawnServerMixin' in mixins['mixins'] and 'RaidDeathScreenMixin' in mixins['client']
+if archive:
+    for name in ['BuildTool','BuildZones','BuildVisualClient','ProtectionBlocks','ProtectionLedger','RaidRespawn','RaidRespawnClient','mixin/RaidRespawnServerMixin','mixin/RaidDeathScreenMixin']:
+        assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
+print('Fortification models, protection tags, crack layers, construction wrench, locales and respawn hooks passed')
