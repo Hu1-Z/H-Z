@@ -1,0 +1,120 @@
+package dev.hz.undead;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+final class BuildTool extends Item {
+    private static final Map<UUID,Upgrade> UPGRADES=new HashMap<>();
+    private record Upgrade(ServerPlayer p,BlockPos pos,BlockState initial,int next,UUID claim,long finish){}
+    BuildTool(){super(new Item.Properties().stacksTo(1));}
+    static boolean holding(Player p){return p.getMainHandItem().is(UndeadItems.BUILD_TOOL.get());}
+    static void clear(){UPGRADES.clear();}
+    static Item resource(int tier){
+        return switch(tier){
+            case 0->Items.STICK;case 1->Items.FLINT;case 2->Items.COPPER_INGOT;
+            case 3->BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("supplementaries","ash"));
+            case 4->Items.IRON_INGOT;default->Items.AIR;
+        };
+    }
+    private static boolean canBuild(ServerLevel l,BlockPos pos,ServerPlayer p){
+        if(!Hearths.overworld(l)||!p.isAlive()||p.isSpectator()||!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos))return false;
+        var data=HearthData.get(l);
+        BlockPos h=data.claimAt(pos);UUID owner=h==null?null:data.owner(h);
+        return owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID()))&&!data.raidActive(h,l.getGameTime());
+    }
+    private static boolean has(ServerPlayer p,Item item){
+        if(item==Items.AIR)return false;
+        int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++){ItemStack s=p.getInventory().getItem(i);if(s.is(item))n+=s.getCount();}
+        return n>=FortificationRules.RESOURCE_COUNT;
+    }
+    private static boolean consume(ServerPlayer p,Item item){
+        if(!has(p,item))return false;
+        int left=FortificationRules.RESOURCE_COUNT;
+        for(int i=0;i<p.getInventory().getContainerSize()&&left>0;i++){var s=p.getInventory().getItem(i);if(s.is(item)){int n=Math.min(left,s.getCount());s.shrink(n);left-=n;}}
+        p.getInventory().setChanged();return left==0;
+    }
+    private static void give(ServerPlayer p,Item item){
+        if(item==Items.AIR)return;
+        ItemStack s=new ItemStack(item,FortificationRules.RESOURCE_COUNT);if(!p.getInventory().add(s)&&!s.isEmpty())p.drop(s,false);
+    }
+    private static boolean install(ServerLevel l,ServerPlayer p,BlockPos pos,int tier){
+        if(!consume(p,resource(tier))){Hearths.tell(p,"Недостаточно ресурсов для строительства (3 ед.).");return false;}
+        if(!ProtectionBlocks.install(l,pos,tier)){give(p,resource(tier));return false;}
+        l.playSound(null,pos,l.getBlockState(pos).getSoundType().getPlaceSound(),net.minecraft.sounds.SoundSource.BLOCKS,1,.9f);
+        return true;
+    }
+    @Override public InteractionResult useOn(UseOnContext ctx){
+        if(ctx.getLevel().isClientSide)return InteractionResult.SUCCESS;
+        if(!(ctx.getPlayer() instanceof ServerPlayer p)||ctx.getHand()!=InteractionHand.MAIN_HAND)return InteractionResult.FAIL;
+        ServerLevel l=p.serverLevel();BlockPos pos=ctx.getClickedPos();BlockState state=l.getBlockState(pos);
+        if(l.getBlockEntity(pos) instanceof HearthEntity h){
+            if(h.isOwner(p)){p.openMenu(h);Hearths.tell(p,"Демонтаж — кнопка в меню Очага.");}else Hearths.tell(p,"Только владелец управляет Очагом.");
+            return InteractionResult.CONSUME;
+        }
+        SecurityEntity lock=SecurityBlock.lockAt(l,pos);
+        if(lock!=null){lock.openDismantle(p);return InteractionResult.CONSUME;}
+        int tier=ProtectionBlocks.tier(state);
+        if(tier<0){
+            pos=pos.relative(ctx.getClickedFace());
+            if(!canBuild(l,pos,p)){Hearths.tell(p,"Строительство доступно только на своей базе вне рейда.");return InteractionResult.FAIL;}
+            if(!l.getBlockState(pos).isAir()||!l.isUnobstructed(ProtectionBlocks.TIERS.get(0).get().defaultBlockState(),pos,CollisionContext.empty()))return InteractionResult.FAIL;
+            String reason=BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(0).get().defaultBlockState());
+            if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
+            install(l,p,pos,0);return InteractionResult.CONSUME;
+        }
+        if(!canBuild(l,pos,p)){Hearths.tell(p,"Нельзя улучшать чужие укрепления или строить во время рейда.");return InteractionResult.FAIL;}
+        if(tier>=4){Hearths.tell(p,"Максимальный уровень укрепления. "+ProtectionLedger.get(l).health(pos,tier)+"/"+FortificationRules.hp(tier)+" HP");return InteractionResult.CONSUME;}
+        if(!has(p,resource(tier+1))){Hearths.tell(p,"Для улучшения необходимо 3 ед. "+new ItemStack(resource(tier+1)).getHoverName().getString());return InteractionResult.FAIL;}
+        String reason=BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(tier+1).get().defaultBlockState());
+        if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
+        HearthData data=HearthData.get(l);BlockPos h=data.claimAt(pos);
+        if(data.building(h)){install(l,p,pos,tier+1);return InteractionResult.CONSUME;}
+        if(UPGRADES.containsKey(p.getUUID())||UPGRADES.values().stream().anyMatch(u->u.pos.equals(ctx.getClickedPos()))){Hearths.tell(p,"Улучшение уже выполняется.");return InteractionResult.CONSUME;}
+        UPGRADES.put(p.getUUID(),new Upgrade(p,pos.immutable(),state,tier+1,data.identity(h),l.getGameTime()+FortificationRules.UPGRADE));
+        Hearths.tell(p,"Улучшение: 3 сек. Оставайтесь рядом с блоком.");
+        return InteractionResult.CONSUME;
+    }
+    static void right(PlayerInteractEvent.RightClickBlock e){
+        if(e.getHand()!=InteractionHand.MAIN_HAND||!holding(e.getEntity()))return;
+        InteractionResult result=e.getItemStack().getItem().useOn(new UseOnContext(e.getEntity(),e.getHand(),e.getHitVec()));
+        e.setCancellationResult(result);e.setCanceled(true);
+    }
+    static void left(PlayerInteractEvent.LeftClickBlock e){
+        if(!holding(e.getEntity())||ProtectionBlocks.tier(e.getLevel().getBlockState(e.getPos()))<0)return;
+        e.setCanceled(true);
+        if(e.getAction()!=PlayerInteractEvent.LeftClickBlock.Action.START||!(e.getEntity() instanceof ServerPlayer p))return;
+        ServerLevel l=p.serverLevel();BlockPos pos=e.getPos();int tier=ProtectionBlocks.tier(l.getBlockState(pos));
+        if(!canBuild(l,pos,p)){Hearths.tell(p,"Демонтаж доступен только на своей базе вне рейда.");return;}
+        BlockPos hearth=HearthData.get(l).claimAt(pos);
+        if(hearth!=null&&pos.getY()==hearth.getY()-1&&BuildZones.contains(BuildZones.hearthBox(hearth),pos.above())){
+            Hearths.tell(p,"Нельзя убрать пол под Очагом.");return;
+        }
+        for(int i=0;i<=tier;i++)if(resource(i)==Items.AIR){Hearths.tell(p,"Не найден ресурс возврата. Установите Supplementaries.");return;}
+        if(l.removeBlock(pos,false))for(int i=0;i<=tier;i++)give(p,resource(i));
+    }
+    static void tick(ServerLevel l,long now){
+        for(var it=UPGRADES.values().iterator();it.hasNext();){
+            Upgrade u=it.next();ServerPlayer p=u.p;
+            var data=HearthData.get(l);BlockPos claim=data.claimAt(u.pos);
+            if(p.level()!=l||p.isRemoved()||!holding(p)||!canBuild(l,u.pos,p)||!Objects.equals(u.claim,data.identity(claim))||
+                p.distanceToSqr(u.pos.getX()+.5,u.pos.getY()+.5,u.pos.getZ()+.5)>25||l.getBlockState(u.pos)!=u.initial){
+                it.remove();Hearths.tell(p,"Улучшение отменено.");continue;
+            }
+            if(now>=u.finish){it.remove();if(BuildZones.placement(l,u.pos,ProtectionBlocks.TIERS.get(u.next).get().defaultBlockState())==null)install(l,p,u.pos,u.next);}
+        }
+    }
+}

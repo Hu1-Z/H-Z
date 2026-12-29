@@ -123,29 +123,6 @@ final class SecurityEntity extends BlockEntity {
         UUID owner=liveBinding()?HearthData.get(l).owner(hearth):custodian;
         return p.getUUID().equals(owner);
     }
-    private BlockPos controlHearth(Player p){
-        if(kind()!=SecurityBlock.Kind.DOOR||underRaid()||Raids.busy(this)||!manager(p)||!(level instanceof ServerLevel l))return null;
-        HearthData data=HearthData.get(l);
-        // Existing unbound doors may be explicitly linked after placing a hearth.
-        // An orphaned old binding must never silently attach to a replacement hearth.
-        BlockPos target=liveBinding()?hearth:hearthIdentity==null?data.claimAt(worldPosition):null;
-        if(target==null||!p.getUUID().equals(data.owner(target))||!target.equals(data.claimAt(worldPosition.above())))return null;
-        if(!LockRules.controlDistance(worldPosition.getX()-target.getX(),worldPosition.getY()-target.getY(),worldPosition.getZ()-target.getZ(),SecurityConfig.radius())&&!isControl())return null;
-        return l.hasChunkAt(target)&&l.getBlockEntity(target) instanceof HearthEntity entity&&!entity.captureInProgress()?target:null;
-    }
-    boolean canControl(Player p){return controlHearth(p)!=null;}
-    boolean isControl(){
-        return liveBinding()&&level instanceof ServerLevel l&&HearthData.get(l).isControl(hearth,hearthIdentity,worldPosition);
-    }
-    boolean toggleControl(ServerPlayer p){
-        if(!validNear(p))return false;
-        BlockPos target=controlHearth(p);if(target==null)return false;
-        HearthData data=HearthData.get(p.serverLevel());UUID identity=data.identity(target);
-        boolean linked=!isControl();
-        if(!data.setControl(target,identity,worldPosition,linked,SecurityConfig.radius(),SecurityConfig.limit()))return false;
-        if(linked&&!liveBinding()){hearth=target.immutable();hearthIdentity=identity;setChanged();}
-        return true;
-    }
     int cooldown(){
         if(level==null)return 0;
         long remaining=blockedUntil-level.getGameTime();
@@ -166,6 +143,11 @@ final class SecurityEntity extends BlockEntity {
         pin=LockPin.create(value);configured=true;custodian=p.getUUID();remembered.resetTo(p.getUUID());revision++;failures=0;blockedUntil=0;
         if(kind()==SecurityBlock.Kind.DOOR&&getBlockState().getValue(SecurityBlock.OPEN))setDoorOpen(p.serverLevel(),false);
         setChanged();return true;
+    }
+    void openDismantle(ServerPlayer p){
+        if(!validNear(p)||!manager(p)){Hearths.tell(p,"Демонтаж доступен только владельцу замка.");return;}
+        if(underRaid()){Hearths.tell(p,"Нельзя демонтировать замок во время рейда.");return;}
+        p.openMenu(new SimpleMenuProvider((id,inv,player)->new KeypadMenu(id,inv,this),Component.literal("Демонтаж")));
     }
     void openKeypad(ServerPlayer p){
         if(!validNear(p))return;
@@ -210,8 +192,7 @@ final class SecurityEntity extends BlockEntity {
         if(closeAt>l.getGameTime())scheduleClose(l);else setDoorOpen(l,false);
     }
     boolean dismantle(ServerPlayer p,int expectedRevision,boolean authenticated){
-        if(!validNear(p)||damaged()||underRaid()||Raids.busy(this)||!manager(p)||revision!=expectedRevision||(configured&&(!authenticated||!remembered(p)))||!storage.isEmpty())return false;
-        if(isControl()&&!canControl(p))return false;
+        if(!BuildTool.holding(p)||!validNear(p)||damaged()||underRaid()||Raids.busy(this)||!manager(p)||revision!=expectedRevision||(configured&&(!authenticated||!remembered(p)))||!storage.isEmpty())return false;
         ItemStack item=new ItemStack(getBlockState().getBlock().asItem());
         ServerLevel l=p.serverLevel();
         if(!l.removeBlock(worldPosition,false))return false;
@@ -222,8 +203,7 @@ final class SecurityEntity extends BlockEntity {
     void removedFromWorld(){
         if(level instanceof ServerLevel l&&liveBinding()){
             HearthData data=HearthData.get(l);
-            if(kind()==SecurityBlock.Kind.DOOR)data.setControl(hearth,hearthIdentity,worldPosition,false,0,0);
-            else data.removeSafe(hearth,hearthIdentity,worldPosition);
+            if(kind()!=SecurityBlock.Kind.DOOR)data.removeSafe(hearth,hearthIdentity,worldPosition);
         }
         // No contents are dropped by unauthorized/administrative block removal.
         revision++;remembered.clear();storage.clearContent();

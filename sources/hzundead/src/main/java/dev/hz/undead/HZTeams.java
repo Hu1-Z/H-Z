@@ -24,6 +24,8 @@ public final class HZTeams {
         NeoForge.EVENT_BUS.addListener(TeamCommands::register);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,HZTeams::tab);
         NeoForge.EVENT_BUS.addListener(HZTeams::login);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e)->{if(e.getEntity() instanceof ServerPlayer p)p.refreshTabListName();});
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e)->{if(e.getEntity() instanceof ServerPlayer p)p.refreshTabListName();});
     }
     private static void tab(PlayerEvent.TabListNameFormat event){
         if(!(event.getEntity() instanceof ServerPlayer p))return;

@@ -90,8 +90,6 @@
   "gui.hzundead.lock.access": "Open safe",
   "gui.hzundead.lock.toggle": "Open / close",
   "gui.hzundead.lock.change": "Change PIN",
-  "gui.hzundead.lock.link": "Link control door",
-  "gui.hzundead.lock.unlink": "Unlink door",
   "gui.hzundead.lock.remove": "Dismantle",
   "gui.hzundead.lock.confirm_remove": "Confirm remove",
   "gui.hzundead.lock.set": "New PIN (4–6)",
@@ -103,12 +101,16 @@
   "gui.hzundead.lock.wrong": "Incorrect PIN",
   "gui.hzundead.lock.mismatch": "PINs differ. Try again.",
   "gui.hzundead.lock.denied": "Owner only",
-  "gui.hzundead.lock.control_limit": "Limit / distance / raid",
   "gui.hzundead.lock.remove_hint": "Press again to dismantle",
   "gui.hzundead.lock.not_empty": "Not empty or unavailable",
   "gui.hzundead.lock.hint": "Access lasts until PIN changes",
-  "gui.hzundead.hearth.security": "Control doors: %s  |  Safes: %s",
   "item.hzundead.lockpick": "Lockpick kit",
   "item.hzundead.decoder": "Decoder",
-  "item.hzundead.c4_charge": "C4 charge"
+  "item.hzundead.c4_charge": "C4 charge",
+  "item.hzundead.build_tool": "Construction wrench",
+  "block.hzundead.fortified_wood": "Fortified wood",
+  "block.hzundead.fortified_stone": "Fortified stone",
+  "block.hzundead.fortified_brick": "Fortified brick",
+  "block.hzundead.fortified_concrete": "Fortified concrete",
+  "block.hzundead.fortified_iron": "Reinforced concrete"
 }

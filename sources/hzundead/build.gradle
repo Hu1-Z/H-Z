@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.3.1'
+version = '1.2.0-alpha.4'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -106,3 +106,10 @@ tasks.register('verifyRaidRules', JavaExec) {
 }
 tasks.named('check') { dependsOn tasks.named('verifyRaidRules') }
 
+
+tasks.register('verifyFortification', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hz.undead.FortificationTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyFortification') }

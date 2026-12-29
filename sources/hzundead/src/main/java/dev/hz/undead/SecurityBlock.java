@@ -57,7 +57,7 @@ final class SecurityBlock extends BaseEntityBlock {
             !c.getLevel().getBlockState(pos.above()).canBeReplaced(c)))return null;
         return defaultBlockState().setValue(FACING,c.getHorizontalDirection().getOpposite());
     }
-    String placementError(ServerLevel l,BlockPos pos,ServerPlayer p){
+    String placementError(ServerLevel l,BlockPos pos,ServerPlayer p,Direction facing){
         if(!Hearths.overworld(l))return "Сейфы и стальные двери доступны только в обычном мире.";
         HearthData data=HearthData.get(l);
         BlockPos hearth=data.claimAt(pos),upper=kind.tall?data.claimAt(pos.above()):hearth;
@@ -65,7 +65,10 @@ final class SecurityBlock extends BaseEntityBlock {
         if(hearth==null&&kind!=Kind.DOOR&&!p.hasPermissions(2))return "Сейф устанавливается только на территории вашего Очага (вне базы — только администраторы).";
         if(hearth!=null&&data.raidActive(hearth,l.getGameTime()))return "Новые замки нельзя ставить во время рейда.";
         if(hearth!=null&&!p.getUUID().equals(data.owner(hearth)))return "Устанавливать замки здесь может только владелец Очага.";
-        return null;
+        String zones=BuildZones.placement(l,pos,defaultBlockState().setValue(FACING,facing));
+        if(zones==null&&kind.tall)zones=BuildZones.placement(l,pos.above(),defaultBlockState().setValue(FACING,facing).setValue(HALF,DoubleBlockHalf.UPPER));
+        if(zones==null&&kind==Kind.DOOR)zones=BuildZones.doorPlacement(l,pos,facing);
+        return zones;
     }
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){
         if(level instanceof ServerLevel l&&placer instanceof ServerPlayer p&&level.getBlockEntity(pos) instanceof SecurityEntity lock){

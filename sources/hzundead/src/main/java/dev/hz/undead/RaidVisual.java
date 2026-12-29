@@ -88,7 +88,9 @@ public final class RaidVisual {
                     .getMethod("triggerRealisticExplosion",Vec3.class,float.class);
             }catch(ReflectiveOperationException|LinkageError ignored){}
         }
-        if(explosion!=null)try{explosion.invoke(null,pos,2f);return;}catch(ReflectiveOperationException|LinkageError ignored){explosion=null;}
+        if(explosion!=null)try{explosion.invoke(null,pos,5f);
+            try{explosion.getDeclaringClass().getMethod("addFlashEffect",Vec3.class,float.class).invoke(null,pos,5f);}catch(ReflectiveOperationException ignored){}
+            return;}catch(ReflectiveOperationException|LinkageError ignored){explosion=null;}
         level.addParticle(ParticleTypes.EXPLOSION,pos.x,pos.y,pos.z,0,0,0);
     }
 }

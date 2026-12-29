@@ -45,7 +45,7 @@ final class SecurityBlocks {
             @Override public InteractionResult place(BlockPlaceContext c){
                 if(c.getLevel() instanceof ServerLevel l){
                     if(!(c.getPlayer() instanceof ServerPlayer p))return InteractionResult.FAIL;
-                    String error=block.get().placementError(l,c.getClickedPos(),p);
+                    String error=block.get().placementError(l,c.getClickedPos(),p,c.getHorizontalDirection().getOpposite());
                     if(error!=null){Hearths.tell(p,error);return InteractionResult.FAIL;}
                 }
                 return super.place(c);

@@ -37,20 +37,15 @@ final class Raids {
         return pos!=null&&l.hasChunkAt(pos)&&l.getBlockEntity(pos) instanceof HearthEntity h?h:null;
     }
     static UUID team(ServerPlayer p){return HZTeams.teamId(p.serverLevel().getServer(),p.getUUID());}
-    static boolean eligible(ServerLevel l,HearthEntity h,ServerPlayer p,UUID team,boolean superiority){
-        if(!participant(p)||p.level()!=l||h==null||h.owner()==null||!inside(h.getBlockPos(),p.blockPosition())
-            ||!Objects.equals(team,team(p)))return false;
-        Set<UUID> defenders=h.defenders();
-        if(defenders.contains(p.getUUID()))return false;
-        if(!superiority)return true;
-        int attackers=0,enemies=0;
-        for(ServerPlayer other:l.players()){
-            if(!participant(other)||!inside(h.getBlockPos(),other.blockPosition()))continue;
-            UUID id=other.getUUID();
-            if(defenders.contains(id))enemies++;
-            else if(id.equals(p.getUUID())||team!=null&&team.equals(team(other)))attackers++;
-        }
-        return RaidRules.superior(attackers,enemies);
+    static boolean eligible(ServerLevel l,HearthEntity h,ServerPlayer p,UUID team){
+        return participant(p)&&p.level()==l&&h!=null&&h.owner()!=null&&inside(h.getBlockPos(),p.blockPosition())
+            &&Objects.equals(team,team(p))&&!h.defenders().contains(p.getUUID());
+    }
+    static void activity(ServerLevel l,HearthEntity h,ServerPlayer attacker){
+        if(h==null)return;
+        Set<UUID> members=new HashSet<>(h.defenders());members.add(attacker.getUUID());
+        members.addAll(HZTeams.members(l.getServer(),attacker.getUUID()));
+        HearthData.get(l).registerRaid(h.getBlockPos(),l.getGameTime(),members);
     }
     static boolean near(ServerPlayer p,BlockPos pos,boolean tall,double limit){
         if(!participant(p))return false;
@@ -64,13 +59,6 @@ final class Raids {
         }
         return false;
     }
-    static boolean doorsReady(ServerLevel l,BlockPos hearth){
-        for(BlockPos pos:HearthData.get(l).controlDoors(hearth)){
-            SecurityEntity lock=SecurityBlock.lockAt(l,pos);
-            if(lock==null||!lock.isControl()||!lock.doorBreached())return false;
-        }
-        return true;
-    }
     static RaidRules.Tool tool(ItemStack s){
         if(s.is(UndeadItems.LOCKPICK.get()))return RaidRules.Tool.PICKS;
         if(s.is(UndeadItems.DECODER.get()))return RaidRules.Tool.DECODER;
@@ -78,23 +66,25 @@ final class Raids {
         return null;
     }
     static void signal(ServerLevel l,BlockPos pos){
-        l.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,1.5F,0.8F);
+        l.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,6.0F,0.65F);
     }
     static void notifyDefenders(ServerLevel l,HearthEntity h,String message){
         if(h==null)return;
         for(UUID defender:h.defenders()){
             ServerPlayer p=l.getServer().getPlayerList().getPlayer(defender);
-            if(p!=null)Hearths.tell(p,message);
+            if(p!=null){p.sendSystemMessage(net.minecraft.network.chat.Component.literal(message).withStyle(net.minecraft.ChatFormatting.RED));Hearths.tell(p,message);p.playNotifySound(SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,1.0F,0.65F);}
         }
     }
     static void start(ServerPlayer p,SecurityEntity lock,ItemStack stack,RaidRules.Tool tool,BlockHitResult hit){
-        if(tool==null||!lock.validNear(p)||!near(p,lock.getBlockPos(),lock.kind().tall,2.5)||!lock.breachable(p)){
-            Hearths.tell(p,"Взлом недоступен. Подойдите к закрытому замку.");return;
-        }
+        if(!participant(p)){Hearths.tell(p,"Взлом доступен только живому игроку в выживании.");return;}
+        if(tool==null){Hearths.tell(p,"Нужен инструмент взлома.");return;}
+        if(!lock.validNear(p)){Hearths.tell(p,"Замок недоступен или повреждена его структура.");return;}
+        if(!near(p,lock.getBlockPos(),lock.kind().tall,2.5)){Hearths.tell(p,"Подойдите ближе к замку (до 2,5 блока, без препятствий).");return;}
+        if(!lock.breachable(p)){Hearths.tell(p,"Замок уже взломан либо принадлежит вам.");return;}
         ServerLevel l=p.serverLevel();HearthData data=HearthData.get(l);
         BlockPos claim=lock.raidHearth();HearthEntity h=hearth(l,claim);UUID team=team(p);boolean reclaim=lock.reclaimable(p);
-        if(claim!=null&&!reclaim&&!eligible(l,h,p,team,lock.kind()!=SecurityBlock.Kind.DOOR)){
-            Hearths.tell(p,"Взлом недоступен: защитники не уступают числом или замок принадлежит вашей стороне.");return;
+        if(claim!=null&&!reclaim&&!eligible(l,h,p,team)){
+            Hearths.tell(p,"Взлом недоступен: чужая территория недоступна или замок принадлежит вашей стороне.");return;
         }
         if(busy(p.getUUID())||busy(lock)||Hearths.isCapturing(p.getUUID())){
             Hearths.tell(p,"Уже выполняется взлом или захват.");return;
@@ -105,8 +95,9 @@ final class Raids {
             claim==null?null:data.identity(claim),team,reclaim,lock.revision(),l.getGameTime(),hit.getDirection(),offset);
         ACTIVE.put(p.getUUID(),b);
         visual(b,RaidVisualNetwork.code(tool),0);
-        if(claim!=null&&!reclaim)data.touchRaid(claim,l.getGameTime());
-        if(tool==RaidRules.Tool.PICKS){signal(l,lock.getBlockPos());if(!reclaim)notifyDefenders(l,h,"Тревога: взлом замка на вашей базе!");}
+        if(claim!=null&&!reclaim)activity(l,h,p);
+        signal(l,lock.getBlockPos());
+        if(!reclaim)notifyDefenders(l,h,"Тревога: "+p.getGameProfile().getName()+" начал взлом "+(lock.kind()==SecurityBlock.Kind.DOOR?"стальной двери":"сейфа")+" ("+tool.ticks(lock.slots())/20+" сек.)!");
         Hearths.tell(p,"Взлом начат: "+tool.ticks(lock.slots())/20+" сек. Не отходите и не меняйте предмет.");
     }
     private static boolean valid(ServerLevel l,Breach b){
@@ -117,7 +108,7 @@ final class Raids {
         if(b.hearth==null)return true;
         HearthData data=HearthData.get(l);
         return Objects.equals(b.owner,data.owner(b.hearth))&&Objects.equals(b.identity,data.identity(b.hearth))&&
-            (b.reclaim?lock.reclaimable(p):eligible(l,hearth(l,b.hearth),p,b.team,lock.kind()!=SecurityBlock.Kind.DOOR));
+            (b.reclaim?lock.reclaimable(p):eligible(l,hearth(l,b.hearth),p,b.team));
     }
     static void tick(ServerLevel l,long now){
         for(var it=ACTIVE.values().iterator();it.hasNext();){
@@ -131,15 +122,19 @@ final class Raids {
                 if(b.tool==RaidRules.Tool.CHARGE){
                     b.stack.shrink(1);
                     l.playSound(null,b.lock.getBlockPos(),SoundEvents.GENERIC_EXPLODE.value(),SoundSource.BLOCKS,4,0.8F);
+                    ProtectionBlocks.chargeBlast(l,Vec3.atLowerCornerOf(b.lock.getBlockPos()).add(b.offset));
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER,b.lock.getBlockPos().getX()+b.offset.x,b.lock.getBlockPos().getY()+b.offset.y,b.lock.getBlockPos().getZ()+b.offset.z,1,0,0,0,0);
+                    l.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,b.lock.getBlockPos().getX()+b.offset.x,b.lock.getBlockPos().getY()+b.offset.y,b.lock.getBlockPos().getZ()+b.offset.z,28,.5,.5,.5,.04);
                     if(!b.reclaim)notifyDefenders(l,hearth(l,b.hearth),"Тревога: взрыв замка на вашей базе!");
                 }else b.stack.hurtAndBreak(1,b.player,EquipmentSlot.MAINHAND);
                 Hearths.tell(b.player,"Замок взломан.");
+                if(!b.reclaim)notifyDefenders(l,hearth(l,b.hearth),"Тревога: "+(b.lock.kind()==SecurityBlock.Kind.DOOR?"дверь взломана!":"сейф взломан!"));
             }else {
                 if(elapsed%10==0)visual(b,RaidVisualNetwork.code(b.tool),(int)elapsed);
                 if(elapsed%20!=0)continue;
                 if(b.hearth!=null&&!b.reclaim)HearthData.get(l).touchRaid(b.hearth,now);
                 Hearths.tell(b.player,"Взлом: "+(duration-elapsed+19)/20+" сек.");
-                if(b.tool==RaidRules.Tool.PICKS&&elapsed%60==0)signal(l,b.lock.getBlockPos());
+                if(elapsed%60==0)signal(l,b.lock.getBlockPos());
             }
         }
     }

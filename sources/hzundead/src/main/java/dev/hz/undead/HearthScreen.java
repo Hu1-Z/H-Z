@@ -7,7 +7,21 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
     HearthScreen(HearthMenu menu,Inventory inventory,Component title){
-        super(menu,inventory,title);imageWidth=176;imageHeight=200;inventoryLabelY=103;
+        super(menu,inventory,title);imageWidth=176;imageHeight=230;inventoryLabelY=133;
+    }
+    private net.minecraft.client.gui.components.Button build,remove;
+    @Override protected void init(){
+        super.init();
+        build=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("Строительство"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,1);}).bounds(leftPos+8,topPos+99,160,20).build());
+        remove=addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("Демонтаж"),b->{if(minecraft!=null&&minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,2);}).bounds(leftPos+8,topPos+119,160,12).build());
+        refresh();
+    }
+    @Override public void containerTick(){super.containerTick();refresh();}
+    private void refresh(){
+        build.active=!menu.raided()&&menu.buildCooldown()==0;
+        build.setMessage(Component.literal("Строительство: "+(menu.building()?"ВКЛ":"ВЫКЛ")+(menu.buildCooldown()>0?" ("+menu.buildCooldown()+"с)":"")));
+        remove.visible=minecraft!=null&&minecraft.player!=null&&BuildTool.holding(minecraft.player);
+        remove.active=remove.visible&&!menu.raided();
     }
     @Override protected void renderBg(GuiGraphics graphics,float partialTick,int mouseX,int mouseY){
         int x=leftPos,y=topPos;
@@ -37,8 +51,8 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
         String current=remaining>0?formatTime(remaining)+" / "+formatTime(duration):"нет";
         graphics.drawString(font,Component.literal("Горение: "+current),8,49,0xFF303030,false);
         graphics.drawString(font,Component.literal("Запас: "+formatTime(total)),8,72,0xFF303030,false);
-        graphics.drawString(font,Component.translatable("gui.hzundead.hearth.security",menu.controlCount(),menu.safeCount()),8,85,0xFF303030,false);
-        graphics.drawString(font,Component.translatable("container.inventory"),8,103,0xFF404040,false);
+        graphics.drawString(font,Component.literal("Сейфов: "+menu.safeCount()+(menu.raided()?" | РЕЙД":"")),8,85,0xFF303030,false);
+        graphics.drawString(font,Component.translatable("container.inventory"),8,133,0xFF404040,false);
     }
     private static String formatTime(int ticks){
         int seconds=Math.max(0,(ticks+19)/20),hours=seconds/3600,minutes=(seconds%3600)/60,secs=seconds%60;

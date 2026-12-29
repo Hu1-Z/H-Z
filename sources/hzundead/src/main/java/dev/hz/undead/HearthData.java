@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -15,7 +16,10 @@ final class HearthData extends SavedData {
     private final Map<BlockPos,UUID> owners=new HashMap<>();
     private final Map<UUID,BlockPos> byOwner=new HashMap<>();
     private final Map<BlockPos,UUID> identities=new HashMap<>();
-    private final Map<UUID,Set<BlockPos>> controlDoors=new HashMap<>();
+    private final Map<UUID,Set<UUID>> raidMembers=new HashMap<>();
+    private final Map<UUID,Long> respawnLocks=new HashMap<>();
+    private final Set<UUID> building=new HashSet<>();
+    private final Map<UUID,Long> buildCooldown=new HashMap<>();
     private final Map<UUID,Set<BlockPos>> safes=new HashMap<>();
     private final Map<UUID,Long> raids=new HashMap<>();
     private final Map<Long,Set<BlockPos>> chunks=new HashMap<>();
@@ -56,18 +60,40 @@ final class HearthData extends SavedData {
     boolean transfer(BlockPos pos,UUID id){
         if(!canTransfer(pos,id))return false;
         UUID old=owners.put(pos.immutable(),id);
-        byOwner.remove(old,pos);byOwner.put(id,pos.immutable());raids.remove(identities.get(pos));setDirty();return true;
+        byOwner.remove(old,pos);byOwner.put(id,pos.immutable());UUID identity=identities.get(pos);raids.remove(identity);raidMembers.remove(identity);building.remove(identity);buildCooldown.remove(identity);setDirty();return true;
     }
     void remove(BlockPos pos){
         UUID old=owners.remove(pos);if(old==null)return;
-        UUID identity=identities.remove(pos);controlDoors.remove(identity);safes.remove(identity);raids.remove(identity);
+        UUID identity=identities.remove(pos);safes.remove(identity);raids.remove(identity);raidMembers.remove(identity);building.remove(identity);buildCooldown.remove(identity);
         byOwner.remove(old,pos);long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
     }
     boolean raidActive(BlockPos pos,long now){return raids.getOrDefault(identities.get(pos),0L)>now;}
     void touchRaid(BlockPos pos,long now){
-        UUID id=identities.get(pos);if(id!=null){raids.put(id,now+RaidRules.WINDOW);setDirty();}
+        UUID id=identities.get(pos);if(id!=null){
+            if(!raidActive(pos,now))raidMembers.remove(id);
+            raids.put(id,now+RaidRules.WINDOW);setDirty();
+        }
+    }
+    void registerRaid(BlockPos pos,long now,Collection<UUID> members){
+        touchRaid(pos,now);UUID id=identities.get(pos);
+        if(id!=null&&raidMembers.computeIfAbsent(id,k->new HashSet<>()).addAll(members))setDirty();
+    }
+    boolean participating(UUID player,long now){
+        for(var e:raids.entrySet())if(e.getValue()>now&&raidMembers.getOrDefault(e.getKey(),Set.of()).contains(player))return true;
+        return false;
+    }
+    long respawnUntil(UUID player){return respawnLocks.getOrDefault(player,0L);}
+    void lockRespawn(UUID player,long now){respawnLocks.put(player,now+RaidRules.RESPAWN);setDirty();}
+    void clearRespawn(UUID player){if(respawnLocks.remove(player)!=null)setDirty();}
+    boolean building(BlockPos pos){return building.contains(identities.get(pos));}
+    int buildCooldown(BlockPos pos,long now){return (int)Math.clamp((buildCooldown.getOrDefault(identities.get(pos),0L)-now+19)/20,0L,300L);}
+    boolean toggleBuilding(BlockPos pos,long now){
+        UUID id=identities.get(pos);
+        if(id==null||raidActive(pos,now)||buildCooldown(pos,now)>0)return false;
+        if(!building.remove(id))building.add(id);
+        buildCooldown.put(id,now+RaidRules.WINDOW);setDirty();return true;
     }
     UUID identity(BlockPos pos){return identities.get(pos);}
     BlockPos claimAt(BlockPos pos){
@@ -76,15 +102,6 @@ final class HearthData extends SavedData {
             if(HearthMath.covers(pos.getX()-hearth.getX(),pos.getY()-hearth.getY(),pos.getZ()-hearth.getZ()))return hearth;
         }
         return null;
-    }
-    boolean isControl(BlockPos hearth,UUID identity,BlockPos door){
-        return identity!=null&&identity.equals(identities.get(hearth))&&controlDoors.getOrDefault(identity,Set.of()).contains(door);
-    }
-    Set<BlockPos> controlDoors(BlockPos hearth){
-        UUID id=identities.get(hearth);return id==null?Set.of():Set.copyOf(controlDoors.getOrDefault(id,Set.of()));
-    }
-    int controlCount(BlockPos hearth){
-        UUID id=identities.get(hearth);return id==null?0:controlDoors.getOrDefault(id,Set.of()).size();
     }
     int safeCount(BlockPos hearth){
         UUID id=identities.get(hearth);return id==null?0:safes.getOrDefault(id,Set.of()).size();
@@ -99,19 +116,6 @@ final class HearthData extends SavedData {
         if(identity==null||!identity.equals(identities.get(hearth)))return;
         Set<BlockPos> set=safes.get(identity);
         if(set!=null&&set.remove(safe)){if(set.isEmpty())safes.remove(identity);setDirty();}
-    }
-    boolean setControl(BlockPos hearth,UUID identity,BlockPos door,boolean enabled,int radius,int limit){
-        if(identity==null||!identity.equals(identities.get(hearth)))return false;
-        if(!enabled){
-            Set<BlockPos> set=controlDoors.get(identity);
-            if(set!=null&&set.remove(door)){if(set.isEmpty())controlDoors.remove(identity);setDirty();}
-            return true;
-        }
-        if(!LockRules.controlDistance(door.getX()-hearth.getX(),door.getY()-hearth.getY(),door.getZ()-hearth.getZ(),radius))return false;
-        Set<BlockPos> set=controlDoors.computeIfAbsent(identity,k->new HashSet<>());
-        if(set.contains(door))return true;
-        if(set.size()>=limit)return false;
-        set.add(door.immutable());setDirty();return true;
     }
     boolean activeAt(ServerLevel level,BlockPos pos){
         if(owners.isEmpty())return false;
@@ -138,15 +142,15 @@ final class HearthData extends SavedData {
                     if(HearthMath.covers(safe.getX()-pos.getX(),safe.getY()-pos.getY(),safe.getZ()-pos.getZ()))
                         data.safes.computeIfAbsent(identity,k->new HashSet<>()).add(safe);
                 }
-                for(long value:entry.getLongArray("controlDoors")){
-                    BlockPos door=BlockPos.of(value);
-                    if(LockRules.controlDistance(door.getX()-pos.getX(),door.getY()-pos.getY(),door.getZ()-pos.getZ(),16)){
-                        var set=data.controlDoors.computeIfAbsent(identity,k->new HashSet<>());
-                        if(set.size()<16)set.add(door);
-                    }
-                }
+                if(entry.getBoolean("building"))data.building.add(identity);
+                if(entry.getLong("buildCooldown")>0)data.buildCooldown.put(identity,entry.getLong("buildCooldown"));
+                ListTag members=entry.getList("raiders",Tag.TAG_INT_ARRAY);
+                for(int j=0;j<members.size();j++)try{data.raidMembers.computeIfAbsent(identity,k->new HashSet<>()).add(NbtUtils.loadUUID(members.get(j)));}catch(IllegalArgumentException ignored){}
+
             }
         }
+        ListTag respawns=tag.getList("respawnLocks",Tag.TAG_COMPOUND);
+        for(int i=0;i<respawns.size();i++){CompoundTag n=respawns.getCompound(i);if(n.hasUUID("player"))data.respawnLocks.put(n.getUUID("player"),n.getLong("until"));}
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup){
@@ -154,11 +158,13 @@ final class HearthData extends SavedData {
         for(var e:owners.entrySet()){
             CompoundTag item=new CompoundTag();item.putLong("pos",e.getKey().asLong());item.putUUID("owner",e.getValue());
             UUID id=identities.get(e.getKey());item.putUUID("identity",id);item.putLong("raidUntil",raids.getOrDefault(id,0L));
-            item.putLongArray("controlDoors",controlDoors.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
+            item.putBoolean("building",building.contains(id));item.putLong("buildCooldown",buildCooldown.getOrDefault(id,0L));
+            ListTag members=new ListTag();for(UUID member:raidMembers.getOrDefault(id,Set.of()))members.add(NbtUtils.createUUID(member));item.put("raiders",members);
             item.putLongArray("safes",safes.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
             list.add(item);
         }
-        tag.putInt("schema",4);tag.put("hearths",list);return tag;
+        ListTag respawns=new ListTag();for(var e:respawnLocks.entrySet()){CompoundTag n=new CompoundTag();n.putUUID("player",e.getKey());n.putLong("until",e.getValue());respawns.add(n);}tag.put("respawnLocks",respawns);
+        tag.putInt("schema",5);tag.put("hearths",list);return tag;
     }
 }
 

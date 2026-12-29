@@ -7,7 +7,7 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.3.1'
+version = '1.2.0-alpha.4'
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
@@ -217,7 +217,7 @@ for model_name,min_parts,max_y in [('block/small_safe',30,13),('block/large_safe
     for texture in model['textures'].values():
         assert read(base+'textures/'+texture.split(':')[1]+'.png').startswith(b'\x89PNG')
 for lang in ['ru_ru','en_us']:
-    assert data(base+'lang/'+lang+'.json')['gui.hzundead.hearth.security'].count('%s')==2
+    assert data(base+'lang/'+lang+'.json')['item.hzundead.build_tool']
 print('Three-dimensional safe geometry, model materials, access cache and hearth counter locales passed')
 
 

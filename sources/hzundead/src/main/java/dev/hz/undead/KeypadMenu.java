@@ -11,9 +11,9 @@ import net.minecraft.world.item.ItemStack;
 /** Uses vanilla menu button packets: the server holds digits and authenticates each action. */
 final class KeypadMenu extends AbstractContainerMenu {
     static final int ENTRY=0,SET=1,CONFIRM=2,AUTH=3;
-    static final int BACK=10,ENTER=11,OPEN=12,CHANGE=13,CONTROL=14,REMOVE=15;
-    static final int BAD_LENGTH=1,WRONG=2,MISMATCH=3,DENIED=4,CONTROL_LIMIT=5,REMOVE_CONFIRM=6,NOT_EMPTY=7;
-    static final int MANAGER=1,DOOR=2,CONTROL_AVAILABLE=4,LINKED=8;
+    static final int BACK=10,ENTER=11,OPEN=12,CHANGE=13,REMOVE=15;
+    static final int BAD_LENGTH=1,WRONG=2,MISMATCH=3,DENIED=4,REMOVE_CONFIRM=6,NOT_EMPTY=7;
+    static final int MANAGER=1,DOOR=2,DISMANTLE=4;
     private static final int FIELDS=5;
     private final SecurityEntity lock;
     private final Player viewer;
@@ -29,8 +29,7 @@ final class KeypadMenu extends AbstractContainerMenu {
         data=lock==null?new SimpleContainerData(FIELDS):new ContainerData(){
             @Override public int get(int i){return switch(i){
                 case 0->mode;case 1->digits.length();case 2->status;case 3->lock.cooldown();
-                case 4->(lock.manager(viewer)?MANAGER:0)|(lock.kind()==SecurityBlock.Kind.DOOR?DOOR:0)|
-                    (lock.canControl(viewer)?CONTROL_AVAILABLE:0)|(lock.isControl()?LINKED:0);default->0;
+                case 4->(lock.manager(viewer)?MANAGER:0)|(lock.kind()==SecurityBlock.Kind.DOOR?DOOR:0)|(BuildTool.holding(viewer)?DISMANTLE:0);default->0;
             };}
             @Override public void set(int i,int v){}
             @Override public int getCount(){return FIELDS;}
@@ -88,7 +87,6 @@ final class KeypadMenu extends AbstractContainerMenu {
                 if(!lock.manager(p)){status=DENIED;return true;}
                 digits.setLength(0);first="";mode=SET;
             }
-            case CONTROL -> {if(!lock.toggleControl(server))status=CONTROL_LIMIT;}
             default -> {return false;}
         }
         return true;

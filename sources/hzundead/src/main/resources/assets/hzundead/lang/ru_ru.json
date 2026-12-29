@@ -90,8 +90,6 @@
   "gui.hzundead.lock.access": "Открыть сейф",
   "gui.hzundead.lock.toggle": "Открыть / закрыть",
   "gui.hzundead.lock.change": "Сменить PIN",
-  "gui.hzundead.lock.link": "Привязать дверь",
-  "gui.hzundead.lock.unlink": "Отвязать дверь",
   "gui.hzundead.lock.remove": "Демонтировать",
   "gui.hzundead.lock.confirm_remove": "Подтвердить",
   "gui.hzundead.lock.set": "Новый PIN (4–6)",
@@ -103,12 +101,16 @@
   "gui.hzundead.lock.wrong": "Неверный PIN",
   "gui.hzundead.lock.mismatch": "PIN не совпадают",
   "gui.hzundead.lock.denied": "Только владелец",
-  "gui.hzundead.lock.control_limit": "Лимит / радиус / захват",
   "gui.hzundead.lock.remove_hint": "Нажмите ещё раз",
   "gui.hzundead.lock.not_empty": "Не пуст / недоступно",
   "gui.hzundead.lock.hint": "Доступ сохраняется до смены PIN",
-  "gui.hzundead.hearth.security": "Контр. двери: %s  |  Сейфы: %s",
   "item.hzundead.lockpick": "Набор отмычек",
   "item.hzundead.decoder": "Декодер",
-  "item.hzundead.c4_charge": "Заряд C4"
+  "item.hzundead.c4_charge": "Заряд C4",
+  "item.hzundead.build_tool": "Монтажный ключ",
+  "block.hzundead.fortified_wood": "Защитные доски",
+  "block.hzundead.fortified_stone": "Защитный булыжник",
+  "block.hzundead.fortified_brick": "Защитный кирпич",
+  "block.hzundead.fortified_concrete": "Защитный бетон",
+  "block.hzundead.fortified_iron": "Железобетон"
 }

@@ -38,6 +38,7 @@ public final class Hearths {
                     tell(player,"Очаг можно установить только в обычном мире.");return InteractionResult.FAIL;
                 }
                 String error=placementError(l,context.getClickedPos(),player.getUUID());
+                if(error==null)error=BuildZones.hearthPlacement(l,context.getClickedPos());
                 if(error!=null){tell(player,error);return InteractionResult.FAIL;}
             }
             return super.place(context);
@@ -57,9 +58,9 @@ public final class Hearths {
         if(!e.getState().is(BLOCK.get())||!(e.getLevel() instanceof ServerLevel l)||!overworld(l))return;
         if(e.getPlayer().isCreative()&&e.getPlayer().hasPermissions(2))return;
         HearthData data=HearthData.get(l);UUID owner=data.owner(e.getPos());
-        if(owner!=null&&(!owner.equals(e.getPlayer().getUUID())||data.raidActive(e.getPos(),l.getGameTime()))){
+        if(owner!=null){
             e.setCanceled(true);
-            if(e.getPlayer() instanceof ServerPlayer p)tell(p,"Зарегистрированный Очаг можно захватить, но не ломать во время рейда.");
+            if(e.getPlayer() instanceof ServerPlayer p)tell(p,"Для демонтажа Очага используйте монтажный ключ вне рейда.");
         }
     }
     private static void explosion(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e){
@@ -97,7 +98,7 @@ public final class Hearths {
         HearthEntity entity=CAPTURES.get(player.getUUID());if(entity!=null)entity.cancelCapture(why);
     }
     static void damage(LivingDamageEvent.Post e){
-        if(e.getNewDamage()>0 && e.getEntity() instanceof ServerPlayer player){cancel(player,"Захват прерван: получен урон.");Raids.cancel(player,"Взлом прерван: получен урон.");}
+        if(e.getNewDamage()>0 && e.getEntity() instanceof ServerPlayer player){Raids.cancel(player,"Взлом прерван: получен урон.");}
     }
     static void clear(){CAPTURES.clear();}
 }

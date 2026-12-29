@@ -42,13 +42,13 @@ public final class HearthBlock extends AbstractFurnaceBlock {
             && level.getBlockEntity(pos) instanceof HearthEntity entity){
             if(entity.owner()==null){
                 String error=Hearths.placementError(l,pos,player.getUUID());
+                if(error==null)error=BuildZones.hearthPlacement(l,pos);
                 if(error!=null){Hearths.tell(player,error);return;}
                 if(!HearthData.get(l).claim(pos,player.getUUID()))return;
                 entity.clearTrust();
             }
             if(entity.canAccess(player)){player.openMenu(entity);entity.showInfo(player);}
-            else if(player.isShiftKeyDown())entity.startCapture(player);
-            else Hearths.tell(player,"Чужой Очаг. Для захвата: присядьте и нажмите ПКМ или /hearth capture.");
+            else entity.startCapture(player);
         }
     }
     @Override protected void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving){

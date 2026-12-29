@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class KeypadScreen extends AbstractContainerScreen<KeypadMenu> {
     private final Button[] numbers=new Button[12];
-    private Button access,change,control,remove;
+    private Button access,change,remove;
     KeypadScreen(KeypadMenu menu,Inventory inv,Component title){
         super(menu,inv,title);imageWidth=224;imageHeight=174;
     }
@@ -26,7 +26,6 @@ final class KeypadScreen extends AbstractContainerScreen<KeypadMenu> {
         numbers[11]=button(71,129,27,22,Component.literal("OK"),KeypadMenu.ENTER);
         access=button(108,54,105,22,tr("access"),KeypadMenu.OPEN);
         change=button(108,79,105,22,tr("change"),KeypadMenu.CHANGE);
-        control=button(108,104,105,22,tr("link"),KeypadMenu.CONTROL);
         remove=button(108,129,105,22,tr("remove"),KeypadMenu.REMOVE);
         refresh();
     }
@@ -35,9 +34,7 @@ final class KeypadScreen extends AbstractContainerScreen<KeypadMenu> {
         for(Button b:numbers)b.active=!auth&&(menu.mode()!=KeypadMenu.ENTRY||menu.cooldown()==0);
         access.active=auth;access.setMessage(menu.flag(KeypadMenu.DOOR)?tr("toggle"):tr("access"));
         change.active=auth&&manager;
-        control.active=auth&&menu.flag(KeypadMenu.CONTROL_AVAILABLE);
-        control.visible=menu.flag(KeypadMenu.DOOR);control.setMessage(menu.flag(KeypadMenu.LINKED)?tr("unlink"):tr("link"));
-        remove.active=manager&&(auth||menu.mode()==KeypadMenu.SET);
+        remove.visible=menu.flag(KeypadMenu.DISMANTLE);remove.active=remove.visible&&manager&&(auth||menu.mode()==KeypadMenu.SET);
         remove.setMessage(menu.status()==KeypadMenu.REMOVE_CONFIRM?tr("confirm_remove"):tr("remove"));
     }
     @Override public void containerTick(){super.containerTick();refresh();}
@@ -60,7 +57,7 @@ final class KeypadScreen extends AbstractContainerScreen<KeypadMenu> {
         Component msg=menu.mode()==KeypadMenu.ENTRY&&menu.cooldown()>0?
             Component.translatable("gui.hzundead.lock.cooldown",menu.cooldown()):
             tr(switch(menu.status()){case KeypadMenu.BAD_LENGTH->"bad_length";case KeypadMenu.WRONG->"wrong";case KeypadMenu.MISMATCH->"mismatch";
-                case KeypadMenu.DENIED->"denied";case KeypadMenu.CONTROL_LIMIT->"control_limit";case KeypadMenu.REMOVE_CONFIRM->"remove_hint";
+                case KeypadMenu.DENIED->"denied";case KeypadMenu.REMOVE_CONFIRM->"remove_hint";
                 case KeypadMenu.NOT_EMPTY->"not_empty";default->"hint";});
         g.drawCenteredString(font,msg,imageWidth/2,158,menu.status()!=0||menu.cooldown()>0?0xFFFFB57B:0xFFA8B5BA);
     }

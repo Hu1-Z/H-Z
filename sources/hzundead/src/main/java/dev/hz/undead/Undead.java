@@ -52,11 +52,17 @@ public final class Undead {
         Hearths.register(modBus);
         SecurityConfig.register(container);
         SecurityBlocks.register(modBus);
+        ProtectionBlocks.register(modBus);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::right);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::left);
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);
         modBus.addListener(RegionNetwork::register);
         modBus.addListener(CrowdNetwork::register);
         modBus.addListener(RaidVisualNetwork::register);
+        modBus.addListener(BuildVisualNetwork::register);
+        modBus.addListener(RaidRespawn::register);
+        RaidRespawn.events();
         CommonSpawns.register(modBus);
         Afflictions.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Bile::burst);
@@ -81,7 +87,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);
         NeoForge.EVENT_BUS.addListener(threat::commands);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();Raids.clear();threat.clear();Clinch.clear();CrowdCombat.clear();Bile.clear();});
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();Raids.clear();BuildTool.clear();threat.clear();Clinch.clear();CrowdCombat.clear();Bile.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -241,6 +247,9 @@ public final class Undead {
         CrowdCombat.tick(l,now);
         Bile.tick(l,now);
         Raids.tick(l,now);
+        BuildTool.tick(l,now);
+        BuildVisualNetwork.tick(l,now);
+        RaidRespawn.tick(l,now);
         if(now%20!=0)return;
         r.combat.values().removeIf(t->t<=now);
         r.nextCandidateCheck.values().removeIf(t->t<=now);

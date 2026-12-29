@@ -1,0 +1,42 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "crack": "minecraft:block/destroy_stage_6"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.006,
+        -0.006,
+        -0.006
+      ],
+      "to": [
+        16.006,
+        16.006,
+        16.006
+      ],
+      "shade": false,
+      "faces": {
+        "down": {
+          "texture": "#crack"
+        },
+        "up": {
+          "texture": "#crack"
+        },
+        "north": {
+          "texture": "#crack"
+        },
+        "south": {
+          "texture": "#crack"
+        },
+        "west": {
+          "texture": "#crack"
+        },
+        "east": {
+          "texture": "#crack"
+        }
+      }
+    }
+  ]
+}

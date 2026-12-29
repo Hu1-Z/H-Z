@@ -14,7 +14,7 @@ final class HearthCommands {
     static void register(RegisterCommandsEvent event){
         var root=Commands.literal("hearth");
         root.then(Commands.literal("info").executes(c->{var p=c.getSource().getPlayerOrException();target(p).showInfo(p);return 1;}));
-        root.then(Commands.literal("capture").executes(c->{var p=c.getSource().getPlayerOrException();target(p).startCapture(p);return 1;}));
+        root.then(Commands.literal("capture").executes(c->{var p=c.getSource().getPlayerOrException();Hearths.tell(p,"Для захвата нажмите ПКМ по Очагу.");return 0;}));
         root.then(Commands.literal("cancel").executes(c->{var p=c.getSource().getPlayerOrException();Hearths.cancel(p,"Захват отменён.");Raids.cancel(p,"Взлом отменён.");return 1;}));
         root.then(Commands.literal("trust").then(Commands.argument("player",EntityArgument.player()).executes(c->{
             var p=c.getSource().getPlayerOrException();var h=owned(p);var other=EntityArgument.getPlayer(c,"player");

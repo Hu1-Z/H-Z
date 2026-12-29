@@ -13,7 +13,8 @@
     "CrowdMeleeMixin",
     "TeamChatMixin",
     "LootZoneGuardMixin",
-    "LootChestGuardMixin"
+    "LootChestGuardMixin",
+    "RaidRespawnServerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -31,6 +32,7 @@
     "MutantBrutePoseMixin",
     "MutantDuckRendererMixin",
     "CrowdRenderMixin",
-    "TeamTabMixin"
+    "TeamTabMixin",
+    "RaidDeathScreenMixin"
   ]
 }

@@ -28,19 +28,20 @@ final class HearthEntity extends BaseContainerBlockEntity {
     private final Set<UUID> trusted=new HashSet<>();
     private int remaining,duration;
     private UUID captor,captureOwner,captureTeam;
-    private int captureTicks;
-    static final int CAPTURE_TICKS=RaidRules.SUPPRESSION+RaidRules.CAPTURE,MAX_TRUSTED=32;
+    private int captureTicks,capturePhase;
+    private boolean phaseRunning;
+    static final int MAX_TRUSTED=32;
     private final ContainerData data=new ContainerData(){
         @Override public int get(int index){
-            return switch(index){case 0->remaining;case 1->duration;case 2->totalFuelTicks();case 3->controlCount();case 4->safeCount()&65535;case 5->safeCount()>>>16;default->0;};
+            return switch(index){case 0->remaining;case 1->duration;case 2->totalFuelTicks();case 3->building()?1:0;case 4->safeCount()&65535;case 5->safeCount()>>>16;case 6->buildCooldown();case 7->underRaid()?1:0;default->0;};
         }
         @Override public void set(int index,int value){}
-        @Override public int getCount(){return 6;}
+        @Override public int getCount(){return 8;}
     };
     HearthEntity(BlockPos pos,BlockState state){super(Hearths.ENTITY.get(),pos,state);}
     UUID owner(){return level instanceof ServerLevel l?HearthData.get(l).owner(worldPosition):null;}
     boolean burning(){return !isRemoved()&&remaining>0&&getBlockState().getValue(HearthBlock.LIT);}
-    boolean canAccess(Player p){UUID id=owner();return id!=null&&(id.equals(p.getUUID())||trusted.contains(p.getUUID()));}
+    boolean canAccess(Player p){UUID id=owner();return id!=null&&(id.equals(p.getUUID())||trusted.contains(p.getUUID())||level instanceof ServerLevel l&&HZTeams.sameTeam(l.getServer(),id,p.getUUID()));}
     Set<UUID> defenders(){
         Set<UUID> ids=new HashSet<>(trusted);
         UUID id=owner();
@@ -59,53 +60,84 @@ final class HearthEntity extends BaseContainerBlockEntity {
         for(ItemStack item:items)result+=(long)burnTime(item)*item.getCount();
         return (int)Math.min(Integer.MAX_VALUE,result);
     }
-    private int controlCount(){return level instanceof ServerLevel l?HearthData.get(l).controlCount(worldPosition):0;}
+    boolean building(){return level instanceof ServerLevel l&&HearthData.get(l).building(worldPosition);}
+    int buildCooldown(){return level instanceof ServerLevel l?HearthData.get(l).buildCooldown(worldPosition,l.getGameTime()):0;}
+    boolean toggleBuilding(ServerPlayer p){return isOwner(p)&&stillValid(p)&&level instanceof ServerLevel l&&HearthData.get(l).toggleBuilding(worldPosition,l.getGameTime());}
+    boolean dismantle(ServerPlayer p){
+        if(!isOwner(p)||!stillValid(p)||underRaid()||captureInProgress()||!(level instanceof ServerLevel l))return false;
+        if(!isEmpty()||safeCount()>0||ProtectionBlocks.hasStructures(l,worldPosition)){Hearths.tell(p,"Сначала освободите очаг и демонтируйте укрепления и сейфы.");return false;}
+        if(!l.removeBlock(worldPosition,false))return false;
+        p.closeContainer();if(!p.isCreative()){var item=new ItemStack(Hearths.ITEM.get());if(!p.getInventory().add(item))p.drop(item,false);}return true;
+    }
     private int safeCount(){return level instanceof ServerLevel l?HearthData.get(l).safeCount(worldPosition):0;}
     ContainerData data(){return data;}
-    boolean captureInProgress(){return captor!=null;}
+    boolean captureInProgress(){return phaseRunning;}
     void showInfo(ServerPlayer p){
         String ownerText=isOwner(p)?"вы":String.valueOf(owner());
         p.sendSystemMessage(Component.literal("Очаг | "+(burning()?"горит":"погас")+" | владелец: "+ownerText+
             " | текущая порция: "+(remaining+19)/20+" сек. | всего топлива: "+totalFuelTicks()/20+" сек. | доверенных: "+trusted.size()+
-            " | контрольных дверей: "+controlCount()+" | сейфов: "+safeCount()));
+            " | режим строительства: "+(building()?"вкл.":"выкл.")+" | сейфов: "+safeCount()));
     }
     void startCapture(ServerPlayer p){
-        if(!(level instanceof ServerLevel l)||!Hearths.overworld(l)||!Raids.near(p,worldPosition,false,2.5)||
-            !Raids.eligible(l,this,p,Raids.team(p),true)){
-            Hearths.tell(p,"Захват недоступен: подойдите к Очагу и обеспечьте численное превосходство.");return;
+        if(!(level instanceof ServerLevel l)||!Hearths.overworld(l)||!Raids.near(p,worldPosition,false,3)||
+            !Raids.eligible(l,this,p,Raids.team(p))){
+            Hearths.tell(p,"Захват недоступен: подойдите к чужому Очагу в режиме выживания.");return;
         }
-        if(!Raids.doorsReady(l,worldPosition)){Hearths.tell(p,"Сначала взломайте все контрольные двери.");return;}
-        if(captor!=null||Raids.busy(p.getUUID())||!HearthData.get(l).canTransfer(worldPosition,p.getUUID())||!Hearths.begin(p.getUUID(),this)){
-            Hearths.tell(p,"Очаг уже захватывается, выполняется взлом или у вас есть другой Очаг.");return;
+        HearthData data=HearthData.get(l);
+        if(!data.raidActive(worldPosition,l.getGameTime())&&captor!=null)cancelCapture("Рейд завершён.");
+        if(phaseRunning||Raids.busy(p.getUUID())||!data.canTransfer(worldPosition,p.getUUID())){
+            Hearths.tell(p,"Уже выполняется взлом/захват или у вас есть другой Очаг.");return;
         }
-        captor=p.getUUID();captureOwner=owner();captureTeam=Raids.team(p);captureTicks=0;
-        HearthData.get(l).touchRaid(worldPosition,l.getGameTime());Raids.signal(l,worldPosition);
-        Raids.notifyDefenders(l,this,"Тревога: начался захват вашего Очага!");
-        Hearths.tell(p,"Подавление защиты: 20 сек., затем захват 45 сек. Не отходите и не получайте урон.");
+        UUID team=Raids.team(p);
+        if(captor!=null&&!Objects.equals(captor,p.getUUID())&&(team==null||!team.equals(captureTeam))){
+            Hearths.tell(p,"Очаг уже захватывает другая сторона.");return;
+        }
+        if(!Hearths.begin(p.getUUID(),this)){Hearths.tell(p,"Вы уже захватываете другой Очаг.");return;}
+        captor=p.getUUID();captureOwner=owner();captureTeam=team;captureTicks=0;phaseRunning=true;
+        Raids.activity(l,this,p);Raids.signal(l,worldPosition);
+        Raids.notifyDefenders(l,this,"Тревога: захват очага! Этап "+(capturePhase+1)+"/3: "+RaidRules.PHASE_NAMES[capturePhase]);
+        Hearths.tell(p,RaidRules.PHASE_NAMES[capturePhase]+": 20 сек. Оставайтесь внутри кольца.");
     }
     void cancelCapture(String why){
         if(captor==null)return;
-        UUID id=captor;captor=null;captureOwner=null;captureTeam=null;captureTicks=0;Hearths.end(id,this);
+        UUID id=captor;captor=null;captureOwner=null;captureTeam=null;captureTicks=0;capturePhase=0;phaseRunning=false;Hearths.end(id,this);
         if(level instanceof ServerLevel l){ServerPlayer p=l.getServer().getPlayerList().getPlayer(id);if(p!=null)Hearths.tell(p,why);}
+    }
+    private void pauseCapture(ServerLevel l,String reason){
+        phaseRunning=false;captureTicks=0;Hearths.end(captor,this);
+        ServerPlayer p=l.getServer().getPlayerList().getPlayer(captor);if(p!=null)Hearths.tell(p,reason);
     }
     private void tickCapture(ServerLevel l){
         if(captor==null)return;
-        ServerPlayer p=l.getServer().getPlayerList().getPlayer(captor);
-        HearthData data=HearthData.get(l);
-        if(p==null||!Raids.near(p,worldPosition,false,2.5)||!Objects.equals(captureOwner,owner())||
-            !Raids.eligible(l,this,p,captureTeam,true)||!Raids.doorsReady(l,worldPosition)||!data.canTransfer(worldPosition,captor)){
-            cancelCapture("Захват прерван: потеря превосходства, двери или дистанция.");return;
+        HearthData data=HearthData.get(l);long now=l.getGameTime();
+        if(!data.raidActive(worldPosition,now)||!Objects.equals(captureOwner,owner())){cancelCapture("Рейд завершён.");return;}
+        if(now%10==0)for(int i=0;i<48;i++){
+            double angle=2*Math.PI*i/48;
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5+3*Math.cos(angle),worldPosition.getY()+.1,worldPosition.getZ()+.5+3*Math.sin(angle),1,0,0,0,0);
         }
-        if(++captureTicks>=CAPTURE_TICKS){
-            UUID id=captor;
-            Raids.notifyDefenders(l,this,"Ваш Очаг захвачен!");
-            if(data.transfer(worldPosition,id)){
-                clearTrust();cancelCapture("Очаг захвачен. Топливо и замки сохранены.");
-            }else cancelCapture("Захват не удался.");
+        if(!phaseRunning)return;
+        ServerPlayer p=l.getServer().getPlayerList().getPlayer(captor);
+        if(p==null||!Raids.eligible(l,this,p,captureTeam)||!data.canTransfer(worldPosition,captor)||
+            p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition))>9){
+            pauseCapture(l,"Этап приостановлен. Вернитесь к очагу и нажмите ПКМ. Завершённые этапы сохранены.");return;
+        }
+        if(++captureTicks>=RaidRules.PHASE){
+            int stage=++capturePhase;data.touchRaid(worldPosition,now);
+            if(stage>=RaidRules.PHASES){
+                UUID id=captor;Set<UUID> defenders=defenders();
+                if(data.transfer(worldPosition,id)){
+                    for(UUID d:defenders){ServerPlayer defender=l.getServer().getPlayerList().getPlayer(d);if(defender!=null)defender.sendSystemMessage(Component.literal("Ваш Очаг захвачен!").withStyle(net.minecraft.ChatFormatting.RED));}
+                    clearTrust();cancelCapture("Очаг захвачен. Топливо и замки сохранены.");
+                }else cancelCapture("Захват не удался.");
+            }else{
+                pauseCapture(l,"Этап "+stage+"/3 завершён. Нажмите ПКМ для следующего этапа.");
+                Raids.signal(l,worldPosition);
+                Raids.notifyDefenders(l,this,"Тревога: этап захвата "+stage+"/3 завершён!");
+            }
         }else if(captureTicks%20==0){
-            data.touchRaid(worldPosition,l.getGameTime());
-            if(captureTicks%60==0||captureTicks==RaidRules.SUPPRESSION)Raids.signal(l,worldPosition);
-            Hearths.tell(p,captureTicks<RaidRules.SUPPRESSION?"Подавление: "+(RaidRules.SUPPRESSION-captureTicks)/20+" сек.":"Захват: "+(CAPTURE_TICKS-captureTicks)/20+" сек.");
+            data.touchRaid(worldPosition,now);
+            if(captureTicks%60==0)Raids.signal(l,worldPosition);
+            Hearths.tell(p,"Этап "+(capturePhase+1)+"/3: "+(RaidRules.PHASE-captureTicks+19)/20+" сек.");
         }
     }
     static void tick(Level level,BlockPos pos,BlockState state,HearthEntity hearth){

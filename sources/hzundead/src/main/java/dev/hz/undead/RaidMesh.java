@@ -44,10 +44,15 @@ final class RaidMesh {
         for(Part part:MESHES.get(model)){
             int group=part.group,colour=part.colour,lit=light;
             pose.pushPose();
-            if(model==0&&hand){
+            if(model==0){
                 // Close the case in idle; open it and lift one separately exported game prop.
-                if(group==1){pose.translate(0,.084,-.219);pose.mulPose(Axis.XP.rotationDegrees(136*(1-ease(age/9f))));pose.translate(0,-.084,.219);}
-                if(group==2&&active){float lift=ease((age-8)/8);float wiggle=(float)Math.sin(age*.23)*.018f*lift;
+                if(group==1){
+                    // Fit the fully closed lid to the .444-deep body before rotating about its back edge.
+                    pose.translate(0,.135,-.222);pose.mulPose(Axis.XP.rotationDegrees(-136*(hand?ease(age/9f):1)));pose.translate(0,-.135,.222);
+                    pose.translate(0,.0834,.1661);pose.scale(1,1,1.944f);
+                    pose.translate(0,.084,-.219);pose.mulPose(Axis.XP.rotationDegrees(136));pose.translate(0,-.084,.219);
+                }
+                if(group==2&&active&&hand){float lift=ease((age-8)/8);float wiggle=(float)Math.sin(age*.23)*.018f*lift;
                     pose.translate(.20*lift,.15*lift+wiggle,-.035*lift);pose.mulPose(Axis.YP.rotationDegrees(12*lift));}
             }
             if(model==1){
