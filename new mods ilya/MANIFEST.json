@@ -10,12 +10,12 @@
       "status": "HZSurvival 2.1.2: user-authorized revised head ring (max 5s) and pain sound (0.888s), existing stamina and symptoms unchanged. CI passed; in-game test pending. Install all three together."
     },
     {
-      "file": "hz-undead-rework-1.2.0-alpha.4.jar",
-      "sha256": "09dae8b0fb5d4ecbbea983f06b59a26011307445595aaf7bd223452453ffb6eb",
-      "run_id": 52607347503,
-      "head_sha": "eeebd0da212a825ce490a6ffd1f681eaec732e91",
+      "file": "hz-undead-rework-1.2.0-alpha.4.1.jar",
+      "sha256": "1b7fb29c57a5ccc3c6910a5d41fc5b4d01745823ccd008efe16d3af84cf5372f",
+      "run_id": 52612478336,
+      "head_sha": "587ae8c4f414be5b090f6475cc48245f8c9f3aa4",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 4: three-stage capture, alarm and raid timeout, construction wrench, tiered fortifications and fixed access zones, 120s raid bed respawn, C4 visuals, lockpick lid and TAB refresh. Full CI passed; live multiplayer and visual tests pending. Requires HZSurvival 2.1.2."
+      "status": "HZUndead 1.2.0 Alpha 4.1: corrected construction wrench cuboid model and GUI/hand transforms; Ctrl+RMB adjacent placement; instant cost-free creative construction and upgrade; localized controls. Full CI passed; live model and multiplayer interaction tests pending. Requires HZSurvival 2.1.2."
     },
     {
       "file": "hz-blood-compat-0.1.7.jar",
