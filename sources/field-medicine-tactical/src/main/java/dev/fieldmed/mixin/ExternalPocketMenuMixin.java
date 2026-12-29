@@ -1,6 +1,9 @@
 package dev.fieldmed.mixin;
 
 import dev.fieldmed.ExternalPocketAccess;
+import dev.fieldmed.ExternalPackAccess;
+import dev.fieldmed.StoragePack;
+import dev.fieldmed.StoragePackLayout;
 import dev.fieldmed.ExternalPocketLayout;
 import dev.fieldmed.ExternalPockets;
 import dev.fieldmed.Pockets;
@@ -21,10 +24,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerMenu.class)
-abstract class ExternalPocketMenuMixin implements ExternalPocketAccess {
+abstract class ExternalPocketMenuMixin implements ExternalPocketAccess,ExternalPackAccess {
     @Unique private ExternalPockets fieldmed$external;
+    @Unique private StoragePack fieldmed$storagePack;
+    @Shadow protected abstract Slot addSlot(Slot slot);
+    @Override public StoragePack fieldmed$pack(){return fieldmed$storagePack;}
     @Shadow protected abstract DataSlot addDataSlot(DataSlot slot);
     @Override public ExternalPockets fieldmed$pockets(){return fieldmed$external;}
 
@@ -46,6 +53,24 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess {
         return fieldmed$external.wrap(original);
     }
 
+    /** These four native storage constructors add their hotbar last. Append
+     * nine backpack cells without shifting any original slot ID. */
+    @Inject(method="addSlot",at=@At("RETURN"))
+    private void fieldmed$appendBackpack(Slot slot,CallbackInfoReturnable<Slot> cir){
+        AbstractContainerMenu menu=(AbstractContainerMenu)(Object)this;
+        if(fieldmed$storagePack!=null||fieldmed$external==null||!ExternalPockets.storageMenu(menu)
+            ||!(slot.container instanceof Inventory inv)||slot.getContainerSlot()!=8)return;
+        fieldmed$storagePack=new StoragePack(inv.player,this::addSlot,this::addDataSlot);
+    }
+    @Inject(method="clickMenuButton",at=@At("HEAD"),cancellable=true)
+    private void fieldmed$backpackButton(Player player,int id,CallbackInfoReturnable<Boolean> cir){
+        if(fieldmed$storagePack==null||!StoragePackLayout.button(id))return;
+        AbstractContainerMenu menu=(AbstractContainerMenu)(Object)this;
+        boolean valid=player instanceof ServerPlayer&&player.containerMenu==menu&&menu.stillValid(player)
+            &&fieldmed$external.validMode()&&menu.getCarried().isEmpty();
+        cir.setReturnValue(valid&&fieldmed$storagePack.button(id));
+    }
+
     @Inject(method="broadcastChanges",at=@At("HEAD"),cancellable=true)
     private void fieldmed$refresh(CallbackInfo ci){
         if(fieldmed$external==null)return;
@@ -54,11 +79,13 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess {
             ci.cancel();return;
         }
         fieldmed$external.refresh();
+        if(fieldmed$storagePack!=null)fieldmed$storagePack.refresh();
     }
 
     @Inject(method="broadcastFullState",at=@At("HEAD"))
     private void fieldmed$refreshFull(CallbackInfo ci){
         if(fieldmed$external!=null)fieldmed$external.refresh();
+        if(fieldmed$storagePack!=null)fieldmed$storagePack.refresh();
     }
 
     @Inject(method="clicked",at=@At("HEAD"),cancellable=true)
@@ -69,11 +96,12 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess {
             ci.cancel();return;
         }
         fieldmed$external.refresh();
+        if(fieldmed$storagePack!=null)fieldmed$storagePack.refresh();
         if(id<0)return;
         AbstractContainerMenu menu=(AbstractContainerMenu)(Object)this;
         if(id>=menu.slots.size())return;
         Slot slot=menu.getSlot(id);
-        if(slot instanceof ExternalPockets.PocketSlot&&!slot.isActive()){
+        if((slot instanceof ExternalPockets.PocketSlot||slot instanceof StoragePack.PackSlot)&&!slot.isActive()){
             ci.cancel();return;
         }
         if(fieldmed$external.restricted()&&type==ClickType.SWAP&&!Pockets.allows(button,slot.getItem()))ci.cancel();

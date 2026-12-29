@@ -46,6 +46,7 @@ public final class KitClient {
     }
     static void register(IEventBus bus){
         Kit.localMode=KitClient::enabled;
+        BackRifleClient.register();
         bus.addListener((RegisterKeyMappingsEvent event)->event.register(PICKUP));
         bus.addListener((RegisterMenuScreensEvent event)->event.register(Kit.MENU.get(),KitScreen::new));
         bus.addListener((EntityRenderersEvent.RegisterRenderers event)->{
@@ -66,6 +67,7 @@ public final class KitClient {
                 event.setCanceled(true);
         });
         game.addListener((ClientTickEvent.Post event)->{
+            BackRifleClient.tick();
             Minecraft mc=Minecraft.getInstance();
             while(PICKUP.consumeClick()){
                 if(mc.player!=null&&mc.screen==null&&!mc.player.isCreative()&&!mc.player.isSpectator()){

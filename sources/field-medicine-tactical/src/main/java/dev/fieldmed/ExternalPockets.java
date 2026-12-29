@@ -48,8 +48,17 @@ public final class ExternalPockets {
         restrictedAtOpen=server&&Kit.active(owner);
         if(server)refresh();
     }
+    /** Explicitly supported native storage types. Modded blocks that open these
+     * exact menus get the same adapter; custom menu semantics are not guessed. */
+    public static boolean storageMenu(AbstractContainerMenu menu){
+        Class<?> type=menu.getClass();
+        return type==net.minecraft.world.inventory.ChestMenu.class
+            ||type==net.minecraft.world.inventory.ShulkerBoxMenu.class
+            ||type==net.minecraft.world.inventory.HopperMenu.class
+            ||type==net.minecraft.world.inventory.DispenserMenu.class;
+    }
     public static boolean supports(AbstractContainerMenu menu){
-        return menu instanceof CraftingMenu ||
+        return storageMenu(menu)||menu instanceof CraftingMenu ||
             (Pockets.FP&&menu.getClass().getName().equals("com.raiiiden.fracturepoint.gear.GearMenu"));
     }
     public static ExternalPockets of(AbstractContainerMenu menu){

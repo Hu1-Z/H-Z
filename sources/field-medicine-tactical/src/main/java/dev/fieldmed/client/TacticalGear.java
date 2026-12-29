@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
-import com.raiiiden.fracturepoint.config.FPConfig;
 
 /** Delegate to existing Fracture Point actions; never synthesize plate or goggle items. */
 final class TacticalGear {
@@ -45,7 +44,7 @@ final class TacticalGear {
         plateHudAt(g,player,Math.max(2,x),g.guiHeight()-20*kitScale,kitScale);
     }
     private static void plateHudAt(GuiGraphics g,Player player,float x,float y,float scale){
-        if(!Pockets.FP||player==null||player.isSpectator()||!Bridge.hudEnabled())return;
+        if(!Pockets.FP||player==null||player.isSpectator())return;
         var state=FieldMedicineClient.condition();
         var armor=player.getItemBySlot(EquipmentSlot.CHEST);
         float front=PlateStatus.resolve(state,armor,true),back=PlateStatus.resolve(state,armor,false);
@@ -68,7 +67,6 @@ final class TacticalGear {
         }finally{g.pose().popPose();}
     }
     private static final class Bridge{
-        static boolean hudEnabled(){return FPConfig.PLATE_HUD.get();}
         static ItemStack plate(ItemStack armor,boolean front){
             if(!PlateCarrier.isCarrier(armor))return ItemStack.EMPTY;
             var data=PlateCarrier.get(armor,front?PlateCarrier.Side.FRONT:PlateCarrier.Side.BACK);

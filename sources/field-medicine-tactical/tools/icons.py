@@ -238,6 +238,28 @@ def make_icons(out):
             im.resize((128,128),Image.Resampling.LANCZOS).save(out/(name+"_"+str(level)+".png"))
     for name in ("food","health","blood"):gauge(name,name,20)
     gauge("temperature","temperature",4)
+    # Match the previous 13x18 plate silhouette, but bake the entire gauge
+    # (including the small capital F/B) into one RGBA sprite.
+    for side in ("F","B"):
+        glyph=("111","100","110","100","100") if side=="F" else ("110","101","110","101","110")
+        for level in range(-1,21):
+            im=Image.new("RGBA",(130,180));d=ImageDraw.Draw(im)
+            edge=(48,56,64,255) if level<0 else (69,82,91,255)
+            dark=(11,14,18,255)
+            fill=(162,74,74,255) if level<=5 else (127,159,177,255)
+            amount=round(max(0,level)*16/20)
+            for row in range(18):
+                inset=3-row if row<3 else row-15 if row>=16 else 0
+                l,r=inset*10,(13-inset)*10
+                d.rectangle((l,row*10,r-1,row*10+9),fill=edge)
+                if 0<row<17 and r-l>20:
+                    inside=fill if row>=17-amount else dark
+                    d.rectangle((l+10,row*10,r-11,row*10+9),fill=inside)
+            color=(166,177,186,255) if level<0 else dark if level>=11 else (228,232,236,255)
+            for yy,line in enumerate(glyph):
+                for xx,bit in enumerate(line):
+                    if bit=="1":d.rectangle((53+xx*8,70+yy*8,60+xx*8,77+yy*8),fill=color)
+            im.resize((128,128),Image.Resampling.LANCZOS).save(out/("plate_"+side+"_"+("absent" if level<0 else str(level))+".png"))
     for png in out.glob("*.png"):
         png.with_suffix(".png.mcmeta").write_text('{"texture":{"blur":true,"clamp":true}}',encoding="utf-8")
 
