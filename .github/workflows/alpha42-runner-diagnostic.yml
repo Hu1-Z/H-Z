@@ -1,0 +1,19 @@
+name: Alpha 4.2 runner diagnostics
+on:
+  push:
+    branches: ['ci/alpha42-runner-check']
+permissions:
+  contents: read
+jobs:
+  runner-22:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner starts without checkout or compilation
+        run: echo "Ubuntu 22.04 runner is available"
+  runner-24:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner starts without checkout or compilation
+        run: echo "Ubuntu 24.04 runner is available"
