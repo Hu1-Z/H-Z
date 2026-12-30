@@ -1,5 +1,4 @@
 package dev.hz.undead.mixin;
-
 import dev.hz.undead.RaidRespawn;
 import dev.hz.undead.RaidRespawnClient;
 import net.minecraft.client.gui.components.Button;
@@ -15,33 +14,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(DeathScreen.class)
 abstract class RaidDeathScreenMixin extends Screen {
     protected RaidDeathScreenMixin(Component title){super(title);}
-    @Unique private Button hzundead$bed,hzundead$world,hzundead$quit;
+    @Unique private Button hzundead$vanilla,hzundead$home,hzundead$raid,hzundead$world,hzundead$quit;
     @Unique private int hzundead$quitY;
     @Inject(method="init",at=@At("TAIL"))
     private void hzundead$init(CallbackInfo ci){
-        hzundead$bed=null;hzundead$quit=null;
+        hzundead$vanilla=null;hzundead$quit=null;
         for(var listener:children())if(listener instanceof Button b){
-            if(hzundead$bed==null)hzundead$bed=b;else if(hzundead$quit==null)hzundead$quit=b;
+            if(hzundead$vanilla==null)hzundead$vanilla=b;else if(hzundead$quit==null)hzundead$quit=b;
         }
-        if(hzundead$bed==null)return;
+        if(hzundead$vanilla==null)return;
         hzundead$quitY=hzundead$quit==null?0:hzundead$quit.getY();
-        hzundead$world=addRenderableWidget(Button.builder(Component.literal("Возродиться в мире"),b->RaidRespawn.chooseWorld())
-            .bounds(hzundead$bed.getX(),hzundead$bed.getY()+24,hzundead$bed.getWidth(),20).build());
-        hzundead$world.visible=false;
+        int x=hzundead$vanilla.getX(),y=hzundead$vanilla.getY()-10,w=hzundead$vanilla.getWidth();
+        hzundead$home=addRenderableWidget(Button.builder(Component.literal("Домашний спальник"),b->RaidRespawn.chooseHome()).bounds(x,y,w,20).build());
+        hzundead$raid=addRenderableWidget(Button.builder(Component.literal("Рейдерский спальник"),b->RaidRespawn.chooseRaider()).bounds(x,y+24,w,20).build());
+        hzundead$world=addRenderableWidget(Button.builder(Component.literal("Возродиться в мире"),b->RaidRespawn.chooseWorld()).bounds(x,y+48,w,20).build());
         hzundead$refresh();
     }
     @Inject(method="tick",at=@At("TAIL"))
     private void hzundead$tick(CallbackInfo ci){hzundead$refresh();}
     @Unique private void hzundead$refresh(){
-        if(hzundead$bed==null||hzundead$world==null)return;
+        if(hzundead$vanilla==null||hzundead$home==null)return;
         boolean active=RaidRespawnClient.restricted();
-        hzundead$world.visible=active;
-        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(active?24:0));
-        if(active){
-            int remaining=RaidRespawnClient.seconds();
-            hzundead$bed.active=RaidRespawnClient.hasBed()&&remaining==0;
-            hzundead$bed.setMessage(Component.literal(RaidRespawnClient.hasBed()?"Кровать"+(remaining>0?" ("+remaining+" с)":""):"Кровать недоступна"));
-            hzundead$world.active=true;
-        }
+        hzundead$vanilla.visible=!active;
+        hzundead$home.visible=hzundead$raid.visible=hzundead$world.visible=active;
+        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(active?38:0));
+        if(!active)return;
+        int home=RaidRespawnClient.home(),raid=RaidRespawnClient.raider();
+        hzundead$home.active=home==0;hzundead$raid.active=raid==0;hzundead$world.active=true;
+        hzundead$home.setMessage(Component.literal("Домашний"+(home<0?" — недоступен":home>0?" ("+(home+19)/20+" с)":" спальник")));
+        hzundead$raid.setMessage(Component.literal("Рейдерский"+(raid<0?" — недоступен":" ("+RaidRespawnClient.uses()+"/2"+(raid>0?", "+(raid+19)/20+" с":"")+")")));
     }
 }

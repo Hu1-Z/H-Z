@@ -22,6 +22,7 @@ public final class RaidRenderers {
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){
         RaidVisualNetwork.client=RaidVisual::receive;
         e.registerBlockEntityRenderer(SecurityBlocks.ENTITY.get(),Mounted::new);
+        e.registerEntityRenderer(RaidGrenade.TYPE.get(),FlyingCan::new);
     }
     @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent e){
         e.registerItem(new IClientItemExtensions(){
@@ -30,16 +31,34 @@ public final class RaidRenderers {
                 if(renderer==null)renderer=new RaidItemRenderer();
                 return renderer;
             }
-        },UndeadItems.LOCKPICK.get(),UndeadItems.DECODER.get(),UndeadItems.CHARGE.get());
+        },UndeadItems.LOCKPICK.get(),UndeadItems.DECODER.get(),UndeadItems.CHARGE.get(),UndeadItems.HEAVY_CHARGE.get(),UndeadItems.HOME_BAG.get(),UndeadItems.RAIDER_BAG.get(),UndeadItems.CAN_GRENADE.get());
     }
     private static final class RaidItemRenderer extends BlockEntityWithoutLevelRenderer {
         RaidItemRenderer(){super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),Minecraft.getInstance().getEntityModels());}
         @Override public void renderByItem(ItemStack s,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
             int model=s.is(UndeadItems.LOCKPICK.get())?0:s.is(UndeadItems.DECODER.get())?1:2;
+            if(s.is(UndeadItems.CAN_GRENADE.get())){
+                float age=RaidVisual.itemAge(s,3);
+                pose.pushPose();pose.translate(.5,.2,.5);
+                if(age>=0){float w=RaidMesh.ease(age/10);pose.translate(0,.15*w,-.08*w);pose.mulPose(Axis.ZP.rotationDegrees(25*w));}
+                RaidApprovedMesh.draw(0,-1,age>=15,pose,buffers,light,overlay);pose.popPose();return;
+            }
+            if(s.is(UndeadItems.HOME_BAG.get())||s.is(UndeadItems.RAIDER_BAG.get())){
+                pose.pushPose();pose.translate(.5,.4,.5);pose.scale(.7f,.7f,.7f);
+                RaidApprovedMesh.draw(s.is(UndeadItems.HOME_BAG.get())?2:3,-1,pose,buffers,light,overlay);pose.popPose();return;
+            }
+            if(s.is(UndeadItems.HEAVY_CHARGE.get())){
+                float age=RaidVisual.itemAge(s,4);
+                if(age>=24&&(context==ItemDisplayContext.THIRD_PERSON_RIGHT_HAND||context==ItemDisplayContext.THIRD_PERSON_LEFT_HAND))return;
+                pose.pushPose();pose.translate(.5,.2,.5);
+                if(age>=0){float w=RaidMesh.ease(age/24);pose.translate(0,-.35*w,-.2*w);pose.mulPose(Axis.XP.rotationDegrees(18*w));}
+                float lift=RaidVisual.itemAge(s,5);if(lift>=0)pose.translate(0,-.35*(1-RaidMesh.ease(lift/12)),0);
+                RaidApprovedMesh.draw(1,-1,pose,buffers,light,overlay);pose.popPose();return;
+            }
             boolean hand=context==ItemDisplayContext.FIRST_PERSON_RIGHT_HAND||context==ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 ||context==ItemDisplayContext.THIRD_PERSON_RIGHT_HAND||context==ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
             float age=hand?RaidVisual.itemAge(s,model):-1;
-            if(model==2&&age>=10)return;
+            if(model==2&&age>=18)return;
             pose.pushPose();pose.translate(.5,.38,.5);
             if(age>=0){
                 float w=RaidMesh.ease(age/6);
@@ -47,6 +66,15 @@ public final class RaidRenderers {
                 else {pose.mulPose(Axis.XP.rotationDegrees(-10*w+3*(float)Math.sin(age*.24)*w));}
             }
             RaidMesh.draw(model,age,hand,pose,buffers,light,overlay);pose.popPose();
+        }
+    }
+    private static final class FlyingCan extends net.minecraft.client.renderer.entity.EntityRenderer<RaidGrenade>{
+        FlyingCan(net.minecraft.client.renderer.entity.EntityRendererProvider.Context c){super(c);}
+        @Override public net.minecraft.resources.ResourceLocation getTextureLocation(RaidGrenade e){return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("hzundead","raid/approved_0.png");}
+        @Override public void render(RaidGrenade entity,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
+            // Deliberately ignore yaw, pitch and partial-flight rotation.
+            RaidApprovedMesh.draw(0,-1,true,pose,buffers,light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+            super.render(entity,yaw,partial,pose,buffers,light);
         }
     }
     private static final class Mounted implements BlockEntityRenderer<SecurityEntity>{

@@ -115,5 +115,11 @@
   "block.hzundead.fortified_stone": "Защитный булыжник",
   "block.hzundead.fortified_brick": "Защитный кирпич",
   "block.hzundead.fortified_concrete": "Защитный бетон",
-  "block.hzundead.fortified_iron": "Железобетон"
+  "block.hzundead.fortified_iron": "Железобетон",
+  "item.hzundead.heavy_charge": "Большой рейдовый заряд",
+  "item.hzundead.home_sleeping_bag": "Домашний спальник",
+  "block.hzundead.home_sleeping_bag": "Домашний спальник",
+  "item.hzundead.raider_sleeping_bag": "Рейдерский спальник",
+  "block.hzundead.raider_sleeping_bag": "Рейдерский спальник",
+  "item.hzundead.can_grenade": "Самодельная граната"
 }

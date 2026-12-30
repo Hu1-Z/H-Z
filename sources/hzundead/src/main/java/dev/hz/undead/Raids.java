@@ -19,8 +19,8 @@ final class Raids {
     private static final Map<UUID,Breach> ACTIVE=new HashMap<>();
     private record Breach(ServerPlayer player,SecurityEntity lock,ItemStack stack,RaidRules.Tool tool,
                           BlockPos hearth,UUID owner,UUID identity,UUID team,boolean reclaim,int revision,long start,Direction face,Vec3 offset){}
-    static boolean busy(UUID id){return ACTIVE.containsKey(id);}
-    static boolean busy(SecurityEntity lock){return ACTIVE.values().stream().anyMatch(b->b.lock==lock);}
+    static boolean busy(UUID id){return ACTIVE.containsKey(id)||RaidCharges.busy(id);}
+    static boolean busy(SecurityEntity lock){return RaidCharges.busy(lock)||ACTIVE.values().stream().anyMatch(b->b.lock==lock);}
     static void clear(){ACTIVE.clear();}
     private static void visual(Breach b,byte state,int age){
         RaidVisualNetwork.send(b.player,b.lock.getBlockPos(),state,age,b.tool.ticks(b.lock.slots()),b.face,b.offset);
@@ -61,7 +61,7 @@ final class Raids {
     static RaidRules.Tool tool(ItemStack s){
         if(s.is(UndeadItems.LOCKPICK.get()))return RaidRules.Tool.PICKS;
         if(s.is(UndeadItems.DECODER.get()))return RaidRules.Tool.DECODER;
-        if(s.is(UndeadItems.CHARGE.get()))return RaidRules.Tool.CHARGE;
+        
         return null;
     }
     static void signal(ServerLevel l,BlockPos pos){

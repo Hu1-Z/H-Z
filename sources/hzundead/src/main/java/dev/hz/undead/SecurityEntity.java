@@ -65,6 +65,10 @@ final class SecurityEntity extends BlockEntity {
         }
         closeAt=0;setChanged();
     }
+    void raidBlast(ServerLevel l){
+        if(isRemoved()||damaged()||custodian==null)return;
+        revision++;remembered.clear();setDamage(l,true);scheduleEmpty();
+    }
     boolean finishBreach(ServerPlayer p,RaidRules.Tool tool){
         if(!validNear(p)||!breachable(p))return false;
         if(kind()==SecurityBlock.Kind.DOOR||tool==RaidRules.Tool.CHARGE){

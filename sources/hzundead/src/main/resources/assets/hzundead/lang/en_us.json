@@ -115,5 +115,11 @@
   "block.hzundead.fortified_stone": "Fortified stone",
   "block.hzundead.fortified_brick": "Fortified brick",
   "block.hzundead.fortified_concrete": "Fortified concrete",
-  "block.hzundead.fortified_iron": "Reinforced concrete"
+  "block.hzundead.fortified_iron": "Reinforced concrete",
+  "item.hzundead.heavy_charge": "Heavy Raid Charge",
+  "item.hzundead.home_sleeping_bag": "Home Sleeping Bag",
+  "block.hzundead.home_sleeping_bag": "Home Sleeping Bag",
+  "item.hzundead.raider_sleeping_bag": "Raider Sleeping Bag",
+  "block.hzundead.raider_sleeping_bag": "Raider Sleeping Bag",
+  "item.hzundead.can_grenade": "Can Grenade"
 }

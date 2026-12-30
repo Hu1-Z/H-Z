@@ -53,6 +53,8 @@ public final class Undead {
         SecurityConfig.register(container);
         SecurityBlocks.register(modBus);
         ProtectionBlocks.register(modBus);
+        RaidBags.register(modBus);
+        RaidGrenade.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::right);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::left);
         StalkerTypes.register(modBus);
@@ -60,6 +62,7 @@ public final class Undead {
         modBus.addListener(RegionNetwork::register);
         modBus.addListener(CrowdNetwork::register);
         modBus.addListener(RaidVisualNetwork::register);
+        modBus.addListener(RaidPropNetwork::register);
         modBus.addListener(BuildVisualNetwork::register);
         modBus.addListener(RaidRespawn::register);
         RaidRespawn.events();
@@ -87,7 +90,7 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,threat::target);
         NeoForge.EVENT_BUS.addListener(threat::explosion);
         NeoForge.EVENT_BUS.addListener(threat::commands);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();Raids.clear();BuildTool.clear();threat.clear();Clinch.clear();CrowdCombat.clear();Bile.clear();});
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{RegionCommands.clear();runtime.clear();Hearths.clear();Raids.clear();RaidCharges.clear();BuildTool.clear();threat.clear();Clinch.clear();CrowdCombat.clear();Bile.clear();});
     }
     private static void deny(MobSpawnEvent.PositionCheck e){e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);}
     private boolean throttleCandidate(ServerLevel level,PopulationData.Profile profile,long now){
@@ -159,6 +162,7 @@ public final class Undead {
         Clinch.damage(e);
         CrowdCombat.damage(e);
         if(e.getNewDamage()<=0 || !(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel l) || !managedLevel(l))return;
+        RaidCharges.cancel(p);
         if(e.getSource().getEntity() instanceof ServerPlayer attacker && attacker!=p){
             pause(l,p.blockPosition(),l.getGameTime());if(attacker.level()==l)pause(l,attacker.blockPosition(),l.getGameTime());
         }
@@ -247,6 +251,8 @@ public final class Undead {
         CrowdCombat.tick(l,now);
         Bile.tick(l,now);
         Raids.tick(l,now);
+        RaidCharges.tick(l,now);
+        RaidBags.tick(l,now);
         BuildTool.tick(l,now);
         BuildVisualNetwork.tick(l,now);
         RaidRespawn.tick(l,now);

@@ -41,19 +41,20 @@ public final class RaidVisual {
         if(p.tool()<0){
             ACTORS.remove(p.actor());
             if(p.tool()==RaidVisualNetwork.COMPLETE)detonate(Vec3.atLowerCornerOf(p.lock()).add(p.offset()));
-        }else if(p.tool()<=2&&p.duration()>0&&p.elapsed()>=0&&p.elapsed()<p.duration()){
+        }else if(p.tool()<=5&&p.duration()>0&&p.elapsed()>=0&&p.elapsed()<p.duration()){
             ACTORS.put(p.actor(),new Frame(p,now()));
         }
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         ensureWorld();var level=Minecraft.getInstance().level;if(level==null)return;
         long time=now();
-        ACTORS.values().removeIf(f->time-f.received()>25||f.age(time,0)>=f.packet().duration()
+        ACTORS.values().removeIf(f->(f.packet().tool()!=5&&time-f.received()>25)||f.age(time,0)>=f.packet().duration()
             ||!(level.getEntity(f.packet().actor()) instanceof Player p)||!p.isAlive());
     }
     static Frame mount(BlockPos pos){ensureWorld();for(Frame f:ACTORS.values()){
-        if(f.packet().tool()==2&&f.packet().lock().equals(pos)&&f.age(now(),0)>=10&&f.age(now(),0)<f.packet().duration())return f;
+        if(f.packet().tool()==2&&f.packet().duration()>20&&f.packet().lock().equals(pos)&&f.age(now(),0)>=10&&f.age(now(),0)<f.packet().duration())return f;
     }return null;}
+    static Frame actor(int id){ensureWorld();return ACTORS.get(id);}
     static float itemAge(ItemStack stack,int model){
         ensureWorld();var mc=Minecraft.getInstance();if(mc.level==null)return -1;
         for(Frame f:ACTORS.values())if(f.packet().tool()==model&&mc.level.getEntity(f.packet().actor()) instanceof Player p
@@ -79,7 +80,8 @@ public final class RaidVisual {
         if(h instanceof PlayerModel<?> m){m.leftSleeve.copyFrom(h.leftArm);m.rightSleeve.copyFrom(h.rightArm);}
         return new CrowdVisual.Restore(parts,before);
     }
-    private static void detonate(Vec3 pos){
+    private static void detonate(Vec3 pos){detonate(pos,5f);}
+    static void detonate(Vec3 pos,float size){
         var level=Minecraft.getInstance().level;if(level==null)return;
         if(!checked){
             checked=true;
@@ -88,8 +90,8 @@ public final class RaidVisual {
                     .getMethod("triggerRealisticExplosion",Vec3.class,float.class);
             }catch(ReflectiveOperationException|LinkageError ignored){}
         }
-        if(explosion!=null)try{explosion.invoke(null,pos,5f);
-            try{explosion.getDeclaringClass().getMethod("addFlashEffect",Vec3.class,float.class).invoke(null,pos,5f);}catch(ReflectiveOperationException ignored){}
+        if(explosion!=null)try{explosion.invoke(null,pos,size);
+            try{explosion.getDeclaringClass().getMethod("addFlashEffect",Vec3.class,float.class).invoke(null,pos,size);}catch(ReflectiveOperationException ignored){}
             return;}catch(ReflectiveOperationException|LinkageError ignored){explosion=null;}
         level.addParticle(ParticleTypes.EXPLOSION,pos.x,pos.y,pos.z,0,0,0);
     }

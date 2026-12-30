@@ -101,6 +101,11 @@ final class SecurityBlock extends BaseEntityBlock {
         return lock.getBlockState().is(s.getBlock())?lock:null;
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState s,Level level,BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit){
+        if(stack.is(UndeadItems.CHARGE.get())&&hand==InteractionHand.MAIN_HAND){
+            if(player instanceof ServerPlayer p&&!RaidCharges.start(p,stack,RaidEquipmentRules.Charge.C4,hit))
+                Hearths.tell(p,"Здесь нельзя установить заряд.");
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         RaidRules.Tool tool=Raids.tool(stack);
         if(tool==null||hand!=InteractionHand.MAIN_HAND)return super.useItemOn(stack,s,level,pos,player,hand,hit);
         if(level instanceof ServerLevel&&player instanceof ServerPlayer p){
