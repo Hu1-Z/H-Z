@@ -1,0 +1,28 @@
+package dev.hz.undead;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+public final class FortificationTest {
+    static void check(boolean yes){if(!yes)throw new AssertionError();}
+    public static void main(String[] args){
+        check(FortificationRules.hp(0)==100&&FortificationRules.hp(4)==600);
+        check(FortificationRules.impact(2,true)==20&&FortificationRules.impact(2,false)==2);
+        check(FortificationRules.blast(4,0)==100&&FortificationRules.blast(4,6)==0);
+        BlockPos p=new BlockPos(-17,70,31);
+        for(Direction d:new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST}){
+            var boxes=BuildZones.doorBoxes(p,d);
+            check(boxes.size()==4&&boxes.stream().filter(b->b.clear()).count()==2);
+            for(var b:boxes){
+                int dx=b.max().getX()-b.min().getX()+1,dz=b.max().getZ()-b.min().getZ()+1;
+                check(b.max().getY()-b.min().getY()==1&&dx*dz==(b.clear()?1:10));
+                check(!BuildZones.contains(b,p));
+            }
+        }
+        check(BuildZones.contains(BuildZones.hearthBox(p),p.offset(-1,1,1))&&!BuildZones.contains(BuildZones.hearthBox(p),p.above(2)));
+        var ledger=new ProtectionLedger();ledger.setHealth(p,2,123);ledger.setHealth(p.offset(3,0,1),4,600);
+        var loaded=ProtectionLedger.load(ledger.save(new CompoundTag(),null),null);
+        check(loaded.health(p,2)==123&&loaded.nearby(p,3).size()==2);
+        loaded.remove(p);check(loaded.nearby(p,3).size()==1&&loaded.health(p,2)==300);
+        System.out.println("Fortification blast, gun damage, spatial zones and durable HP ledger passed");
+    }
+}

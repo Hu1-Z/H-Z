@@ -1,0 +1,10 @@
+name: HZUndead Team Alpha
+on:
+  push:
+    branches: ['undead/teams-120-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    uses: ./.github/workflows/hzsurvival.yml
