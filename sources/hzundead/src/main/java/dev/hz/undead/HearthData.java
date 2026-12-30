@@ -14,9 +14,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class HearthData extends SavedData {
     private static final Factory<HearthData> FACTORY=new Factory<>(HearthData::new,HearthData::load,null);
     private final Map<BlockPos,UUID> owners=new HashMap<>();
-    private final Map<UUID,BlockPos> byOwner=new HashMap<>();
     private final Map<BlockPos,UUID> identities=new HashMap<>();
     private final Map<UUID,Set<UUID>> raidMembers=new HashMap<>();
+    private final Map<UUID,Set<UUID>> raidAttackers=new HashMap<>();
     private final Map<UUID,Long> respawnLocks=new HashMap<>();
     private final Set<UUID> building=new HashSet<>();
     private final Map<UUID,Long> buildCooldown=new HashMap<>();
@@ -28,7 +28,7 @@ final class HearthData extends SavedData {
     UUID owner(BlockPos pos){return owners.get(pos);}
     private void index(BlockPos p,UUID id,UUID identity){
         BlockPos key=p.immutable();
-        owners.put(key,id);byOwner.put(id,key);identities.put(key,identity);
+        owners.put(key,id);identities.put(key,identity);
         chunks.computeIfAbsent(chunkKey(key),k->new HashSet<>()).add(key);
     }
     private Iterable<BlockPos> nearby(BlockPos pos,int radius){
@@ -42,7 +42,6 @@ final class HearthData extends SavedData {
         return result;
     }
     String placementError(BlockPos pos,UUID id){
-        if(byOwner.containsKey(id))return "У вас уже есть Очаг. Сначала уничтожьте или передайте прежний.";
         if(owners.containsKey(pos))return "Здесь уже зарегистрирован Очаг.";
         for(BlockPos other:nearby(pos,64)){
             if(HearthMath.overlaps(pos.getX()-other.getX(),pos.getY()-other.getY(),pos.getZ()-other.getZ()))
@@ -55,30 +54,40 @@ final class HearthData extends SavedData {
         index(pos,id,UUID.randomUUID());setDirty();return true;
     }
     boolean canTransfer(BlockPos pos,UUID id){
-        return owners.containsKey(pos) && !byOwner.containsKey(id);
+        return owners.containsKey(pos) && !Objects.equals(owners.get(pos),id);
     }
     boolean transfer(BlockPos pos,UUID id){
         if(!canTransfer(pos,id))return false;
-        UUID old=owners.put(pos.immutable(),id);
-        byOwner.remove(old,pos);byOwner.put(id,pos.immutable());UUID identity=identities.get(pos);raids.remove(identity);raidMembers.remove(identity);building.remove(identity);buildCooldown.remove(identity);setDirty();return true;
+        owners.put(pos.immutable(),id);
+        UUID identity=identities.get(pos);raids.remove(identity);raidMembers.remove(identity);raidAttackers.remove(identity);building.remove(identity);buildCooldown.remove(identity);setDirty();return true;
     }
     void remove(BlockPos pos){
         UUID old=owners.remove(pos);if(old==null)return;
-        UUID identity=identities.remove(pos);safes.remove(identity);raids.remove(identity);raidMembers.remove(identity);building.remove(identity);buildCooldown.remove(identity);
-        byOwner.remove(old,pos);long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
+        UUID identity=identities.remove(pos);safes.remove(identity);raids.remove(identity);raidMembers.remove(identity);raidAttackers.remove(identity);building.remove(identity);buildCooldown.remove(identity);
+        long key=chunkKey(pos);Set<BlockPos> set=chunks.get(key);
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
     }
     boolean raidActive(BlockPos pos,long now){return raids.getOrDefault(identities.get(pos),0L)>now;}
     void touchRaid(BlockPos pos,long now){
         UUID id=identities.get(pos);if(id!=null){
-            if(!raidActive(pos,now))raidMembers.remove(id);
+            if(!raidActive(pos,now)){raidMembers.remove(id);raidAttackers.remove(id);}
             raids.put(id,now+RaidRules.WINDOW);setDirty();
         }
     }
     void registerRaid(BlockPos pos,long now,Collection<UUID> members){
         touchRaid(pos,now);UUID id=identities.get(pos);
         if(id!=null&&raidMembers.computeIfAbsent(id,k->new HashSet<>()).addAll(members))setDirty();
+    }
+    void registerOffensiveRaid(BlockPos pos,long now,Collection<UUID> defenders,Collection<UUID> attackers){
+        Set<UUID> members=new HashSet<>(defenders);members.addAll(attackers);
+        registerRaid(pos,now,members);
+        UUID id=identities.get(pos);
+        if(id!=null&&raidAttackers.computeIfAbsent(id,k->new HashSet<>()).addAll(attackers))setDirty();
+    }
+    boolean attacking(UUID player,long now){
+        for(var e:raids.entrySet())if(e.getValue()>now&&raidAttackers.getOrDefault(e.getKey(),Set.of()).contains(player))return true;
+        return false;
     }
     boolean participating(UUID player,long now){
         for(var e:raids.entrySet())if(e.getValue()>now&&raidMembers.getOrDefault(e.getKey(),Set.of()).contains(player))return true;
@@ -132,7 +141,7 @@ final class HearthData extends SavedData {
         for(int i=0;i<list.size();i++){
             CompoundTag entry=list.getCompound(i);if(!entry.hasUUID("owner"))continue;
             BlockPos pos=BlockPos.of(entry.getLong("pos"));UUID id=entry.getUUID("owner");
-            if(!data.owners.containsKey(pos) && !data.byOwner.containsKey(id)){
+            if(!data.owners.containsKey(pos)){
                 UUID identity=entry.hasUUID("identity")?entry.getUUID("identity"):UUID.randomUUID();
                 data.index(pos,id,identity);
                 if(entry.getLong("raidUntil")>0)data.raids.put(identity,entry.getLong("raidUntil"));
@@ -146,6 +155,8 @@ final class HearthData extends SavedData {
                 if(entry.getLong("buildCooldown")>0)data.buildCooldown.put(identity,entry.getLong("buildCooldown"));
                 ListTag members=entry.getList("raiders",Tag.TAG_INT_ARRAY);
                 for(int j=0;j<members.size();j++)try{data.raidMembers.computeIfAbsent(identity,k->new HashSet<>()).add(NbtUtils.loadUUID(members.get(j)));}catch(IllegalArgumentException ignored){}
+                ListTag attackers=entry.getList("attackers",Tag.TAG_INT_ARRAY);
+                for(int j=0;j<attackers.size();j++)try{data.raidAttackers.computeIfAbsent(identity,k->new HashSet<>()).add(NbtUtils.loadUUID(attackers.get(j)));}catch(IllegalArgumentException ignored){}
 
             }
         }
@@ -160,11 +171,12 @@ final class HearthData extends SavedData {
             UUID id=identities.get(e.getKey());item.putUUID("identity",id);item.putLong("raidUntil",raids.getOrDefault(id,0L));
             item.putBoolean("building",building.contains(id));item.putLong("buildCooldown",buildCooldown.getOrDefault(id,0L));
             ListTag members=new ListTag();for(UUID member:raidMembers.getOrDefault(id,Set.of()))members.add(NbtUtils.createUUID(member));item.put("raiders",members);
+            ListTag attackers=new ListTag();for(UUID attacker:raidAttackers.getOrDefault(id,Set.of()))attackers.add(NbtUtils.createUUID(attacker));item.put("attackers",attackers);
             item.putLongArray("safes",safes.getOrDefault(id,Set.of()).stream().mapToLong(BlockPos::asLong).toArray());
             list.add(item);
         }
         ListTag respawns=new ListTag();for(var e:respawnLocks.entrySet()){CompoundTag n=new CompoundTag();n.putUUID("player",e.getKey());n.putLong("until",e.getValue());respawns.add(n);}tag.put("respawnLocks",respawns);
-        tag.putInt("schema",5);tag.put("hearths",list);return tag;
+        tag.putInt("schema",6);tag.put("hearths",list);return tag;
     }
 }
 

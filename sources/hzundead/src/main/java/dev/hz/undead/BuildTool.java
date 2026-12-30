@@ -54,29 +54,19 @@ final class BuildTool extends Item {
         };
     }
     private static boolean canBuild(ServerLevel l,BlockPos pos,ServerPlayer p){
-        if(!Hearths.overworld(l)||!p.isAlive()||p.isSpectator()||!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos)||l.isOutsideBuildHeight(pos))return false;
+        if(!p.isAlive()||p.isSpectator()||!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos)||l.isOutsideBuildHeight(pos))return false;
+        // Creative bypasses territory, raid and corridor restrictions; collision remains.
+        if(p.isCreative())return true;
+        if(!Hearths.overworld(l))return false;
         var data=HearthData.get(l);
         BlockPos h=data.claimAt(pos);UUID owner=h==null?null:data.owner(h);
         if(h!=null&&data.raidActive(h,l.getGameTime()))return false;
-        // Operators in creative can test fortifications outside a claim, but doors/hearth
-        // access zones and raid lockout still apply. Ordinary creative users need their claim.
-        return (p.isCreative()&&p.hasPermissions(2))||
-            (owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID())));
+        return owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID()));
     }
-    private static boolean has(ServerPlayer p,Item item){
-        if(item==Items.AIR)return false;
-        int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++){ItemStack s=p.getInventory().getItem(i);if(s.is(item))n+=s.getCount();}
-        return n>=FortificationRules.RESOURCE_COUNT;
-    }
-    private static boolean consume(ServerPlayer p,Item item){
-        if(!has(p,item))return false;
-        int left=FortificationRules.RESOURCE_COUNT;
-        for(int i=0;i<p.getInventory().getContainerSize()&&left>0;i++){var s=p.getInventory().getItem(i);if(s.is(item)){int n=Math.min(left,s.getCount());s.shrink(n);left-=n;}}
-        p.getInventory().setChanged();return left==0;
-    }
+    private static boolean has(ServerPlayer p,Item item){return BuildMaterials.has(p,item,FortificationRules.RESOURCE_COUNT);}
+    private static boolean consume(ServerPlayer p,Item item){return BuildMaterials.consume(p,item,FortificationRules.RESOURCE_COUNT);}
     private static void give(ServerPlayer p,Item item){
-        if(item==Items.AIR)return;
-        ItemStack s=new ItemStack(item,FortificationRules.RESOURCE_COUNT);if(!p.getInventory().add(s)&&!s.isEmpty())p.drop(s,false);
+        if(item!=Items.AIR)BuildMaterials.refund(p,new ItemStack(item,FortificationRules.RESOURCE_COUNT));
     }
     private static boolean install(ServerLevel l,ServerPlayer p,BlockPos pos,int tier){
         if(!p.isCreative()&&!consume(p,resource(tier))){Hearths.tell(p,"Недостаточно ресурсов для строительства (3 ед.).");return false;}
@@ -102,14 +92,14 @@ final class BuildTool extends Item {
             pos=pos.relative(ctx.getClickedFace());
             if(!canBuild(l,pos,p)){Hearths.tell(p,"Строительство доступно только на своей базе вне рейда.");return InteractionResult.FAIL;}
             if(!l.getBlockState(pos).isAir()||!l.isUnobstructed(ProtectionBlocks.TIERS.get(0).get().defaultBlockState(),pos,CollisionContext.empty()))return InteractionResult.FAIL;
-            String reason=BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(0).get().defaultBlockState());
+            String reason=p.isCreative()?null:BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(0).get().defaultBlockState());
             if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
             install(l,p,pos,0);return InteractionResult.CONSUME;
         }
         if(!canBuild(l,pos,p)){Hearths.tell(p,"Нельзя улучшать чужие укрепления или строить во время рейда.");return InteractionResult.FAIL;}
         if(tier>=4){Hearths.tell(p,"Максимальный уровень укрепления. "+ProtectionLedger.get(l).health(pos,tier)+"/"+FortificationRules.hp(tier)+" HP");return InteractionResult.CONSUME;}
         if(!p.isCreative()&&!has(p,resource(tier+1))){Hearths.tell(p,"Для улучшения необходимо 3 ед. "+new ItemStack(resource(tier+1)).getHoverName().getString());return InteractionResult.FAIL;}
-        String reason=BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(tier+1).get().defaultBlockState());
+        String reason=p.isCreative()?null:BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(tier+1).get().defaultBlockState());
         if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
         HearthData data=HearthData.get(l);BlockPos h=data.claimAt(pos);
         if(FortificationRules.instantUpgrade(p.isCreative(),h!=null&&data.building(h))){install(l,p,pos,tier+1);return InteractionResult.CONSUME;}
@@ -135,7 +125,7 @@ final class BuildTool extends Item {
         ServerLevel l=p.serverLevel();BlockPos pos=e.getPos();int tier=ProtectionBlocks.tier(l.getBlockState(pos));
         if(!canBuild(l,pos,p)){Hearths.tell(p,"Демонтаж доступен только на своей базе вне рейда.");return;}
         BlockPos hearth=HearthData.get(l).claimAt(pos);
-        if(hearth!=null&&pos.getY()==hearth.getY()-1&&BuildZones.contains(BuildZones.hearthBox(hearth),pos.above())){
+        if(!p.isCreative()&&hearth!=null&&pos.getY()==hearth.getY()-1&&BuildZones.contains(BuildZones.hearthBox(hearth),pos.above())){
             Hearths.tell(p,"Нельзя убрать пол под Очагом.");return;
         }
         if(!p.isCreative())for(int i=0;i<=tier;i++)if(resource(i)==Items.AIR){Hearths.tell(p,"Не найден ресурс возврата. Установите Supplementaries.");return;}

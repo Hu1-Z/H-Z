@@ -16,6 +16,7 @@ dependencies {
     compileOnly files(findProperty('fieldMedicineJar') ?: '../field-medicine-tactical/build/libs/hzsurvival-2.1.2.jar')
     compileOnly files('../../modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar')
     compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
+    compileOnly files('../../modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar')
 }
 // ModDevGradle supplies the mapped Minecraft classes to main only. The
 // persistence test exercises the real SavedData and NBT implementations.
@@ -113,3 +114,10 @@ tasks.register('verifyFortification', JavaExec) {
     mainClass = 'dev.hz.undead.FortificationTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyFortification') }
+
+tasks.register('verifyRaidEquipment', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.RaidEquipmentRulesTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyRaidEquipment') }

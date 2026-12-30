@@ -98,6 +98,7 @@ jobs:
             /modpack/mods/loot-zones-1.2.0.jar
             /modpack/mods/lootchest-admin-1.5.0.jar
             /modpack/mods/explosionoverhaul-0.2.3.0-neoforge.jar
+            /modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar
           sparse-checkout-cone-mode: false
           lfs: false
       - uses: actions/download-artifact@v4
@@ -106,7 +107,7 @@ jobs:
           path: .survival
       - name: Verify pinned compile dependencies
         run: |
-          git lfs pull --include="modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/hiddennames-1.21.0-1.0.6.jar,modpack/mods/loot-zones-1.2.0.jar,modpack/mods/lootchest-admin-1.5.0.jar,modpack/mods/explosionoverhaul-0.2.3.0-neoforge.jar" --exclude=""
+          git lfs pull --include="modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/hiddennames-1.21.0-1.0.6.jar,modpack/mods/loot-zones-1.2.0.jar,modpack/mods/lootchest-admin-1.5.0.jar,modpack/mods/explosionoverhaul-0.2.3.0-neoforge.jar,modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar" --exclude=""
 
 
           echo "e0631256277d4e7f595ed0d6bb1e46d3d6e7a1a830cc87c87d59d87f99fd5246  modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar" | sha256sum -c -

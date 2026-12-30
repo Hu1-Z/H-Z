@@ -43,9 +43,8 @@ final class Raids {
     }
     static void activity(ServerLevel l,HearthEntity h,ServerPlayer attacker){
         if(h==null)return;
-        Set<UUID> members=new HashSet<>(h.defenders());members.add(attacker.getUUID());
-        members.addAll(HZTeams.members(l.getServer(),attacker.getUUID()));
-        HearthData.get(l).registerRaid(h.getBlockPos(),l.getGameTime(),members);
+        Set<UUID> attackers=new HashSet<>(HZTeams.members(l.getServer(),attacker.getUUID()));attackers.add(attacker.getUUID());
+        HearthData.get(l).registerOffensiveRaid(h.getBlockPos(),l.getGameTime(),h.defenders(),attackers);
     }
     static boolean near(ServerPlayer p,BlockPos pos,boolean tall,double limit){
         if(!participant(p))return false;

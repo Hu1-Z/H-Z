@@ -63,7 +63,21 @@ final class ProtectionBlocks {
         BlockState s=l.getBlockState(p);int level=tier(s);if(level<0)return;
         var ledger=ProtectionLedger.get(l);var data=HearthData.get(l);BlockPos claim=data.claimAt(p);
         int hp=ledger.health(p,level)-FortificationRules.impact(base,claim!=null&&data.building(claim));
-        if(hp<=0){l.removeBlock(p,false);ledger.remove(p);l.levelEvent(2001,p,Block.getId(s));}
+        if(hp<=0){
+            if(!l.removeBlock(p,false))return;
+            ledger.remove(p);l.levelEvent(2001,p,Block.getId(s));
+            // Ownership is in SavedData; the hearth chunk need not be loaded.
+            UUID owner=claim==null?null:data.owner(claim);
+            if(owner!=null){
+                var defender=l.getServer().getPlayerList().getPlayer(owner);
+                if(defender!=null){
+                    String message="Тревога: на вашей базе уничтожен защитный блок ("
+                        +p.getX()+", "+p.getY()+", "+p.getZ()+")!";
+                    defender.sendSystemMessage(net.minecraft.network.chat.Component.literal(message).withStyle(net.minecraft.ChatFormatting.RED));
+                    Hearths.tell(defender,message);
+                }
+            }
+        }
         else {ledger.setHealth(p,level,hp);l.setBlock(p,s.setValue(CRACKS,FortificationRules.cracks(hp,level)),3);}
     }
     private static boolean exposed(ServerLevel l,Vec3 center,BlockPos p){

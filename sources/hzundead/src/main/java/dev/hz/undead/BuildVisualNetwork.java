@@ -37,16 +37,36 @@ final class BuildVisualNetwork {
         };
         public Type<PlacementIntent> type(){return TYPE;}
     }
+    record Health(BlockPos pos,int hp,int max) implements CustomPacketPayload{
+        static final Type<Health> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("hzundead","fortification_health"));
+        static final StreamCodec<RegistryFriendlyByteBuf,Health> CODEC=new StreamCodec<>(){
+            public Health decode(RegistryFriendlyByteBuf b){return new Health(b.readBlockPos(),b.readVarInt(),b.readVarInt());}
+            public void encode(RegistryFriendlyByteBuf b,Health h){b.writeBlockPos(h.pos);b.writeVarInt(h.hp);b.writeVarInt(h.max);}
+        };
+        public Type<Health> type(){return TYPE;}
+    }
+    static Consumer<Health> healthClient=h->{};
     static Consumer<Zones> client=p->{};
     static BiConsumer<BlockPos,Direction> clientPlaceIntent=(pos,face)->{};
     static void register(RegisterPayloadHandlersEvent event){
         event.registrar("1").playToClient(Zones.TYPE,Zones.CODEC,(p,ctx)->ctx.enqueueWork(()->client.accept(p)))
+            .playToClient(Health.TYPE,Health.CODEC,(h,ctx)->ctx.enqueueWork(()->healthClient.accept(h)))
             .playToServer(PlacementIntent.TYPE,PlacementIntent.CODEC,(p,ctx)->ctx.enqueueWork(()->{
                 if(ctx.player() instanceof ServerPlayer player)BuildTool.markPlacement(player,p.pos,p.face,p.ctrl);
             }));
     }
     private static Zone zone(BuildZones.Box b){return new Zone(b.min(),b.max(),b.clear()?1:0);}
     static void tick(ServerLevel l,long now){
+        if(now%5!=0)return;
+        // Exact HP comes only from the server ledger for the single aimed-at block.
+        for(ServerPlayer p:l.players()){
+            if(!BuildTool.holding(p)||!p.isAlive()||p.isSpectator())continue;
+            if(p.pick(p.blockInteractionRange(),1f,false) instanceof net.minecraft.world.phys.BlockHitResult hit
+                &&hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&l.hasChunkAt(hit.getBlockPos())){
+                BlockPos pos=hit.getBlockPos();int tier=ProtectionBlocks.tier(l.getBlockState(pos));
+                if(tier>=0)PacketDistributor.sendToPlayer(p,new Health(pos,ProtectionLedger.get(l).health(pos,tier),FortificationRules.hp(tier)));
+            }
+        }
         if(now%10!=0)return;
         HearthData data=HearthData.get(l);
         for(ServerPlayer p:l.players()){
