@@ -26,7 +26,8 @@ final class UndeadItems {
         ITEMS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e)->{
             if(e.getTabKey().equals(CreativeModeTabs.SPAWN_EGGS)){e.accept(STALKER.get());for(var egg:HORDES)e.accept(egg.get());}
-            if(e.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){e.accept(REGION_TOOL.get());e.accept(BUILD_TOOL.get());e.accept(LOCKPICK.get());e.accept(DECODER.get());e.accept(CHARGE.get());e.accept(HEAVY_CHARGE.get());e.accept(HOME_BAG.get());e.accept(RAIDER_BAG.get());e.accept(CAN_GRENADE.get());}
+            if(e.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)){e.accept(REGION_TOOL.get());e.accept(BUILD_TOOL.get());e.accept(LOCKPICK.get());e.accept(DECODER.get());e.accept(CHARGE.get());e.accept(HEAVY_CHARGE.get());e.accept(CAN_GRENADE.get());}
+            if(e.getTabKey().equals(CreativeModeTabs.FUNCTIONAL_BLOCKS)){e.accept(HOME_BAG.get());e.accept(RAIDER_BAG.get());}
         });
     }
 }

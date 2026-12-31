@@ -29,7 +29,7 @@ final class RaidGrenade extends ThrowableItemProjectile{
     private static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,"hzundead");
     static final Supplier<EntityType<RaidGrenade>> TYPE=TYPES.register("can_grenade",()->EntityType.Builder.<RaidGrenade>of(RaidGrenade::new,MobCategory.MISC)
         .sized(.30f,.38f).clientTrackingRange(8).updateInterval(1).noSummon().build("hzundead:can_grenade"));
-    static final int WINDUP=56;
+    static final int WINDUP=14, ORIGINAL_MOTION_TICKS=56;
     private int age;
     private boolean landed;
     RaidGrenade(EntityType<? extends RaidGrenade> type,Level world){super(type,world);}
@@ -54,8 +54,7 @@ final class RaidGrenade extends ThrowableItemProjectile{
                 RaidBags.Bag bag=RaidBags.get(l).at(b);
                 if(bag!=null&&bags.add(bag.head()))RaidBags.damage(l,bag.head(),25);
             }
-            l.playSound(null,center,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.BLOCKS,1.5f,1.1f);
-            RaidPropNetwork.burst(l,position(),1.5f);
+            RaidExplosion.detonate(l,this,position(),2.5f);
             discard();
         }
     }
@@ -71,7 +70,7 @@ final class RaidGrenade extends ThrowableItemProjectile{
         }
         @Override public int getUseDuration(ItemStack s,LivingEntity entity){return WINDUP;}
         @Override public void onUseTick(Level l,LivingEntity entity,ItemStack s,int remaining){
-            if(entity instanceof ServerPlayer p&&(WINDUP-remaining)%10==0)
+            if(entity instanceof ServerPlayer p&&(WINDUP-remaining)%4==0)
                 RaidVisualNetwork.send(p,p.blockPosition(),(byte)3,WINDUP-remaining,WINDUP,Direction.UP,Vec3.ZERO);
         }
         @Override public ItemStack finishUsingItem(ItemStack s,Level l,LivingEntity entity){

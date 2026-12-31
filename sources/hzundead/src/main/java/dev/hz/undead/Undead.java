@@ -56,6 +56,7 @@ public final class Undead {
         RaidBags.register(modBus);
         RaidGrenade.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::right);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,RaidInteraction::right);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::left);
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);

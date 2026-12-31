@@ -26,7 +26,7 @@ public final class RaidFirstPerson{
         RaidVisual.Frame active=RaidVisual.actor(p.getId());
         int clip=-1;float age=0;
         if(can&&p.isUsingItem()){
-            clip=0;age=RaidGrenade.WINDUP-p.getUseItemRemainingTicks()+e.getPartialTick();
+            clip=0;age=(RaidGrenade.WINDUP-p.getUseItemRemainingTicks()+e.getPartialTick())*RaidGrenade.ORIGINAL_MOTION_TICKS/RaidGrenade.WINDUP;
         }else if(heavy){
             clip=3;
             if(active!=null&&active.packet().tool()==4){clip=1;age=active.age(l.getGameTime(),e.getPartialTick());}

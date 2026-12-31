@@ -34,14 +34,14 @@ final class RaidCharges extends SavedData {
     static void clear(){SETUP.clear();}
     static boolean start(ServerPlayer p,ItemStack stack,RaidEquipmentRules.Charge type,BlockHitResult hit){
         ServerLevel l=p.serverLevel();
-        if(!Hearths.overworld(l)||!Raids.participant(p)||p.getMainHandItem()!=stack||Raids.busy(p.getUUID())||Hearths.isCapturing(p.getUUID()))return false;
+        if(!Hearths.overworld(l)||!p.isAlive()||p.isRemoved()||p.isSpectator()||p.getMainHandItem()!=stack||Raids.busy(p.getUUID())||Hearths.isCapturing(p.getUUID()))return false;
         BlockPos target=hit.getBlockPos();
         SecurityEntity lock=SecurityBlock.lockAt(l,target);
         if(type==RaidEquipmentRules.Charge.C4){
             if(lock!=null){
-                if(Raids.busy(lock)||!lock.validNear(p)||!lock.breachable(p))return false;
+                if(Raids.busy(lock)||!lock.validNear(p))return false;
                 target=lock.getBlockPos();
-            }else if(ProtectionBlocks.tier(l.getBlockState(target))<0)return false;
+            }else if(l.getBlockState(target).isAir())return false;
         }else{
             // The broad raid object is placed on a free floor cell, not inside a block.
             if(hit.getDirection()!=Direction.UP)return false;
@@ -92,12 +92,12 @@ final class RaidCharges extends SavedData {
     }
     private static boolean valid(ServerLevel l,Setup s){
         ServerPlayer p=s.p;
-        if(!Raids.participant(p)||p.level()!=l||p.getMainHandItem()!=s.stack||s.stack.isEmpty()||!l.hasChunkAt(s.pos))return false;
+        if(!p.isAlive()||p.isRemoved()||p.isSpectator()||p.level()!=l||p.getMainHandItem()!=s.stack||s.stack.isEmpty()||!l.hasChunkAt(s.pos))return false;
         if(!Raids.near(p,s.pos,s.revision>=0,3.5)||!Objects.equals(s.owner,HearthData.get(l).owner(s.claim))||
            !Objects.equals(s.claimId,HearthData.get(l).identity(s.claim)))return false;
         if(s.revision>=0){
             SecurityEntity lock=SecurityBlock.lockAt(l,s.pos);
-            return lock!=null&&lock.revision()==s.revision&&lock.validNear(p)&&lock.breachable(p);
+            return lock!=null&&lock.revision()==s.revision&&lock.validNear(p);
         }
         return s.type==RaidEquipmentRules.Charge.HEAVY?l.getBlockState(s.pos).isAir()&&l.getBlockState(s.pos.below()).isFaceSturdy(l,s.pos.below(),Direction.UP):
             l.getBlockState(s.pos).getBlock()==s.state.getBlock();
@@ -119,7 +119,7 @@ final class RaidCharges extends SavedData {
                 SETUP.remove(s.p.getUUID());
                 if(data.planted.containsKey(s.pos)){RaidVisualNetwork.send(s.p,s.pos,RaidVisualNetwork.STOP,0,0,s.face,s.offset);continue;}
                 data.planted.put(s.pos,new Planted(s.type,s.pos,s.face,s.offset,now+s.type.fuseTicks,s.p.getUUID(),s.revision));
-                data.setDirty();s.stack.shrink(1);s.p.getInventory().setChanged();
+                data.setDirty();if(!s.p.isCreative())s.stack.shrink(1);s.p.getInventory().setChanged();
                 RaidVisualNetwork.send(s.p,s.pos,RaidVisualNetwork.STOP,0,0,s.face,s.offset);
                 Hearths.tell(s.p,"Установлено. Таймер: "+s.type.fuseTicks/20+" сек.");
             }else if(age%10==0)visual(s,(int)age);
@@ -150,8 +150,7 @@ final class RaidCharges extends SavedData {
             if(lock!=null&&locks.add(lock.getBlockPos())&&(lock.kind()==SecurityBlock.Kind.DOOR||
                 lock.getBlockPos().equals(p.pos)&&lock.revision()==p.revision))lock.raidBlast(l);
         }
-        l.playSound(null,p.pos,SoundEvents.GENERIC_EXPLODE.value(),SoundSource.BLOCKS,4,.8f);
-        RaidPropNetwork.burst(l,center,p.type==RaidEquipmentRules.Charge.C4?3f:7f);
+        RaidExplosion.detonate(l,null,center,p.type==RaidEquipmentRules.Charge.C4?3f:5f);
     }
     static RaidCharges load(CompoundTag root,HolderLookup.Provider lookup){
         RaidCharges data=new RaidCharges();ListTag list=root.getList("charges",Tag.TAG_COMPOUND);

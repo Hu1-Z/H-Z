@@ -13,7 +13,7 @@ final class RaidBagItem extends Item{
         if(ctx.getLevel().isClientSide)return InteractionResult.SUCCESS;
         if(ctx.getPlayer() instanceof ServerPlayer p){
             if(RaidBags.place(p,ctx.getItemInHand(),type,ctx.getClickedPos().above(),p.getDirection()))return InteractionResult.CONSUME;
-            Hearths.tell(p,"Здесь нельзя поставить спальник или у вас уже есть такой спальник.");
+
         }
         return InteractionResult.FAIL;
     }

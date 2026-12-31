@@ -47,7 +47,7 @@ final class Raids {
         HearthData.get(l).registerOffensiveRaid(h.getBlockPos(),l.getGameTime(),h.defenders(),attackers);
     }
     static boolean near(ServerPlayer p,BlockPos pos,boolean tall,double limit){
-        if(!participant(p))return false;
+        if(!p.isAlive()||p.isRemoved()||p.isSpectator())return false;
         ServerLevel l=p.serverLevel();
         for(int i=0;i<=(tall?1:0);i++){
             BlockPos part=pos.above(i);

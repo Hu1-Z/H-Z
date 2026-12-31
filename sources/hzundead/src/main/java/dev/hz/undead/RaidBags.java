@@ -112,15 +112,27 @@ final class RaidBags extends SavedData{
     static boolean place(ServerPlayer p,ItemStack stack,RaidEquipmentRules.Bag type,BlockPos pos,Direction face){
         ServerLevel l=p.serverLevel();if(!Hearths.overworld(l)||!p.isAlive()||p.isSpectator())return false;
         RaidBags data=get(l);Bag b=new Bag(p.getUUID(),type,pos.immutable(),face,RaidEquipmentRules.BAG_HP,0);
-        if(!placeAllowed(l,b)||data.bags.values().stream().anyMatch(x->x.owner.equals(b.owner)&&x.type==type))return false;
-        if(type==RaidEquipmentRules.Bag.RAIDER&&data.exhausted.contains(b.owner)&&HearthData.get(l).attacking(b.owner,l.getGameTime()))return false;
+        if(!placeAllowed(l,b)){
+            Hearths.tell(p,type==RaidEquipmentRules.Bag.HOME?"Домашний спальник ставится внутри территории своей базы.":"Рейдерский спальник нельзя размещать на чужой территории.");
+            return false;
+        }
+        if(data.bags.values().stream().anyMatch(x->x.owner.equals(b.owner)&&x.type==type)){
+            Hearths.tell(p,"У вас уже установлен спальник этого типа.");return false;
+        }
+        if(type==RaidEquipmentRules.Bag.RAIDER&&data.exhausted.contains(b.owner)&&HearthData.get(l).attacking(b.owner,l.getGameTime())){
+            Hearths.tell(p,"Лимит возрождений в этом рейде исчерпан.");return false;
+        }
         BlockState state=(type==RaidEquipmentRules.Bag.HOME?HOME:RAIDER).get().defaultBlockState().setValue(FACING,face);
         for(BlockPos q:List.of(b.head,b.foot())){
             if(!l.hasChunkAt(q)||l.isOutsideBuildHeight(q)||!l.getWorldBorder().isWithinBounds(q)||!l.getBlockState(q).isAir()||
                 !l.getBlockState(q.below()).isFaceSturdy(l,q.below(),Direction.UP)||
-                !l.isUnobstructed(state,q,CollisionContext.empty())||BuildZones.placement(l,q,state)!=null||data.at(q)!=null)return false;
+                !l.isUnobstructed(state,q,CollisionContext.empty())||BuildZones.placement(l,q,state)!=null||data.at(q)!=null){
+                Hearths.tell(p,"Нужна свободная площадка 1×2 с прочным полом.");return false;
+            }
             BlockPos claim=HearthData.get(l).claimAt(q);
-            if(claim!=null&&HearthData.get(l).raidActive(claim,l.getGameTime()))return false;
+            if(claim!=null&&HearthData.get(l).raidActive(claim,l.getGameTime())){
+                Hearths.tell(p,"Нельзя ставить спальник на территории активного рейда.");return false;
+            }
         }
         if(!l.setBlock(b.head,state,3))return false;
         if(!l.setBlock(b.foot(),state.setValue(FOOT,true),3)){l.removeBlock(b.head,false);return false;}
@@ -182,6 +194,7 @@ final class RaidBags extends SavedData{
             Bag b=data.at(pos);if(b!=null)heads.add(b.head);
         }
         e.getAffectedBlocks().removeIf(p->l.getBlockState(p).getBlock() instanceof BagBlock);
+        if(RaidExplosion.manualStructures())return;
         // Resistance keeps normal terrain logic from deleting these blocks. The exposed
         // game object is separately tested for a direct game explosion.
         double reach=Math.min(16,e.getExplosion().radius()*1.5);

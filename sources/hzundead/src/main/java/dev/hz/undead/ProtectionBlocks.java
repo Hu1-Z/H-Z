@@ -104,7 +104,7 @@ final class ProtectionBlocks {
     private static void explosion(ExplosionEvent.Detonate e){
         if(!(e.getLevel() instanceof ServerLevel l))return;
         e.getAffectedBlocks().removeIf(p->tier(l.getBlockState(p))>=0);
-        blast(l,e.getExplosion().center(),e.getExplosion().radius(),false);
+        if(!RaidExplosion.manualStructures())blast(l,e.getExplosion().center(),e.getExplosion().radius(),false);
     }
     private static final class Tacz{
         static void connect(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Tacz::hit);}
