@@ -10,7 +10,10 @@ neoForge { version = '21.1.268' }
 def sourceRoot = file('recovered')
 sourceSets.main.java.setSrcDirs([new File(sourceRoot,'src/main/java')])
 sourceSets.main.resources.setSrcDirs([new File(sourceRoot,'src/main/resources')])
+sourceSets.test.java.setSrcDirs([file('../src/test/java')])
 dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     if (file('dependencies.txt').exists()) {
         compileOnly files(file('dependencies.txt').readLines().findAll { !it.isBlank() })
     }
@@ -19,6 +22,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(['-proc:none', '-Xmaxerrs', '300'])
 }
+tasks.named('test', Test) { useJUnitPlatform() }
 tasks.named('jar', Jar) {
     archiveBaseName = 'hzsurvival'
 }
