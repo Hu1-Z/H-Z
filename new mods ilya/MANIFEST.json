@@ -2,28 +2,28 @@
   "owner": "ilya",
   "files": [
     {
-      "file": "hzsurvival-2.1.3-ruslan.5.jar",
-      "sha256": "963cfc118916f9a77bd3dba7b0eb4f883bcfe8a9135bc92859067e10daa60921",
-      "run_id": 52989918407,
-      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
+      "file": "hzsurvival-2.1.3-ruslan.5-recovered.jar",
+      "sha256": "1cb5ee2ca1a15641ec0d4cb84bf75d8e43518698c8841846354e36a87bbc3f14",
+      "run_id": 53030922413,
+      "head_sha": "caddd994f1f95892712a4255cad1df4e3e8316f7",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.1.3-ruslan.5: original collaborator-supplied binary preserved byte-for-byte; SHA-256, archive, Mixin resources and integration API verified. Source for this version not supplied. In-game verification pending; install all three together."
+      "status": "HZSurvival 2.1.3-ruslan.5 recovered: rebuilt from reconstructed Java sources; vertical back rifles, FP TACZ head protection 30/50/70%, CAR kit three uses, one-minute Amoxicillin pain/concussion immunity, creative-only heal all. Original Ruslan JAR unchanged. Internal version retained for compatibility; do not install both. Full CI and archive checks passed; in-game verification pending."
     },
     {
-      "file": "hz-undead-rework-1.2.0-alpha.4.2.jar",
-      "sha256": "3171697a5b71be781e6228edd0b0996ed2c8f4d13655115b7afd58cc873b89be",
-      "run_id": 52989918407,
-      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
+      "file": "hz-undead-rework-1.2.0-alpha.4.3.jar",
+      "sha256": "84ac75a3408335030ee97d7967afd7e5e006a993714a7f58f3d37cbaa5fa3dd3",
+      "run_id": 53030922413,
+      "head_sha": "caddd994f1f95892712a4255cad1df4e3e8316f7",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 4.2: raid equipment, sleeping bags, construction and raid fixes; four Java compile errors resolved. Full CI and packaged asset checks passed against exact HZSurvival 2.1.3-ruslan.5. In-game multiplayer and visual tests pending."
+      "status": "HZUndead 1.2.0 Alpha 4.3: raid grenade and placement fixes, hearth ownership and relocation, extinguished hearth decay/upkeep, capture lock resets, raid ending and HUD, doubled LR Tactical grenade damage/radius for fortifications. Full CI, packaged metadata and regression tests passed; in-game multiplayer and visual tests pending."
     },
     {
       "file": "hz-blood-compat-0.1.8.jar",
-      "sha256": "c7b385036a96050a7209cdaa29cd564ce5ff1ffea95d966802275e9d326d1281",
-      "run_id": 52989918407,
-      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
+      "sha256": "b51ab107ba210fc915a7f69589e9797d91c7e394b01a60ed6036fd7f6d0f069a",
+      "run_id": 53030922413,
+      "head_sha": "caddd994f1f95892712a4255cad1df4e3e8316f7",
       "artifact": "hz-blood-compat",
-      "status": "H-Z Blood Compat 0.1.8: exact HZSurvival 2.1.3-ruslan.5 dependency, existing gameplay unchanged; medical target, Mixin, compile and packaging checks passed. In-game verification pending; install all three together."
+      "status": "H-Z Blood Compat 0.1.8: rebuilt and checked against the exact recovered HZSurvival artifact; bleeding/snow integration retained. Full CI passed. Install all three together; in-game verification pending."
     }
   ]
 }
