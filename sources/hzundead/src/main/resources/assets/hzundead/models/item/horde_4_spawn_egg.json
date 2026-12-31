@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hzundead:item/horde_4_spawn_egg"
+  }
+}

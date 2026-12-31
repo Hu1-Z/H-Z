@@ -1,0 +1,103 @@
+package dev.hz.undead;
+
+import java.util.*;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+final class ProtectionBlocks {
+    private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks("hzundead");
+    static final IntegerProperty CRACKS=IntegerProperty.create("damage",0,9);
+    static final List<Supplier<Fortification>> TIERS=List.of(block("fortified_wood",0,Blocks.OAK_PLANKS),block("fortified_stone",1,Blocks.COBBLESTONE),
+        block("fortified_brick",2,Blocks.BRICKS),block("fortified_concrete",3,Blocks.BLACK_CONCRETE),block("fortified_iron",4,Blocks.IRON_BLOCK));
+    private static Supplier<Fortification> block(String id,int tier,Block appearance){
+        return BLOCKS.register(id,()->new Fortification(tier,BlockBehaviour.Properties.ofFullCopy(appearance)
+            .strength(-1,3600000).noLootTable().pushReaction(PushReaction.BLOCK)));
+    }
+    static class Fortification extends Block {
+        final int tier;
+        Fortification(int tier,Properties p){super(p);this.tier=tier;registerDefaultState(stateDefinition.any().setValue(CRACKS,0));}
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(CRACKS);}
+        @Override protected void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving){
+            if(level instanceof ServerLevel l&&!(next.getBlock() instanceof Fortification))ProtectionLedger.get(l).remove(pos);
+            super.onRemove(old,level,pos,next,moving);
+        }
+    }
+    static int tier(BlockState state){return state.getBlock() instanceof Fortification f?f.tier:-1;}
+    static void register(IEventBus bus){
+        BLOCKS.register(bus);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ProtectionBlocks::explosion);
+        NeoForge.EVENT_BUS.addListener(BuildZones::place);
+        NeoForge.EVENT_BUS.addListener(BuildZones::breaking);
+        NeoForge.EVENT_BUS.addListener(BuildZones::piston);
+        if(net.neoforged.fml.ModList.get().isLoaded("tacz"))Tacz.connect();
+    }
+    static boolean hasStructures(ServerLevel l,BlockPos hearth){
+        for(BlockPos p:ProtectionLedger.get(l).nearby(hearth,HearthMath.HORIZONTAL))
+            if(Raids.inside(hearth,p))return true;
+        return false;
+    }
+    static boolean install(ServerLevel l,BlockPos p,int newTier){
+        if(!l.setBlock(p,TIERS.get(newTier).get().defaultBlockState(),3))return false;
+        ProtectionLedger.get(l).setHealth(p,newTier,FortificationRules.hp(newTier));return true;
+    }
+    static void damage(ServerLevel l,BlockPos p,int base){
+        if(base<=0||!l.hasChunkAt(p))return;
+        BlockState s=l.getBlockState(p);int level=tier(s);if(level<0)return;
+        var ledger=ProtectionLedger.get(l);var data=HearthData.get(l);BlockPos claim=data.claimAt(p);
+        int hp=ledger.health(p,level)-FortificationRules.impact(base,claim!=null&&data.building(claim));
+        if(hp<=0){l.removeBlock(p,false);ledger.remove(p);l.levelEvent(2001,p,Block.getId(s));}
+        else {ledger.setHealth(p,level,hp);l.setBlock(p,s.setValue(CRACKS,FortificationRules.cracks(hp,level)),3);}
+    }
+    private static boolean exposed(ServerLevel l,Vec3 center,BlockPos p){
+        Vec3 dest=Vec3.atCenterOf(p);
+        // Trace from a nearby air point when the burst originated inside its attachment block.
+        var hit=l.clip(new ClipContext(center,dest,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(p);
+    }
+    private static void blast(ServerLevel l,Vec3 center,float radius,boolean charge){
+        if(!Hearths.overworld(l)||!Float.isFinite(radius)||radius<=0)return;
+        int range=(int)Math.ceil(Math.min(16,Math.max(1.0,radius*1.5)));
+        var blocks=ProtectionLedger.get(l).nearby(BlockPos.containing(center),range);
+        Map<BlockPos,Integer> hits=new HashMap<>();
+        for(BlockPos p:blocks){
+            if(!l.hasChunkAt(p))continue;
+            if(tier(l.getBlockState(p))<0){ProtectionLedger.get(l).remove(p);continue;}
+            double d=Vec3.atCenterOf(p).distanceTo(center);
+            int points=charge?(int)Math.round(FortificationRules.CHARGE*Math.max(0,1-d/range)):FortificationRules.blast(radius,d);
+            if(points>0&&(charge||exposed(l,center,p)))hits.put(p,points);
+        }
+        hits.forEach((p,points)->damage(l,p,points));
+    }
+    static void chargeBlast(ServerLevel l,Vec3 center){blast(l,center,4,true);}
+    private static void explosion(ExplosionEvent.Detonate e){
+        if(!(e.getLevel() instanceof ServerLevel l))return;
+        e.getAffectedBlocks().removeIf(p->tier(l.getBlockState(p))>=0);
+        blast(l,e.getExplosion().center(),e.getExplosion().radius(),false);
+    }
+    private static final class Tacz{
+        static void connect(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Tacz::hit);}
+        private static void hit(com.tacz.guns.api.event.server.AmmoHitBlockEvent e){
+            if(e.isCanceled()||!(e.getLevel() instanceof ServerLevel l)||tier(e.getState())<0)return;
+            var index=com.tacz.guns.api.TimelessAPI.getCommonGunIndex(e.getAmmo().getGunId());
+            if(index.isPresent()&&"mg".equals(index.get().getType()))damage(l,e.getHitResult().getBlockPos(),FortificationRules.MACHINE_GUN);
+        }
+    }
+}

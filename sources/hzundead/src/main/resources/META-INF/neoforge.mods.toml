@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="hzundead"
+version="1.2.0-alpha.4.1"
+displayName="H-Z Undead Rework"
+description="Regional infected population control, HZTeam and base security for H-Z."
+[[dependencies.hzundead]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hzundead]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[mixins]]
+config="hzundead.mixins.json"
+[[dependencies.hzundead]]
+modId="fieldmed"
+type="required"
+versionRange="[2.1.2]"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.hzundead]]
+modId="geckolib"
+type="required"
+versionRange="[4.9.5,5)"
+ordering="AFTER"
+side="BOTH"
+
+
