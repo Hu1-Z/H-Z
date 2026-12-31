@@ -7,7 +7,9 @@ import zipfile
 import subprocess
 import re
 
-version = '1.2.0-alpha.4.2'
+version_match = re.search(r"(?m)^\s*version\s*=\s*'([^']+)'\s*$", Path('build.gradle').read_text())
+assert version_match, 'Missing Gradle project version'
+version = version_match.group(1)
 root = Path('src/main/resources')
 archive = zipfile.ZipFile(sys.argv[1]) if len(sys.argv) > 1 else None
 def read(path):
