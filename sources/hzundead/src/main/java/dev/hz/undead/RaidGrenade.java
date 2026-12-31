@@ -59,8 +59,8 @@ final class RaidGrenade extends ThrowableItemProjectile{
             discard();
         }
     }
-    @Override protected void addAdditionalSaveData(CompoundTag n){super.addAdditionalSaveData(n);n.putInt("hzAge",age);n.putBoolean("hzLanded",landed);}
-    @Override protected void readAdditionalSaveData(CompoundTag n){super.readAdditionalSaveData(n);age=Math.max(0,n.getInt("hzAge"));landed=n.getBoolean("hzLanded");if(landed)setNoGravity(true);}
+    @Override public void addAdditionalSaveData(CompoundTag n){super.addAdditionalSaveData(n);n.putInt("hzAge",age);n.putBoolean("hzLanded",landed);}
+    @Override public void readAdditionalSaveData(CompoundTag n){super.readAdditionalSaveData(n);age=Math.max(0,n.getInt("hzAge"));landed=n.getBoolean("hzLanded");if(landed)setNoGravity(true);}
     static final class GrenadeItem extends Item{
         GrenadeItem(){super(new Item.Properties().stacksTo(4));}
         @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand hand){

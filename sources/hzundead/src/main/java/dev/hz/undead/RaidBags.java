@@ -160,7 +160,7 @@ final class RaidBags extends SavedData{
         if(data.exhausted.removeIf(id->!HearthData.get(l).attacking(id,now)))data.setDirty();
         for(Bag b:List.copyOf(data.bags.values())){
             if(!l.hasChunkAt(b.head)||!l.hasChunkAt(b.foot()))continue;
-            if(!intact(l,b)){data.remove(l,b);continue;}
+            if(!data.intact(l,b)){data.remove(l,b);continue;}
             if(b.type==RaidEquipmentRules.Bag.HOME&&!placeAllowed(l,b))data.remove(l,b);
         }
     }

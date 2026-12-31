@@ -58,7 +58,7 @@ public final class RaidRespawn{
     private static int delay(ServerPlayer p,RaidBags.Bag b){
         if(b==null)return -1;
         if(b.type()==RaidEquipmentRules.Bag.HOME&&!RaidBags.get(over(p)).homeUnderRaid(over(p),b))return 0;
-        return (int)Math.clamp(data(p).respawnUntil(p.getUUID())-now(p),0,RaidEquipmentRules.RESPAWN);
+        return (int)Math.clamp(data(p).respawnUntil(p.getUUID())-now(p),0,RaidEquipmentRules.RESPAWN_DELAY);
     }
     private static void send(ServerPlayer p){
         RaidBags bags=RaidBags.get(over(p));
