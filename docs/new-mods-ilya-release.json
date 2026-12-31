@@ -1,22 +1,22 @@
 {
   "builds": [
     {
-      "run_id": 52358128520,
-      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
+      "run_id": 52989918407,
+      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.1.2: user-authorized revised head ring (max 5s) and pain sound (0.888s), existing stamina and symptoms unchanged. CI passed; in-game test pending. Install all three together."
+      "status": "HZSurvival 2.1.3-ruslan.5: original collaborator-supplied binary preserved byte-for-byte; SHA-256, archive, Mixin resources and integration API verified. Source for this version not supplied. In-game verification pending; install all three together."
     },
     {
-      "run_id": 52612478336,
-      "head_sha": "587ae8c4f414be5b090f6475cc48245f8c9f3aa4",
+      "run_id": 52989918407,
+      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 4.1: corrected construction wrench cuboid model and GUI/hand transforms; Ctrl+RMB adjacent placement; instant cost-free creative construction and upgrade; localized controls. Full CI passed; live model and multiplayer interaction tests pending. Requires HZSurvival 2.1.2."
+      "status": "HZUndead 1.2.0 Alpha 4.2: raid equipment, sleeping bags, construction and raid fixes; four Java compile errors resolved. Full CI and packaged asset checks passed against exact HZSurvival 2.1.3-ruslan.5. In-game multiplayer and visual tests pending."
     },
     {
-      "run_id": 52358128520,
-      "head_sha": "bda52976517703b75606940dde902d1ece5c89ad",
+      "run_id": 52989918407,
+      "head_sha": "e7c59e4e2b5999ea1393d9c71a6ec2f9a42e4de8",
       "artifact": "hz-blood-compat",
-      "status": "H-Z Blood Compat 0.1.7: dependency synchronized to HZSurvival 2.1.2, unchanged gameplay. CI passed; in-game test pending. Install all three together."
+      "status": "H-Z Blood Compat 0.1.8: exact HZSurvival 2.1.3-ruslan.5 dependency, existing gameplay unchanged; medical target, Mixin, compile and packaging checks passed. In-game verification pending; install all three together."
     }
   ]
 }
