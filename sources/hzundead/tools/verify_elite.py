@@ -24,7 +24,7 @@ if archive:
         assert read(f'dev/hz/undead/{name}.class')[:4] == bytes.fromhex('cafebabe')
     assert not any(n.startswith(('software/bernie/', 'com/tacz/')) for n in archive.namelist())
 assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
-assert 'versionRange="[2.1.2]"' in read('META-INF/neoforge.mods.toml').decode()
+assert 'versionRange="[2.1.3-ruslan.5]"' in read('META-INF/neoforge.mods.toml').decode()
 base = 'assets/hzundead/'
 # Original egg textures, models and all item/tool translations.
 items=['night_stalker_spawn_egg']+[f'horde_{i}_spawn_egg' for i in range(1,6)]+['region_tool']

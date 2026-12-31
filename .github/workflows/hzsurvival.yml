@@ -17,31 +17,18 @@ jobs:
         run: |
           git grep -ilE 'fieldmed|field.medicine' -- 'sources/*/resources/META-INF/*mods.toml' 'sources/*/decompiled/*.java' 'sources/*/src/main/resources/META-INF/*mods.toml' | cut -d/ -f2 | sort -u
           git grep -in -A3 'modId *= *"fieldmed"' -- 'sources/*/resources/META-INF/*mods.toml' 'sources/*/src/main/resources/META-INF/*mods.toml' || true
+  # The 2.1.3-ruslan.5 source tree was not supplied. Verify and distribute
+  # the unmodified prebuilt JAR instead of claiming to rebuild 2.1.2 as 2.1.3.
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: sources/field-medicine-tactical
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            sources/field-medicine-tactical
-            modpack/mods/field-medicine-1.8.0.jar
-            modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
-            modpack/mods/curios-neoforge-9.6.1-1.21.1.jar
-            modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar
-            modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar
-            modpack/mods/CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar
+            /sources/field-medicine-tactical/prebuilt/
           sparse-checkout-cone-mode: false
           lfs: false
-      - name: Fetch pinned dependencies
-        working-directory: .
-        run: |
-          git lfs install --local
-          git lfs pull --include="modpack/mods/field-medicine-1.8.0.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/curios-neoforge-9.6.1-1.21.1.jar,modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar,modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar,modpack/mods/CustomNPCs-Unofficial-NeoForge-1.21.1.20251230.jar" --exclude=""
-          python3 -c "import zipfile; from pathlib import Path; files=list(Path('modpack/mods').glob('*.jar')); assert len(files)==6 and all(zipfile.is_zipfile(p) for p in files)"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -49,39 +36,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install asset generation dependency
-        run: python3 -m pip install Pillow==11.3.0
-      - name: Validate icons and HUD sprite dimensions
-        run: python3 tools/test_icons.py
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
-      - name: Validate actual hotfix Mixin target signatures
-        working-directory: .
-        run: |
-          FM=modpack/mods/field-medicine-1.8.0.jar
-          FP=modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar
-          TC=modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
-          javap -p -classpath "$FM" dev.fieldmed.Kit | grep -F 'target(net.minecraft.world.entity.player.Player, boolean)'
-          javap -p -classpath "$FP" com.raiiiden.fracturepoint.compat.tacz.TaczAmmo > /tmp/fieldmed-ammo-targets.txt
-          grep -F 'count(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack)' /tmp/fieldmed-ammo-targets.txt
-          grep -F 'extract(net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack, int)' /tmp/fieldmed-ammo-targets.txt
-          javap -p -classpath "$TC" com.tacz.guns.api.item.gun.AbstractGunItem | grep -F 'hasInventoryAmmo(net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, boolean)'
-      - name: Validate revised injury audio
-        run: python3 tools/test_raid_audio.py
-      - name: Compile, test and package pinned overlay
-        run: gradle --no-daemon clean patchedJar
+      - name: Verify the exact supplied HZSurvival binary and integration API
+        run: python3 sources/field-medicine-tactical/prebuilt/verify_survival_binary.py sources/field-medicine-tactical/prebuilt/hzsurvival-2.1.3-ruslan.5.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hzsurvival
-          path: sources/field-medicine-tactical/build/libs/hzsurvival-2.1.2.jar
+          path: sources/field-medicine-tactical/prebuilt/hzsurvival-2.1.3-ruslan.5.jar
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: field-medicine-tactical-tests
-          path: sources/field-medicine-tactical/build/test-results/test/
-          if-no-files-found: ignore
   undead:
     needs: build
     runs-on: ubuntu-latest
@@ -105,6 +66,8 @@ jobs:
         with:
           name: hzsurvival
           path: .survival
+      - name: Verify HZSurvival artifact checksum
+        run: echo "963cfc118916f9a77bd3dba7b0eb4f883bcfe8a9135bc92859067e10daa60921  .survival/hzsurvival-2.1.3-ruslan.5.jar" | sha256sum -c -
       - name: Verify pinned compile dependencies
         run: |
           git lfs pull --include="modpack/mods/MutantsZombies-1.3.1-NeoForge-mc1.21.jar,modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar,modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar,modpack/mods/hiddennames-1.21.0-1.0.6.jar,modpack/mods/loot-zones-1.2.0.jar,modpack/mods/lootchest-admin-1.5.0.jar,modpack/mods/explosionoverhaul-0.2.3.0-neoforge.jar,modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar" --exclude=""
@@ -129,7 +92,7 @@ jobs:
           gradle-version: '8.12'
       - name: Build
         working-directory: sources/hzundead
-        run: gradle --no-daemon clean build "-PfieldMedicineJar=../../.survival/hzsurvival-2.1.2.jar"
+        run: gradle --no-daemon clean build "-PfieldMedicineJar=../../.survival/hzsurvival-2.1.3-ruslan.5.jar"
       - name: Verify traversal geometry regression model
         working-directory: sources/hzundead
         run: |
@@ -158,8 +121,8 @@ jobs:
           grep -F "dev/hz/undead/StalkerAccess" /tmp/stalker.txt >/dev/null
           javap -p -c -classpath build/classes/java/main dev.hz.undead.StalkerLedge > /tmp/ledge.txt
           grep -F "dev/hz/undead/NightStalker.accessLedge:" /tmp/ledge.txt >/dev/null
-          FM="../../.survival/hzsurvival-2.1.2.jar"
-          unzip -p "$FM" META-INF/neoforge.mods.toml | grep -F 'version="2.1.2"'
+          FM="../../.survival/hzsurvival-2.1.3-ruslan.5.jar"
+          unzip -p "$FM" META-INF/neoforge.mods.toml | grep -F 'version="2.1.3-ruslan.5"'
           javap -p -s -classpath "$FM" dev.fieldmed.FieldMedicine > /tmp/fieldmed.txt
           grep -F -A1 'private static dev.fieldmed.BodyPart environmentalPart(' /tmp/fieldmed.txt | grep -F '(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/damagesource/DamageSource;)Ldev/fieldmed/BodyPart;'
           javap -p -c -s -classpath "$FM" dev.fieldmed.Temperature > /tmp/temperature.txt
@@ -195,6 +158,7 @@ jobs:
         run: |
           python3 tools/verify_elite.py build/libs/hz-undead-rework-1.2.0-alpha.4.2.jar
           python3 tools/verify_raid_assets.py build/libs/hz-undead-rework-1.2.0-alpha.4.2.jar
+          unzip -p build/libs/hz-undead-rework-1.2.0-alpha.4.2.jar META-INF/neoforge.mods.toml | grep -F 'versionRange="[2.1.3-ruslan.5]"'
       - uses: actions/upload-artifact@v4
         with:
           name: hz-undead-rework-alpha
@@ -220,6 +184,8 @@ jobs:
         with:
           name: hzsurvival
           path: .survival
+      - name: Verify HZSurvival artifact checksum
+        run: echo "963cfc118916f9a77bd3dba7b0eb4f883bcfe8a9135bc92859067e10daa60921  .survival/hzsurvival-2.1.3-ruslan.5.jar" | sha256sum -c -
       - name: Verify pinned dependencies
         run: |
           git lfs pull --include="modpack/mods/betterbloodoverlay-neoforge-1.21.1-3.0.1.jar,modpack/mods/SnowRealMagic-1.21.1-NeoForge-12.2.8.jar" --exclude=""
@@ -236,18 +202,18 @@ jobs:
           gradle-version: '8.12'
       - name: Verify actual Mixin and medical target signatures
         run: |
-          python3 sources/hzbloodcompat/tools/verify_targets.py modpack/mods/betterbloodoverlay-neoforge-1.21.1-3.0.1.jar ".survival/hzsurvival-2.1.2.jar" modpack/mods/SnowRealMagic-1.21.1-NeoForge-12.2.8.jar
+          python3 sources/hzbloodcompat/tools/verify_targets.py modpack/mods/betterbloodoverlay-neoforge-1.21.1-3.0.1.jar ".survival/hzsurvival-2.1.3-ruslan.5.jar" modpack/mods/SnowRealMagic-1.21.1-NeoForge-12.2.8.jar
       - name: Compile and test blood-only snow geometry and guard
         working-directory: sources/hzbloodcompat
         run: gradle --no-daemon clean build
       - name: Verify artifact
         working-directory: sources/hzbloodcompat
         run: |
-          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.1.7.jar
+          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.1.8.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-blood-compat
-          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.1.7.jar
+          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.1.8.jar
           if-no-files-found: error
 
 
