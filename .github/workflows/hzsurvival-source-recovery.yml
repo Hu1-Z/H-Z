@@ -1,0 +1,66 @@
+name: HZSurvival source recovery
+on:
+  push:
+    branches: ['recovery/hzsurvival-2.1.3-ruslan.5']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /sources/field-medicine-tactical/
+            /modpack/mods/
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - name: Recover source from the exact collaborator-provided binary
+        working-directory: sources/field-medicine-tactical/recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "963cfc118916f9a77bd3dba7b0eb4f883bcfe8a9135bc92859067e10daa60921  ../prebuilt/hzsurvival-2.1.3-ruslan.5.jar" | sha256sum -c -
+          mkdir -p build/recovered
+          curl --fail --retry 3 --location --silent --show-error https://repo.maven.apache.org/maven2/org/vineflower/vineflower/1.10.1/vineflower-1.10.1.jar -o build/vineflower.jar
+          java -jar build/vineflower.jar -log=WARN -rsy=1 -rbr=1 -dgs=1 ../prebuilt/hzsurvival-2.1.3-ruslan.5.jar build/recovered
+          python3 recover.py ../prebuilt/hzsurvival-2.1.3-ruslan.5.jar build/recovered recovered
+      - name: Upload source and exact resources before compiling
+        uses: actions/upload-artifact@v4
+        with:
+          name: hzsurvival-recovered-2.1.3-ruslan.5
+          path: sources/field-medicine-tactical/recovery/recovered/
+          if-no-files-found: error
+      - name: Materialize only direct compile dependencies
+        working-directory: sources/field-medicine-tactical/recovery
+        run: |
+          python3 select_dependencies.py
+      - name: Attempt a clean source-only compilation
+        working-directory: sources/field-medicine-tactical/recovery
+        run: gradle --no-daemon clean build
+      - name: Compare original and rebuilt class and resource surface
+        working-directory: sources/field-medicine-tactical/recovery
+        run: python3 compare.py ../prebuilt/hzsurvival-2.1.3-ruslan.5.jar build/libs/hzsurvival-2.1.3-ruslan.5-recovered.jar
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hzsurvival-recovery-diagnostics
+          path: sources/field-medicine-tactical/recovery/build/reports/
+          if-no-files-found: ignore
+      - name: Upload rebuilt source-only candidate
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hzsurvival-recovered-candidate
+          path: sources/field-medicine-tactical/recovery/build/libs/hzsurvival-2.1.3-ruslan.5-recovered.jar
+          if-no-files-found: error
