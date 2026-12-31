@@ -101,6 +101,10 @@ public final class FieldMedicineClient {
       return status.getBoolean("painRelief");
    }
 
+   public static boolean concussionImmune() {
+      return status.getBoolean("concussionImmune");
+   }
+
    private static void stopConcussion() {
       if (ModList.get().isLoaded("explosionoverhaul")) {
          try {

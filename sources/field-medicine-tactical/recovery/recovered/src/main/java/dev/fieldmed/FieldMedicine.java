@@ -132,7 +132,8 @@ public final class FieldMedicine {
       if ((var2 = var0.getEntity()) instanceof ServerPlayer) {
          ServerPlayer var1 = (ServerPlayer)var2;
          if (enabled(var1) && localized(var0.getSource())) {
-            float var3 = var0.getNewDamage();
+            float var3 = var0.getNewDamage() * GunImpact.helmetMultiplier(var1, var0.getSource().getDirectEntity());
+            var0.setNewDamage(var3);
             float var4 = Math.min(var1.getAbsorptionAmount(), var3);
             if (var3 > var4) {
                var0.setNewDamage(var4 + (var3 - var4) * ((Double)HealthConfig.HEALTH_FACTOR.get()).floatValue());

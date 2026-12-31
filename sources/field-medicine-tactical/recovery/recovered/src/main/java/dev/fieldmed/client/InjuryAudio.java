@@ -98,14 +98,16 @@ public final class InjuryAudio {
             lowEnergy=low;emptyEnergy=empty;haveEnergy=true;
         }else{haveEnergy=false;lowEnergy=emptyEnergy=false;}
         if((priority==HEAD&&head<2)||(priority==CHEST&&chest<2)||(priority==ENERGY&&!lowEnergy))stop(mc);
-        if(head>=2&&clock>=nextHead&&play(mc,"head_ring",HEAD,head==3?.94f:.76f,1f,100)){
+        boolean relief=status.getBoolean("concussionImmune");
+        if(relief){painUntil=0;if(priority==HEAD||priority==LIMB)stop(mc);}
+        if(!relief&&head>=2&&clock>=nextHead&&play(mc,"head_ring",HEAD,head==3?.94f:.76f,1f,100)){
             nextHead=clock+(head==3?220:300);return;
         }
         if(chest>=2&&clock>=nextChest&&play(mc,chest==3?"chest_critical":"chest_strain",CHEST,.97f,1f,chest==3?24:76)){
             nextChest=clock+(chest==3?150:200);return;
         }
         boolean moving=p.getDeltaMovement().horizontalDistanceSqr()>.002||mc.options.keySprint.isDown();
-        if((clock<=painUntil||greyLeg&&moving)&&clock>=nextLimb&&play(mc,"limb_pain",LIMB,.97f,1f,19)){
+        if(!relief&&(clock<=painUntil||greyLeg&&moving)&&clock>=nextLimb&&play(mc,"limb_pain",LIMB,.97f,1f,19)){
             painUntil=0;nextLimb=clock+100;return;
         }
         if(haveEnergy&&lowEnergy&&clock>=nextEnergy&&play(mc,emptyEnergy?"exhaustion":"stamina_breath",ENERGY,.98f,1f,100))

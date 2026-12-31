@@ -93,7 +93,9 @@ final class Medicine {
                   }
 
                   HealthNetwork.stopConcussion(var1);
-                  var3.coreMedicine = (Integer)HealthConfig.PAINKILLER.get();
+                  var3.coreMedicine = 1200;
+                  var3.limbMedicine = Math.max(var3.limbMedicine, 1200);
+                  HealthEffects.clearInjuryEffect(var1, var3, MobEffects.MOVEMENT_SLOWDOWN);
                   HealthEffects.clearInjuryEffect(var1, var3, MobEffects.CONFUSION);
                   if (var3.faintTicks() <= 0) {
                      HealthEffects.clearInjuryEffect(var1, var3, MobEffects.DARKNESS);

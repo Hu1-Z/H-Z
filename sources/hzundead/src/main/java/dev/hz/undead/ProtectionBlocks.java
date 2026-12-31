@@ -106,7 +106,7 @@ final class ProtectionBlocks {
             if(!l.hasChunkAt(p))continue;
             if(tier(l.getBlockState(p))<0){ProtectionLedger.get(l).remove(p);continue;}
             double d=Vec3.atCenterOf(p).distanceTo(center);
-            int points=charge?(int)Math.round(FortificationRules.CHARGE*Math.max(0,1-d/range)):FortificationRules.blast(radius*multiplier,d)*multiplier;
+            int points=charge?(int)Math.round(FortificationRules.CHARGE*Math.max(0,1-d/range)):FortificationRules.blast(radius,d,multiplier);
             if(points>0&&(charge||exposed(l,center,p)))hits.put(p,points);
         }
         hits.forEach((p,points)->{RaidCharges.registerRaid(l,HearthData.get(l).claimAt(p),attacker);damage(l,p,points);});
@@ -117,7 +117,7 @@ final class ProtectionBlocks {
         e.getAffectedBlocks().removeIf(p->tier(l.getBlockState(p))>=0);
         if(!RaidExplosion.manualStructures()){
             var source=e.getExplosion().getIndirectSourceEntity();
-            blast(l,e.getExplosion().center(),e.getExplosion().radius(),false,source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null,1);
+            blast(l,e.getExplosion().center(),e.getExplosion().radius(),false,source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null,RaidExplosion.structureMultiplier(e.getExplosion()));
         }
     }
     private static final class Tacz{

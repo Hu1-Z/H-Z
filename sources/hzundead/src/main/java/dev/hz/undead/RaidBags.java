@@ -197,14 +197,15 @@ final class RaidBags extends SavedData{
         if(RaidExplosion.manualStructures())return;
         // Resistance keeps normal terrain logic from deleting these blocks. The exposed
         // game object is separately tested for a direct game explosion.
-        double reach=Math.min(16,e.getExplosion().radius()*1.5);
+        int multiplier=RaidExplosion.structureMultiplier(e.getExplosion());
+        double reach=Math.min(16,e.getExplosion().radius()*1.5*multiplier);
         for(Bag b:List.copyOf(data.bags.values())){
             if(!l.hasChunkAt(b.head)||!l.hasChunkAt(b.foot())||b.center().distanceTo(e.getExplosion().center())>reach)continue;
             var hit=l.clip(new net.minecraft.world.level.ClipContext(e.getExplosion().center(),b.center().add(0,.15,0),
                 net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,CollisionContext.empty()));
             if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS||b.contains(hit.getBlockPos()))heads.add(b.head);
         }
-        for(BlockPos head:heads){Bag b=data.at(head);if(b!=null){int hit=FortificationRules.blast(e.getExplosion().radius(),b.center().distanceTo(e.getExplosion().center()));if(hit>0&&e.getExplosion().getIndirectSourceEntity() instanceof ServerPlayer p)RaidCharges.registerRaid(l,HearthData.get(l).claimAt(head),p.getUUID());damage(l,head,hit);}}
+        for(BlockPos head:heads){Bag b=data.at(head);if(b!=null){int hit=FortificationRules.blast(e.getExplosion().radius(),b.center().distanceTo(e.getExplosion().center()),multiplier);if(hit>0&&e.getExplosion().getIndirectSourceEntity() instanceof ServerPlayer p)RaidCharges.registerRaid(l,HearthData.get(l).claimAt(head),p.getUUID());damage(l,head,hit);}}
     }
     private static final class Tacz{
         static void connect(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Tacz::hit);}

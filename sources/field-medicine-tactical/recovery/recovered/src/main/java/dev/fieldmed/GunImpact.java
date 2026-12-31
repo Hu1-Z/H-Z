@@ -52,6 +52,14 @@ public final class GunImpact {
       }
    }
 
+   static float helmetMultiplier(ServerPlayer player, Entity source) {
+      if (!Pockets.FP || !(source instanceof EntityKineticBullet bullet)) return 1f;
+      Impact active = ACTIVE.get();
+      BodyPart part = active != null && active.player == player && active.bullet == bullet
+          ? active.part : locate(player, bullet.position(), bullet.position().add(bullet.getDeltaMovement()), false);
+      return part == BodyPart.HEAD ? FractureGear.headDamageMultiplier(player) : 1f;
+   }
+
    static boolean collect(ServerPlayer var0, Entity var1, float var2) {
       GunImpact.Impact var3 = ACTIVE.get();
       if (var3 != null && var3.player == var0 && var3.bullet == var1) {

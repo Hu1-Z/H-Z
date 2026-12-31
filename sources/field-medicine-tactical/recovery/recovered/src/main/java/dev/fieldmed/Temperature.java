@@ -38,6 +38,11 @@ public final class Temperature {
       }
    }
 
+   void resetForHealing(ServerPlayer player) {
+      if (enabled) { toggle(player); toggle(player); }
+      units=NORMAL; secondsClock=damageClock=nauseaClock=faintClock=faint=coldClock=netRate=0;
+   }
+
    void toggle(ServerPlayer var1) {
       this.enabled = !this.enabled;
       if (!this.enabled) {

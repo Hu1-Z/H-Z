@@ -15,6 +15,9 @@ public final class FortificationTest {
         check(FortificationRules.hp(0)==100&&FortificationRules.hp(4)==600);
         check(FortificationRules.impact(2,true)==20&&FortificationRules.impact(2,false)==2);
         check(FortificationRules.blast(4,0)==100&&FortificationRules.blast(4,6)==0);
+        check(FortificationRules.blast(4,0,2)==200);
+        check(FortificationRules.blast(4,6,2)==100&&FortificationRules.blast(4,12,2)==0);
+        check(FortificationRules.blast(4,4,1)==FortificationRules.blast(4,4));
         BlockPos p=new BlockPos(-17,70,31);
         for(Direction d:new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST}){
             var boxes=BuildZones.doorBoxes(p,d);

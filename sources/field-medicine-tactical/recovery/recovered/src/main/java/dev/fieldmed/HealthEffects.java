@@ -58,6 +58,26 @@ final class HealthEffects {
       }
    }
 
+   static void creativeHeal(ServerPlayer player, HealthState state) {
+      if (!player.isCreative() || !player.isAlive()) return;
+      HealingScene.cancel(player);
+      for (BodyPart part : BodyPart.ALL) state.setHp(part, part.max);
+      state.blood=HealthState.MAX_BLOOD; state.air=HealthState.MAX_AIR;
+      state.veinBleed=false; state.frostTicks=0;
+      state.oxygenClock=state.bleedClock=state.dripClock=state.bloodClock=state.limbClock=0;
+      state.faint=state.faintClock=state.headClock=state.starvationClock=0;
+      state.limbMedicine=state.coreMedicine=0;
+      java.util.Arrays.fill(state.handTicks,0);
+      for (Holder<MobEffect> effect : java.util.List.copyOf(state.injuryEffects.keySet()))
+          clearInjuryEffect(player,state,effect);
+      state.temperature.resetForHealing(player);
+      updateFainting(player,state);
+      updateMaxHealth(player,state);
+      player.setHealth(player.getMaxHealth());
+      HealthNetwork.stopConcussion(player);
+      HealthNetwork.sync(player,true);
+   }
+
    static boolean hasFatalInjury(HealthState var0) {
       return var0.blood <= 0 || var0.grade(BodyPart.HEAD) == BodyPart.Grade.GREY;
    }

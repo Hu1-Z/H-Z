@@ -147,6 +147,10 @@ final class HealthScreen extends Screen {
             g.drawString(font,loadText,80,y+5,load>=100?TacticalUi.RED:load>80?0xFFC6AB6E:TacticalUi.INK,false);
         }
         if(BodyPart.byId(state.getInt("target"))!=null)iconButton(g,"reset",374,y,false);
+        if(minecraft!=null&&minecraft.player!=null&&minecraft.player.isCreative()){
+            TacticalUi.cell(g,190,y,82,18,inside(190,y,82,18),false,true);
+            g.drawCenteredString(font,"Вылечить всё",231,y+5,TacticalUi.INK);
+        }
         if(expanded()){
             iconButton(g,"temperature_4",278,y,state.getBoolean("thermal"));
             if(state.getBoolean("thermalAdmin"))iconButton(g,"settings",300,y,false);
@@ -195,6 +199,9 @@ final class HealthScreen extends Screen {
         }
         if(inside(374,TacticalLayout.PANEL_BOTTOM-22,18,18)&&BodyPart.byId(FieldMedicineClient.condition().getInt("target"))!=null){
             FieldMedicineClient.select(-1);return true;
+        }
+        if(minecraft.player!=null&&minecraft.player.isCreative()&&inside(190,TacticalLayout.PANEL_BOTTOM-22,82,18)){
+            FieldMedicineClient.select(-6);return true;
         }
         if(expanded()){
             int cy=TacticalLayout.PANEL_BOTTOM-22;

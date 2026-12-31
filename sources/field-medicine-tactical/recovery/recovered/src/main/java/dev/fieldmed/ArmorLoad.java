@@ -14,6 +14,10 @@ public record ArmorLoad(int tier,int percent) {
             default -> null;
         };
     }
+    /** Fraction of TACZ head damage remaining after the FP helmet protection. */
+    public static float headDamageMultiplier(int tier){
+        return switch(tier){case 1 -> .70f; case 2 -> .50f; case 3 -> .30f; default -> 1f;};
+    }
     /** null means preserve the original definition, including heavy gear. */
     public static ArmorStats balanced(String category,String id){
         ArmorLoad load=classify(category,id);

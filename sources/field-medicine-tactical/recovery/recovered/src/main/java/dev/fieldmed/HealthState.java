@@ -241,6 +241,7 @@ final class HealthState implements INBTSerializable<CompoundTag> {
       var1.putBoolean("faint", this.faintTicks() > 0);
       var1.putBoolean("sprintBlocked", this.sprintBlocked());
       var1.putBoolean("painRelief", this.cure || this.coreMedicine > 0);
+      var1.putBoolean("concussionImmune", this.coreMedicine > 0);
       var1.putBoolean("lungs", !this.cure && this.grade(BodyPart.CHEST).severe());
       var1.putBoolean("expanded", this.expanded);
       var1.putBoolean("vein", this.veinBleed);

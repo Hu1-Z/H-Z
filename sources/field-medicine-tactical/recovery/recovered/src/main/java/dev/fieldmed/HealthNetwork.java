@@ -71,6 +71,10 @@ public final class HealthNetwork {
             if (var2.isAlive()) {
                HealthState var4 = FieldMedicine.state(var2);
                BodyPart var5 = BodyPart.byId(var0x.part());
+               if (var0x.part() == -6) {
+                  if (var2.isCreative()) HealthEffects.creativeHeal(var2,var4);
+                  return;
+               }
                if (var0x.part() == -5) {
                   FieldMedicine.frost(var2);
                   return;

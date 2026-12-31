@@ -32,6 +32,19 @@ final class FractureGear {
       }
    }
 
+   static float headDamageMultiplier(Player player) {
+      int tier = helmetTier(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+      for (ItemStack stack : worn(player)) tier = Math.max(tier, helmetTier(stack));
+      return ArmorLoad.headDamageMultiplier(tier);
+   }
+
+   private static int helmetTier(ItemStack stack) {
+      ArmorDefinition definition = Gear.of(stack);
+      if (definition == null || !definition.category().name().equals("HELMET")) return 0;
+      ArmorLoad rating = ArmorLoad.classify("HELMET", definition.info().id());
+      return rating == null ? 0 : rating.tier();
+   }
+
    static List<ItemStack> worn(Player var0) {
       return GearMenus.worn(var0);
    }

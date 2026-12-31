@@ -13,7 +13,8 @@ with zipfile.ZipFile(jar) as z:
     expected={n.removesuffix('.class')+'.java' for n in z.namelist()
               if n.startswith('dev/fieldmed/') and n.endswith('.class') and '$' not in n}
     actual={p.relative_to(src).as_posix() for p in src.rglob('*.java')}
-    assert expected==actual, (sorted(expected-actual),sorted(actual-expected))
+    additions={"dev/fieldmed/mixin/CarMedkitIndexMixin.java","dev/fieldmed/mixin/ConcussionImmunityMixin.java"}
+    assert expected|additions==actual, (sorted(expected-actual),sorted(actual-expected))
     assert not list(src.rglob('*.class')), 'Precompiled classes in source directory'
     count=0
     for name in z.namelist():
@@ -24,4 +25,10 @@ with zipfile.ZipFile(jar) as z:
         p.parent.mkdir(parents=True,exist_ok=True)
         p.write_bytes(z.read(name))
         count+=1
+    import json
+    mix=res/'fieldmed.mixins.json'
+    config=json.loads(mix.read_text())
+    config['mixins'].append('CarMedkitIndexMixin')
+    config['client'].append('ConcussionImmunityMixin')
+    mix.write_text(json.dumps(config,indent=2)+'\n')
     print(f'Validated {len(expected)} Java source roots; copied {count} resource files, no class files.')
