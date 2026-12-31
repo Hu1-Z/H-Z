@@ -62,13 +62,24 @@ final class ProtectionBlocks {
         if(base<=0||!l.hasChunkAt(p))return;
         BlockState s=l.getBlockState(p);int level=tier(s);if(level<0)return;
         var ledger=ProtectionLedger.get(l);var data=HearthData.get(l);BlockPos claim=data.claimAt(p);
-        int hp=ledger.health(p,level)-FortificationRules.impact(base,claim!=null&&data.building(claim));
+        adjust(l,p,-FortificationRules.impact(base,claim!=null&&data.building(claim)),true);
+    }
+    static void upkeep(ServerLevel l,BlockPos hearth,int delta){
+        for(BlockPos p:ProtectionLedger.get(l).nearby(hearth,HearthMath.HORIZONTAL))
+            if(Raids.inside(hearth,p)&&l.hasChunkAt(p))adjust(l,p,delta,false);
+    }
+    private static void adjust(ServerLevel l,BlockPos p,int delta,boolean notify){
+        BlockState s=l.getBlockState(p);int level=tier(s);var ledger=ProtectionLedger.get(l);
+        if(level<0){ledger.remove(p);return;}
+        var data=HearthData.get(l);BlockPos claim=data.claimAt(p);
+        int previous=ledger.health(p,level),hp=Math.min(FortificationRules.hp(level),previous+delta);
+        if(hp==previous)return;
         if(hp<=0){
             if(!l.removeBlock(p,false))return;
             ledger.remove(p);l.levelEvent(2001,p,Block.getId(s));
             // Ownership is in SavedData; the hearth chunk need not be loaded.
             UUID owner=claim==null?null:data.owner(claim);
-            if(owner!=null){
+            if(notify&&owner!=null){
                 var defender=l.getServer().getPlayerList().getPlayer(owner);
                 if(defender!=null){
                     String message="Тревога: на вашей базе уничтожен защитный блок ("
@@ -86,32 +97,38 @@ final class ProtectionBlocks {
         var hit=l.clip(new ClipContext(center,dest,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
         return hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(p);
     }
-    private static void blast(ServerLevel l,Vec3 center,float radius,boolean charge){
+    private static void blast(ServerLevel l,Vec3 center,float radius,boolean charge,UUID attacker,int multiplier){
         if(!Hearths.overworld(l)||!Float.isFinite(radius)||radius<=0)return;
-        int range=(int)Math.ceil(Math.min(16,Math.max(1.0,radius*1.5)));
+        int range=(int)Math.ceil(Math.min(16,Math.max(1.0,radius*1.5*multiplier)));
         var blocks=ProtectionLedger.get(l).nearby(BlockPos.containing(center),range);
         Map<BlockPos,Integer> hits=new HashMap<>();
         for(BlockPos p:blocks){
             if(!l.hasChunkAt(p))continue;
             if(tier(l.getBlockState(p))<0){ProtectionLedger.get(l).remove(p);continue;}
             double d=Vec3.atCenterOf(p).distanceTo(center);
-            int points=charge?(int)Math.round(FortificationRules.CHARGE*Math.max(0,1-d/range)):FortificationRules.blast(radius,d);
+            int points=charge?(int)Math.round(FortificationRules.CHARGE*Math.max(0,1-d/range)):FortificationRules.blast(radius*multiplier,d)*multiplier;
             if(points>0&&(charge||exposed(l,center,p)))hits.put(p,points);
         }
-        hits.forEach((p,points)->damage(l,p,points));
+        hits.forEach((p,points)->{RaidCharges.registerRaid(l,HearthData.get(l).claimAt(p),attacker);damage(l,p,points);});
     }
-    static void chargeBlast(ServerLevel l,Vec3 center){blast(l,center,4,true);}
+    static void chargeBlast(ServerLevel l,Vec3 center){blast(l,center,4,true,null,1);}
     private static void explosion(ExplosionEvent.Detonate e){
         if(!(e.getLevel() instanceof ServerLevel l))return;
         e.getAffectedBlocks().removeIf(p->tier(l.getBlockState(p))>=0);
-        if(!RaidExplosion.manualStructures())blast(l,e.getExplosion().center(),e.getExplosion().radius(),false);
+        if(!RaidExplosion.manualStructures()){
+            var source=e.getExplosion().getIndirectSourceEntity();
+            blast(l,e.getExplosion().center(),e.getExplosion().radius(),false,source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null,1);
+        }
     }
     private static final class Tacz{
         static void connect(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Tacz::hit);}
         private static void hit(com.tacz.guns.api.event.server.AmmoHitBlockEvent e){
             if(e.isCanceled()||!(e.getLevel() instanceof ServerLevel l)||tier(e.getState())<0)return;
             var index=com.tacz.guns.api.TimelessAPI.getCommonGunIndex(e.getAmmo().getGunId());
-            if(index.isPresent()&&"mg".equals(index.get().getType()))damage(l,e.getHitResult().getBlockPos(),FortificationRules.MACHINE_GUN);
+            if(index.isPresent()&&"mg".equals(index.get().getType())){
+                if(e.getAmmo().getOwner() instanceof net.minecraft.server.level.ServerPlayer p)RaidCharges.registerRaid(l,HearthData.get(l).claimAt(e.getHitResult().getBlockPos()),p.getUUID());
+                damage(l,e.getHitResult().getBlockPos(),FortificationRules.MACHINE_GUN);
+            }
         }
     }
 }

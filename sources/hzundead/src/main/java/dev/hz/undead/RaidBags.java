@@ -204,14 +204,14 @@ final class RaidBags extends SavedData{
                 net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,CollisionContext.empty()));
             if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS||b.contains(hit.getBlockPos()))heads.add(b.head);
         }
-        for(BlockPos head:heads){Bag b=data.at(head);if(b!=null)damage(l,head,FortificationRules.blast(e.getExplosion().radius(),b.center().distanceTo(e.getExplosion().center())));}
+        for(BlockPos head:heads){Bag b=data.at(head);if(b!=null){int hit=FortificationRules.blast(e.getExplosion().radius(),b.center().distanceTo(e.getExplosion().center()));if(hit>0&&e.getExplosion().getIndirectSourceEntity() instanceof ServerPlayer p)RaidCharges.registerRaid(l,HearthData.get(l).claimAt(head),p.getUUID());damage(l,head,hit);}}
     }
     private static final class Tacz{
         static void connect(){NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,Tacz::hit);}
         private static void hit(com.tacz.guns.api.event.server.AmmoHitBlockEvent e){
             if(e.isCanceled()||!(e.getLevel() instanceof ServerLevel l)||!(e.getState().getBlock() instanceof BagBlock))return;
             var index=com.tacz.guns.api.TimelessAPI.getCommonGunIndex(e.getAmmo().getGunId());
-            if(index.isPresent()&&"mg".equals(index.get().getType()))damage(l,e.getHitResult().getBlockPos(),FortificationRules.MACHINE_GUN);
+            if(index.isPresent()&&"mg".equals(index.get().getType())){if(e.getAmmo().getOwner() instanceof ServerPlayer p)RaidCharges.registerRaid(l,HearthData.get(l).claimAt(e.getHitResult().getBlockPos()),p.getUUID());damage(l,e.getHitResult().getBlockPos(),FortificationRules.MACHINE_GUN);}
         }
     }
     static RaidBags load(CompoundTag root,HolderLookup.Provider lookup){

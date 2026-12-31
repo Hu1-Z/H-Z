@@ -31,7 +31,7 @@ final class SecurityEntity extends BlockEntity {
     private LockPin pin;
     private boolean configured;
     private int revision,failures;
-    private long blockedUntil,closeAt;
+    private long blockedUntil,closeAt,seenEpoch;
     private final RememberedAccess remembered=new RememberedAccess();
     SecurityEntity(BlockPos pos,BlockState state){
         super(SecurityBlocks.ENTITY.get(),pos,state);
@@ -67,16 +67,16 @@ final class SecurityEntity extends BlockEntity {
     }
     void raidBlast(ServerLevel l){
         if(isRemoved()||damaged()||custodian==null)return;
-        revision++;remembered.clear();setDamage(l,true);scheduleEmpty();
+        resetPin();setDamage(l,true);scheduleEmpty();
     }
     boolean finishBreach(ServerPlayer p,RaidRules.Tool tool){
         if(!validNear(p)||!breachable(p))return false;
         if(kind()==SecurityBlock.Kind.DOOR||tool==RaidRules.Tool.CHARGE){
-            revision++;remembered.clear();
+            resetPin();
             setDamage(p.serverLevel(),true);scheduleEmpty();
         }else{
             // Breach grants access, never the owner's PIN or management rights.
-            remembered.grant(p.getUUID());failures=0;blockedUntil=0;setChanged();
+            resetPin();remembered.grant(p.getUUID());setChanged();
         }
         return true;
     }
@@ -87,9 +87,17 @@ final class SecurityEntity extends BlockEntity {
     int revision(){return revision;}
     int slots(){return storage.getContainerSize();}
     SimpleContainer inventory(){return storage;}
+    private void resetPin(){pin=null;configured=false;remembered.clear();failures=0;blockedUntil=0;revision++;setChanged();}
+    void syncCapture(ServerLevel l){
+        BlockPos h=raidHearth();if(h==null)return;
+        long epoch=HearthData.get(l).epoch(h);
+        if(epoch<=seenEpoch)return;
+        seenEpoch=epoch;resetPin();setDamage(l,true);scheduleEmpty();
+    }
     void initialize(ServerPlayer p,BlockPos bound){
         custodian=p.getUUID();hearth=bound==null?null:bound.immutable();
         hearthIdentity=hearth==null?null:HearthData.get(p.serverLevel()).identity(hearth);
+        BlockPos claim=raidHearth();seenEpoch=claim==null?0:HearthData.get(p.serverLevel()).epoch(claim);
         pin=null;configured=false;failures=0;blockedUntil=0;closeAt=0;remembered.clear();revision++;
         storage.clearContent();registerSafe();setChanged();
     }
@@ -100,7 +108,7 @@ final class SecurityEntity extends BlockEntity {
     @Override public void onLoad(){
         super.onLoad();
         if(!(level instanceof ServerLevel l))return;
-        registerSafe(); // Alpha 2 safes are indexed on the first load after upgrading.
+        syncCapture(l);registerSafe(); // Alpha 2 safes are indexed on the first load after upgrading.
         scheduleEmpty();
         if(kind()==SecurityBlock.Kind.DOOR&&!damaged()&&getBlockState().getValue(SecurityBlock.OPEN)){
             if(closeAt<=0){closeAt=l.getGameTime()+SecurityConfig.autoClose();setChanged();}
@@ -219,7 +227,7 @@ final class SecurityEntity extends BlockEntity {
         custodian=tag.hasUUID("custodian")?tag.getUUID("custodian"):null;
         hearth=tag.contains("hearth")?BlockPos.of(tag.getLong("hearth")):null;
         hearthIdentity=tag.hasUUID("hearthIdentity")?tag.getUUID("hearthIdentity"):null;
-        configured=tag.getBoolean("configured")||tag.contains("digest");
+        seenEpoch=tag.getLong("captureEpoch");configured=tag.getBoolean("configured")||tag.contains("digest");
         pin=LockPin.load(tag.getByteArray("salt"),tag.getByteArray("digest"));
         failures=Math.clamp(tag.getInt("failures"),0,LockRules.MAX_FAILURES);
         blockedUntil=Math.max(0,tag.getLong("blockedUntil"));closeAt=Math.max(0,tag.getLong("closeAt"));
@@ -237,7 +245,7 @@ final class SecurityEntity extends BlockEntity {
         if(custodian!=null)tag.putUUID("custodian",custodian);
         if(hearth!=null)tag.putLong("hearth",hearth.asLong());
         if(hearthIdentity!=null)tag.putUUID("hearthIdentity",hearthIdentity);
-        tag.putBoolean("configured",configured);
+        tag.putLong("captureEpoch",seenEpoch);tag.putBoolean("configured",configured);
         if(pin!=null){tag.putByteArray("salt",pin.salt());tag.putByteArray("digest",pin.digest());}
         tag.putInt("failures",failures);tag.putLong("blockedUntil",blockedUntil);tag.putLong("closeAt",closeAt);
         ListTag access=new ListTag();for(UUID id:remembered.players())access.add(NbtUtils.createUUID(id));

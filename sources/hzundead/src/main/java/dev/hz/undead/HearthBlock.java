@@ -41,8 +41,9 @@ public final class HearthBlock extends AbstractFurnaceBlock {
         if(level instanceof ServerLevel l && p instanceof ServerPlayer player && Hearths.overworld(l)
             && level.getBlockEntity(pos) instanceof HearthEntity entity){
             if(entity.owner()==null){
-                String error=Hearths.placementError(l,pos,player.getUUID());
-                if(error==null)error=BuildZones.hearthPlacement(l,pos);
+                HearthData data=HearthData.get(l);
+                String error=data.registered(pos)?(data.ownsAny(player.getUUID())?"У вас уже есть Очаг. Используйте перенос базы в меню своего Очага.":null):Hearths.placementError(l,pos,player.getUUID());
+                if(error==null&&!data.registered(pos))error=BuildZones.hearthPlacement(l,pos);
                 if(error!=null){Hearths.tell(player,error);return;}
                 if(!HearthData.get(l).claim(pos,player.getUUID()))return;
                 entity.clearTrust();

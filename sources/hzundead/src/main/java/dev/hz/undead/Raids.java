@@ -21,7 +21,23 @@ final class Raids {
                           BlockPos hearth,UUID owner,UUID identity,UUID team,boolean reclaim,int revision,long start,Direction face,Vec3 offset){}
     static boolean busy(UUID id){return ACTIVE.containsKey(id)||RaidCharges.busy(id);}
     static boolean busy(SecurityEntity lock){return RaidCharges.busy(lock)||ACTIVE.values().stream().anyMatch(b->b.lock==lock);}
-    static void clear(){ACTIVE.clear();}
+    private static final Map<UUID,net.minecraft.server.level.ServerBossEvent> HUD=new HashMap<>();
+    static void clear(){ACTIVE.clear();HUD.values().forEach(net.minecraft.server.level.ServerBossEvent::removeAllPlayers);HUD.clear();}
+    private static void hud(ServerLevel l,long now){
+        if(now%20!=0)return;
+        var data=HearthData.get(l);
+        Set<UUID> active=new HashSet<>();
+        for(ServerPlayer p:l.players()){
+            long left=data.raidRemaining(p.getUUID(),now);if(left<=0)continue;
+            active.add(p.getUUID());
+            var bar=HUD.computeIfAbsent(p.getUUID(),id->new net.minecraft.server.level.ServerBossEvent(
+                net.minecraft.network.chat.Component.literal("РЕЙД"),net.minecraft.world.BossEvent.BossBarColor.RED,net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
+            int sec=(int)((left+19)/20);
+            bar.setName(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT,"РЕЙД %d:%02d",sec/60,sec%60)));
+            bar.setProgress(Math.clamp((float)left/RaidRules.WINDOW,0,1));bar.addPlayer(p);
+        }
+        for(var it=HUD.entrySet().iterator();it.hasNext();){var e=it.next();if(!active.contains(e.getKey())){e.getValue().removeAllPlayers();it.remove();}}
+    }
     private static void visual(Breach b,byte state,int age){
         RaidVisualNetwork.send(b.player,b.lock.getBlockPos(),state,age,b.tool.ticks(b.lock.slots()),b.face,b.offset);
     }
@@ -110,6 +126,7 @@ final class Raids {
             (b.reclaim?lock.reclaimable(p):eligible(l,hearth(l,b.hearth),p,b.team));
     }
     static void tick(ServerLevel l,long now){
+        hud(l,now);
         for(var it=ACTIVE.values().iterator();it.hasNext();){
             Breach b=it.next();
             if(!valid(l,b)){it.remove();visual(b,RaidVisualNetwork.STOP,0);Hearths.tell(b.player,"Взлом прерван.");continue;}

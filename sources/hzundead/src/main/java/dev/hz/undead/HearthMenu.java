@@ -20,8 +20,8 @@ final class HearthMenu extends AbstractContainerMenu {
         for(int i=0;i<9;i++)addSlot(new Slot(container,i,8+i*18,24){
             @Override public boolean mayPlace(ItemStack stack){return HearthEntity.fuel(stack);}
         });
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,8+col*18,145+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,8+col*18,199));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,8+col*18,169+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,8+col*18,223));
     }
     int burnRemaining(){return data.get(0);}
     int burnDuration(){return data.get(1);}
@@ -30,8 +30,25 @@ final class HearthMenu extends AbstractContainerMenu {
     int buildCooldown(){return data.get(6);}
     boolean raided(){return data.get(7)!=0;}
     private boolean removeConfirm;
+    private net.minecraft.core.BlockPos target;
     @Override public boolean clickMenuButton(Player player,int id){
         if(hearth==null||!(player instanceof net.minecraft.server.level.ServerPlayer p)||!stillValid(player)||p.containerMenu!=this)return false;
+        if(id==3&&hearth.isOwner(p)){
+            var targets=HearthData.get(p.serverLevel()).targets(p.getUUID());
+            if(targets.isEmpty()){target=null;Hearths.tell(p,"Нет свободных захваченных Очагов.");return true;}
+            target=targets.get((targets.indexOf(target)+1)%targets.size());
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Цель переноса: "+target.toShortString()+". Нажмите «Перенести»."));
+            return true;
+        }
+        if(id==4&&hearth.isOwner(p)){
+            var l=p.serverLevel();var d=HearthData.get(l);
+            if(target==null||!d.relocate(hearth.getBlockPos(),target,p.getUUID(),l.getGameTime())){
+                Hearths.tell(p,"Выберите свободный захваченный Очаг. Перенос во время рейда запрещён.");return true;
+            }
+            hearth.releaseOwnership(l);p.closeContainer();
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("База перенесена: "+target.toShortString()+". Вещи остались на прежнем месте."));
+            return true;
+        }
         if(id==1){removeConfirm=false;boolean ok=hearth.toggleBuilding(p);Hearths.tell(p,ok?"Режим строительства изменён.":"Переключение недоступно (владелец, режим рейда или КД).");return true;}
         if(id==2&&BuildTool.holding(p)&&hearth.isOwner(p)){
             if(!removeConfirm){removeConfirm=true;Hearths.tell(p,"Нажмите ещё раз для подтверждения демонтажа.");return true;}

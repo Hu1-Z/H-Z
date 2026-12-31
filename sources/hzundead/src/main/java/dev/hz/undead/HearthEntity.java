@@ -27,6 +27,7 @@ final class HearthEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items=NonNullList.withSize(9,ItemStack.EMPTY);
     private final Set<UUID> trusted=new HashSet<>();
     private int remaining,duration;
+    private long outage=-1,noFort=-1,doorsCleared=-1;
     private UUID captor,captureOwner,captureTeam;
     private int captureTicks,capturePhase;
     private boolean phaseRunning;
@@ -127,7 +128,7 @@ final class HearthEntity extends BaseContainerBlockEntity {
                 UUID id=captor;Set<UUID> defenders=defenders();
                 if(data.transfer(worldPosition,id)){
                     for(UUID d:defenders){ServerPlayer defender=l.getServer().getPlayerList().getPlayer(d);if(defender!=null)defender.sendSystemMessage(Component.literal("Ваш Очаг захвачен!").withStyle(net.minecraft.ChatFormatting.RED));}
-                    clearTrust();cancelCapture("Очаг захвачен. Топливо и замки сохранены.");
+                    releaseOwnership(l);cancelCapture("Очаг захвачен. Он ничейный, сейфы вскрыты; можно присвоить или перенести базу.");
                 }else cancelCapture("Захват не удался.");
             }else{
                 pauseCapture(l,"Этап "+stage+"/3 завершён. Нажмите ПКМ для следующего этапа.");
@@ -138,6 +139,54 @@ final class HearthEntity extends BaseContainerBlockEntity {
             data.touchRaid(worldPosition,now);
             if(captureTicks%60==0)Raids.signal(l,worldPosition);
             Hearths.tell(p,"Этап "+(capturePhase+1)+"/3: "+(RaidRules.PHASE-captureTicks+19)/20+" сек.");
+        }
+    }
+    void releaseOwnership(ServerLevel l){
+        clearTrust();remaining=duration=0;outage=l.getGameTime();noFort=doorsCleared=-1;
+        BlockState state=getBlockState();if(state.getValue(HearthBlock.LIT))l.setBlock(worldPosition,state.setValue(HearthBlock.LIT,false),3);
+        for(SecurityEntity lock:locks(l,false))lock.syncCapture(l);
+        setChanged();
+    }
+    private List<SecurityEntity> locks(ServerLevel l,boolean load){
+        List<SecurityEntity> result=new ArrayList<>();
+        int r=HearthMath.HORIZONTAL;
+        for(int x=(worldPosition.getX()-r)>>4;x<=(worldPosition.getX()+r)>>4;x++)
+            for(int z=(worldPosition.getZ()-r)>>4;z<=(worldPosition.getZ()+r)>>4;z++){
+                var chunk=load?l.getChunk(x,z):l.getChunkSource().getChunkNow(x,z);
+                if(chunk!=null)for(var be:new ArrayList<>(chunk.getBlockEntities().values()))
+                    if(be instanceof SecurityEntity lock&&Raids.inside(worldPosition,be.getBlockPos()))result.add(lock);
+            }
+        return result;
+    }
+    private void upkeep(ServerLevel l,boolean lit,long now){
+        if(!HearthData.get(l).registered(worldPosition))return;
+        if(lit){
+            if(outage>=0||noFort>=0||doorsCleared>=0){outage=noFort=doorsCleared=-1;setChanged();}
+            if(now%SecurityConfig.interval()==0&&!underRaid())ProtectionBlocks.upkeep(l,worldPosition,3);
+            return;
+        }
+        if(outage<0){
+            outage=now;setChanged();UUID owner=owner();
+            if(owner!=null){var p=l.getServer().getPlayerList().getPlayer(owner);if(p!=null)p.sendSystemMessage(Component.literal("Ваш Очаг потух! Укрепления начнут разрушаться после отсрочки.").withStyle(net.minecraft.ChatFormatting.RED));}
+        }
+        if(now%SecurityConfig.interval()!=0)return;
+        if(now-outage>=SecurityConfig.grace())ProtectionBlocks.upkeep(l,worldPosition,-1);
+        if(ProtectionBlocks.hasStructures(l,worldPosition)){
+            if(noFort>=0||doorsCleared>=0){noFort=doorsCleared=-1;setChanged();}
+            return;
+        }
+        if(noFort<0){noFort=now;setChanged();}
+        if(now-noFort<SecurityConfig.doors())return;
+        if(doorsCleared<0){
+            for(SecurityEntity lock:locks(l,true))if(lock.kind()==SecurityBlock.Kind.DOOR&&!lock.isRemoved())l.removeBlock(lock.getBlockPos(),false);
+            doorsCleared=now;setChanged();
+        }
+        if(now-doorsCleared>=SecurityConfig.collapse()){
+            for(SecurityEntity lock:locks(l,true))if(!lock.isRemoved()){
+                if(lock.kind()!=SecurityBlock.Kind.DOOR)Containers.dropContents(l,lock.getBlockPos(),lock.inventory());
+                l.removeBlock(lock.getBlockPos(),false);
+            }
+            l.removeBlock(worldPosition,false);
         }
     }
     static void tick(Level level,BlockPos pos,BlockState state,HearthEntity hearth){
@@ -157,11 +206,14 @@ final class HearthEntity extends BaseContainerBlockEntity {
                 }
             }
         }
+        if(!claimed)hearth.remaining=hearth.duration=0;
         boolean lit=claimed&&hearth.remaining>0;
+        state=hearth.getBlockState();
         if(lit!=state.getValue(HearthBlock.LIT)){
             level.setBlock(pos,state.setValue(HearthBlock.LIT,lit),3);hearth.setChanged();
         }
         if(lit&&l.getGameTime()%20==0)hearth.setChanged();
+        hearth.upkeep(l,lit,l.getGameTime());
     }
     @Override public void setRemoved(){cancelCapture("Захват прерван: Очаг выгружен.");super.setRemoved();}
     @Override public int getContainerSize(){return items.size();}
@@ -172,13 +224,14 @@ final class HearthEntity extends BaseContainerBlockEntity {
     @Override protected AbstractContainerMenu createMenu(int id,Inventory inventory){return new HearthMenu(id,inventory,this);}
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup){
         super.loadAdditional(tag,lookup);ContainerHelper.loadAllItems(tag,items,lookup);
+        outage=tag.contains("outage")?tag.getLong("outage"):-1;noFort=tag.contains("noFort")?tag.getLong("noFort"):-1;doorsCleared=tag.contains("doorsCleared")?tag.getLong("doorsCleared"):-1;
         remaining=Math.max(0,tag.getInt("remaining"));duration=Math.max(remaining,tag.getInt("duration"));
         trusted.clear();ListTag list=tag.getList("trusted",Tag.TAG_INT_ARRAY);
         for(int i=0;i<list.size()&&trusted.size()<MAX_TRUSTED;i++){try{trusted.add(NbtUtils.loadUUID(list.get(i)));}catch(IllegalArgumentException ignored){}}
     }
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup){
         super.saveAdditional(tag,lookup);ContainerHelper.saveAllItems(tag,items,lookup);
-        tag.putInt("remaining",remaining);tag.putInt("duration",duration);
+        tag.putLong("outage",outage);tag.putLong("noFort",noFort);tag.putLong("doorsCleared",doorsCleared);tag.putInt("remaining",remaining);tag.putInt("duration",duration);
         ListTag list=new ListTag();for(UUID id:trusted)list.add(NbtUtils.createUUID(id));tag.put("trusted",list);
     }
 }

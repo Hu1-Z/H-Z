@@ -61,7 +61,7 @@ final class BuildTool extends Item {
         var data=HearthData.get(l);
         BlockPos h=data.claimAt(pos);UUID owner=h==null?null:data.owner(h);
         if(h!=null&&data.raidActive(h,l.getGameTime()))return false;
-        return owner!=null&&(p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID()));
+        return h!=null&&(owner==null||p.getUUID().equals(owner)||HZTeams.sameTeam(l.getServer(),owner,p.getUUID()));
     }
     private static boolean has(ServerPlayer p,Item item){return BuildMaterials.has(p,item,FortificationRules.RESOURCE_COUNT);}
     private static boolean consume(ServerPlayer p,Item item){return BuildMaterials.consume(p,item,FortificationRules.RESOURCE_COUNT);}
