@@ -14,7 +14,7 @@ final class RaidExplosion {
         var direct=explosion.getDirectSourceEntity();
         if(direct==null)return 1;
         var id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType());
-        return id.getNamespace().equals("lrtactical")&&id.getPath().equals("grenade_entity")?2:1;
+        return id.getNamespace().equals("lrtactical")&&(id.getPath().equals("explode_grenade")||id.getPath().equals("sticky_grenade_entity"))?2:1;
     }
     static void detonate(ServerLevel level, Entity source, Vec3 pos, float power){
         boolean previous=ACTIVE.get();
