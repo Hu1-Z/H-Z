@@ -60,6 +60,8 @@ public final class Undead {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST,BuildTool::left);
         StalkerTypes.register(modBus);
         UndeadItems.register(modBus);
+        HZCreativeTab.register(modBus);
+        NeoForge.EVENT_BUS.addListener(TrophyDrops::drop);
         modBus.addListener(RegionNetwork::register);
         modBus.addListener(CrowdNetwork::register);
         modBus.addListener(RaidVisualNetwork::register);

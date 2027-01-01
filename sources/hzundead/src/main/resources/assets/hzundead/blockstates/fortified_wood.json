@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "minecraft:block/oak_planks"
+        "model": "hzundead:block/fortified_wood"
       }
     },
     {

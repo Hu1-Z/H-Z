@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:wires",
+    "hzitems:batteries",
+    "hzitems:circuit_board",
+    "hzitems:fuse",
+    "hzitems:processor"
+  ]
+}

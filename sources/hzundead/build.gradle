@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.5.2'
+version = '1.2.0-alpha.5.3'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -143,3 +143,10 @@ tasks.register('verifyAcidSurfaceRules', JavaExec) {
     mainClass = 'dev.hz.undead.AcidSurfaceRulesTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyAcidSurfaceRules') }
+
+tasks.register('verifyHZItemsIntegration', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    mainClass = 'dev.hz.undead.HZItemsIntegrationTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyHZItemsIntegration') }

@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "minecraft:block/iron_block"
+        "model": "hzundead:block/fortified_iron"
       }
     },
     {

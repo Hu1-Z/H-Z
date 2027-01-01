@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "minecraft:block/cobblestone"
+        "model": "hzundead:block/fortified_stone"
       }
     },
     {

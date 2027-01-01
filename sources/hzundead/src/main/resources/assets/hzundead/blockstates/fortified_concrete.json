@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "minecraft:block/black_concrete"
+        "model": "hzundead:block/fortified_concrete"
       }
     },
     {

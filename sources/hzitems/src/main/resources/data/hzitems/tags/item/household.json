@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:cloth",
+    "hzitems:electrical_tape",
+    "hzitems:plastic_parts",
+    "hzitems:empty_can",
+    "hzitems:rubber_scrap",
+    "hzitems:rope"
+  ]
+}

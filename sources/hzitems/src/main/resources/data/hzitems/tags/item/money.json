@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:money_1",
+    "hzitems:money_10",
+    "hzitems:money_100",
+    "hzitems:money_500",
+    "hzitems:money_1000",
+    "hzitems:money_hzb"
+  ]
+}

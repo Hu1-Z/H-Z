@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "minecraft:block/bricks"
+        "model": "hzundead:block/fortified_brick"
       }
     },
     {

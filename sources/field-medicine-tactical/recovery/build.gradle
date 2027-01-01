@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'dev.fieldmed'
-version = '2.1.3-ruslan.5-recovered.1'
+version = '2.1.3-ruslan.5-recovered.2'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories { mavenCentral() }
 neoForge { version = '21.1.268' }

@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzundead"
-version="1.2.0-alpha.5.2"
+version="1.2.0-alpha.5.3"
 displayName="H-Z Undead Rework"
 description="Regional infected population control, HZTeam and base security for H-Z."
 [[dependencies.hzundead]]

@@ -46,7 +46,11 @@ final class BuildTool extends Item {
         PlaceIntent mark=PLACE_INTENTS.remove(p.getUUID());
         return mark!=null&&mark.level==p.serverLevel()&&mark.expires>=p.serverLevel().getGameTime()&&mark.pos.equals(pos)&&mark.face==face;
     }
-    static Item resource(int tier){
+    static boolean usesHZItems(){return net.neoforged.fml.ModList.get().isLoaded("hzitems");}
+    static Item resource(int tier){return resource(tier,usesHZItems());}
+    static Item resource(int tier,boolean modern){
+        if(tier<0||tier>=FortificationMaterials.IDS.length)return Items.AIR;
+        if(modern)return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("hzitems",FortificationMaterials.IDS[tier]));
         return switch(tier){
             case 0->Items.STICK;case 1->Items.FLINT;case 2->Items.COPPER_INGOT;
             case 3->BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("supplementaries","ash"));
@@ -69,8 +73,14 @@ final class BuildTool extends Item {
         if(item!=Items.AIR)BuildMaterials.refund(p,new ItemStack(item,FortificationRules.RESOURCE_COUNT));
     }
     private static boolean install(ServerLevel l,ServerPlayer p,BlockPos pos,int tier){
-        if(!p.isCreative()&&!consume(p,resource(tier))){Hearths.tell(p,"Недостаточно ресурсов для строительства (3 ед.).");return false;}
-        if(!ProtectionBlocks.install(l,pos,tier)){if(!p.isCreative())give(p,resource(tier));return false;}
+        boolean charged=!p.isCreative(),modern=usesHZItems();
+        Item material=resource(tier,modern);
+        if(charged&&!consume(p,material)){
+            Hearths.tell(p,material==Items.AIR?"Материал для строительства не зарегистрирован.":"Недостаточно ресурсов для строительства (3 ед. "+material.getDefaultInstance().getHoverName().getString()+").");return false;
+        }
+        int prior=ProtectionBlocks.tier(l.getBlockState(pos));
+        if(!ProtectionBlocks.install(l,pos,tier)){if(charged)give(p,material);return false;}
+        ProtectionLedger.get(l).recordPurchase(pos,prior,tier,charged,modern);
         l.playSound(null,pos,l.getBlockState(pos).getSoundType().getPlaceSound(),net.minecraft.sounds.SoundSource.BLOCKS,1,.9f);
         return true;
     }
@@ -98,7 +108,10 @@ final class BuildTool extends Item {
         }
         if(!canBuild(l,pos,p)){Hearths.tell(p,"Нельзя улучшать чужие укрепления или строить во время рейда.");return InteractionResult.FAIL;}
         if(tier>=4){Hearths.tell(p,"Максимальный уровень укрепления. "+ProtectionLedger.get(l).health(pos,tier)+"/"+FortificationRules.hp(tier)+" HP");return InteractionResult.CONSUME;}
-        if(!p.isCreative()&&!has(p,resource(tier+1))){Hearths.tell(p,"Для улучшения необходимо 3 ед. "+new ItemStack(resource(tier+1)).getHoverName().getString());return InteractionResult.FAIL;}
+        if(!p.isCreative()&&!has(p,resource(tier+1))){
+            Item material=resource(tier+1);
+            Hearths.tell(p,material==Items.AIR?"Материал для улучшения не зарегистрирован.":"Для улучшения необходимо 3 ед. "+material.getDefaultInstance().getHoverName().getString());return InteractionResult.FAIL;
+        }
         String reason=p.isCreative()?null:BuildZones.placement(l,pos,ProtectionBlocks.TIERS.get(tier+1).get().defaultBlockState());
         if(reason!=null){Hearths.tell(p,reason);return InteractionResult.FAIL;}
         HearthData data=HearthData.get(l);BlockPos h=data.claimAt(pos);
@@ -128,8 +141,12 @@ final class BuildTool extends Item {
         if(!p.isCreative()&&hearth!=null&&pos.getY()==hearth.getY()-1&&BuildZones.contains(BuildZones.hearthBox(hearth),pos.above())){
             Hearths.tell(p,"Нельзя убрать пол под Очагом.");return;
         }
-        if(!p.isCreative())for(int i=0;i<=tier;i++)if(resource(i)==Items.AIR){Hearths.tell(p,"Не найден ресурс возврата. Установите Supplementaries.");return;}
-        if(l.removeBlock(pos,false)&&!p.isCreative())for(int i=0;i<=tier;i++)give(p,resource(i));
+        var ledger=ProtectionLedger.get(l);
+        int paid=ledger.paidMask(pos,tier),modern=ledger.modernMask(pos,tier);
+        if(!p.isCreative())for(int i=0;i<=tier;i++)if((paid&(1<<i))!=0&&resource(i,(modern&(1<<i))!=0)==Items.AIR){
+            Hearths.tell(p,"Не найден исходный ресурс возврата. Проверьте HZItems и Supplementaries.");return;
+        }
+        if(l.removeBlock(pos,false)&&!p.isCreative())for(int i=0;i<=tier;i++)if((paid&(1<<i))!=0)give(p,resource(i,(modern&(1<<i))!=0));
     }
     static void tick(ServerLevel l,long now){
         if(now%20==0)PLACE_INTENTS.values().removeIf(mark->mark.expires<now);

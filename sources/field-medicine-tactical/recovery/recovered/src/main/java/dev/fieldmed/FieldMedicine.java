@@ -52,6 +52,7 @@ public final class FieldMedicine {
 
    public FieldMedicine(IEventBus var1, ModContainer var2) {
       Kit.register(var1);
+      HZCreativeTab.register(var1);
       ATTACHMENTS.register(var1);
       ThermalItems.register(var1);
       StoveBlock.register(var1);
