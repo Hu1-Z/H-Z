@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class BloodCompat {
     public BloodCompat(IEventBus modBus) {
         modBus.addListener(BleedSync::register);
+        modBus.addListener(TrailNetwork::register);
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.LOWEST,BleedSync::tick);
         bus.addListener(EventPriority.LOWEST,BleedSync::afterDamage);

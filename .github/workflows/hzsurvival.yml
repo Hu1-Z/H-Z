@@ -253,11 +253,11 @@ jobs:
       - name: Verify artifact
         working-directory: sources/hzbloodcompat
         run: |
-          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.1.9.jar
+          python3 tools/verify_artifact.py build/libs/hz-blood-compat-0.2.0.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hz-blood-compat
-          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.1.9.jar
+          path: sources/hzbloodcompat/build/libs/hz-blood-compat-0.2.0.jar
           if-no-files-found: error
 
 
