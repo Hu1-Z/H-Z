@@ -171,6 +171,9 @@ final class RaidBags extends SavedData{
         if(data.orphaned.removeIf(pos->{if(!l.hasChunkAt(pos))return false;if(data.at(pos)==null&&l.getBlockState(pos).getBlock() instanceof BagBlock)l.removeBlock(pos,false);return true;}))data.setDirty();
         if(data.exhausted.removeIf(id->!HearthData.get(l).attacking(id,now)))data.setDirty();
         for(Bag b:List.copyOf(data.bags.values())){
+            if(b.type==RaidEquipmentRules.Bag.RAIDER&&b.uses>0&&!HearthData.get(l).attacking(b.owner,now)){
+                data.index(new Bag(b.owner,b.type,b.head,b.facing,b.hp,0));data.setDirty();
+            }
             if(!l.hasChunkAt(b.head)||!l.hasChunkAt(b.foot()))continue;
             if(!data.intact(l,b)){data.remove(l,b);continue;}
             if(b.type==RaidEquipmentRules.Bag.HOME&&!placeAllowed(l,b))data.remove(l,b);
@@ -194,7 +197,7 @@ final class RaidBags extends SavedData{
             Bag b=data.at(pos);if(b!=null)heads.add(b.head);
         }
         e.getAffectedBlocks().removeIf(p->l.getBlockState(p).getBlock() instanceof BagBlock);
-        if(RaidExplosion.manualStructures())return;
+        if(RaidExplosion.manualStructures()||RaidExplosion.lrFrag(e.getExplosion().getDirectSourceEntity()))return;
         // Resistance keeps normal terrain logic from deleting these blocks. The exposed
         // game object is separately tested for a direct game explosion.
         int multiplier=RaidExplosion.structureMultiplier(e.getExplosion());

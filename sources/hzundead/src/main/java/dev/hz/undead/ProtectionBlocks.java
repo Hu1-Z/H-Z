@@ -44,6 +44,7 @@ final class ProtectionBlocks {
     static void register(IEventBus bus){
         BLOCKS.register(bus);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,ProtectionBlocks::explosion);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH,RaidExplosion::livingDamage);
         NeoForge.EVENT_BUS.addListener(BuildZones::place);
         NeoForge.EVENT_BUS.addListener(BuildZones::breaking);
         NeoForge.EVENT_BUS.addListener(BuildZones::piston);
@@ -116,8 +117,31 @@ final class ProtectionBlocks {
         if(!(e.getLevel() instanceof ServerLevel l))return;
         e.getAffectedBlocks().removeIf(p->tier(l.getBlockState(p))>=0);
         if(!RaidExplosion.manualStructures()){
-            var source=e.getExplosion().getIndirectSourceEntity();
-            blast(l,e.getExplosion().center(),e.getExplosion().radius(),false,source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null,RaidExplosion.structureMultiplier(e.getExplosion()));
+            var explosion=e.getExplosion();var source=explosion.getIndirectSourceEntity();
+            UUID attacker=source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null;
+            if(RaidExplosion.lrGrenade(explosion.getDirectSourceEntity())){
+                RaidPropNetwork.burst(l,explosion.center(),explosion.radius());
+                if(RaidExplosion.lrFrag(explosion.getDirectSourceEntity())){
+                    fragBlast(l,explosion.center(),attacker);
+                    return;
+                }
+            }
+            blast(l,explosion.center(),explosion.radius(),false,attacker,RaidExplosion.structureMultiplier(explosion));
+        }
+    }
+    private static void fragBlast(ServerLevel l,Vec3 center,UUID attacker){
+        if(!Hearths.overworld(l))return;
+        BlockPos first=new BlockPos(FortificationRules.fragMin(center.x),FortificationRules.fragMin(center.y),FortificationRules.fragMin(center.z));
+        Set<BlockPos> claims=new HashSet<>(),bags=new HashSet<>();
+        for(BlockPos b:BlockPos.betweenClosed(first,first.offset(1,1,1))){
+            if(!l.hasChunkAt(b))continue;
+            if(tier(l.getBlockState(b))>=0){
+                BlockPos claim=HearthData.get(l).claimAt(b);
+                if(claim!=null&&claims.add(claim))RaidCharges.registerRaid(l,claim,attacker);
+                damage(l,b,FortificationRules.FRAG_GRENADE);
+            }
+            RaidBags.Bag bag=RaidBags.get(l).at(b);
+            if(bag!=null&&bags.add(bag.head()))RaidBags.damage(l,bag.head(),FortificationRules.FRAG_GRENADE);
         }
     }
     private static final class Tacz{

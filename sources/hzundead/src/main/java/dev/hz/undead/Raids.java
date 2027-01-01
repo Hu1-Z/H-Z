@@ -28,7 +28,10 @@ final class Raids {
         var data=HearthData.get(l);
         Set<UUID> active=new HashSet<>();
         for(ServerPlayer p:l.players()){
-            long left=data.raidRemaining(p.getUUID(),now);if(left<=0)continue;
+            long left=Math.max(data.raidRemaining(p.getUUID(),now),data.ownedRaidRemaining(p.getUUID(),now));
+            BlockPos claim=data.claimAt(p.blockPosition());
+            if(claim!=null)left=Math.max(left,data.raidRemainingAt(claim,now));
+            if(left<=0)continue;
             active.add(p.getUUID());
             var bar=HUD.computeIfAbsent(p.getUUID(),id->new net.minecraft.server.level.ServerBossEvent(
                 net.minecraft.network.chat.Component.literal("РЕЙД"),net.minecraft.world.BossEvent.BossBarColor.RED,net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS));
@@ -126,7 +129,7 @@ final class Raids {
             (b.reclaim?lock.reclaimable(p):eligible(l,hearth(l,b.hearth),p,b.team));
     }
     static void tick(ServerLevel l,long now){
-        hud(l,now);
+        HearthData.get(l).expireRaids(now);
         for(var it=ACTIVE.values().iterator();it.hasNext();){
             Breach b=it.next();
             if(!valid(l,b)){it.remove();visual(b,RaidVisualNetwork.STOP,0);Hearths.tell(b.player,"Взлом прерван.");continue;}
@@ -153,5 +156,6 @@ final class Raids {
                 if(elapsed%60==0)signal(l,b.lock.getBlockPos());
             }
         }
+        hud(l,now);
     }
 }

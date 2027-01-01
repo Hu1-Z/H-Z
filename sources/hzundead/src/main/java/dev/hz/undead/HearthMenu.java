@@ -42,8 +42,14 @@ final class HearthMenu extends AbstractContainerMenu {
         }
         if(id==4&&hearth.isOwner(p)){
             var l=p.serverLevel();var d=HearthData.get(l);
-            if(target==null||!d.relocate(hearth.getBlockPos(),target,p.getUUID(),l.getGameTime())){
-                Hearths.tell(p,"Выберите свободный захваченный Очаг. Перенос во время рейда запрещён.");return true;
+            if(d.raidActive(hearth.getBlockPos(),l.getGameTime())||target!=null&&d.raidActive(target,l.getGameTime())){
+                Hearths.tell(p,"Перенос недоступен: идёт рейд.");return true;
+            }
+            if(target==null||!d.targets(p.getUUID()).contains(target)){
+                Hearths.tell(p,"Сначала выберите свободный захваченный Очаг.");return true;
+            }
+            if(!d.relocate(hearth.getBlockPos(),target,p.getUUID(),l.getGameTime())){
+                Hearths.tell(p,"Перенос недоступен: проверьте владельца и выбранный Очаг.");return true;
             }
             hearth.releaseOwnership(l);p.closeContainer();
             p.sendSystemMessage(net.minecraft.network.chat.Component.literal("База перенесена: "+target.toShortString()+". Вещи остались на прежнем месте."));

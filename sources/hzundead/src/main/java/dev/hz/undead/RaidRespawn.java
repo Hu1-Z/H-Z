@@ -68,7 +68,8 @@ public final class RaidRespawn{
             delay(p,home),delay(p,raider),raider==null?0:RaidEquipmentRules.RAIDER_RESPAWNS-raider.uses()));
     }
     private static void choose(ServerPlayer p,int choice){
-        if(p.isAlive()||p.isCreative()||p.isSpectator()||data(p).respawnUntil(p.getUUID())<=0||choice<0||choice>2)return;
+        if(p.isAlive()||choice<0||choice>2)return;
+        if(choice!=0&&(p.isCreative()||p.isSpectator()||data(p).respawnUntil(p.getUUID())<=0))return;
         if(choice!=0){
             RaidBags bags=RaidBags.get(over(p));
             RaidBags.Bag b=bags.choice(over(p),p.getUUID(),choice==1?RaidEquipmentRules.Bag.HOME:RaidEquipmentRules.Bag.RAIDER);

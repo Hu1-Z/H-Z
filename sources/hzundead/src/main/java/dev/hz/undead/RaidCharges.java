@@ -122,10 +122,20 @@ final class RaidCharges extends SavedData {
                 data.setDirty();if(!s.p.isCreative())s.stack.shrink(1);s.p.getInventory().setChanged();
                 RaidVisualNetwork.send(s.p,s.pos,RaidVisualNetwork.STOP,0,0,s.face,s.offset);
                 Hearths.tell(s.p,"Установлено. Таймер: "+s.type.fuseTicks/20+" сек.");
-            }else if(age%10==0)visual(s,(int)age);
+            }else {
+                if(age%10==0)visual(s,(int)age);
+                // Discrete keypad clicks during placement, emitted by the server for nearby players.
+                if(age%5==0)l.playSound(null,s.pos,SoundEvents.STONE_BUTTON_CLICK_ON,SoundSource.BLOCKS,.8f,1.3f);
+            }
         }
         for(Planted p:List.copyOf(data.planted.values())){
-            if(now<p.due||!l.hasChunkAt(p.pos))continue;
+            if(!l.hasChunkAt(p.pos))continue;
+            if(now<p.due){
+                long remaining=p.due-now;
+                if(remaining%20==0||remaining<=40&&remaining%5==0)
+                    l.playSound(null,p.pos,SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.BLOCKS,2.4f,1.8f);
+                continue;
+            }
             // Do not skip the edge of a blast if one adjoining chunk is unloaded.
             int r=p.type.cubeSide/2;
             for(int cx=(p.pos.getX()-r)>>4;cx<=(p.pos.getX()+r)>>4;cx++)
@@ -138,7 +148,7 @@ final class RaidCharges extends SavedData {
     private static void detonate(ServerLevel l,Planted p){
         Vec3 center=Vec3.atLowerCornerOf(p.pos).add(p.offset);
         int radius=p.type.cubeSide/2;
-        int damage=p.type==RaidEquipmentRules.Charge.C4?FortificationRules.CHARGE:FortificationRules.CHARGE*3;
+        int damage=p.type==RaidEquipmentRules.Charge.C4?FortificationRules.CHARGE:450;
         Set<BlockPos> locks=new HashSet<>(),bags=new HashSet<>(),claims=new HashSet<>();
         for(BlockPos b:BlockPos.betweenClosed(p.pos.offset(-radius,-radius,-radius),p.pos.offset(radius,radius,radius))){
             if(ProtectionBlocks.tier(l.getBlockState(b))>=0||SecurityBlock.lockAt(l,b)!=null){
@@ -150,7 +160,8 @@ final class RaidCharges extends SavedData {
             if(lock!=null&&locks.add(lock.getBlockPos())&&(lock.kind()==SecurityBlock.Kind.DOOR||
                 lock.getBlockPos().equals(p.pos)&&lock.revision()==p.revision))lock.raidBlast(l);
         }
-        RaidExplosion.detonate(l,null,center,p.type==RaidEquipmentRules.Charge.C4?3f:5f);
+        if(p.type==RaidEquipmentRules.Charge.HEAVY)RaidExplosion.heavy(l,center,p.actor);
+        else RaidExplosion.detonate(l,null,center,3f);
     }
     static RaidCharges load(CompoundTag root,HolderLookup.Provider lookup){
         RaidCharges data=new RaidCharges();ListTag list=root.getList("charges",Tag.TAG_COMPOUND);

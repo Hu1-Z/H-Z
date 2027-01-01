@@ -3,7 +3,7 @@ package dev.hz.undead;
 import com.mojang.math.Axis;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -36,7 +36,7 @@ public final class RaidPropClient {
             if(p.model()>=6){
                 pose.translate(-dir.getStepX()*.008,0,-dir.getStepZ()*.008);
                 pose.mulPose(Axis.YP.rotationDegrees(switch(dir){case NORTH->0;case EAST->-90;case WEST->90;default->180;}));
-                RaidApprovedMesh.draw(p.model()-4,-1,pose,buffers,net.minecraft.client.renderer.LevelRenderer.getLightColor(l,p.pos()),0);
+                RaidApprovedMesh.draw(p.model()-4,-1,pose,buffers,net.minecraft.client.renderer.LevelRenderer.getLightColor(l,p.pos()),OverlayTexture.NO_OVERLAY);
                 pose.popPose();continue;
             }
             switch(dir){
@@ -47,8 +47,8 @@ public final class RaidPropClient {
             }
             int age=p.age()<0?-1:p.age()+(int)(l.getGameTime()-last);
             int light=net.minecraft.client.renderer.LevelRenderer.getLightColor(l,p.pos().relative(dir));
-            if(p.model()==2){pose.scale(.66f,.66f,.66f);RaidMesh.draw(2,age,false,pose,buffers,light,0);}
-            else if(p.model()==4)RaidApprovedMesh.draw(1,age,pose,buffers,light,0);
+            if(p.model()==2){pose.scale(.66f,.66f,.66f);RaidMesh.draw(2,age,false,pose,buffers,light,OverlayTexture.NO_OVERLAY);}
+            else if(p.model()==4)RaidApprovedMesh.draw(1,age,pose,buffers,light,OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         buffers.endBatch();

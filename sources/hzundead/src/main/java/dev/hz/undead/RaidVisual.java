@@ -93,6 +93,11 @@ public final class RaidVisual {
         if(explosion!=null)try{explosion.invoke(null,pos,size);
             try{explosion.getDeclaringClass().getMethod("addFlashEffect",Vec3.class,float.class).invoke(null,pos,size);}catch(ReflectiveOperationException ignored){}
             return;}catch(ReflectiveOperationException|LinkageError ignored){explosion=null;}
-        level.addParticle(ParticleTypes.EXPLOSION,pos.x,pos.y,pos.z,0,0,0);
+        level.addParticle(ParticleTypes.EXPLOSION_EMITTER,pos.x,pos.y,pos.z,0,0,0);
+        level.addParticle(ParticleTypes.FLASH,pos.x,pos.y,pos.z,0,0,0);
+        for(int i=0;i<Math.min(50,(int)(size*10));i++){
+            double x=(level.random.nextDouble()-.5)*size*.4,y=level.random.nextDouble()*size*.35,z=(level.random.nextDouble()-.5)*size*.4;
+            level.addParticle(ParticleTypes.LARGE_SMOKE,pos.x+x,pos.y+y,pos.z+z,x*.08,.05,z*.08);
+        }
     }
 }
