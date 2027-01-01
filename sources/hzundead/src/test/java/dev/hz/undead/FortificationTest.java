@@ -13,8 +13,9 @@ public final class FortificationTest {
         check(FortificationRules.instantUpgrade(true,false)&&FortificationRules.instantUpgrade(false,true));
         check(!FortificationRules.instantUpgrade(false,false));
         check(FortificationRules.hp(0)==100&&FortificationRules.hp(4)==600);
-        check(FortificationRules.CAN_GRENADE==50&&FortificationRules.FRAG_GRENADE==150&&FortificationRules.CHARGE==200);
+        check(FortificationRules.CAN_GRENADE==50&&FortificationRules.M67_GRENADE==80&&FortificationRules.RGN_GRENADE==70&&FortificationRules.CHARGE==200);
         check(FortificationRules.LR_LIVING_MULTIPLIER>=2.5f&&FortificationRules.LR_LIVING_MULTIPLIER<=3f);
+        check(FortificationRules.lrFragDamage("lrtactical:m67")==80&&FortificationRules.lrFragDamage("lrtactical:rgn")==70&&FortificationRules.lrFragDamage("other:m67")==0);
         check(FortificationRules.lrFragId("lrtactical:m67")&&FortificationRules.lrFragId("lrtactical:rgn"));
         check(!FortificationRules.lrFragId("lrtactical:c4")&&!FortificationRules.lrFragId("lrtactical:smoke_grenade")&&!FortificationRules.lrFragId("other:m67")&&!FortificationRules.lrFragId(null));
         check(FortificationRules.fragMin(0.1)==-1&&FortificationRules.fragMin(0.5)==0&&FortificationRules.fragMin(-0.2)==-1);

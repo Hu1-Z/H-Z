@@ -14,7 +14,10 @@
     "TeamChatMixin",
     "LootZoneGuardMixin",
     "LootChestGuardMixin",
-    "RaidRespawnServerMixin"
+    "RaidRespawnServerMixin",
+    "ExplosionOverhaulVisualMixin",
+    "NaturalSpawnerScopeMixin",
+    "NaturalSpawnBudgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

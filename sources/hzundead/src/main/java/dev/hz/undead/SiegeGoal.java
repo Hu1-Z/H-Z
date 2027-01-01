@@ -19,8 +19,10 @@ final class SiegeGoal extends Goal {
     private BlockPos block;
     private Vec3 contact,aim;
     private Path approach;
-    private long retry,deadline,ready,last=Long.MIN_VALUE;
+    private long retry,deadline,ready,last=Long.MIN_VALUE,detourRetry;
     private int failed;
+    private Vec3 progressAt;
+    private long progressSince;
     private boolean detour,running;
     SiegeGoal(NightThreat.Brain b){brain=b;mob=b.mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
     private long now(){return mob.level().getGameTime();}
@@ -62,8 +64,21 @@ final class SiegeGoal extends Goal {
         Vec3 known=intent(brain,now());
         if(known==null || known.distanceToSqr(mob.position())>20*20 || !Sanctuary.clear(l,mob.position(),known))return false;
         var current=mob.getNavigation().getPath();
-        if(current!=null && current.canReach() && !mob.getNavigation().isDone() && !mob.horizontalCollision)return false;
-        if(!EventHooks.canEntityGrief(l,mob) || !brain.context.siege.probe(now()))return false;
+        Vec3 here=mob.position();
+        if(progressAt==null||progressAt.distanceToSqr(here)>.20){progressAt=here;progressSince=now();}
+        boolean stalled=now()-progressSince>=20;
+        if(current!=null && current.canReach() && !mob.getNavigation().isDone() && !mob.horizontalCollision&&!stalled)return false;
+        if(!brain.context.siege.probe(now()))return false;
+        // A wall that cannot be broken is still an obstacle worth navigating around.
+        // Use only last observed memory, not a hidden player's live coordinates.
+        if(now()>=detourRetry&&brain.context.reservePath(now())){
+            Path alternative=mob.getNavigation().createPath(BlockPos.containing(known),0);
+            if(alternative!=null&&alternative.canReach()&&alternative.getNodeCount()>1){
+                block=BlockPos.containing(known);contact=known;aim=known;approach=alternative;detour=true;
+                return true;
+            }
+        }
+        if(!EventHooks.canEntityGrief(l,mob))return false;
         Vec3 from=mob.position().add(0,Math.min(1.2,mob.getBbHeight()*.75),0);
         Vec3 horizontal=known.subtract(mob.position()).multiply(1,0,1);
         if(horizontal.lengthSqr()<.25)return false;
@@ -80,13 +95,37 @@ final class SiegeGoal extends Goal {
             double value=from.distanceToSqr(hit.getLocation())+Math.abs(offset)*2;
             if(value<score){score=value;best=hit;selected=pos;}
         }
-        if(selected==null)return false;
-        // Give ordinary navigation the first chance to find an unobstructed entrance.
-        if(!brain.context.reservePath(now()))return false;
-        Path alternative=mob.getNavigation().createPath(BlockPos.containing(known),0);
-        if(alternative!=null && alternative.canReach()){
-            block=selected;contact=best.getLocation();aim=known;approach=alternative;detour=true;
-            return true;
+        if(selected==null){
+            // A closed leaf may sit just off the center ray of a half-open double door.
+            // Use nearby wooden door candidates only when the actual ray reaches that leaf.
+            for(BlockPos b:BlockPos.betweenClosed(BlockPos.containing(here).offset(-2,-1,-2),BlockPos.containing(here).offset(2,1,2))){
+                if(!l.hasChunkAt(b))continue;
+                BlockPos leaf=Siege.canonical(l,b);
+                if(!(l.getBlockState(leaf).getBlock() instanceof net.minecraft.world.level.block.DoorBlock)||!Siege.permitted(l,leaf))continue;
+                Vec3 dest=Vec3.atCenterOf(leaf);
+                if(dest.subtract(here).dot(d)<.15)continue;
+                BlockHitResult hit=ray(l,from,dest);
+                if(!leaf.equals(hitBlock(l,hit)))continue;
+                double value=from.distanceToSqr(hit.getLocation());
+                if(value<score){score=value;best=hit;selected=leaf.immutable();}
+            }
+        }
+        if(selected==null){
+            // Bounded lateral detour probes for an unbreakable wall. Do not select
+            // arbitrary terrain or chase a hidden player's current location.
+            if(now()<detourRetry)return false;
+            detourRetry=now()+45;
+            for(int sign:new int[]{-1,1}){
+                if(!brain.context.reservePath(now()))break;
+                Vec3 flank=here.add(side.scale(3.0*sign)).add(d.scale(1.0));
+                if(!NightVision.loaded(l,here,flank)||!Sanctuary.clear(l,here,flank))continue;
+                Path path=mob.getNavigation().createPath(BlockPos.containing(flank),0);
+                if(path!=null&&path.canReach()&&path.getNodeCount()>1){
+                    block=BlockPos.containing(flank);contact=flank;aim=known;approach=path;detour=true;
+                    return true;
+                }
+            }
+            return false;
         }
         block=selected;contact=best.getLocation();aim=known;approach=null;
         if(reach(l))return true;
@@ -100,7 +139,7 @@ final class SiegeGoal extends Goal {
         return approach!=null && approach.canReach();
     }
     @Override public void start(){
-        running=true;deadline=now()+100;failed=0;ready=now();
+        running=true;deadline=now()+100;failed=0;ready=now();progressAt=mob.position();progressSince=now();
         if(approach!=null)mob.getNavigation().moveTo(approach,1.12);else mob.getNavigation().stop();
     }
     @Override public boolean canContinueToUse(){
@@ -115,7 +154,11 @@ final class SiegeGoal extends Goal {
         if(last==now() || !(mob.level() instanceof ServerLevel l))return;
         last=now();
         if(!canContinueToUse()){deadline=now();return;}
-        if(detour)return;
+        if(detour){
+            if(progressAt.distanceToSqr(mob.position())>.20){progressAt=mob.position();progressSince=now();}
+            else if(now()-progressSince>=22){detourRetry=now()+50;deadline=now();}
+            return;
+        }
         if(!reach(l)){
             if(approach==null || mob.getNavigation().isDone())deadline=now();
             return;

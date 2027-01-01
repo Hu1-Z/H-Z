@@ -41,6 +41,10 @@ public final class HearthSecurityTest {
         check(multiple.owner(h)==null&&next.equals(multiple.owner(second))&&multiple.epoch(h)==1,"unowned claim and epoch survive reload");
         check(multiple.targets(next).contains(h)&&!multiple.claim(h,next),"captor with home must relocate");
         check(multiple.relocate(second,h,next,202)&&next.equals(multiple.owner(h))&&multiple.owner(second)==null,"relocation releases original home");
+        check(multiple.targets(next).contains(second),"released hearth is a remote free target");
+        check(multiple.claim(third,old)&&multiple.transfer(third,friend),"foreign capture fixture");
+        check(!multiple.targets(next).contains(third)&&!multiple.relocate(h,third,next,202),"foreign reservation protected");
+        check(multiple.targets(friend).contains(third),"captor can select distant target");
         multiple.remove(second);check(!multiple.registered(second),"unowned hearth can be removed");
         check(!restored.attacking(next,201)&&!restored.raidActive(h,201)&&!restored.building(h),"capture clears raid and construction mode");
         var expired=HearthData.load(saved,null);

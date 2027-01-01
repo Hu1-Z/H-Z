@@ -26,6 +26,12 @@ requires(method_section(s,"faceFor"),"descriptor: (Lnet/minecraft/client/multipl
 requires(method_section(s,"floorFaceAt"),"net/minecraft/core/BlockPos.containing:(DDD)Lnet/minecraft/core/BlockPos;")
 f = javap(blood,prefix+"BloodFlight")
 requires(method_section(f,"tick"),"net/minecraft/client/multiplayer/ClientLevel.clip:(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;")
+requires(method_section(f,"launch"),"descriptor: (Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;F[F)V")
+requires(method_section(f,"tick"),"descriptor: (Lnet/minecraft/client/multiplayer/ClientLevel;)V")
+requires(method_section(f,"cap"),"descriptor: ()I")
+assert "java.util.List<tailorworks.betterbloodoverlay_1_20_1.BloodFlight$Drop> drops;" in f
+drop=javap(blood,prefix+"BloodFlight$Drop")
+assert "float vol;" in drop
 c = javap(blood,prefix+"ClientEventHandler")
 requires(method_section(c,"spurt"),"descriptor: (Lnet/minecraft/world/entity/LivingEntity;Ltailorworks/betterbloodoverlay_1_20_1/WoundRecord;F)V")
 requires(method_section(c,"spurt"),"BloodFlight.spurt:")

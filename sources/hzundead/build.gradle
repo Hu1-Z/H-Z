@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '1.2.0-alpha.4.4'
+version = '1.2.0-alpha.4.5'
 base { archivesName = 'hz-undead-rework' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -17,6 +17,7 @@ dependencies {
     compileOnly files('../../modpack/mods/geckolib-neoforge-1.21.1-4.9.5.jar')
     compileOnly files('../../modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     compileOnly files('../../modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar')
+    compileOnly files('../../modpack/mods/explosionoverhaul-0.2.3.0-neoforge.jar')
 }
 // ModDevGradle supplies the mapped Minecraft classes to main only. The
 // persistence test exercises the real SavedData and NBT implementations.
@@ -121,3 +122,10 @@ tasks.register('verifyRaidEquipment', JavaExec) {
     mainClass = 'dev.hz.undead.RaidEquipmentRulesTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyRaidEquipment') }
+
+tasks.register('verifyPopulationBudget', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.undead.PopulationSpawnBudgetTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyPopulationBudget') }

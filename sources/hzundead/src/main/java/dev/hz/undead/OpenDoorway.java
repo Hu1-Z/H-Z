@@ -89,12 +89,16 @@ final class OpenDoorway {
             if(adjacent!=null && Math.abs(adjacent.getStepX())==Math.abs(facing.getStepX())
                     && Math.abs(adjacent.getStepZ())==Math.abs(facing.getStepZ()))
                 gate(gates,center.add(side.scale(.5)),forward,here,aim);
-            // Single open doors (and each leaf if its other half closes).
+            // The open leaf still occupies an edge of this cell. A centered
+            // swept AABB can touch that leaf or the neighbouring closed leaf.
+            // Probe both small offsets and keep only collision-checked routes.
             gate(gates,center,forward,here,aim);
+            gate(gates,center.add(side.scale(.09375)),forward,here,aim);
+            gate(gates,center.subtract(side.scale(.09375)),forward,here,aim);
         }
         gates.sort(Comparator.comparingDouble(Gate::cost));
         // Limit costly ray/sweep checks even in a dense row of doors.
-        for(int i=0;i<Math.min(5,gates.size());i++){
+        for(int i=0;i<Math.min(9,gates.size());i++){
             Gate g=gates.get(i);
             double distance=Math.max(.70,Math.min(3.2,-here.subtract(g.center).dot(g.forward)));
             Vec3 entry=g.center.subtract(g.forward.scale(distance));

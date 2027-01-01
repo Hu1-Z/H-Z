@@ -13,15 +13,19 @@ import net.minecraft.world.item.ItemStack;
 final class HearthMenu extends AbstractContainerMenu {
     private final HearthEntity hearth;
     private final ContainerData data;
+    private final ContainerData relocation=new SimpleContainerData(8);
+    private final Player viewer;
+    private long checked=Long.MIN_VALUE;
+    private java.util.List<net.minecraft.core.BlockPos> choices=java.util.List.of();
     HearthMenu(int id,Inventory inventory){this(id,inventory,new SimpleContainer(9),new SimpleContainerData(8),null);}
     HearthMenu(int id,Inventory inventory,HearthEntity hearth){this(id,inventory,hearth,hearth.data(),hearth);}
     private HearthMenu(int id,Inventory inventory,Container container,ContainerData data,HearthEntity hearth){
-        super(Hearths.MENU.get(),id);this.hearth=hearth;this.data=data;addDataSlots(data);
+        super(Hearths.MENU.get(),id);this.hearth=hearth;this.data=data;this.viewer=inventory.player;addDataSlots(data);addDataSlots(relocation);
         for(int i=0;i<9;i++)addSlot(new Slot(container,i,8+i*18,24){
             @Override public boolean mayPlace(ItemStack stack){return HearthEntity.fuel(stack);}
         });
-        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,8+col*18,169+row*18));
-        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,8+col*18,223));
+        for(int row=0;row<3;row++)for(int col=0;col<9;col++)addSlot(new Slot(inventory,9+row*9+col,8+col*18,185+row*18));
+        for(int col=0;col<9;col++)addSlot(new Slot(inventory,col,8+col*18,239));
     }
     int burnRemaining(){return data.get(0);}
     int burnDuration(){return data.get(1);}
@@ -31,13 +35,37 @@ final class HearthMenu extends AbstractContainerMenu {
     boolean raided(){return data.get(7)!=0;}
     private boolean removeConfirm;
     private net.minecraft.core.BlockPos target;
+    int choiceCount(){return relocation.get(1)&65535;}
+    int choiceIndex(){return relocation.get(0)&65535;}
+    private void writeCoordinate(int slot,int value){relocation.set(slot,value&65535);relocation.set(slot+1,value>>>16);}
+    private int readCoordinate(int slot){return (relocation.get(slot)&65535)|((relocation.get(slot+1)&65535)<<16);}
+    net.minecraft.core.BlockPos selectedTarget(){return choiceIndex()==0?null:new net.minecraft.core.BlockPos(readCoordinate(2),readCoordinate(4),readCoordinate(6));}
+    private void refreshTargets(boolean advance){
+        if(hearth==null||!(viewer instanceof net.minecraft.server.level.ServerPlayer p)||!hearth.isOwner(p))return;
+        var level=p.serverLevel();
+        var data=HearthData.get(level);
+        choices=data.targets(p.getUUID()).stream().filter(q->!data.raidActive(q,level.getGameTime()))
+            .limit(32767).toList();
+        int i=target==null?-1:choices.indexOf(target);
+        if(choices.isEmpty()){target=null;relocation.set(0,0);}
+        else{
+            if(advance||i<0)i=(i+1)%choices.size();
+            target=choices.get(i);relocation.set(0,i+1);
+            writeCoordinate(2,target.getX());writeCoordinate(4,target.getY());writeCoordinate(6,target.getZ());
+        }
+        relocation.set(1,choices.size());checked=level.getGameTime();
+    }
+    @Override public void broadcastChanges(){
+        if(viewer instanceof net.minecraft.server.level.ServerPlayer p&&hearth!=null&&
+            (checked==Long.MIN_VALUE||p.serverLevel().getGameTime()-checked>=20))refreshTargets(false);
+        super.broadcastChanges();
+    }
     @Override public boolean clickMenuButton(Player player,int id){
         if(hearth==null||!(player instanceof net.minecraft.server.level.ServerPlayer p)||!stillValid(player)||p.containerMenu!=this)return false;
         if(id==3&&hearth.isOwner(p)){
-            var targets=HearthData.get(p.serverLevel()).targets(p.getUUID());
-            if(targets.isEmpty()){target=null;Hearths.tell(p,"Нет свободных захваченных Очагов.");return true;}
-            target=targets.get((targets.indexOf(target)+1)%targets.size());
-            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Цель переноса: "+target.toShortString()+". Нажмите «Перенести»."));
+            refreshTargets(true);
+            if(target==null){Hearths.tell(p,"Нет доступных свободных Очагов.");return true;}
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Цель переноса "+choiceIndex()+"/"+choiceCount()+": "+target.toShortString()+". Нажмите «Перенести»."));
             return true;
         }
         if(id==4&&hearth.isOwner(p)){
@@ -45,7 +73,7 @@ final class HearthMenu extends AbstractContainerMenu {
             if(d.raidActive(hearth.getBlockPos(),l.getGameTime())||target!=null&&d.raidActive(target,l.getGameTime())){
                 Hearths.tell(p,"Перенос недоступен: идёт рейд.");return true;
             }
-            if(target==null||!d.targets(p.getUUID()).contains(target)){
+            if(target==null||!d.availableTarget(target,p.getUUID())){
                 Hearths.tell(p,"Сначала выберите свободный захваченный Очаг.");return true;
             }
             if(!d.relocate(hearth.getBlockPos(),target,p.getUUID(),l.getGameTime())){

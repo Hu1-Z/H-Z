@@ -20,12 +20,17 @@ final class HearthData extends SavedData {
     boolean ownsAny(UUID player){return owners.containsValue(player);}
     long epoch(BlockPos pos){return captureEpoch.getOrDefault(identity(pos),0L);}
     boolean registered(BlockPos pos){return identities.containsKey(pos);}
+    boolean availableTarget(BlockPos pos,UUID player){
+        if(!registered(pos)||owner(pos)!=null)return false;
+        UUID captor=captors.get(identity(pos));
+        return captor==null||captor.equals(player);
+    }
     List<BlockPos> targets(UUID player){
-        return owners.keySet().stream().filter(p->owner(p)==null&&player.equals(captors.get(identity(p))))
+        return owners.keySet().stream().filter(p->availableTarget(p,player))
             .sorted(Comparator.comparingLong(BlockPos::asLong)).toList();
     }
     boolean relocate(BlockPos from,BlockPos to,UUID player,long now){
-        if(!player.equals(owner(from))||!targets(player).contains(to)||raidActive(from,now)||raidActive(to,now))return false;
+        if(!player.equals(owner(from))||!availableTarget(to,player)||raidActive(from,now)||raidActive(to,now))return false;
         release(from,null);owners.put(to.immutable(),player);captors.remove(identity(to));setDirty();return true;
     }
     private void release(BlockPos pos,UUID captor){
@@ -75,7 +80,7 @@ final class HearthData extends SavedData {
     }
     boolean claim(BlockPos pos,UUID id){
         if(ownsAny(id))return false;
-        if(registered(pos)&&owner(pos)==null){owners.put(pos.immutable(),id);captors.remove(identity(pos));setDirty();return true;}
+        if(registered(pos)&&owner(pos)==null){if(!availableTarget(pos,id))return false;owners.put(pos.immutable(),id);captors.remove(identity(pos));setDirty();return true;}
         if(placementError(pos,id)!=null)return false;
         index(pos,id,UUID.randomUUID());setDirty();return true;
     }

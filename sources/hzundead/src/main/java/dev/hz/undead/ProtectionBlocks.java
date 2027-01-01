@@ -120,16 +120,16 @@ final class ProtectionBlocks {
             var explosion=e.getExplosion();var source=explosion.getIndirectSourceEntity();
             UUID attacker=source instanceof net.minecraft.server.level.ServerPlayer p?p.getUUID():null;
             if(RaidExplosion.lrGrenade(explosion.getDirectSourceEntity())){
-                RaidPropNetwork.burst(l,explosion.center(),explosion.radius());
-                if(RaidExplosion.lrFrag(explosion.getDirectSourceEntity())){
-                    fragBlast(l,explosion.center(),attacker);
+                int damage=RaidExplosion.lrFragDamage(explosion.getDirectSourceEntity());
+                if(damage>0){
+                    fragBlast(l,explosion.center(),attacker,damage);
                     return;
                 }
             }
             blast(l,explosion.center(),explosion.radius(),false,attacker,RaidExplosion.structureMultiplier(explosion));
         }
     }
-    private static void fragBlast(ServerLevel l,Vec3 center,UUID attacker){
+    private static void fragBlast(ServerLevel l,Vec3 center,UUID attacker,int damage){
         if(!Hearths.overworld(l))return;
         BlockPos first=new BlockPos(FortificationRules.fragMin(center.x),FortificationRules.fragMin(center.y),FortificationRules.fragMin(center.z));
         Set<BlockPos> claims=new HashSet<>(),bags=new HashSet<>();
@@ -138,10 +138,10 @@ final class ProtectionBlocks {
             if(tier(l.getBlockState(b))>=0){
                 BlockPos claim=HearthData.get(l).claimAt(b);
                 if(claim!=null&&claims.add(claim))RaidCharges.registerRaid(l,claim,attacker);
-                damage(l,b,FortificationRules.FRAG_GRENADE);
+                damage(l,b,damage);
             }
             RaidBags.Bag bag=RaidBags.get(l).at(b);
-            if(bag!=null&&bags.add(bag.head()))RaidBags.damage(l,bag.head(),FortificationRules.FRAG_GRENADE);
+            if(bag!=null&&bags.add(bag.head()))RaidBags.damage(l,bag.head(),damage);
         }
     }
     private static final class Tacz{

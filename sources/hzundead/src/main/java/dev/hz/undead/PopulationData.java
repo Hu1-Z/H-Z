@@ -122,7 +122,7 @@ final class PopulationData extends SavedData {
         Resident resident=residents.get(id);if(resident==null)return false;
         Cell c=cells.get(resident.key);if(c==null)return false;
         Profile p=current(level,resident.key);
-        return p.cap>0 && c.population<=p.cap;
+        return p.cap>0; // over-budget stops new admissions; it does not delete a living resident
     }
     void noteDespawnPrevented(UUID id){
         Resident r=residents.get(id);if(r==null)return;
