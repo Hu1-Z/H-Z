@@ -7,10 +7,10 @@
       "status": "HZSurvival 2.1.3-ruslan.5-recovered.1: suppress both BetterBloodOverlay pain vignette colors during existing amoxicillin relief and after full heal; internal fieldmed version unchanged for compatibility. CI verifies actual BBO call sites, recovered ABI/resources, state tests; in-game verification pending."
     },
     {
-      "run_id": 53179562965,
-      "head_sha": "0700fa2defdd79db885ec3319fa494cbde451e16",
+      "run_id": 53183161855,
+      "head_sha": "5d54818b9dac3c54383cb8de808e01d5764ecf6f",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 5.1: future non-SAFE regions default siege on (existing region flags preserved; explicit siege_all command); door collision and obstruction targeting, claim protection and diagnostics; bounded crawler/infected ledge leap and grip search; snow-aware acid surface tiling. CI build, geometry regression and archive checks passed; in-game AI, overlays and protection QA pending."
+      "status": "HZUndead 1.2.0 Alpha 5.2: supported roof, window and landing exits for tagged vines/ivy/roots/ladders, contact across small gaps, useful-target route selection, stall detection and short repeated-column memory. Retains Alpha 5.1 leap/ledge mechanics. Full CI including pinned Immersive Weathering tag and production-source traversal regression passed; gameplay climbing QA pending. HZSurvival and H-Z Blood Compat retain exact Alpha 5.1 artifacts."
     },
     {
       "run_id": 53179562965,
