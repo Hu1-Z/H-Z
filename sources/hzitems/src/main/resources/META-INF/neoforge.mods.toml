@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="hzitems"
+version="1.0.0"
+displayName="HZItems"
+description="Original H-Z scavenging materials, mutant trophies and fictional currency."
+[[dependencies.hzitems]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.hzitems]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

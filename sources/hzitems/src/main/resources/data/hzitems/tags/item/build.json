@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:construction_planks",
+    "hzitems:construction_stone",
+    "hzitems:brick_pack",
+    "hzitems:concrete_mix",
+    "hzitems:rebar_section"
+  ]
+}

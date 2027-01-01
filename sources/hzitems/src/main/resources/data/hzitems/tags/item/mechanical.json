@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:scrap_metal",
+    "hzitems:nuts_bolts",
+    "hzitems:spare_parts"
+  ]
+}

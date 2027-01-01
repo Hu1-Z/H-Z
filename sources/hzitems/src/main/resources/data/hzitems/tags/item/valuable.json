@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:wristwatch",
+    "hzitems:jewelry",
+    "hzitems:data_drive",
+    "hzitems:classified_documents"
+  ]
+}

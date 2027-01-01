@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "hzitems:infected_tissue",
+    "hzitems:crawler_tendon",
+    "hzitems:blister_gland",
+    "hzitems:rotten_growth",
+    "hzitems:split_bone_spur",
+    "hzitems:spitter_acid_sac",
+    "hzitems:brute_bone_plate",
+    "hzitems:mutant_muscle",
+    "hzitems:stalker_claw"
+  ]
+}
