@@ -13,6 +13,7 @@ public final class Alpha5RulesTest {
         check(BileArc.choose(3,0,true)==BileArc.Attack.SPRAY,"near");
         check(BileArc.choose(12,0,true)==BileArc.Attack.DIRECT,"visible far");
         check(BileArc.choose(8,0,false)==BileArc.Attack.LOB,"remembered target");
+        check(BileArc.choose(2.0,0,false)==BileArc.Attack.LOB,"close obstructed fence");
         check(BileArc.lobAllowed(10,9)&&BileArc.lobAllowed(10,-9),"roofs and low ground");
         check(!BileArc.lobAllowed(16,0)&&!BileArc.lobAllowed(3,30),"bounded trajectory");
         for(double rise:new double[]{-9,0,9})for(double h:new double[]{2,3.8,5.6,7.2}){

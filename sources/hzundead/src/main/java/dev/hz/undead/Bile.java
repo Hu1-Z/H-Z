@@ -66,6 +66,23 @@ final class Bile {
             }
             return false;
         }
+        private boolean reposition(ServerLevel level,Vec3 target){
+            Vec3 here=mob.position(),d=target.subtract(here).multiply(1,0,1).normalize();
+            if(d.lengthSqr()<.01)d=new Vec3(1,0,0);
+            Vec3 side=new Vec3(-d.z,0,d.x);
+            for(Vec3 offset:new Vec3[]{side.scale(3),side.scale(-3),d.scale(-3.5)}){
+                Vec3 pos=here.add(offset);
+                if(!NightVision.loaded(level,here,pos)||!Traversal.support(mob,pos)||!Traversal.clear(mob,pos,pos)
+                        ||!Sanctuary.clear(level,here,pos))continue;
+                Vec3 mouth=mob.getEyePosition().add(offset),delta=target.subtract(mouth);
+                if(!BileArc.lobAllowed(delta.horizontalDistance(),delta.y))continue;
+                if(path(level,mouth,target,3.8).isEmpty()&&path(level,mouth,target,7.2).isEmpty())continue;
+                if(!brain.context.reservePath(now()))return false;
+                retreatPath=mob.getNavigation().createPath(BlockPos.containing(pos),0);
+                if(retreatPath!=null&&retreatPath.canReach()){retreat=true;return true;}
+            }
+            return false;
+        }
         @Override public boolean canUse() {
             if(now()<probe||!eligible()||!(mob.level() instanceof ServerLevel level))return false;
             probe=now()+8;retreat=false;trajectory=List.of();attack=BileArc.Attack.NONE;
@@ -105,7 +122,7 @@ final class Bile {
                     if(!trajectory.isEmpty()){attack=BileArc.Attack.LOB;return true;}
                 }
             }
-            return retreat(level,p);
+            return reposition(level,target)||retreat(level,p);
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public boolean canContinueToUse() {
