@@ -23,7 +23,7 @@ public final class PopulationPersistenceTest {
         if(first.population!=7 || first.credits!=800)
             throw new AssertionError("one refund per old natural resident");
         var saved=migrated.save(new CompoundTag(),null);
-        if(saved.getInt("schema")!=4 || saved.getList("residents",Tag.TAG_COMPOUND).size()!=3)
+        if(saved.getInt("schema")!=5 || saved.getList("residents",Tag.TAG_COMPOUND).size()!=3)
             throw new AssertionError("resident migration");
         var restored=PopulationData.load(saved,null);
         var cell = restored.getCell(city, 400);
@@ -82,6 +82,18 @@ public final class PopulationPersistenceTest {
             throw new AssertionError("bounded cache and eviction");
         System.out.println("Region spatial cache: adjacent regions, negative coordinates, mutation and eviction passed");
         System.out.println("Region siege NBT migration and SAFE protection passed");
-        System.out.println("Population NBT v3 to v4 migration, refunds, idempotence and cap passed");
+        var mix=new PopulationData();
+        var adjacent=new PopulationData.Profile(new PopulationData.Key(0,2,"city"),Preset.CITY,32);
+        var other=new PopulationData.Profile(new PopulationData.Key(0,2,"military"),Preset.MILITARY,32);
+        for(int i=0;i<20;i++){
+            var profile=i%2==0?city:adjacent;
+            mix.adoptExternal(new UUID(5,i),profile,100,1,true,mix.chooseInfected(profile)?ZombieMix.INFECTED:ZombieMix.NORMAL);
+        }
+        mix.adoptExternal(new UUID(6,0),city,100,2,true,ZombieMix.OTHER);
+        if(mix.zombieCount(city,ZombieMix.INFECTED)!=4||mix.zombieCount(adjacent,ZombieMix.NORMAL)!=16
+                ||mix.zombieCount(other,ZombieMix.INFECTED)!=0)throw new AssertionError("regional 80:20 excluding mutants");
+        var savedMix=PopulationData.load(mix.save(new CompoundTag(),null),null);
+        if(savedMix.zombieCount(adjacent,ZombieMix.INFECTED)!=4)throw new AssertionError("regional kind persistence");
+        System.out.println("Population NBT migration, refunds, idempotence, cap and regional zombie mix passed");
     }
 }

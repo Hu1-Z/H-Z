@@ -19,7 +19,7 @@ abstract class MutantMotionMixin {
         var level=Minecraft.getInstance().level;
         if(level==null)return;
         if(id>=-88&&id<=-79){CrowdVisual.event(packet.getEntity(level),id);return;}
-        if(id < -96 || id > -89)return;
+        if(id < -98 || id > -89)return;
         AttackVisual.play(packet.getEntity(level),id);
     }
 }

@@ -121,5 +121,7 @@
   "block.hzundead.home_sleeping_bag": "Домашний спальник",
   "item.hzundead.raider_sleeping_bag": "Рейдерский спальник",
   "block.hzundead.raider_sleeping_bag": "Рейдерский спальник",
-  "item.hzundead.can_grenade": "Самодельная граната"
+  "item.hzundead.can_grenade": "Самодельная граната",
+  "item.hzundead.infected_spawn_egg": "Яйцо призыва Заражённого",
+  "tooltip.hzundead.horde.type.8": "Заражённый"
 }

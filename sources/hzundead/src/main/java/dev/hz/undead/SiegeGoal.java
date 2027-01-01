@@ -166,8 +166,8 @@ final class SiegeGoal extends Goal {
         mob.getNavigation().stop();approach=null;
         mob.getLookControl().setLookAt(contact.x,contact.y,contact.z,70,45);
         if(now()<ready)return;
-        ready=now()+(brain.role==EliteRules.Mutant.SPLIT?7:brain.role==EliteRules.Mutant.BRUTE?13:12);
-        if(brain.context.siege.hit(l,mob,block,SiegeRules.strength(brain.role,mob instanceof NightStalker),now())){
+        ready=now()+(ZombieVariant.is(mob)?8:brain.role==EliteRules.Mutant.SPLIT?7:brain.role==EliteRules.Mutant.BRUTE?13:12);
+        if(brain.context.siege.hit(l,mob,block,ZombieVariant.is(mob)&&l.getBlockState(block).is(net.minecraft.tags.BlockTags.WOODEN_DOORS)?2:SiegeRules.strength(brain.role,mob instanceof NightStalker),now())){
             failed=0;mob.swing(InteractionHand.MAIN_HAND);
             if(mob instanceof NightStalker s)s.strike();
             else if(brain.role!=null)l.broadcastEntityEvent(mob,brain.role==EliteRules.Mutant.BRUTE?CombatMath.RAM:

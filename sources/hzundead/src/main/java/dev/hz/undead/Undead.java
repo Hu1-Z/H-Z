@@ -179,18 +179,20 @@ public final class Undead {
         boolean wasTracked=nbt.getBoolean(TRACKED);
         var data=PopulationData.get(l);var profile=PopulationData.profile(l,mob.blockPosition());long now=l.getGameTime();
         if(candidate && !e.loadedFromDisk() && !wasTracked){
-            if(Hearths.activeAt(l,mob.blockPosition()) || blocked(l,mob.blockPosition(),now) || !data.admit(mob.getUUID(),profile,now,weight(mob))){e.setCanceled(true);return;}
+            if(mob.getType()==EntityType.ZOMBIE && data.chooseInfected(profile))ZombieVariant.mark(mob);
+            if(Hearths.activeAt(l,mob.blockPosition()) || blocked(l,mob.blockPosition(),now) || !data.admit(mob.getUUID(),profile,now,weight(mob),ZombieVariant.kind(mob))){e.setCanceled(true);return;}
             natural=true;nbt.putBoolean(MANAGED,true);nbt.putBoolean(TRACKED,true);
         }else if(wasTracked || natural){
-            data.reconcile(l,mob.getUUID(),profile,now,weight(mob),natural);
+            data.reconcile(l,mob.getUUID(),profile,now,weight(mob),natural,ZombieVariant.kind(mob));
             nbt.putBoolean(TRACKED,true);
         }else{
             // Spawner, egg, command and mod-created infected entities count toward
             // the local budget, but do not consume natural-spawn credits.
-            data.adoptExternal(mob.getUUID(),profile,now,weight(mob),!e.loadedFromDisk());
+            data.adoptExternal(mob.getUUID(),profile,now,weight(mob),!e.loadedFromDisk(),ZombieVariant.kind(mob));
             nbt.putBoolean(TRACKED,true);
         }
         rt(l).loaded.put(mob.getUUID(),mob);
+        ZombieVariant.apply(mob);
         EliteCombat.apply(mob);
         CrowdCombat.install(mob);
         threat.join(l,mob);

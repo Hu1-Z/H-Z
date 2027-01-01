@@ -32,6 +32,7 @@ final class CombatMath {
         return elapsed>=QUIET && sinceHeal>=20 && (!day||safe);
     }
     static final int LOW_TUNNEL_STEPS = 14;
+    static final byte DIRECT_SPIT=-97, LOB_SPIT=-98;
     static final byte LEFT = -90, RIGHT = -91, VOMIT = -92, DASH = -93, RAM = -94, SWEEP = -95, GUARD = -96;
     static int phase(double fraction) { return fraction <= .30 ? 2 : fraction <= .65 ? 1 : 0; }
     static double beastSpeed(int phase) { return phase==2 ? .60 : phase==1 ? .24 : 0; }
