@@ -55,5 +55,9 @@ final class TrailSurface {
         }
         return true;
     }
+    static boolean pixelSupported(Level level,TrailStore.Mark m,TrailPixels.Pixel p){
+        var y=floor(level,p.centerX(),m.y(),p.centerZ());
+        return y.isPresent()&&Math.abs(y.getAsDouble()-m.y())<=TOLERANCE;
+    }
     private TrailSurface(){}
 }

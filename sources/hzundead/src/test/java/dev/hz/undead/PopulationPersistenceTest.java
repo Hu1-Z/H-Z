@@ -52,13 +52,16 @@ public final class PopulationPersistenceTest {
         if(reload.getCell(city,400).population!=4||reload.getCell(city,400).credits!=credit+100)
             throw new AssertionError("reprice survives load");
         var regions=new RegionData();var a=new net.minecraft.core.BlockPos(0,0,0);var b=new net.minecraft.core.BlockPos(4,0,4);
-        if(!regions.add("city",a,b,Preset.CITY)||regions.siegeAt(a)||!regions.setSiege("city",true)||!regions.siegeAt(a))
-            throw new AssertionError("region opt-in");
+        if(!regions.add("city",a,b,Preset.CITY)||!regions.siegeAt(a)||!regions.setSiege("city",false)||regions.siegeAt(a))
+            throw new AssertionError("new region default on, manual opt-out");
+        var disabled=regions.save(new CompoundTag(),null);
+        if(RegionData.load(disabled,null).siegeAt(a))throw new AssertionError("existing explicit false preserved");
+        if(regions.setAllSiege(true)!=1||!regions.siegeAt(a))throw new AssertionError("explicit all-region enable");
         var nbt=regions.save(new CompoundTag(),null);
         if(!RegionData.load(nbt,null).siegeAt(a))throw new AssertionError("siege persisted");
         nbt.getList("regions",Tag.TAG_COMPOUND).getCompound(0).remove("siege");
         if(RegionData.load(nbt,null).siegeAt(a))throw new AssertionError("old region defaults to protected");
-        if(!regions.setPreset("city",Preset.SAFE)||regions.siegeAt(a)||regions.setSiege("city",true)||!regions.safeAt(b))
+        if(!regions.setPreset("city",Preset.SAFE)||regions.siegeAt(a)||regions.setSiege("city",true)||!regions.safeAt(b)||regions.setAllSiege(true)!=0||regions.siegeAt(a))
             throw new AssertionError("SAFE always protected");
         // Spatial lookup must be exact at edges, across negative chunk coordinates,
         // under density/preset edits, and when a previously empty chunk is marked.

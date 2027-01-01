@@ -232,6 +232,16 @@ final class HealthState implements INBTSerializable<CompoundTag> {
       this.selected = var2.contains("target") && BodyPart.byId(var2.getInt("target")) != null ? var2.getInt("target") : -1;
    }
 
+   /** HZSurvival is authoritative: stale cosmetic BBO wounds must not make a fully healed player hurt. */
+   boolean painRelieved() {
+      if (this.cure || this.coreMedicine > 0) return true;
+      if (this.blood < MAX_BLOOD || this.veinBleed) return false;
+      for (BodyPart part : BodyPart.ALL) {
+         if (this.hp[part.ordinal()] < part.max - 0.001F) return false;
+      }
+      return true;
+   }
+
    CompoundTag snapshot() {
       CompoundTag var1 = new CompoundTag();
       var1.putInt("blood", this.blood);
@@ -240,7 +250,7 @@ final class HealthState implements INBTSerializable<CompoundTag> {
       var1.putInt("air", (this.air + 11) / 12);
       var1.putBoolean("faint", this.faintTicks() > 0);
       var1.putBoolean("sprintBlocked", this.sprintBlocked());
-      var1.putBoolean("painRelief", this.cure || this.coreMedicine > 0);
+      var1.putBoolean("painRelief", painRelieved());
       var1.putBoolean("concussionImmune", this.coreMedicine > 0);
       var1.putBoolean("lungs", !this.cure && this.grade(BodyPart.CHEST).severe());
       var1.putBoolean("expanded", this.expanded);

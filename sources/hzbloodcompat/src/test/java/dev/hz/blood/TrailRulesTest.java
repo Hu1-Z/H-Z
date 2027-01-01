@@ -24,6 +24,15 @@ public final class TrailRulesTest {
         require(b.size()==fast.size(),"speed independent spacing");
         for(int i=0;i<b.size();i++)require(Math.abs(b.get(i).center().x()-fast.get(i).center().x())<1e-6,"distance integration");
         require(walk(0,.1,100).isEmpty(),"no bleeding");
+        double min=100,max=0;
+        for(int i=1;i<b.size();i++){
+            double gap=b.get(i).center().x()-b.get(i-1).center().x();min=Math.min(min,gap);max=Math.max(max,gap);
+        }
+        require(max-min>.22,"nonuniform gaps");
+        var grid=TrailPixels.cells(new TrailStore.Mark(9,1.015,64,-.07,.70710677f,.70710677f,.30f,.13f,3,100));
+        require(!grid.isEmpty()&&grid.size()<=12&&grid.equals(TrailPixels.cells(new TrailStore.Mark(9,1.015,64,-.07,.70710677f,.70710677f,.30f,.13f,3,100))),"stable bounded pixel pattern");
+        require(grid.stream().allMatch(pix->Math.abs(pix.centerX()*16-Math.floor(pix.centerX()*16)-.5)<1e-8&&Math.abs(pix.centerZ()*16-Math.floor(pix.centerZ()*16)-.5)<1e-8),"actual block pixel grid");
+
         var s=new TrailPath.Sampler();s.step(p(0),3,true,false);
         for(int i=0;i<100;i++)require(s.step(p(0),3,true,true).isEmpty(),"stationary");
         require(s.step(p(1),3,false,true).isEmpty(),"ineligible");

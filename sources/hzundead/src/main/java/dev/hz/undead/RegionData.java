@@ -50,6 +50,13 @@ final class RegionData extends SavedData {
         if(value)siegeEnabled.add(id);else siegeEnabled.remove(id);
         setDirty();return true;
     }
+    int setAllSiege(boolean value){
+        int changed=0;
+        for(var r:regions.values())if(r.preset!=Preset.SAFE&&siegeEnabled.contains(r.id)!=value){
+            if(value)siegeEnabled.add(r.id);else siegeEnabled.remove(r.id);changed++;
+        }
+        if(changed>0)setDirty();return changed;
+    }
     static RegionData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY,"hzundead_regions");
     }
@@ -72,12 +79,14 @@ final class RegionData extends SavedData {
         if(!id.matches("[a-z0-9_-]{1,48}") || regions.size()>=MAX_REGIONS || regions.containsKey(id)) return false;
         Region r=new Region(id,Math.min(a.getX(),b.getX()),Math.min(a.getZ(),b.getZ()),Math.max(a.getX(),b.getX()),Math.max(a.getZ(),b.getZ()),preset,preset.density);
         if(regions.values().stream().anyMatch(r::overlaps)) return false;
-        regions.put(id,r); rebuildSafe(); setDirty(); return true;
+        regions.put(id,r);
+        if(preset!=Preset.SAFE)siegeEnabled.add(id);
+        rebuildSafe(); setDirty(); return true;
     }
     boolean remove(String id) { if(regions.remove(id)==null) return false; siegeEnabled.remove(id);rebuildSafe();setDirty(); return true; }
     boolean setPreset(String id,Preset preset) {
         Region r=regions.get(id); if(r==null)return false;
-        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,preset,preset.density)); if(preset==Preset.SAFE)siegeEnabled.remove(id);rebuildSafe();setDirty();return true;
+        regions.put(id,new Region(id,r.minX,r.minZ,r.maxX,r.maxZ,preset,preset.density)); if(preset==Preset.SAFE)siegeEnabled.remove(id);else if(r.preset==Preset.SAFE)siegeEnabled.add(id);rebuildSafe();setDirty();return true;
     }
     boolean setDensity(String id,int density) {
         Region r=regions.get(id); if(r==null || density<0 || density>32 || (r.preset==Preset.SAFE && density!=0))return false;

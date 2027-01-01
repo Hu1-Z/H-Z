@@ -35,6 +35,6 @@ final class ZombieVariant {
         }
         z.setCanBreakDoors(false); // the region-aware siege goal owns the allowed door breaks
         var follow=m.getAttribute(Attributes.FOLLOW_RANGE);
-        if(follow!=null&&follow.getBaseValue()<36)follow.setBaseValue(36);
+        if(follow!=null&&follow.getBaseValue()<48)follow.setBaseValue(48);
     }
 }
