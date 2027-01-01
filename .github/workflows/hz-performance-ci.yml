@@ -1,0 +1,51 @@
+name: H-Z Performance Core CI
+on:
+  push:
+    branches: ['dev/hz-performance-foliage']
+    paths:
+      - 'sources/hz-performance-core/**'
+      - '.github/workflows/hz-performance-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: sources/hz-performance-core
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            sources/hz-performance-core
+            modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - name: Fetch pinned TaCZ compile-only dependency
+        working-directory: .
+        run: |
+          git lfs install --local
+          git lfs pull --include="modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar" --exclude=""
+          python3 -c "import zipfile; assert zipfile.is_zipfile('modpack/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Compile and run tests
+        run: gradle --no-daemon clean build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hz-performance-core-alpha
+          path: sources/hz-performance-core/build/libs/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hz-performance-test-results
+          path: sources/hz-performance-core/build/test-results/test/
+          if-no-files-found: ignore

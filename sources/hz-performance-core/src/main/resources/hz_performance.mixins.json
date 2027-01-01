@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "hz.performance.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FoliageNearestMixin",
+    "WeatherParticleAccessor",
+    "ParticleCollisionMixin",
+    "MapWriterBudgetMixin",
+    "TaczIntermediateInvoker",
+    "TaczSquadMixin",
+    "TaczReloadMixin",
+    "FoliageLightingScopeMixin",
+    "FoliageLightingCacheMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
