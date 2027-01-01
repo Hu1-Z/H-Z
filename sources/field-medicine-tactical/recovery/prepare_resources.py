@@ -14,7 +14,7 @@ with zipfile.ZipFile(jar) as z:
               if n.startswith('dev/fieldmed/') and n.endswith('.class') and '$' not in n}
     actual={p.relative_to(src).as_posix() for p in src.rglob('*.java')}
     additions={"dev/fieldmed/mixin/CarMedkitIndexMixin.java","dev/fieldmed/mixin/ConcussionImmunityMixin.java",
-               "dev/fieldmed/PocketAttachments.java","dev/fieldmed/mixin/TaczRefitPacketMixin.java",
+               "dev/fieldmed/HZCreativeTab.java","dev/fieldmed/PocketAttachments.java","dev/fieldmed/mixin/TaczRefitPacketMixin.java",
                "dev/fieldmed/mixin/TaczRefitScreenMixin.java","dev/fieldmed/mixin/TaczRefitSlotMixin.java"}
     assert expected|additions==actual, (sorted(expected-actual),sorted(actual-expected))
     assert not list(src.rglob('*.class')), 'Precompiled classes in source directory'
