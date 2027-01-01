@@ -43,6 +43,15 @@ public final class HearthSecurityTest {
         check(multiple.relocate(second,h,next,202)&&next.equals(multiple.owner(h))&&multiple.owner(second)==null,"relocation releases original home");
         multiple.remove(second);check(!multiple.registered(second),"unowned hearth can be removed");
         check(!restored.attacking(next,201)&&!restored.raidActive(h,201)&&!restored.building(h),"capture clears raid and construction mode");
+        var expired=HearthData.load(saved,null);
+        long end=200+RaidRules.WINDOW;
+        expired.expireRaids(end);
+        check(!expired.raidActive(h,end)&&expired.raidRemainingAt(h,end)==0&&expired.ownedRaidRemaining(old,end)==0,"raid ends everywhere");
+        check(!expired.attacking(next,end)&&!expired.participating(old,end),"all raid members released");
+        check(expired.toggleBuilding(h,end),"construction toggle available again");
+        var reopened=HearthData.load(expired.save(new CompoundTag(),null),null);
+        check(!reopened.raidActive(h,end+1)&&reopened.raidRemaining(old,end+1)==0,"expired raid never returns after reload");
+        check(reopened.claim(second,next)&&reopened.transfer(h,next)&&reopened.relocate(second,h,next,end+1),"post-raid relocation");
         restored.removeSafe(h,id,safe);check(restored.safeCount(h)==1,"removal");
         restored.remove(h);
         check(restored.claim(h,old)&&!id.equals(restored.identity(h))&&restored.safeCount(h)==0,"new hearth does not inherit locks");

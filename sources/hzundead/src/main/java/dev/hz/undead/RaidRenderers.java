@@ -21,6 +21,7 @@ public final class RaidRenderers {
     private RaidRenderers(){}
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers e){
         RaidVisualNetwork.client=RaidVisual::receive;
+        RaidPropNetwork.effects=p->RaidVisual.detonate(p.center(),p.size());
         e.registerBlockEntityRenderer(SecurityBlocks.ENTITY.get(),Mounted::new);
         e.registerEntityRenderer(RaidGrenade.TYPE.get(),FlyingCan::new);
     }

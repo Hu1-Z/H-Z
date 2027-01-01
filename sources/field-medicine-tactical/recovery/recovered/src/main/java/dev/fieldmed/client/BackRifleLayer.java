@@ -42,8 +42,9 @@ public final class BackRifleLayer extends RenderLayer<AbstractClientPlayer, Play
          var0.pushPose();
 
          try {
-            var0.translate(var5 == 0 ? -0.17F : 0.17F, 0.36F, 0.145F);
+            var0.translate(var5 == 0 ? -0.19F : 0.19F, 0.36F, 0.30F);
             var0.scale(-0.5F, -0.5F, 0.5F);
+            var0.mulPose(Axis.YP.rotationDegrees(90.0F));
             var0.mulPose(Axis.ZP.rotationDegrees(90.0F));
             Minecraft.getInstance()
                .getItemRenderer()

@@ -93,22 +93,43 @@ final class HearthData extends SavedData {
         if(set!=null){set.remove(pos);if(set.isEmpty())chunks.remove(key);}
         setDirty();
     }
-    boolean raidActive(BlockPos pos,long now){return raids.getOrDefault(identities.get(pos),0L)>now;}
+    private void endRaid(UUID id){
+        boolean changed=raids.remove(id)!=null;
+        changed|=raidMembers.remove(id)!=null;
+        changed|=raidAttackers.remove(id)!=null;
+        if(changed)setDirty();
+    }
+    void expireRaids(long now){
+        for(UUID id:List.copyOf(raids.keySet()))if(raids.get(id)<=now)endRaid(id);
+    }
+    long raidRemainingAt(BlockPos pos,long now){
+        UUID id=identity(pos);
+        if(id==null)return 0;
+        long left=raids.getOrDefault(id,0L)-now;
+        if(left<=0||owner(pos)==null){endRaid(id);return 0;}
+        return left;
+    }
+    long ownedRaidRemaining(UUID player,long now){
+        long left=0;
+        for(var e:owners.entrySet())if(player.equals(e.getValue()))left=Math.max(left,raidRemainingAt(e.getKey(),now));
+        return left;
+    }
+    boolean raidActive(BlockPos pos,long now){return raidRemainingAt(pos,now)>0;}
     void touchRaid(BlockPos pos,long now){
-        UUID id=identities.get(pos);if(id!=null){
-            if(!raidActive(pos,now)){raidMembers.remove(id);raidAttackers.remove(id);}
+        UUID id=identities.get(pos);if(id!=null&&owner(pos)!=null){
+            raidActive(pos,now); // clear the previous session before starting a new one
             raids.put(id,now+RaidRules.WINDOW);setDirty();
         }
     }
     void registerRaid(BlockPos pos,long now,Collection<UUID> members){
         touchRaid(pos,now);UUID id=identities.get(pos);
-        if(id!=null&&raidMembers.computeIfAbsent(id,k->new HashSet<>()).addAll(members))setDirty();
+        if(id!=null&&raidActive(pos,now)&&raidMembers.computeIfAbsent(id,k->new HashSet<>()).addAll(members))setDirty();
     }
     void registerOffensiveRaid(BlockPos pos,long now,Collection<UUID> defenders,Collection<UUID> attackers){
         Set<UUID> members=new HashSet<>(defenders);members.addAll(attackers);
         registerRaid(pos,now,members);
         UUID id=identities.get(pos);
-        if(id!=null&&raidAttackers.computeIfAbsent(id,k->new HashSet<>()).addAll(attackers))setDirty();
+        if(id!=null&&raidActive(pos,now)&&raidAttackers.computeIfAbsent(id,k->new HashSet<>()).addAll(attackers))setDirty();
     }
     boolean attacking(UUID player,long now){
         for(var e:raids.entrySet())if(e.getValue()>now&&raidAttackers.getOrDefault(e.getKey(),Set.of()).contains(player))return true;

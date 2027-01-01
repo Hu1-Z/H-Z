@@ -110,15 +110,24 @@ class StaminaRulesTest {
         assertEquals(.65,e.resistance(),1e-8);
         for(int i=0;i<30;i++)e.rest(false,1);
         assertEquals(0,e.value);
-        for(int i=0;i<49;i++)e.rest(false,1);
+        for(int i=0;i<24;i++)e.rest(false,1);
         assertTrue(e.exhausted);
         e.rest(false,1);
         assertFalse(e.exhausted);
-        for(int i=0;i<200;i++)e.rest(false,1);
+        for(int i=0;i<100;i++)e.rest(false,1);
         assertEquals(100,e.value);
         e.drain(100);
-        for(int i=0;i<430;i++)e.rest(true,1);
+        for(int i=0;i<230;i++)e.rest(true,1);
         assertEquals(100,e.value);
+    }
+    @Test void doubledRecoveryKeepsPenalties(){
+        var e=new StaminaRules();
+        e.value=10;
+        e.rest(false,1);assertEquals(10.8,e.value,1e-8);
+        e.rest(true,1);assertEquals(11.3,e.value,1e-8);
+        double penalty=StaminaRules.recovery(75,500,-3);
+        e.rest(false,penalty);assertEquals(11.5,e.value,1e-8);
+        e.rest(true,penalty);assertEquals(11.625,e.value,1e-8);
     }
     @Test void medicalLimits(){
         int[] sample={3199,3200,3349,3350,3499,3500,3799,3800,3949,3950,4099,4100};

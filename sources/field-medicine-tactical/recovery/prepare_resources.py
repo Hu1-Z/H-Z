@@ -13,7 +13,9 @@ with zipfile.ZipFile(jar) as z:
     expected={n.removesuffix('.class')+'.java' for n in z.namelist()
               if n.startswith('dev/fieldmed/') and n.endswith('.class') and '$' not in n}
     actual={p.relative_to(src).as_posix() for p in src.rglob('*.java')}
-    additions={"dev/fieldmed/mixin/CarMedkitIndexMixin.java","dev/fieldmed/mixin/ConcussionImmunityMixin.java"}
+    additions={"dev/fieldmed/mixin/CarMedkitIndexMixin.java","dev/fieldmed/mixin/ConcussionImmunityMixin.java",
+               "dev/fieldmed/PocketAttachments.java","dev/fieldmed/mixin/TaczRefitPacketMixin.java",
+               "dev/fieldmed/mixin/TaczRefitScreenMixin.java","dev/fieldmed/mixin/TaczRefitSlotMixin.java"}
     assert expected|additions==actual, (sorted(expected-actual),sorted(actual-expected))
     assert not list(src.rglob('*.class')), 'Precompiled classes in source directory'
     count=0
@@ -30,5 +32,7 @@ with zipfile.ZipFile(jar) as z:
     config=json.loads(mix.read_text())
     config['mixins'].append('CarMedkitIndexMixin')
     config['client'].append('ConcussionImmunityMixin')
+    config['mixins'].append('TaczRefitPacketMixin')
+    config['client'].extend(['TaczRefitScreenMixin','TaczRefitSlotMixin'])
     mix.write_text(json.dumps(config,indent=2)+'\n')
     print(f'Validated {len(expected)} Java source roots; copied {count} resource files, no class files.')

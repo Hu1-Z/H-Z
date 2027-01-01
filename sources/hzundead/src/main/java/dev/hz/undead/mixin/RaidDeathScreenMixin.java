@@ -24,10 +24,10 @@ abstract class RaidDeathScreenMixin extends Screen {
         }
         if(hzundead$vanilla==null)return;
         hzundead$quitY=hzundead$quit==null?0:hzundead$quit.getY();
-        int x=hzundead$vanilla.getX(),y=hzundead$vanilla.getY()-10,w=hzundead$vanilla.getWidth();
-        hzundead$home=addRenderableWidget(Button.builder(Component.literal("Домашний спальник"),b->RaidRespawn.chooseHome()).bounds(x,y,w,20).build());
-        hzundead$raid=addRenderableWidget(Button.builder(Component.literal("Рейдерский спальник"),b->RaidRespawn.chooseRaider()).bounds(x,y+24,w,20).build());
-        hzundead$world=addRenderableWidget(Button.builder(Component.literal("Возродиться в мире"),b->RaidRespawn.chooseWorld()).bounds(x,y+48,w,20).build());
+        int x=hzundead$vanilla.getX(),y=hzundead$vanilla.getY(),w=hzundead$vanilla.getWidth();
+        hzundead$home=addRenderableWidget(Button.builder(Component.literal("Домашний спальник"),b->RaidRespawn.chooseHome()).bounds(x,y+24,w,20).build());
+        hzundead$raid=addRenderableWidget(Button.builder(Component.literal("Рейдерский спальник"),b->RaidRespawn.chooseRaider()).bounds(x,y+48,w,20).build());
+        hzundead$world=addRenderableWidget(Button.builder(Component.literal("Появиться"),b->RaidRespawn.chooseWorld()).bounds(x,y,w,20).build());
         hzundead$refresh();
     }
     @Inject(method="tick",at=@At("TAIL"))
@@ -35,9 +35,10 @@ abstract class RaidDeathScreenMixin extends Screen {
     @Unique private void hzundead$refresh(){
         if(hzundead$vanilla==null||hzundead$home==null)return;
         boolean active=RaidRespawnClient.restricted();
-        hzundead$vanilla.visible=!active;
-        hzundead$home.visible=hzundead$raid.visible=hzundead$world.visible=active;
-        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(active?38:0));
+        hzundead$vanilla.visible=false;hzundead$vanilla.active=false;
+        hzundead$world.visible=true;hzundead$world.active=true;
+        hzundead$home.visible=hzundead$raid.visible=active;
+        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(active?48:0));
         if(!active)return;
         int home=RaidRespawnClient.home(),raid=RaidRespawnClient.raider();
         hzundead$home.active=home==0;hzundead$raid.active=raid==0;hzundead$world.active=true;

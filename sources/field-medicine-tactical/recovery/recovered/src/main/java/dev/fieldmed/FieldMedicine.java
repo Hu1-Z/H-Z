@@ -124,7 +124,8 @@ public final class FieldMedicine {
    }
 
    private static boolean localized(DamageSource var0) {
-      return !var0.is(DamageTypes.FELL_OUT_OF_WORLD) && !var0.is(DamageTypes.GENERIC_KILL) && !var0.is(DamageTypes.STARVE) && !var0.is(DamageTypes.DROWN);
+      return !var0.is(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("hzundead","raid_bomb_close"))) && !var0.is(DamageTypes.FELL_OUT_OF_WORLD) && !var0.is(DamageTypes.GENERIC_KILL) && !var0.is(DamageTypes.STARVE) && !var0.is(DamageTypes.DROWN);
    }
 
    private static void beforeDamage(Pre var0) {

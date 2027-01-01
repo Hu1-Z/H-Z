@@ -56,7 +56,7 @@ final class StaminaRules {
     }
     void rest(boolean moving,double rate){
         if(delay>0){delay--;return;}
-        value=Math.min(100,value+(moving?5:8)*rate/20);
+        value=Math.min(100,value+(moving?10:16)*rate/20);
         if(value>99.999999)value=100;
         if(value>=20-1e-8)exhausted=false;
     }
