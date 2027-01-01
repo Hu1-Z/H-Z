@@ -40,13 +40,14 @@ final class NightSearchGoal extends Goal {
         if(b.searching){
             if(b.waypoint==null||pos.distanceToSqr(b.waypoint)<=4||mob.getNavigation().isDone()
                 ||(b.lastPathStart!=null&&pos.distanceToSqr(b.lastPathStart)<=0.36)){
-                if(b.attempts>=8){b.clear();return;}
+                if(b.attempts>=(ZombieVariant.is(mob)?12:8)){b.clear();return;}
                 b.waypoint=searchPoint();b.attempts++;
             }
         }else b.waypoint=b.memory;
         Vec3 desired=b.waypoint,delta=desired.subtract(pos);
         // Distant gunfire/explosion memory: navigate in short segments.
-        if(delta.length()>18)desired=pos.add(delta.normalize().scale(18));
+        double segment=ZombieVariant.is(mob)?24:18;
+        if(delta.length()>segment)desired=pos.add(delta.normalize().scale(segment));
         if(!NightVision.loaded(l,pos,desired)||!Sanctuary.clear(l,pos,desired)){failed(now);return;}
         Path path=mob.getNavigation().createPath(BlockPos.containing(desired),1);
         if(path==null||(!path.canReach()&&path.getNodeCount()<2)){failed(now);return;}
@@ -73,6 +74,6 @@ final class NightSearchGoal extends Goal {
         if(ownedPath!=null&&b.mob.getNavigation().getPath()==ownedPath)b.mob.getNavigation().stop();
         ownedPath=null;
         if(!b.searching&&b.failures>=2)beginSearch(now);
-        else if(b.searching){b.waypoint=null;if(b.failures>=5)b.clear();}
+        else if(b.searching){b.waypoint=null;if(b.failures>=(ZombieVariant.is(b.mob)?8:5))b.clear();}
     }
 }

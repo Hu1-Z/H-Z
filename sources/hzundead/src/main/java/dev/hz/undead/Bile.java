@@ -263,9 +263,7 @@ final class Bile {
 
     static boolean support(ServerLevel level, Entity source, Vec3 point) {
         if (!level.getFluidState(BlockPos.containing(point)).isEmpty()) return false;
-        var floor=clip(level,source,point,point.add(0,-.08,0));
-        return floor.getType()==HitResult.Type.BLOCK && floor.getDirection()==Direction.UP
-                && Math.abs(floor.getLocation().y-point.y+.045)<.01;
+        return Double.isFinite(AcidSurface.top(level,point.x,point.y-.045,point.z));
     }
 
     private static void puddle(ServerLevel level, Entity source, Vec3 origin, Vec3 top) {
@@ -288,9 +286,13 @@ final class Bile {
     private static boolean inside(ServerLevel level, Pool pool, ServerPlayer p) {
         Vec3 feet=p.position().add(0,.14,0);
         double r=CombatMath.POOL_RADIUS*pool.patch.factor(0);
-        return pool.patch.opacity(0)>.05 && Math.abs(feet.y-pool.center.y)<.48
-                && feet.subtract(pool.center).horizontalDistanceSqr()<=r*r
-                && !pool.patch.isRemoved() && pool.patch.covers(feet) && clear(level,p,pool.center,feet);
+        if(pool.patch.opacity(0)<=.05 || feet.subtract(pool.center).horizontalDistanceSqr()>r*r
+                ||pool.patch.isRemoved()||!pool.patch.covers(feet))return false;
+        double y=AcidSurface.top(level,feet.x,pool.center.y-.045,feet.z);
+        double cy=AcidSurface.top(level,pool.center.x,pool.center.y-.045,pool.center.z);
+        if(!Double.isFinite(y)||!Double.isFinite(cy)||Math.abs(feet.y-y)>.48)return false;
+        double rayY=Math.max(y,cy)+.06;
+        return clear(level,p,new Vec3(pool.center.x,rayY,pool.center.z),new Vec3(feet.x,rayY,feet.z));
     }
     static boolean inPool(ServerPlayer p) {
         var level=p.serverLevel();

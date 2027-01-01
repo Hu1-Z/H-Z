@@ -19,7 +19,9 @@ abstract class HudPainMixin {
       cancellable = true
    )
    private static void fieldmed$hidePain(GuiGraphics var0, int var1, int var2, int var3, float var4, float var5, int var6, CallbackInfo var7) {
-      if (var6 == 526344 && FieldMedicineClient.painSuppressed()) {
+      // BBO 3.0.1 uses 0x080808 for shock and 0x6a0000 for the wound/pain edge.
+      // Keep the splats and all world blood; suppress only these edge overlays.
+      if ((var6 == 526344 || var6 == 6946816) && FieldMedicineClient.painSuppressed()) {
          var7.cancel();
       }
    }

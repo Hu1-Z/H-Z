@@ -49,6 +49,11 @@ final class RegionCommands {
                 return RegionData.get(s.getLevel()).setSiege(StringArgumentType.getString(c,"id"),enabled)
                     ?ok(s,"Siege "+(enabled?"enabled":"disabled")):fail(s,"Unknown region or SAFE cannot enable siege.");
             }))));
+        region.then(Commands.literal("siege_all").then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->{
+            boolean enabled=BoolArgumentType.getBool(c,"enabled");var source=c.getSource();
+            int changed=RegionData.get(source.getLevel()).setAllSiege(enabled);
+            return ok(source,"Siege "+(enabled?"enabled":"disabled")+" in "+changed+" non-SAFE regions; SAFE unchanged.");
+        })));
         region.then(Commands.literal("info").executes(c->{
             var s=c.getSource();var r=RegionData.get(s.getLevel()).at(BlockPos.containing(s.getPosition()));
             return ok(s,r==null?"FOREST (default), density 4, siege enabled":describe(r,RegionData.get(s.getLevel())));

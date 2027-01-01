@@ -23,7 +23,7 @@ final class Siege {
     private final Map<BlockPos,Damage> cracks=new HashMap<>();
     private long tick=Long.MIN_VALUE;
     private int probes,traversals,roofs,hits,breaks,nextId=-1000;
-    long totalHits,totalBreaks,totalTraversals,deniedTraversals;
+    long totalHits,totalBreaks,totalTraversals,deniedTraversals,deniedGrief,deniedHook;
     private void reset(long now){
         if(tick!=now){tick=now;probes=traversals=roofs=hits=breaks=0;}
     }
@@ -42,24 +42,38 @@ final class Siege {
         var id=BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return SiegeRules.glass(id.getNamespace(),id.getPath()) ? SiegeRules.GLASS:0;
     }
-    static boolean permitted(ServerLevel l,BlockPos pos){
-        if(!l.hasChunkAt(pos) || !l.getWorldBorder().isWithinBounds(pos) || !RegionData.get(l).siegeAt(pos))return false;
+    static String denial(ServerLevel l,BlockPos pos){
+        if(!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos))return "unloaded/border";
         var state=l.getBlockState(pos);
-        if(hardness(state)==0 || l.getBlockEntity(pos)!=null)return false;
+        if(hardness(state)==0)return "not permitted wooden door/glass";
+        if(!RegionData.get(l).siegeAt(pos))return "region siege=false / SAFE";
+        if(HearthData.get(l).claimAt(pos)!=null)return "hearth claim";
+        if(l.getBlockEntity(pos)!=null)return "block entity";
         if(state.getBlock() instanceof DoorBlock){
-            var up=l.getBlockState(pos.above());
-            return up.is(state.getBlock()) && up.getValue(DoorBlock.HALF)==DoubleBlockHalf.UPPER
-                    && !up.is(PROTECTED) && !up.getValue(DoorBlock.OPEN);
+            BlockPos top=pos.above();
+            var up=l.getBlockState(top);
+            if(!up.is(state.getBlock())||up.getValue(DoorBlock.HALF)!=DoubleBlockHalf.UPPER||up.is(PROTECTED)||up.getValue(DoorBlock.OPEN))
+                return "door halves mismatch/open/protected";
+            if(!RegionData.get(l).siegeAt(top)||HearthData.get(l).claimAt(top)!=null||l.getBlockEntity(top)!=null)
+                return "upper half protected";
         }
-        return true;
+        return null;
     }
+    static boolean permitted(ServerLevel l,BlockPos pos){return denial(l,pos)==null;}
     boolean hit(ServerLevel l,Mob mob,BlockPos pos,int amount,long now){
         reset(now);
         if(hits>=SiegeRules.MAX_HITS || !mob.isAlive() || Sanctuary.inside(mob)
-                || !permitted(l,pos) || !EventHooks.canEntityGrief(l,mob))return false;
+                || !permitted(l,pos))return false;
+        if(!EventHooks.canEntityGrief(l,mob)){deniedGrief++;return false;}
         BlockState state=l.getBlockState(pos);
         if(!state.canEntityDestroy(l,pos,mob) || !EventHooks.onEntityDestroyBlock(mob,pos,state)){
-            erase(l,pos);return false;
+            deniedHook++;erase(l,pos);return false;
+        }
+        if(state.getBlock() instanceof DoorBlock){
+            var above=pos.above();var upper=l.getBlockState(above);
+            if(!upper.canEntityDestroy(l,above,mob)||!EventHooks.onEntityDestroyBlock(mob,above,upper)){
+                deniedHook++;erase(l,pos);return false;
+            }
         }
         int limit=hardness(state);
         Damage prior=cracks.get(pos);

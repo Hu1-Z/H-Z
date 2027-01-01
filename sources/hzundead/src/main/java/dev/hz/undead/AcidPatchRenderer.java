@@ -20,31 +20,22 @@ final class AcidPatchRenderer extends EntityRenderer<AcidPatch> {
         if(mask==0 || alpha==0)return;
         float radius=patch.factor(partial);
         matrices.pushPose();
-        matrices.scale(radius,1,radius);
         var out=buffers.getBuffer(RenderType.entityTranslucent(ATLAS));
         int id=patch.getId(),frame=(int)((patch.level().getGameTime()/5+id)&3);
-        float baseY=-.034f+(id&15)*.00053f;
-        for (int z=0;z<8;z++) {
-            int bits=(int)(mask >>> (8*z)) & 255;
-            for(int x=0;x<8;) {
-                if ((bits&(1<<x))==0) { x++; continue; }
-                int from=x;
-                float lift=patch.lift(z*8+x);
-                float y=baseY+lift;
-                do { x++; } while (x<8 && (bits&(1<<x))!=0 && patch.lift(z*8+x)==lift);
-                point(out,matrices.last(),from,z,y,frame,id,light,alpha);
-                point(out,matrices.last(),from,z+1,y,frame,id,light,alpha);
-                point(out,matrices.last(),x,z+1,y,frame,id,light,alpha);
-                point(out,matrices.last(),x,z,y,frame,id,light,alpha);
-            }
+        for(var tile:patch.tiles(radius)){
+            float y=(float)(tile.y()+.009+(id&15)*.00025);
+            point(out,matrices.last(),tile.x0(),tile.z0(),y,radius,frame,id,light,alpha);
+            point(out,matrices.last(),tile.x0(),tile.z1(),y,radius,frame,id,light,alpha);
+            point(out,matrices.last(),tile.x1(),tile.z1(),y,radius,frame,id,light,alpha);
+            point(out,matrices.last(),tile.x1(),tile.z0(),y,radius,frame,id,light,alpha);
         }
         matrices.popPose();
     }
-    private static void point(VertexConsumer out,PoseStack.Pose pose,int x,int z,float y,int frame,int id,int light,int alpha) {
-        float step=(float)AcidPatch.STEP;
-        float u=((id&1)==0 ? x : 8-x)/8f;
-        float v=((id&2)==0 ? z : 8-z)/8f;
-        out.addVertex(pose,(x-4)*step,y,(z-4)*step).setColor(255,255,255,alpha)
+    private static void point(VertexConsumer out,PoseStack.Pose pose,double x,double z,float y,float radius,int frame,int id,int light,int alpha) {
+        float u=(float)Math.clamp(x/(2*CombatMath.POOL_RADIUS*radius)+.5,0,1);
+        float v=(float)Math.clamp(z/(2*CombatMath.POOL_RADIUS*radius)+.5,0,1);
+        if((id&1)!=0)u=1-u;if((id&2)!=0)v=1-v;
+        out.addVertex(pose,(float)x,y,(float)z).setColor(255,255,255,alpha)
                 .setUv((frame+.009f+u*.982f)*.25f,v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal(pose,0,1,0);
     }

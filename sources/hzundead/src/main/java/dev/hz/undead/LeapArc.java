@@ -21,6 +21,14 @@ record LeapArc(int ticks, double horizontal, double vertical) {
         for(int i=1;i<=ticks;i++)if(a.up(i)>rise+3.5)return null;
         return a;
     }
+    /** Smaller controlled leap for an infected/crawler, not the Jumper's combat pounce. */
+    static LeapArc shortLedge(double distance,double rise,int ticks) {
+        if(distance<.75||distance>4.6||rise<-.60||rise>3.0||ticks<10||ticks>24)return null;
+        LeapArc a=solve(distance,rise,ticks);
+        if(a.horizontal>.68||a.vertical>1.02||a.vertical<.22||a.up(ticks)>a.up(ticks-1))return null;
+        for(int i=1;i<=ticks;i++)if(a.up(i)>3.45||a.up(i)>Math.max(rise,0)+1.70)return null;
+        return a;
+    }
     private static LeapArc solve(double distance, double rise, int ticks) {
         double sum = series(VERTICAL_DRAG, ticks);
         double vy = (rise + GRAVITY * VERTICAL_DRAG / (1 - VERTICAL_DRAG) * (ticks - sum)) / sum;

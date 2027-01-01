@@ -52,7 +52,7 @@ final class InfectedClimb extends Goal {
         if(now()<retry||!valid()||!mob.onGround()&&!mob.onClimbable())return false;
         retry=now()+14;active=false;ladder=false;approach=null;
         Vec3 aim=SiegeGoal.intent(brain,now()),here=mob.position();
-        if(aim==null||aim.y<here.y+.75||here.distanceToSqr(aim)>22*22)return false;
+        if(aim==null||aim.y<here.y+.75||here.distanceToSqr(aim)>28*28)return false;
         if(!brain.context.reserveAccess(now()))return false;
         // Ladders may be taller than a free climb. Approach a real bottom or climb the ladder we're already on.
         for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
@@ -65,17 +65,18 @@ final class InfectedClimb extends Goal {
             }
             stage=a;top=new Vec3(a.x,Math.min(aim.y,here.y+16),a.z);landing=top;ladder=true;return true;
         }
-        if(!mob.onGround()||here.distanceToSqr(aim)>144)return false;
+        if(!mob.onGround()||here.distanceToSqr(aim)>24*24)return false;
         var path=mob.getNavigation().getPath();
         if(path!=null&&path.canReach()&&!mob.getNavigation().isDone()&&!mob.horizontalCollision)return false;
         // First try the actual foot position; if blocked by an overhang, test
         // both sides and further stage points rather than jumping into its underside.
         if(route(here,aim,here))return true;
-        for(int i=0;i<4;i++){
-            int n=stageCursor++%24;if(stageCursor>=24)stageCursor=0;
-            double offset=(new double[]{1.1,2.1,3.0})[n/8];int[] side=SIDES[n%8];
-            Vec3 start=here.add(new Vec3(side[0],0,side[1]).normalize().scale(offset));
-            if(!NightVision.loaded(mob.level(),here,start)||!route(here,aim,start))continue;
+        for(int i=0;i<6;i++){
+            int n=stageCursor++%48;if(stageCursor>=48)stageCursor=0;
+            double offset=(new double[]{1.1,2.1,3.0,4.25,6.0,8.0})[n/8];int[] side=SIDES[n%8];
+            Vec3 raw=here.add(new Vec3(side[0],0,side[1]).normalize().scale(offset));
+            Vec3 start=LedgePursuit.surface(mob,new Vec3(Math.floor(raw.x)+.5,raw.y,Math.floor(raw.z)+.5),here.y+.65,here.y-.65);
+            if(start==null||!route(here,aim,start))continue;
             if(Traversal.groundedWalk(mob,here,start))return true;
             if(!brain.context.reservePath(now()))return false;
             approach=mob.getNavigation().createPath(BlockPos.containing(start),0);

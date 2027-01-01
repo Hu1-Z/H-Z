@@ -47,6 +47,13 @@ final class NightThreat {
             if(accessCount>=1){accessBudgetDenied++;return false;}
             accessCount++;accessChecks++;return true;
         }
+        long ledgeTick=Long.MIN_VALUE;
+        int ledgeCount;
+        boolean reserveLedge(long now){
+            if(ledgeTick!=now){ledgeTick=now;ledgeCount=0;}
+            if(ledgeCount>=2)return false;
+            ledgeCount++;return true;
+        }
         long quiet,roars;
         String lastShot="-";
         boolean reservePath(long now){
@@ -62,6 +69,7 @@ final class NightThreat {
         final SiegeGoal siegeGoal;
         CrawlerFence fence;
         InfectedClimb climb;
+        LedgePursuit ledge;
         Bile.Spray bile;
         long burstUntil,burstReady;
         MutantDuck duck;
@@ -127,6 +135,7 @@ final class NightThreat {
         if(mob instanceof net.minecraft.world.entity.monster.Zombie z)z.setCanBreakDoors(false);
         // Open doorway traversal takes priority over fence climbing and siege.
         if(b.role!=null){b.duck=new MutantDuck(b);mob.goalSelector.addGoal(0,b.duck);}
+        if(b.role==EliteRules.Mutant.CRAWLER||ZombieVariant.is(mob)){b.ledge=new LedgePursuit(b);mob.goalSelector.addGoal(0,b.ledge);}
         if(ZombieVariant.is(mob)){b.climb=new InfectedClimb(b);mob.goalSelector.addGoal(0,b.climb);}
         if(b.role==EliteRules.Mutant.CRAWLER||ZombieVariant.is(mob)){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
         if(b.role==EliteRules.Mutant.SPITTER&&mob instanceof PathfinderMob pathfinder){
@@ -147,6 +156,7 @@ final class NightThreat {
         b.mob.goalSelector.removeGoal(b.siegeGoal);
         if(b.fence!=null)b.mob.goalSelector.removeGoal(b.fence);
         if(b.climb!=null)b.mob.goalSelector.removeGoal(b.climb);
+        if(b.ledge!=null)b.mob.goalSelector.removeGoal(b.ledge);
         if(b.bile!=null)b.mob.goalSelector.removeGoal(b.bile);
         if(ZombieVariant.is(b.mob))ZombieVariant.burst(b.mob,false);
         if(b.duck!=null)b.mob.goalSelector.removeGoal(b.duck);
@@ -392,6 +402,7 @@ final class NightThreat {
                 " | цель: "+(b.mob.getTarget()==null?"нет":b.mob.getTarget().getName().getString())),false);
             s.sendSuccess(()->Component.literal(String.format(Locale.ROOT,"Память: %s | маршрут: %s | попыток: %d | путь: %s",
                 coords(b.memory),coords(b.waypoint),b.attempts,b.mob.getNavigation().isDone()?"нет":"есть")),false);
+            s.sendSuccess(()->Component.literal("Siege: "+b.siegeGoal.diagnostic()+" | grief allowed="+net.neoforged.neoforge.event.EventHooks.canEntityGrief(s.getLevel(),b.mob)),false);
             s.sendSuccess(()->Component.literal(String.format(Locale.ROOT,"Ночь %.0f%% | скорость +%.0f%% | урон +%.0f%% | остаток стадии %d сек.",
                 b.night*100,b.speedBonus*100,b.damageBonus*100,Math.max(0,(b.expires-now)/20))),false);
             return 1;
@@ -399,8 +410,8 @@ final class NightThreat {
         ai.then(Commands.literal("stats").executes(c->{
             var s=c.getSource();Context ctx=levels.get(s.getLevel());
             String msg=ctx==null?"Night Threat: нет активного контекста":String.format(Locale.ROOT,
-                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d siegeHits=%d siegeBreaks=%d cracks=%d pathBudgetDenied=%d accessChecks=%d accessBudgetDenied=%d traverseChecks=%d traverseBudgetDenied=%d",
-                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars,ctx.siege.totalHits,ctx.siege.totalBreaks,ctx.siege.active(),ctx.pathBudgetDenied,ctx.accessChecks,ctx.accessBudgetDenied,ctx.siege.totalTraversals,ctx.siege.deniedTraversals);
+                "Night Threat | mobs=%d updates=%d shots=%d explosions=%d groups=%d alerts=%d paths=%d denied=%d dropped=%d queued=%d suppressed=%d last=%s roars=%d siegeHits=%d siegeBreaks=%d cracks=%d griefDenied=%d hookDenied=%d pathBudgetDenied=%d accessChecks=%d accessBudgetDenied=%d traverseChecks=%d traverseBudgetDenied=%d",
+                ctx.brains.size(),ctx.updates,ctx.shots,ctx.explosions,ctx.groups,ctx.alerts,ctx.paths,ctx.denied,ctx.dropped,ctx.noises.size(),ctx.quiet,ctx.lastShot,ctx.roars,ctx.siege.totalHits,ctx.siege.totalBreaks,ctx.siege.active(),ctx.siege.deniedGrief,ctx.siege.deniedHook,ctx.pathBudgetDenied,ctx.accessChecks,ctx.accessBudgetDenied,ctx.siege.totalTraversals,ctx.siege.deniedTraversals);
             s.sendSuccess(()->Component.literal(msg),false);return 1;
         }));
         event.getDispatcher().register(Commands.literal("hzundead").requires(s->s.hasPermission(2)).then(ai));

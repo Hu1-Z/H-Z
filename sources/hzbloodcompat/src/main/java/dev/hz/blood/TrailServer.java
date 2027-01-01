@@ -20,7 +20,7 @@ final class TrailServer {
         if(w.lastPrune!=now){w.lastPrune=now;w.store.expire(now);}
         UUID id=p.getUUID();
         if(severity>0&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&p.onGround()&&!p.isPassenger()&&!p.isInWaterOrBubble()){
-            var sampler=w.samplers.computeIfAbsent(id,k->new TrailPath.Sampler());
+            var sampler=w.samplers.computeIfAbsent(id,k->new TrailPath.Sampler(k.getMostSignificantBits()^k.getLeastSignificantBits()^now));
             var pt=new TrailPath.Point(p.getX(),p.getY(),p.getZ());
             var prev=sampler.previous();
             boolean continuous=prev!=null&&TrailSurface.connected(level,prev,pt);
