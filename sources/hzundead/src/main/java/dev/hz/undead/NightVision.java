@@ -41,8 +41,8 @@ final class NightVision {
         return nearest;
     }
     static ServerPlayer find(ServerLevel level,Mob mob,double night,EliteRules.Mutant role){
-        int limit=mob instanceof NightStalker?HunterRules.STALKER_RANGE:role!=null?HunterRules.MUTANT_RANGE:45;
-        int count=mob instanceof NightStalker?6:role!=null?4:3;
+        int limit=mob instanceof NightStalker?HunterRules.STALKER_RANGE:role!=null||ZombieVariant.is(mob)?HunterRules.MUTANT_RANGE:45;
+        int count=mob instanceof NightStalker?6:role!=null||ZombieVariant.is(mob)?4:3;
         ArrayList<ServerPlayer> candidates=new ArrayList<>(count+1);
         for(ServerPlayer p:level.players()){
             if(!eligible(p)||mob.distanceToSqr(p)>limit*limit)continue;
@@ -57,7 +57,7 @@ final class NightVision {
     static boolean canSee(Mob mob,ServerPlayer p,double night,boolean cone){
         double distance=mob.distanceToSqr(p);
         boolean stalker=mob instanceof NightStalker;
-        boolean enhanced=stalker || EliteCombat.role(mob)!=null;
+        boolean enhanced=stalker || EliteCombat.role(mob)!=null || ZombieVariant.is(mob);
         int limit=stalker?HunterRules.STALKER_RANGE:enhanced?HunterRules.MUTANT_RANGE:45;
         if(distance>limit*limit)return false;
         Vec3 from=mob.getEyePosition(),to=p.getEyePosition(),delta=to.subtract(from);

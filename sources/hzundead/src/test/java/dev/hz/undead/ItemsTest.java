@@ -13,9 +13,9 @@ public final class ItemsTest {
         return RegionEdit.apply(data,sel,action,id,value).success();
     }
     public static void main(String[] args){
-        int[][] expected={{0,0,0,0,0,0,0,1},{4,1,0,0,0,0,0,0},{4,1,1,1,0,0,0,0},
-            {6,0,2,1,0,1,0,0},{6,2,0,0,2,1,1,0},{8,2,0,0,2,0,1,1}};
-        int[] totals={1,5,7,10,12,14};
+        int[][] expected={{0,0,0,0,0,0,0,1,0},{4,1,0,0,0,0,0,0,0},{3,1,1,1,0,0,0,0,1},
+            {4,0,2,1,0,1,0,0,2},{3,2,0,0,2,1,1,0,3},{4,2,0,0,2,0,1,1,4},{0,0,0,0,0,0,0,0,1}};
+        int[] totals={1,5,7,10,12,14,1};
         for(int i=0;i<expected.length;i++){
             check(Arrays.equals(HordePlan.counts(i),expected[i]),"recipe "+i);
             var members=HordePlan.members(i);
@@ -53,6 +53,6 @@ public final class ItemsTest {
         check(data.safeAt(b)&&edit(data,sel,RegionNetwork.Action.DELETE,"test",0)&&data.at(a)==null,"persistence/delete");
         check(edit(data,sel,RegionNetwork.Action.REFRESH,"",0)&&edit(data,sel,RegionNetwork.Action.POPULATION,"",0),"read-only actions");
         RegionCommands.clear();
-        System.out.println("Six exact egg recipes, bounded placement spiral, shared selections, region GUI operations, SAFE validation and NBT passed");
+        System.out.println("Seven exact egg recipes, bounded placement spiral, shared selections, region GUI operations, SAFE validation and NBT passed");
     }
 }

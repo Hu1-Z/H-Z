@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -60,15 +61,18 @@ final class NightThreat {
         final NightSearchGoal goal;
         final SiegeGoal siegeGoal;
         CrawlerFence fence;
+        InfectedClimb climb;
+        Bile.Spray bile;
+        long burstUntil,burstReady;
         MutantDuck duck;
         Vec3 outside;
         long siegeRetry;
         final EliteRules.Mutant role;
         long lastWound,lastTurn=Long.MIN_VALUE,nextFlinch,nextRegen,nextCall;
         long rememberedAt,nextSniff,lastClue=Long.MIN_VALUE;
-        boolean hunter(){ return role!=null || mob instanceof NightStalker; }
+        boolean hunter(){ return role!=null || mob instanceof NightStalker || ZombieVariant.is(mob); }
         boolean clue(){ return kind==Kind.STEP || kind==Kind.SCENT; }
-        int interval(){ return mob instanceof NightStalker?5:role!=null?10:20; }
+        int interval(){ return mob instanceof NightStalker?5:role!=null||ZombieVariant.is(mob)?10:20; }
         float face,body,pitch,yaw;
         boolean settled;
         Vanguard guard;
@@ -123,8 +127,12 @@ final class NightThreat {
         if(mob instanceof net.minecraft.world.entity.monster.Zombie z)z.setCanBreakDoors(false);
         // Open doorway traversal takes priority over fence climbing and siege.
         if(b.role!=null){b.duck=new MutantDuck(b);mob.goalSelector.addGoal(0,b.duck);}
-        if(b.role==EliteRules.Mutant.CRAWLER){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
-        mob.goalSelector.addGoal(mob instanceof NightStalker?1:0,b.siegeGoal);
+        if(ZombieVariant.is(mob)){b.climb=new InfectedClimb(b);mob.goalSelector.addGoal(0,b.climb);}
+        if(b.role==EliteRules.Mutant.CRAWLER||ZombieVariant.is(mob)){b.fence=new CrawlerFence(b);mob.goalSelector.addGoal(0,b.fence);}
+        if(b.role==EliteRules.Mutant.SPITTER&&mob instanceof PathfinderMob pathfinder){
+            b.bile=new Bile.Spray(pathfinder,b);mob.goalSelector.addGoal(0,b.bile);
+        }
+        mob.goalSelector.addGoal(mob instanceof NightStalker||b.bile!=null?1:0,b.siegeGoal);
         mob.goalSelector.addGoal(2,b.goal);
     }
     void leave(ServerLevel level,Mob mob){
@@ -138,6 +146,9 @@ final class NightThreat {
         b.mob.goalSelector.removeGoal(b.goal);
         b.mob.goalSelector.removeGoal(b.siegeGoal);
         if(b.fence!=null)b.mob.goalSelector.removeGoal(b.fence);
+        if(b.climb!=null)b.mob.goalSelector.removeGoal(b.climb);
+        if(b.bile!=null)b.mob.goalSelector.removeGoal(b.bile);
+        if(ZombieVariant.is(b.mob))ZombieVariant.burst(b.mob,false);
         if(b.duck!=null)b.mob.goalSelector.removeGoal(b.duck);
         if(b.guard!=null){b.mob.goalSelector.removeGoal(b.guard);b.guard.detach();}
         if(b.mob instanceof NightStalker stalker)stalker.budget=null;
@@ -174,6 +185,13 @@ final class NightThreat {
                 CombatMath.regen(now-b.lastWound,mob.getHealth(),mob.getMaxHealth())){
             mob.heal(4f);
             b.nextRegen=now+20;
+        }
+        if(ZombieVariant.is(mob)){
+            if(now>=b.burstReady&&mob.getTarget() instanceof ServerPlayer player&&mob.distanceToSqr(player)>=9
+                    &&mob.distanceToSqr(player)<=81&&mob.onGround()&&!Clinch.busy(mob)&&mob.getSensing().hasLineOfSight(player)){
+                b.burstUntil=now+12;b.burstReady=now+90;
+            }
+            ZombieVariant.burst(mob,now<b.burstUntil&&!Clinch.busy(mob));
         }
         if(Clinch.busy(mob))return;
         b.night=NightThreatMath.nightFactor(level.getDayTime());

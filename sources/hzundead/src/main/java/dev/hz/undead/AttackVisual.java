@@ -17,7 +17,7 @@ public final class AttackVisual {
         if (!(entity instanceof Mob mob) || EliteCombat.role(mob)==null)return;
         long now=entity.level().getGameTime();
         if(code==HIT)hits.put(entity,now);
-        else if(code>=GUARD && code<=LEFT)playing.put(entity,new Motion(code,now));
+        else if(code>=LOB_SPIT && code<=LEFT)playing.put(entity,new Motion(code,now));
     }
     private static float recoil(Entity entity,float age) {
         Long tick=hits.get(entity);
@@ -160,6 +160,8 @@ public final class AttackVisual {
         if(m==null)return;
         float length=switch(m.code) {
             case VOMIT -> 30;
+            case DIRECT_SPIT -> 12;
+            case LOB_SPIT -> 19;
             case GUARD -> 16;
             case RAM -> 22;
             case SWEEP -> 11;
@@ -200,6 +202,12 @@ public final class AttackVisual {
                     trunk.xRot+=stream*(.12f+.03f*heave);
                     reach(left,stream,.27f,0,.58f);
                     reach(right,stream,.27f,0,-.58f);
+                } else if(m.code==DIRECT_SPIT){
+                    skull.z-=3.4f*w;skull.xRot+=.15f*w;trunk.xRot+=.21f*w;
+                    reach(left,w,.4f,-.12f,.4f);reach(right,w,.4f,.12f,-.4f);
+                } else if(m.code==LOB_SPIT){
+                    skull.xRot-=.75f*w;skull.y-=.8f*w;trunk.xRot-=.23f*w;
+                    reach(left,w,-.3f,-.15f,.62f);reach(right,w,-.3f,.15f,-.62f);
                 } else reach(lead,w,-1.52f,-.25f*side,.26f*side);
             }
             case BRUTE -> {

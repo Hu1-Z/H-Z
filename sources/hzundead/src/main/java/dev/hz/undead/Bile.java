@@ -23,10 +23,16 @@ final class Bile {
 
     static final class Spray extends Goal {
         private final PathfinderMob mob;
+        private final NightThreat.Brain brain;
         private Vec3 direction;
-        private long ready, end, next;
-        Spray(PathfinderMob mob) {
-            this.mob = mob;
+        private BileArc.Attack attack=BileArc.Attack.NONE;
+        private List<Vec3> trajectory=List.of();
+        private int index;
+        private long ready, end, next, probe, last=Long.MIN_VALUE;
+        private boolean retreat;
+        private net.minecraft.world.level.pathfinder.Path retreatPath;
+        Spray(PathfinderMob mob,NightThreat.Brain brain) {
+            this.mob=mob;this.brain=brain;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
         private long now() { return mob.level().getGameTime(); }
@@ -34,29 +40,96 @@ final class Bile {
             return NightVision.eligible(p) && p.level() == mob.level() && mob.canAttack(p)
                     && NightVision.loaded(mob.level(),mob.position(),p.position()) && mob.getSensing().hasLineOfSight(p);
         }
-        @Override public boolean canUse() {
-            if (now()<ready || !(mob.getTarget() instanceof ServerPlayer p)
-                    || mob.distanceToSqr(p)>CombatMath.REACH*CombatMath.REACH || !visible(p)) return false;
-            direction = aim(p);
-            return true;
-        }
+        private boolean eligible(){return mob.isAlive()&&!mob.isNoAi()&&!Clinch.busy(mob)&&!Sanctuary.inside(mob);}
         private Vec3 aim(ServerPlayer p) {
             return p.getBoundingBox().getCenter().subtract(mob.getEyePosition()).normalize();
         }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public boolean canContinueToUse() { return mob.isAlive() && now()<end; }
-        @Override public void start() {
-            end=now()+CombatMath.BILE_DURATION;
-            ready=now()+CombatMath.BILE_REUSE;
-            next=now();
-            mob.level().broadcastEntityEvent(mob,CombatMath.VOMIT);
-            mob.getNavigation().stop();
-            mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_SQUISH,1.45f,.56f);
-            mob.playSound(net.minecraft.sounds.SoundEvents.HONEY_BLOCK_SLIDE,1.15f,.78f);
-            tick();
+        private List<Vec3> path(ServerLevel level,Vec3 from,Vec3 target,double lift){
+            int steps=BileArc.steps(from.distanceTo(target),lift);
+            var points=new ArrayList<Vec3>(steps+1);points.add(from);
+            for(int i=1;i<=steps;i++){
+                double t=i/(double)steps;
+                Vec3 point=from.lerp(target,t).add(0,BileArc.lift(t,lift),0);
+                if(!clear(level,mob,points.getLast(),point))return List.of();
+                points.add(point);
+            }
+            return points;
         }
+        private boolean retreat(ServerLevel level,ServerPlayer p){
+            if(p==null||!visible(p)||mob.distanceToSqr(p)>36||!brain.context.reservePath(now()))return false;
+            Vec3 here=mob.position(),away=here.subtract(p.position()).multiply(1,0,1).normalize();
+            for(Vec3 v:new Vec3[]{away,new Vec3(-away.z,0,away.x),new Vec3(away.z,0,-away.x)}){
+                Vec3 target=here.add(v.scale(4));
+                if(!NightVision.loaded(level,here,target)||!Sanctuary.clear(level,here,target))continue;
+                retreatPath=mob.getNavigation().createPath(BlockPos.containing(target),0);
+                if(retreatPath!=null&&retreatPath.canReach()){retreat=true;return true;}
+            }
+            return false;
+        }
+        @Override public boolean canUse() {
+            if(now()<probe||!eligible()||!(mob.level() instanceof ServerLevel level))return false;
+            probe=now()+8;retreat=false;trajectory=List.of();attack=BileArc.Attack.NONE;
+            ServerPlayer p=mob.getTarget() instanceof ServerPlayer player?player:null;
+            boolean seen=p!=null&&visible(p);
+            if(now()<ready)return retreat(level,p);
+            // Use a current visual lock or a fresh remembered/cooperative sighting.
+            // Never use the live position of a player hidden behind opaque blocks.
+            Vec3 target=seen?p.getBoundingBox().getCenter():null;
+            if(target==null&&brain.active(now())&&now()-(brain.kind==NightThreat.Kind.SIGHT?brain.lastSight:brain.rememberedAt)<=120
+                    &&(brain.kind==NightThreat.Kind.SIGHT||brain.kind==NightThreat.Kind.GROUP))
+                target=brain.memory.add(0,.8,0);
+            if(target==null)return false;
+            Vec3 mouth=mob.getEyePosition(),delta=target.subtract(mouth);
+            double horizontal=delta.horizontalDistance(),rise=delta.y;
+            attack=BileArc.choose(horizontal,rise,seen);
+            if(attack==BileArc.Attack.NONE)return false;
+            if(attack==BileArc.Attack.SPRAY){direction=aim(p);return true;}
+            if(!brain.context.reserveAccess(now()))return false;
+            boolean lob=BileArc.lobAllowed(horizontal,rise)
+                    &&(attack==BileArc.Attack.LOB||Math.abs(rise)>=2.5||players(level,target,2.4).size()>1);
+            // A lob raises the path relative to the direct line, not relative to
+            // the spitter's feet: elevated roofs and downhill targets both work.
+            if(lob){
+                for(double h:new double[]{2,3.8,5.6,7.2}){
+                    trajectory=path(level,mouth,target,h);
+                    if(!trajectory.isEmpty()){attack=BileArc.Attack.LOB;return true;}
+                }
+            }
+            if(seen&&horizontal*horizontal+rise*rise<=18*18){
+                trajectory=path(level,mouth,target,0);
+                if(!trajectory.isEmpty()){attack=BileArc.Attack.DIRECT;return true;}
+            }
+            if(!lob&&BileArc.lobAllowed(horizontal,rise)){
+                for(double h:new double[]{2,3.8,5.6,7.2}){
+                    trajectory=path(level,mouth,target,h);
+                    if(!trajectory.isEmpty()){attack=BileArc.Attack.LOB;return true;}
+                }
+            }
+            return retreat(level,p);
+        }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public boolean canContinueToUse() {
+            return eligible()&&now()<end&&(retreat?!mob.getNavigation().isDone():attack==BileArc.Attack.SPRAY||index<trajectory.size());
+        }
+        @Override public void start() {
+            mob.getNavigation().stop();
+            if(retreat){end=now()+32;if(!mob.getNavigation().moveTo(retreatPath,1.10))end=now();return;}
+            ready=now()+CombatMath.BILE_REUSE;next=now();last=Long.MIN_VALUE;index=1;
+            end=now()+(attack==BileArc.Attack.SPRAY?CombatMath.BILE_DURATION:trajectory.size()+6);
+            byte event=attack==BileArc.Attack.SPRAY?CombatMath.VOMIT:
+                    attack==BileArc.Attack.LOB?CombatMath.LOB_SPIT:CombatMath.DIRECT_SPIT;
+            mob.level().broadcastEntityEvent(mob,event);
+            mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_SQUISH,1.45f,
+                    attack==BileArc.Attack.LOB?.69f:.86f);
+            if(attack==BileArc.Attack.SPRAY)mob.playSound(net.minecraft.sounds.SoundEvents.HONEY_BLOCK_SLIDE,1.15f,.78f);
+            else mob.playSound(net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,1.25f,attack==BileArc.Attack.LOB?.62f:1.04f);
+        }
+        @Override public void stop(){if(retreat)mob.getNavigation().stop();retreat=false;trajectory=List.of();}
         @Override public void tick() {
-            if (now()<next || now()>=end || !(mob.level() instanceof ServerLevel level)) return;
+            if(last==now()||retreat||now()>=end||!(mob.level() instanceof ServerLevel level))return;
+            last=now();
+            if(attack!=BileArc.Attack.SPRAY){flight(level);return;}
+            if(now()<next)return;
             int elapsed=(int)(now()-(end-CombatMath.BILE_DURATION));
             if(elapsed==3 || elapsed==15)mob.playSound(net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,1.26f,elapsed==3?.74f:.91f);
             if(elapsed==24)mob.playSound(net.minecraft.sounds.SoundEvents.SLIME_BLOCK_BREAK,.9f,.63f);
@@ -91,6 +164,48 @@ final class Bile {
             double dist=Math.max(0,length-.15);
             puddle(level,mob,mouth,mouth.add(direction.scale(dist)));
             if (length>2) puddle(level,mob,mouth,mouth.add(direction.scale(dist*.52)));
+
+        }
+        private void flight(ServerLevel level){
+            if(index>=trajectory.size()){end=now();return;}
+            Vec3 look=trajectory.get(Math.min(index+1,trajectory.size()-1));
+            mob.getLookControl().setLookAt(look.x,look.y,look.z,55,50);
+            for(int step=0;step<2&&index<trajectory.size();step++){
+                Vec3 a=trajectory.get(index-1),b=trajectory.get(index++);
+                if(!NightVision.loaded(level,a,b)||!Sanctuary.clear(level,a,b)){end=now();return;}
+                var hit=clip(level,mob,a,b);
+                Vec3 stop=hit.getLocation();
+                level.sendParticles(FOAM,stop.x,stop.y,stop.z,attack==BileArc.Attack.LOB?5:3,.12,.12,.12,.025);
+                level.sendParticles(ParticleTypes.SNEEZE,stop.x,stop.y,stop.z,2,.10,.10,.10,.03);
+                // Sweep the actual visible leg before checking contact, not the old target position.
+                for(ServerPlayer p:players(level,a,2.3)){
+                    if(p.getBoundingBox().inflate(.18).clip(a,stop).isPresent()
+                            &&clear(level,mob,a,p.getBoundingBox().getCenter())){
+                        impact(level,p.getBoundingBox().getCenter());end=now();return;
+                    }
+                }
+                if(hit.getType()==HitResult.Type.BLOCK){
+                    Vec3 at=stop.add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(.07));
+                    impact(level,at);end=now();return;
+                }
+                if(index>=trajectory.size()){impact(level,stop);end=now();return;}
+            }
+        }
+        private void impact(ServerLevel level,Vec3 point){
+            if(Sanctuary.inside(level,BlockPos.containing(point)))return;
+            boolean lob=attack==BileArc.Attack.LOB;double radius=lob?2.45:1.05;
+            level.sendParticles(FOAM,point.x,point.y,point.z,lob?22:9,.3,.2,.3,.06);
+            level.sendParticles(ParticleTypes.SNEEZE,point.x,point.y,point.z,lob?10:4,.22,.15,.22,.04);
+            for(ServerPlayer p:players(level,point,radius+1)){
+                Vec3 center=p.getBoundingBox().getCenter();
+                if(center.distanceToSqr(point)<=radius*radius&&clear(level,mob,point,center))Afflictions.splash(p,true);
+            }
+            // Existing puddle factory, lifetime, snow surface and global pool cap.
+            puddle(level,mob,point,point);
+            if(lob)for(int i=0;i<5;i++){
+                double angle=i*Math.PI*2/5;
+                puddle(level,mob,point,point.add(Math.cos(angle)*1.8,0,Math.sin(angle)*1.8));
+            }
         }
     }
 

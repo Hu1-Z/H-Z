@@ -53,8 +53,9 @@ final class EliteCombat {
             Goal replacement;
             if (old.getClass() == MeleeAttackGoal.class)
                 replacement = melee = new Strike(mob, profile.pursuit, profile);
-            else if (profile == EliteRules.Mutant.SPITTER && old.getClass() == RangedAttackGoal.class)
-                replacement = new Bile.Spray(mob);
+            else if (profile == EliteRules.Mutant.SPITTER && old.getClass() == RangedAttackGoal.class){
+                mob.goalSelector.removeGoal(old);continue; // brain owns the memory-aware attack goal
+            }
             else continue;
             mob.goalSelector.removeGoal(old);
             mob.goalSelector.addGoal(wrapped.getPriority(), replacement);

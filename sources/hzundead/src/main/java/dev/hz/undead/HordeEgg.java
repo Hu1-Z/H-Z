@@ -40,10 +40,12 @@ final class HordeEgg extends Item {
         // No temporary mobs join the world during preflight. If a single
         // dependency is absent or location cannot fit the exact group, nothing spawns.
         for(String id:members){
-            ResourceLocation key=ResourceLocation.parse(id);
+            boolean infected=HordePlan.INFECTED.equals(id);
+            ResourceLocation key=ResourceLocation.parse(infected?HordePlan.ZOMBIE:id);
             if(!BuiltInRegistries.ENTITY_TYPE.containsKey(key))return error(player,"missing",id);
             EntityType<?> type=BuiltInRegistries.ENTITY_TYPE.get(key);
             if(!(type.create(level) instanceof Mob mob))return error(player,"missing",id);
+            if(infected)ZombieVariant.mark(mob);
             if(!place(level,mob,origin,planned,player))return error(player,"space");
             planned.add(mob);
         }
@@ -71,7 +73,7 @@ final class HordeEgg extends Item {
     }
 
     private boolean place(ServerLevel level,Mob mob,BlockPos origin,List<Mob> planned,ServerPlayer player){
-        for(HordePlan.Offset offset:horde==0?SINGLE_OFFSETS:GROUP_OFFSETS){
+        for(HordePlan.Offset offset:horde==0||horde==6?SINGLE_OFFSETS:GROUP_OFFSETS){
             for(int dy:HEIGHTS){
                 BlockPos support=origin.offset(offset.x(),dy-1,offset.z());
                 if(!level.hasChunkAt(support)||support.getY()<level.getMinBuildHeight()||support.getY()>=level.getMaxBuildHeight())continue;

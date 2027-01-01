@@ -29,7 +29,7 @@ assert f'version="{version}"' in read('META-INF/neoforge.mods.toml').decode()
 assert 'versionRange="[2.1.3-ruslan.5]"' in read('META-INF/neoforge.mods.toml').decode()
 base = 'assets/hzundead/'
 # Original egg textures, models and all item/tool translations.
-items=['night_stalker_spawn_egg']+[f'horde_{i}_spawn_egg' for i in range(1,6)]+['region_tool']
+items=['night_stalker_spawn_egg','infected_spawn_egg']+[f'horde_{i}_spawn_egg' for i in range(1,6)]+['region_tool']
 for item in items:
     model=data(base+f'models/item/{item}.json')
     assert model['textures']['layer0']==f'hzundead:item/{item}'
@@ -45,7 +45,7 @@ assert 'CrowdMeleeMixin' in data('hzundead.mixins.json')['mixins']
 assert 'CrowdRenderMixin' in data('hzundead.mixins.json')['client']
 for lang in ['ru_ru','en_us']:
     assert 'key.hzundead.struggle' in data(base+f'lang/{lang}.json')
-print('Seven item models, original 16x16 textures and both locale sets passed')
+print('Eight item models, original 16x16 textures and both locale sets passed')
 # The base Screen.render owns widget drawing and calls the background pass.
 # Rendering panel text before super.render would blur the text a second time.
 screen_source=Path('src/main/java/dev/hz/undead/RegionScreen.java').read_text()
@@ -284,3 +284,11 @@ if archive:
     for name in ['BuildTool','BuildZones','BuildVisualClient','BuildVisualNetwork$PlacementIntent','ProtectionBlocks','ProtectionLedger','RaidRespawn','RaidRespawnClient','mixin/RaidRespawnServerMixin','mixin/RaidDeathScreenMixin']:
         assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
 print('Fortification models, protection tags, crack layers, construction wrench, locales and respawn hooks passed')
+
+# Alpha 5: independent variant logic and original spawn egg, without copied TZP textures.
+if archive:
+    for name in ['ZombieVariant','ZombieMix','InfectedClimb','BileArc','Bile$Spray']:
+        assert read('dev/hz/undead/'+name+'.class')[:4]==bytes.fromhex('cafebabe')
+for lang in ['en_us','ru_ru']:
+    assert data(base+'lang/'+lang+'.json')['tooltip.hzundead.horde.type.8']
+print('Alpha 5 variant, ledge AI, acid arc, egg and tooltips passed')

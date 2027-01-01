@@ -121,5 +121,7 @@
   "block.hzundead.home_sleeping_bag": "Home Sleeping Bag",
   "item.hzundead.raider_sleeping_bag": "Raider Sleeping Bag",
   "block.hzundead.raider_sleeping_bag": "Raider Sleeping Bag",
-  "item.hzundead.can_grenade": "Can Grenade"
+  "item.hzundead.can_grenade": "Can Grenade",
+  "item.hzundead.infected_spawn_egg": "Infected Spawn Egg",
+  "tooltip.hzundead.horde.type.8": "Infected"
 }
