@@ -3,27 +3,27 @@
   "files": [
     {
       "file": "hzsurvival-2.1.3-ruslan.5-recovered.jar",
-      "sha256": "d02f8acad741e39e94ad77a14702dbcca6edeae7840f08239d233126781eb3e1",
-      "run_id": 53140253254,
-      "head_sha": "7337482a3b0ace13750f2dea6b0cffd1ec9189aa",
+      "sha256": "9032d2877953c2692b38f9970725a2a96e4b964ec8c01bb5a9680d815e18a3db",
+      "run_id": 53157977641,
+      "head_sha": "3faf261c5a5efada86b126c7be9ef2c8e7de7d0a",
       "artifact": "hzsurvival",
-      "status": "HZSurvival 2.1.3-ruslan.5 recovered (Alpha 4.4 integration): doubled stamina recovery with penalties, rotated and shifted back rifles outward, TaCZ refit access to jacket/trousers/vest pockets, dedicated heavy raid bomb damage treatment. Original Ruslan JAR unchanged; internal compatibility version retained. Full CI and ABI/resource checks passed; in-game verification pending."
+      "status": "HZSurvival 2.1.3-ruslan.5 recovered: exact Alpha 4.5 integration dependency rebuilt; Alpha 4.4 stamina, back weapons, TaCZ pockets and bomb damage retained. Original Ruslan JAR unchanged. Full CI and ABI/resource checks passed; in-game verification pending."
     },
     {
-      "file": "hz-undead-rework-1.2.0-alpha.4.4.jar",
-      "sha256": "f66a4f453230541776b7babcd39ef48378a231db8b6cec1873a432d6bbace54f",
-      "run_id": 53140253254,
-      "head_sha": "7337482a3b0ace13750f2dea6b0cffd1ec9189aa",
+      "file": "hz-undead-rework-1.2.0-alpha.4.5.jar",
+      "sha256": "25a0ebc616a9b912512aec0ad855ee2db283d07329b2e2bf065bd22db3dfbacf",
+      "run_id": 53157977641,
+      "head_sha": "3faf261c5a5efada86b126c7be9ef2c8e7de7d0a",
       "artifact": "hz-undead-rework-alpha",
-      "status": "HZUndead 1.2.0 Alpha 4.4: raid expiry and HUD cleanup, post-raid relocation/building, sticky homemade grenade attachment and 50 fortification damage, M67/RGN 150 in 2x2x2 and 2.75x living damage, C4 200, heavy bomb close damage, placement overlays, explosion effects, keypad/beeps and default world respawn. Full CI/regression and archive checks passed; in-game verification pending."
+      "status": "HZUndead 1.2.0 Alpha 4.5: retained regional infected, bounded monster spawn budget, mutant half-open double doors and detours, remote free hearth selection, M67 80/RGN 70 fortification damage in 2x2x2, eligible respawn choices, direct Explosions Overhaul visuals for HZ explosives. Full CI, regression and archive checks passed; in-game verification pending."
     },
     {
-      "file": "hz-blood-compat-0.1.8.jar",
-      "sha256": "c55dbe2f665bdfdd5f6c7cd6c231a01a26fc2c41327aeda15ee356e27e4df4fe",
-      "run_id": 53140253254,
-      "head_sha": "7337482a3b0ace13750f2dea6b0cffd1ec9189aa",
+      "file": "hz-blood-compat-0.1.9.jar",
+      "sha256": "af9b4bf4747cbc48432ddcd840567c02746008332583c2c38d69b14c7c7cd31e",
+      "run_id": 53157977641,
+      "head_sha": "3faf261c5a5efada86b126c7be9ef2c8e7de7d0a",
       "artifact": "hz-blood-compat",
-      "status": "H-Z Blood Compat 0.1.8: rebuilt and checked against the exact Alpha 4.4 HZSurvival artifact; bleeding/snow integration retained. Full CI passed. Install all three together; in-game verification pending."
+      "status": "H-Z Blood Compat 0.1.9: deferred reentrant droplet launches and bounded particle list at tick boundaries to prevent BetterBloodOverlay BloodFlight index crash; bleeding/snow integration retained. Rebuilt against exact Alpha 4.5 HZSurvival artifact. Full CI passed. Install all three together; in-game verification pending."
     }
   ]
 }
