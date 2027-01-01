@@ -6,6 +6,7 @@ final class FortificationRules {
     static final int RESOURCE_COUNT=3, UPGRADE=60, MACHINE_GUN=2, CHARGE=200, CAN_GRENADE=50, FRAG_GRENADE=150;
     static final float LR_LIVING_MULTIPLIER=2.75f;
     // The nearest two block centers along each axis produce exactly eight cells.
+    static boolean lrFragId(String id){return "lrtactical:m67".equals(id)||"lrtactical:rgn".equals(id);}
     static int fragMin(double coordinate){return (int)Math.floor(coordinate-.5);}
     static boolean placeAdjacent(int tier,boolean ctrl){return tier<0||ctrl;}
     static boolean instantUpgrade(boolean creative,boolean building){return creative||building;}

@@ -106,8 +106,7 @@ final class HearthData extends SavedData {
         UUID id=identity(pos);
         if(id==null)return 0;
         long left=raids.getOrDefault(id,0L)-now;
-        if(left<=0||owner(pos)==null){endRaid(id);return 0;}
-        return left;
+        return owner(pos)==null?0:Math.max(0,left);
     }
     long ownedRaidRemaining(UUID player,long now){
         long left=0;
@@ -117,7 +116,7 @@ final class HearthData extends SavedData {
     boolean raidActive(BlockPos pos,long now){return raidRemainingAt(pos,now)>0;}
     void touchRaid(BlockPos pos,long now){
         UUID id=identities.get(pos);if(id!=null&&owner(pos)!=null){
-            raidActive(pos,now); // clear the previous session before starting a new one
+            if(!raidActive(pos,now))endRaid(id); // clear previous session before starting a new one
             raids.put(id,now+RaidRules.WINDOW);setDirty();
         }
     }

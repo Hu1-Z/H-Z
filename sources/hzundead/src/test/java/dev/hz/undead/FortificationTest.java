@@ -15,6 +15,8 @@ public final class FortificationTest {
         check(FortificationRules.hp(0)==100&&FortificationRules.hp(4)==600);
         check(FortificationRules.CAN_GRENADE==50&&FortificationRules.FRAG_GRENADE==150&&FortificationRules.CHARGE==200);
         check(FortificationRules.LR_LIVING_MULTIPLIER>=2.5f&&FortificationRules.LR_LIVING_MULTIPLIER<=3f);
+        check(FortificationRules.lrFragId("lrtactical:m67")&&FortificationRules.lrFragId("lrtactical:rgn"));
+        check(!FortificationRules.lrFragId("lrtactical:c4")&&!FortificationRules.lrFragId("lrtactical:smoke_grenade")&&!FortificationRules.lrFragId("other:m67")&&!FortificationRules.lrFragId(null));
         check(FortificationRules.fragMin(0.1)==-1&&FortificationRules.fragMin(0.5)==0&&FortificationRules.fragMin(-0.2)==-1);
         check(FortificationRules.impact(2,true)==20&&FortificationRules.impact(2,false)==2);
         check(FortificationRules.blast(4,0)==100&&FortificationRules.blast(4,6)==0);

@@ -31,11 +31,21 @@ final class RaidExplosion {
     static boolean lrFrag(Entity entity){
         if(entity==null)return false;
         var id=BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        return id.getNamespace().equals("lrtactical")&&id.getPath().equals("explode_grenade");
+        if(!id.getNamespace().equals("lrtactical")||!id.getPath().equals("explode_grenade"))return false;
+        // The pinned LR projectile exposes getItem(); its IThrowable ID lives in
+        // CUSTOM_DATA. Avoid a hard runtime dependency on an optional mod.
+        try{
+            Object value=entity.getClass().getMethod("getItem").invoke(entity);
+            if(value instanceof net.minecraft.world.item.ItemStack stack){
+                var data=stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                return data!=null&&FortificationRules.lrFragId(data.copyTag().getString("ThrowableId"));
+            }
+        }catch(ReflectiveOperationException|LinkageError ignored){}
+        return false;
     }
     static int structureMultiplier(Explosion explosion){return lrGrenade(explosion.getDirectSourceEntity())?2:1;}
     static void livingDamage(LivingIncomingDamageEvent e){
-        if(e.getEntity().level() instanceof ServerLevel&&e.getSource().is(DamageTypeTags.IS_EXPLOSION)&&lrGrenade(e.getSource().getDirectEntity()))
+        if(e.getEntity().level() instanceof ServerLevel&&e.getSource().is(DamageTypeTags.IS_EXPLOSION)&&lrFrag(e.getSource().getDirectEntity()))
             e.setAmount(e.getAmount()*FortificationRules.LR_LIVING_MULTIPLIER);
     }
     static void detonate(ServerLevel level, Entity source, Vec3 pos, float power){

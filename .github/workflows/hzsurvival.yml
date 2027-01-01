@@ -51,6 +51,10 @@ jobs:
           LR=$(grep -iE "lrtactical|lesraisins|les_raisins|les-raisins" dependencies.txt)
           javap -p -s -classpath "$LR" me.xjqsh.lrtactical.item.index.ConsumableIndex > /tmp/consumable-index.txt
           grep -F '(Lcom/google/gson/JsonElement;Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/world/item/Item;I)Lme/xjqsh/lrtactical/item/index/ConsumableIndex;' /tmp/consumable-index.txt
+          javap -p -s -classpath "$LR" me.xjqsh.lrtactical.entity.ThrowableItemEntity > /tmp/lr-throwable.txt
+          grep -F 'net.minecraft.world.item.ItemStack getItem()' /tmp/lr-throwable.txt
+          javap -p -c -classpath "$LR" me.xjqsh.lrtactical.api.item.IThrowable > /tmp/lr-item.txt
+          grep -F 'ThrowableId' /tmp/lr-item.txt
       - name: Verify the exact TaCZ refit targets
         working-directory: sources/field-medicine-tactical/recovery
         run: |
