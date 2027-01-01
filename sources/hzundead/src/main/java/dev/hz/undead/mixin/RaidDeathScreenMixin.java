@@ -37,12 +37,15 @@ abstract class RaidDeathScreenMixin extends Screen {
         boolean active=RaidRespawnClient.restricted();
         hzundead$vanilla.visible=false;hzundead$vanilla.active=false;
         hzundead$world.visible=true;hzundead$world.active=true;
-        hzundead$home.visible=hzundead$raid.visible=active;
-        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(active?48:0));
-        if(!active)return;
         int home=RaidRespawnClient.home(),raid=RaidRespawnClient.raider();
+        boolean showHome=active&&home>=0,showRaid=active&&raid>=0;
+        hzundead$home.visible=showHome;hzundead$raid.visible=showRaid;
+        // Only actual eligible options occupy a row. A raider can respawn without a home bag.
+        int y=hzundead$world.getY();
+        hzundead$home.setY(y+24);hzundead$raid.setY(y+(showHome?48:24));
+        if(hzundead$quit!=null)hzundead$quit.setY(hzundead$quitY+(showHome?24:0)+(showRaid?24:0));
         hzundead$home.active=home==0;hzundead$raid.active=raid==0;hzundead$world.active=true;
-        hzundead$home.setMessage(Component.literal("Домашний"+(home<0?" — недоступен":home>0?" ("+(home+19)/20+" с)":" спальник")));
+        hzundead$home.setMessage(Component.literal("Спальник на базе"+(home>0?" ("+(home+19)/20+" с)":"")));
         hzundead$raid.setMessage(Component.literal("Рейдерский"+(raid<0?" — недоступен":" ("+RaidRespawnClient.uses()+"/2"+(raid>0?", "+(raid+19)/20+" с":"")+")")));
     }
 }

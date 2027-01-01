@@ -114,11 +114,11 @@ public final class RaidRespawn{
     public static boolean blocked(ServerPlayer p){
         return data(p).respawnUntil(p.getUUID())>0&&!WORLD.contains(p.getUUID());
     }
-    public static boolean worldChoice(ServerPlayer p){return WORLD.contains(p.getUUID());}
+    public static boolean bagChoice(ServerPlayer p){return CHOSEN.containsKey(p.getUUID());}
     public static void remind(ServerPlayer p){send(p);Hearths.tell(p,"Выберите доступный вариант возрождения.");}
     public record Bed(ResourceKey<Level> dimension,BlockPos position,float angle,boolean forced){
         public static Bed capture(ServerPlayer p){return new Bed(p.getRespawnDimension(),p.getRespawnPosition(),p.getRespawnAngle(),p.isRespawnForced());}
-        public void restore(ServerPlayer p){if(position!=null)p.setRespawnPosition(dimension,position,angle,forced,false);}
+        public void restore(ServerPlayer p){p.setRespawnPosition(dimension,position,angle,forced,false);}
     }
     public static void chooseWorld(){PacketDistributor.sendToServer(new WorldChoice(0));}
     public static void chooseHome(){PacketDistributor.sendToServer(new WorldChoice(1));}

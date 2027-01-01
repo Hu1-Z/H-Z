@@ -23,7 +23,7 @@ public final class MutantDuck extends Goal {
     MutantDuck(NightThreat.Brain b){this.b=b;mob=b.mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK,Flag.JUMP));}
     public static boolean supported(Mob m){return EliteRules.ducking(EliteCombat.role(m));}
     public static EntityDimensions crouched(EntityDimensions original){
-        return EntityDimensions.scalable(original.width(),HEIGHT).withEyeHeight(EYE);
+        return EntityDimensions.scalable(Math.min(original.width(),.8f),Math.min(original.height(),HEIGHT)).withEyeHeight(Math.min(original.eyeHeight(),EYE));
     }
     private long now(){return mob.level().getGameTime();}
     private AABB tall(Vec3 pos){return mob.getType().getDimensions().makeBoundingBox(pos).deflate(.006);}
@@ -59,7 +59,8 @@ public final class MutantDuck extends Goal {
         if(!NightVision.loaded(mob.level(),here.add(-4,0,-4),here.add(4,0,4)))return false;
         boolean straight=clear(tall(here),here,here.add(towards.normalize().scale(1.7)));
         var path=mob.getNavigation().getPath();
-        if(straight&&!mob.horizontalCollision&&path!=null&&path.canReach()&&!mob.getNavigation().isDone())return false;
+        if(straight&&!mob.horizontalCollision&&path!=null&&path.canReach()&&!mob.getNavigation().isDone()
+                &&mob.getDeltaMovement().horizontalDistanceSqr()>.0025)return false;
         boolean tryDoor=doorProbeAt==null||now()>=nextDoorProbe||here.distanceToSqr(doorProbeAt)>4;
         boolean tryDuck=supported(mob)&&!straight&&mob.getPose()!=Pose.CROUCHING;
         if(!tryDoor&&!tryDuck || !b.context.siege.traverse(now()))return false;

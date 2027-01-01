@@ -12,3 +12,12 @@ assert 'state(net.minecraft.server.level.ServerPlayer)' in fm and 'enabled(net.m
 state=inspect('dev.fieldmed.HealthState')
 assert 'grade(dev.fieldmed.BodyPart)' in state, 'missing medicine grade access'
 print('Mapped Mob melee / renderer setupAnim and FieldMedicine state, enabled, grade callsites verified.')
+
+spawn=inspect('net.minecraft.world.level.NaturalSpawner')
+assert 'spawnForChunk(net.minecraft.server.level.ServerLevel, net.minecraft.world.level.chunk.LevelChunk, net.minecraft.world.level.NaturalSpawner$SpawnState, boolean, boolean, boolean)' in spawn, 'missing natural spawn scope target'
+state=inspect('net.minecraft.world.level.NaturalSpawner$SpawnState')
+assert 'canSpawnForCategory(net.minecraft.world.entity.MobCategory, net.minecraft.world.level.ChunkPos)' in state, 'missing natural spawn budget target'
+assert 'getSpawnableChunkCount()' in state and 'getMobCategoryCounts()' in state, 'missing spawn budget getters'
+eo=inspect('com.vinlanx.explosionoverhaul.ServerExplosionHandler')
+assert 'PacketHandler.send:(Lcom/vinlanx/explosionoverhaul/PacketHandler$PacketTarget;Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V' in eo, 'missing native visual packet filter target'
+print('Regional cap and Explosion Overhaul native visual call sites verified.')

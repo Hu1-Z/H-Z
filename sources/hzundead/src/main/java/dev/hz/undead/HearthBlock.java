@@ -42,10 +42,10 @@ public final class HearthBlock extends AbstractFurnaceBlock {
             && level.getBlockEntity(pos) instanceof HearthEntity entity){
             if(entity.owner()==null){
                 HearthData data=HearthData.get(l);
-                String error=data.registered(pos)?(data.ownsAny(player.getUUID())?"У вас уже есть Очаг. Используйте перенос базы в меню своего Очага.":null):Hearths.placementError(l,pos,player.getUUID());
+                String error=data.registered(pos)?(data.ownsAny(player.getUUID())?"У вас уже есть Очаг. В меню домашнего Очага выберите эту свободную цель по координатам: "+pos.toShortString()+". Расстояние не ограничено.":null):Hearths.placementError(l,pos,player.getUUID());
                 if(error==null&&!data.registered(pos))error=BuildZones.hearthPlacement(l,pos);
                 if(error!=null){Hearths.tell(player,error);return;}
-                if(!HearthData.get(l).claim(pos,player.getUUID()))return;
+                if(!HearthData.get(l).claim(pos,player.getUUID())){Hearths.tell(player,"Очаг недоступен: возможна бронь захватившей стороны.");return;}
                 entity.clearTrust();
             }
             if(entity.canAccess(player)){player.openMenu(entity);entity.showInfo(player);}

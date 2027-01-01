@@ -21,6 +21,7 @@ class Vec3 {
  Vec3 scale(double k){return multiply(k,k,k);}
  double lengthSqr(){return dot(this);}
  double horizontalDistance(){return Math.hypot(x,z);}
+ double horizontalDistanceSqr(){return x*x+z*z;}
  double distanceTo(Vec3 v){return subtract(v).length();}
  Vec3 lerp(Vec3 v,double t){return add(v.subtract(this).scale(t));}
  double length(){return Math.sqrt(lengthSqr());}
@@ -101,6 +102,7 @@ class Path{boolean canReach(){return true;}BlockPos getTarget(){return new Block
 record EntityDimensions(float width,float height){
  static EntityDimensions scalable(float w,float h){return new EntityDimensions(w,h);}
  EntityDimensions withEyeHeight(float f){return this;}
+ float eyeHeight(){return height*.85f;}
  AABB makeBoundingBox(Vec3 p){return new AABB(p.x-width/2,p.y,p.z-width/2,p.x+width/2,p.y+height,p.z+width/2);}
 }
 record EntityType(EntityDimensions dimensions){EntityDimensions getDimensions(){return dimensions;}}
@@ -109,7 +111,7 @@ class Mob{
  Level w;Vec3 p,v=Vec3.ZERO;EliteRules.Mutant role=EliteRules.Mutant.BLISTER;double radius,height;EntityType type;Pose pose=Pose.STANDING; boolean ground=true,hasImpulse,horizontalCollision,verticalCollision;float fallDistance;
  Mob(Level w,Vec3 p,double r,double h){this.w=w;this.p=p;radius=r;height=h;type=new EntityType(new EntityDimensions((float)(2*r),(float)h));}
  Level level(){return w;}Vec3 position(){return p;}double getY(){return p.y;}boolean onGround(){return ground;}
- EntityType getType(){return type;}Pose getPose(){return pose;}void setPose(Pose p){pose=p;}void refreshDimensions(){height=pose==Pose.CROUCHING?MutantDuck.HEIGHT:type.getDimensions().height();}
+ EntityType getType(){return type;}Pose getPose(){return pose;}void setPose(Pose p){pose=p;}void refreshDimensions(){var d=pose==Pose.CROUCHING&&MutantDuck.supported(this)?MutantDuck.crouched(type.getDimensions()):type.getDimensions();height=d.height();radius=d.width()/2;}
  boolean isNoAi(){return false;}boolean isInWaterOrBubble(){return false;}boolean isPassenger(){return false;}boolean isAlive(){return true;}
  AABB getBoundingBox(){return new AABB(p.x-radius,p.y,p.z-radius,p.x+radius,p.y+height,p.z+radius);}
  Mob getNavigation(){return this;}Mob getLookControl(){return this;}void setLookAt(double...x){}void stop(){}boolean isDone(){return true;}Path getPath(){return null;}Path createPath(BlockPos p,int i){return null;}boolean moveTo(Path p,double speed){return true;}
@@ -380,7 +382,7 @@ TAIL = r'''class TraversalBench{
    System.out.printf("budget stress %d candidate requests/tick: paths<=8, access<=1, door/fence<=2, roof<=1%n",actors);
   }
  }
- public static void main(String[] args){budget();doubleDoor(false,true,false,false,EliteRules.Mutant.BLISTER,.45,2.3,true);doubleDoor(false,true,false,false,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(true,true,false,false,EliteRules.Mutant.ROTTEN,.45,2.7,true);doubleDoor(false,false,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(true,true,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(false,true,true,false,EliteRules.Mutant.SPLIT,.45,2.5,false);doubleDoor(false,true,false,true,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(false,true,false,false,EliteRules.Mutant.BRUTE,1,2.7,false);climbPreference();raisedAccess(1,false,false);raisedAccess(1,false,true);raisedAccess(2,false,false);raisedAccess(1,true,false);deepShade();distantShade();excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
+ public static void main(String[] args){budget();doubleDoor(false,true,false,false,EliteRules.Mutant.BLISTER,.45,2.3,true);doubleDoor(false,true,false,false,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(true,true,false,false,EliteRules.Mutant.ROTTEN,.45,2.7,true);doubleDoor(false,false,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(true,true,false,false,EliteRules.Mutant.CRAWLER,.55,.9,true);doubleDoor(false,true,true,false,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(true,false,true,false,EliteRules.Mutant.ROTTEN,.45,2.7,true);doubleDoor(false,false,true,false,EliteRules.Mutant.BRUTE,1,2.7,false);doubleDoor(false,true,false,true,EliteRules.Mutant.SPLIT,.45,2.5,true);doubleDoor(false,true,false,false,EliteRules.Mutant.BRUTE,1,2.7,false);climbPreference();raisedAccess(1,false,false);raisedAccess(1,false,true);raisedAccess(2,false,false);raisedAccess(1,true,false);deepShade();distantShade();excludeAccess();accessDoor(false,false);accessDoor(false,true);accessDoor(true,false);roofAccess(false);roofAccess(true);unavailable();roofSteps();crouch(2.3,2,true);crouch(2.5,2,true);crouch(2.7,2,true);crouch(2.7,1,false);crawl(1,true);crawl(1.5,true);crawl(2,true);crawl(3,true);crawl(4,false);ledge(3,true);ledge(4,true);ledge(5,true);ledge(6,true);ledge(8,false);}
 }
 '''
 

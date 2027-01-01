@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'dev.hz'
-version = '0.1.8'
+version = '0.1.9'
 base { archivesName = 'hz-blood-compat' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -24,3 +24,10 @@ tasks.named('check') { dependsOn tasks.named('verifyBloodCompat') }
 
 
 
+
+tasks.register('verifyDropletBudget', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.hz.blood.DropletBudgetTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyDropletBudget') }

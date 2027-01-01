@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
     HearthScreen(HearthMenu menu,Inventory inventory,Component title){
-        super(menu,inventory,title);imageWidth=176;imageHeight=254;inventoryLabelY=157;
+        super(menu,inventory,title);imageWidth=176;imageHeight=270;inventoryLabelY=173;
     }
     private net.minecraft.client.gui.components.Button build,remove,choose,move;
     @Override protected void init(){
@@ -24,7 +24,7 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
         build.setMessage(Component.literal("Строительство: "+(menu.building()?"ВКЛ":"ВЫКЛ")+(menu.buildCooldown()>0?" ("+menu.buildCooldown()+"с)":"")));
         remove.visible=minecraft!=null&&minecraft.player!=null&&BuildTool.holding(minecraft.player);
         remove.active=remove.visible&&!menu.raided();
-        choose.active=move.active=!menu.raided();
+        choose.active=!menu.raided()&&menu.choiceCount()>0;move.active=choose.active&&menu.selectedTarget()!=null;
     }
     @Override protected void renderBg(GuiGraphics graphics,float partialTick,int mouseX,int mouseY){
         int x=leftPos,y=topPos;
@@ -55,7 +55,15 @@ final class HearthScreen extends AbstractContainerScreen<HearthMenu> {
         graphics.drawString(font,Component.literal("Горение: "+current),8,49,0xFF303030,false);
         graphics.drawString(font,Component.literal("Запас: "+formatTime(total)),8,72,0xFF303030,false);
         graphics.drawString(font,Component.literal("Сейфов: "+menu.safeCount()+(menu.raided()?" | РЕЙД":"")),8,85,0xFF303030,false);
-        graphics.drawString(font,Component.translatable("container.inventory"),8,157,0xFF404040,false);
+        var target=menu.selectedTarget();
+        String selected=target==null?"Нет свободных целей":menu.choiceIndex()+"/"+menu.choiceCount()+" "+target.toShortString();
+        if(font.width(selected)>160)selected=font.plainSubstrByWidth(selected,160);
+        graphics.drawString(font,Component.literal(selected),8,154,0xFF303030,false);
+        if(target!=null&&minecraft!=null&&minecraft.player!=null){
+            long distance=Math.round(Math.sqrt(minecraft.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(target))));
+            graphics.drawString(font,Component.literal("Расстояние: "+distance+" бл."),8,164,0xFF303030,false);
+        }
+        graphics.drawString(font,Component.translatable("container.inventory"),8,173,0xFF404040,false);
     }
     private static String formatTime(int ticks){
         int seconds=Math.max(0,(ticks+19)/20),hours=seconds/3600,minutes=(seconds%3600)/60,secs=seconds%60;

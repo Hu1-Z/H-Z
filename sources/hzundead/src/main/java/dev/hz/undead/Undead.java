@@ -201,14 +201,13 @@ public final class Undead {
             !(e.getLevel().getLevel() instanceof ServerLevel l) || !managedLevel(l))return;
         if(!mob.getPersistentData().getBoolean(TRACKED))return;
         PopulationData data=PopulationData.get(l);long now=l.getGameTime();
-        if(data.shouldRetain(mob.getUUID(),l)){
-            var nearby=l.getNearestPlayer(mob.getX(),mob.getY(),mob.getZ(),128.0,
-                entity->entity instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() && !p.isCreative());
-            if(nearby!=null){
-                e.setResult(MobDespawnEvent.Result.DENY);
-                if(rt(l).retainedDespawnRecorded.add(mob.getUUID()))data.noteDespawnPrevented(mob.getUUID());
-                return;
-            }
+        if(l.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL
+                && data.shouldRetain(mob.getUUID(),l) && PopulationData.profile(l,mob.blockPosition()).cap()>0){
+            // Deny only natural despawn; ordinary chunk unloading still serializes the mob.
+            // Movement across regional borders must never delete existing residents.
+            e.setResult(MobDespawnEvent.Result.DENY);
+            if(rt(l).retainedDespawnRecorded.add(mob.getUUID()))data.noteDespawnPrevented(mob.getUUID());
+            return;
         }
         rt(l).despawnAttempts.put(mob.getUUID(),now);
     }

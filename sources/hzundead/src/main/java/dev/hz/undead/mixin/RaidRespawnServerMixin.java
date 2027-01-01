@@ -20,7 +20,7 @@ abstract class RaidRespawnServerMixin {
     private void hzundead$before(ServerboundClientCommandPacket packet,CallbackInfo ci){
         if(!player.serverLevel().getServer().isSameThread()||packet.getAction()!=ServerboundClientCommandPacket.Action.PERFORM_RESPAWN||player.isAlive())return;
         if(RaidRespawn.blocked(player)){RaidRespawn.remind(player);ci.cancel();return;}
-        if(RaidRespawn.worldChoice(player)){
+        if(RaidRespawn.bagChoice(player)){
             hzundead$bed=RaidRespawn.Bed.capture(player);
             player.setRespawnPosition(Level.OVERWORLD,null,0,false,false);
         }

@@ -3,10 +3,11 @@ package dev.hz.undead;
 /** Data-only balance; no dependency on the installed weapon mods. */
 final class FortificationRules {
     static final int[] HEALTH={100,200,300,450,600};
-    static final int RESOURCE_COUNT=3, UPGRADE=60, MACHINE_GUN=2, CHARGE=200, CAN_GRENADE=50, FRAG_GRENADE=150;
+    static final int RESOURCE_COUNT=3, UPGRADE=60, MACHINE_GUN=2, CHARGE=200, CAN_GRENADE=50, M67_GRENADE=80, RGN_GRENADE=70;
     static final float LR_LIVING_MULTIPLIER=2.75f;
     // The nearest two block centers along each axis produce exactly eight cells.
-    static boolean lrFragId(String id){return "lrtactical:m67".equals(id)||"lrtactical:rgn".equals(id);}
+    static int lrFragDamage(String id){return "lrtactical:m67".equals(id)?M67_GRENADE:"lrtactical:rgn".equals(id)?RGN_GRENADE:0;}
+    static boolean lrFragId(String id){return lrFragDamage(id)>0;}
     static int fragMin(double coordinate){return (int)Math.floor(coordinate-.5);}
     static boolean placeAdjacent(int tier,boolean ctrl){return tier<0||ctrl;}
     static boolean instantUpgrade(boolean creative,boolean building){return creative||building;}

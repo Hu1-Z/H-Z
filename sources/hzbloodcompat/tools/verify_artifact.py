@@ -5,11 +5,11 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     mixins=json.loads(z.read("hzbloodcompat.mixins.json"))
     for name in mixins["client"]+mixins["mixins"]:
         assert mixins["package"].replace(".","/")+"/"+name+".class" in files
-    for f in ["BloodCompat","SnowSurface","BleedSync","FieldBleed","BleedPolicy"]:
+    for f in ["BloodCompat","SnowSurface","BleedSync","FieldBleed","BleedPolicy","DropletBudget","FlightLaunch"]:
         assert f"dev/hz/blood/{f}.class" in files
     assert not any(p.startswith(("tailorworks/","dev/fieldmed/","assets/betterbloodoverlay")) for p in files)
     meta = z.read("META-INF/neoforge.mods.toml").decode()
-    assert 'version="0.1.8"' in meta
+    assert 'version="0.1.9"' in meta
     assert 'versionRange="[2.1.3-ruslan.5]"' in meta
 print("Original standalone add-on only; all expected common and client Mixins packaged.")
 

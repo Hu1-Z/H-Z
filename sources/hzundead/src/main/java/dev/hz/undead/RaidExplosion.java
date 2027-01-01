@@ -19,29 +19,30 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import java.util.UUID;
 
 /** Raid game effects and damage are server-owned. Structure damage is accounted once. */
-final class RaidExplosion {
+public final class RaidExplosion {
     private static final ThreadLocal<Boolean> ACTIVE=ThreadLocal.withInitial(()->false);
     static final ResourceKey<DamageType> HEAVY_CLOSE=ResourceKey.create(Registries.DAMAGE_TYPE,ResourceLocation.fromNamespaceAndPath("hzundead","raid_bomb_close"));
-    static boolean manualStructures(){return ACTIVE.get();}
+    public static boolean manualStructures(){return ACTIVE.get();}
     static boolean lrGrenade(Entity entity){
         if(entity==null)return false;
         var id=BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         return id.getNamespace().equals("lrtactical")&&(id.getPath().equals("explode_grenade")||id.getPath().equals("sticky_grenade_entity"));
     }
-    static boolean lrFrag(Entity entity){
-        if(entity==null)return false;
+    static boolean lrFrag(Entity entity){return lrFragDamage(entity)>0;}
+    static int lrFragDamage(Entity entity){
+        if(entity==null)return 0;
         var id=BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        if(!id.getNamespace().equals("lrtactical")||!id.getPath().equals("explode_grenade"))return false;
+        if(!id.getNamespace().equals("lrtactical")||!id.getPath().equals("explode_grenade"))return 0;
         // The pinned LR projectile exposes getItem(); its IThrowable ID lives in
         // CUSTOM_DATA. Avoid a hard runtime dependency on an optional mod.
         try{
             Object value=entity.getClass().getMethod("getItem").invoke(entity);
             if(value instanceof net.minecraft.world.item.ItemStack stack){
                 var data=stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-                return data!=null&&FortificationRules.lrFragId(data.copyTag().getString("ThrowableId"));
+                return data==null?0:FortificationRules.lrFragDamage(data.copyTag().getString("ThrowableId"));
             }
         }catch(ReflectiveOperationException|LinkageError ignored){}
-        return false;
+        return 0;
     }
     static int structureMultiplier(Explosion explosion){return lrGrenade(explosion.getDirectSourceEntity())?2:1;}
     static void livingDamage(LivingIncomingDamageEvent e){
@@ -53,7 +54,7 @@ final class RaidExplosion {
         ACTIVE.set(true);
         try {level.explode(source,pos.x,pos.y,pos.z,power,Level.ExplosionInteraction.NONE);}
         finally {if(previous)ACTIVE.set(true);else ACTIVE.remove();}
-        RaidPropNetwork.burst(level,pos,power);
+        RaidEffects.burst(level,pos,power);
     }
     static void heavy(ServerLevel l,Vec3 center,UUID actor){
         // A dedicated game damage type avoids converting the close-range hit into a
