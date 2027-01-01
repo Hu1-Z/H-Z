@@ -42,14 +42,15 @@ public final class BleedSync {
         return !(entity instanceof Player) || (entity.isAlive() && !entity.isSpectator()
                 && !((Player)entity).isCreative() && BleedPolicy.allows(true,CLIENT.getOrDefault(entity.getUUID(),0)));
     }
-    private static void update(ServerPlayer p,boolean force){
+    private static int update(ServerPlayer p,boolean force){
         int value=FieldBleed.level(p);
         Integer last=SENT.put(p.getUUID(),value);
         if(force || last==null || last!=value)
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,new State(p.getUUID(),value));
+        return value;
     }
     static void tick(PlayerTickEvent.Post e){
-        if(e.getEntity() instanceof ServerPlayer p)update(p,p.tickCount%40==0);
+        if(e.getEntity() instanceof ServerPlayer p)TrailServer.tick(p,update(p,p.tickCount%40==0));
     }
     static void afterDamage(LivingDamageEvent.Post e){
         if(e.getEntity() instanceof ServerPlayer p)update(p,false);
@@ -58,19 +59,21 @@ public final class BleedSync {
         if(e.getEntity() instanceof ServerPlayer observer && e.getTarget() instanceof ServerPlayer p)
             PacketDistributor.sendToPlayer(observer,new State(p.getUUID(),FieldBleed.level(p)));
     }
-    static void logout(PlayerEvent.PlayerLoggedOutEvent e){SENT.remove(e.getEntity().getUUID());}
+    static void logout(PlayerEvent.PlayerLoggedOutEvent e){SENT.remove(e.getEntity().getUUID());TrailServer.forget(e.getEntity().getUUID());}
     static void login(PlayerEvent.PlayerLoggedInEvent e){
         if(e.getEntity() instanceof ServerPlayer p)update(p,true);
     }
     static void respawn(PlayerEvent.PlayerRespawnEvent e){
+        TrailServer.forget(e.getEntity().getUUID());
         if(e.getEntity() instanceof ServerPlayer p)update(p,true);
     }
     static void dimension(PlayerEvent.PlayerChangedDimensionEvent e){
+        TrailServer.forget(e.getEntity().getUUID());
         if(e.getEntity() instanceof ServerPlayer p)update(p,true);
     }
     static void leave(EntityLeaveLevelEvent e){
         if(e.getLevel().isClientSide() && e.getEntity() instanceof Player p)CLIENT.remove(p.getUUID());
     }
-    static void unload(LevelEvent.Unload e){if(e.getLevel().isClientSide())CLIENT.clear();}
-    static void stop(ServerStoppedEvent e){SENT.clear();}
+    static void unload(LevelEvent.Unload e){if(e.getLevel().isClientSide())CLIENT.clear();else if(e.getLevel() instanceof net.minecraft.server.level.ServerLevel level)TrailServer.unload(level);}
+    static void stop(ServerStoppedEvent e){SENT.clear();TrailServer.stop();}
 }

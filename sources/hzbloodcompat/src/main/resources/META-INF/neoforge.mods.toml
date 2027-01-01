@@ -3,9 +3,9 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="hzbloodcompat"
-version="0.1.9"
+version="0.2.0"
 displayName="H-Z Blood Compat"
-description="Blood-only snow-surface and Field Medicine bleeding compatibility."
+description="Blood-only snow-surface and Field Medicine bleeding compatibility, with independent ground trails."
 [[dependencies.hzbloodcompat]]
 modId="neoforge"
 type="required"
