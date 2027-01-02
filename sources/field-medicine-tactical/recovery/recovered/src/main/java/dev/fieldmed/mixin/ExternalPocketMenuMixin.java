@@ -70,6 +70,7 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess, External
          if (this.fieldmed$external == null) {
             this.fieldmed$external = new ExternalPockets(inv);
             this.addDataSlot(this.fieldmed$external.data());
+            this.addDataSlot(this.fieldmed$external.capacityData());
          }
 
          return this.fieldmed$external.wrap(original);
@@ -206,3 +207,4 @@ abstract class ExternalPocketMenuMixin implements ExternalPocketAccess, External
       }
    }
 }
+

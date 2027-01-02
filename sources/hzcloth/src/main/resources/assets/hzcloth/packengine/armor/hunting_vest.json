@@ -1,0 +1,19 @@
+{
+  "id": "hunting_vest",
+  "display_name": "Hunting vest",
+  "translation_key": "item.hzcloth.hunting_vest",
+  "icon": "hzcloth:textures/item/hunting_vest.png",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/hunting_vest.png",
+  "armor": 2,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 200,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "vest"
+  }
+}

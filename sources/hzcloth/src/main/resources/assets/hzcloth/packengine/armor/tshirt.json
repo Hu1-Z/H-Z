@@ -1,0 +1,25 @@
+{
+  "id": "tshirt",
+  "display_name": "T-shirt",
+  "translation_key": "item.hzcloth.tshirt",
+  "icon": "hzcloth:textures/item/tshirt.png",
+  "slot": "chest",
+  "render_as": "body",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/tshirt.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 80,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "uniform",
+    "curios": [
+      "uniform"
+    ]
+  },
+  "hide_skin_layer": [
+    "chest"
+  ]
+}

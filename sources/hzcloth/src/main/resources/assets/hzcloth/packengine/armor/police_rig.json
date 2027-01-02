@@ -1,0 +1,19 @@
+{
+  "id": "police_rig",
+  "display_name": "Police load-bearing vest",
+  "translation_key": "item.hzcloth.police_rig",
+  "icon": "hzcloth:textures/item/police_rig.png",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/police_rig.png",
+  "armor": 4,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 320,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "vest"
+  }
+}

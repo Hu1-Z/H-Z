@@ -1,0 +1,611 @@
+{
+  "tshirt": {
+    "triangles": 36,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "tshirt",
+    "sha256": "c1b1360c13ac641b78ce59ea67b1ea5ffab93ea92e9c5f218a998d2d551ae343"
+  },
+  "shirt": {
+    "triangles": 36,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "shirt",
+    "sha256": "a9f16b7559736a8ec455167cfd48df0847843bbed84653fb400d7d315e5b9f80"
+  },
+  "hoodie": {
+    "triangles": 128,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "hoodie",
+    "sha256": "b485b619256f9862d7eb384bcaca7eeb854aca50e97c38b3442dec3a4ef5796b"
+  },
+  "sweater": {
+    "triangles": 132,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "sweater",
+    "sha256": "bddd5211943975d6e6019da9a7a482f6e2cc2383bd21aae5cbe4f5e5d1e79efd"
+  },
+  "leather_jacket": {
+    "triangles": 132,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "leather_jacket",
+    "sha256": "5ea0162a109a7b9086a6038ebfc369b7d1ae79bc949cff6a23f6a301d4bbfe95"
+  },
+  "windbreaker": {
+    "triangles": 128,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "windbreaker",
+    "sha256": "2428722f251a10b8eab4c716d1d7cc8296169f8e84e6ddda9a18975ce49387b0"
+  },
+  "puffer": {
+    "triangles": 464,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "puffer",
+    "sha256": "e383df2acfdcef1d725956984b0d11db3b3231c5f85c72d2e8f84285f5f779f2"
+  },
+  "parka": {
+    "triangles": 128,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "parka",
+    "sha256": "64375334e391749eac53ec63dd984cc496b7e3b4eaa800d226c768594ab89acb"
+  },
+  "jeans": {
+    "triangles": 56,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "jeans",
+    "sha256": "7aa06bc5dd2058fca611543353f4252a6018a20243f633844056f4060856cdf7"
+  },
+  "cargo": {
+    "triangles": 104,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "cargo",
+    "sha256": "cf2b1a9b3312370a171e430f86b54a019f533d7f817a030816ca680d8899fe9c"
+  },
+  "sneakers": {
+    "triangles": 380,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "cf25dbefb946fca2c823f7ee440754f3ca1e430b0dd4149942aa9d9267691aef"
+  },
+  "boots": {
+    "triangles": 692,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "4aa3ad812f365a89be1197bd5d5582c6ecbf296c3074adb3fa472d96c95ce5ab"
+  },
+  "cap": {
+    "triangles": 88,
+    "bones": [
+      0
+    ],
+    "texture": "cap",
+    "sha256": "31791cbfb73d0a651d52f052e494b32eb9d68088bd5069618954b765594258d2"
+  },
+  "beanie": {
+    "triangles": 136,
+    "bones": [
+      0
+    ],
+    "texture": "beanie",
+    "sha256": "d2302dddfd4d8c0338e23a5b371020b9bad81919029c2f966bc642161eecb91f"
+  },
+  "police_top": {
+    "triangles": 124,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "police_top",
+    "sha256": "42eeb0b599d981484ad639ca47a6aa287d464a648eb06a217ce6e8070c197f6b"
+  },
+  "police_pants": {
+    "triangles": 72,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "police_pants",
+    "sha256": "d13a4dad292596300de60927180ba0f25efd7f9ca614d2539d50096d55840fba"
+  },
+  "tactical_top": {
+    "triangles": 116,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "tactical_top",
+    "sha256": "87d4a7eb18d3f5859cc7492af6a5ac1995bc98804e745006e9622078a01e296c"
+  },
+  "tactical_pants": {
+    "triangles": 160,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "tactical_pants",
+    "sha256": "bbe3e29c812717e746e410717e7369c05a88a4fb9668ee97f6875f0b92805017"
+  },
+  "combat_boots": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "dress_shoes": {
+    "triangles": 352,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "5f20dc8d09111e82d0bb7d5df9e24e0bf93f8ae451eb1bad44a28436f60ff290"
+  },
+  "hunting_vest": {
+    "triangles": 468,
+    "bones": [
+      1
+    ],
+    "texture": "hunting_vest",
+    "sha256": "e2c15a777cf8ff40b945dfe2150fbf414e829265c816ba03668434f30abf84ce"
+  },
+  "police_rig": {
+    "triangles": 720,
+    "bones": [
+      1
+    ],
+    "texture": "police_rig",
+    "sha256": "a0cf8a8c47ca40d460498d1edfa7fc5d5ad67c5b8b725d1edf184e03c652c530"
+  },
+  "police_armor": {
+    "triangles": 540,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "police_armor",
+    "sha256": "8d3b042205553f991e8325b6edd342bfd23d2dbe35e17975b49274580411a735"
+  },
+  "school_backpack": {
+    "triangles": 532,
+    "bones": [
+      1
+    ],
+    "texture": "school_backpack",
+    "sha256": "f2b13adf274f25de413beaf9802a76a19be7f3b799f026fa7854714ed93b4887"
+  },
+  "hunting_backpack": {
+    "triangles": 704,
+    "bones": [
+      1
+    ],
+    "texture": "hunting_backpack",
+    "sha256": "7ca217ebe043d8bc2d82394586b7aa9168baac273edeed810e1faafb7215a688"
+  },
+  "hunting_top": {
+    "triangles": 516,
+    "bones": [
+      1,
+      2,
+      3
+    ],
+    "texture": "hunting_top",
+    "sha256": "534884ddfe78d0fa8a41e283d3b9d6328fd49e80bdaa301fb855b28a97ab4df0"
+  },
+  "hunting_pants": {
+    "triangles": 248,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "hunting_pants",
+    "sha256": "ec68978b70859e15317a0359e526749c49fae67785e0e4af24f70cc08e078702"
+  },
+  "jeans__sneakers": {
+    "triangles": 40,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "jeans",
+    "sha256": "09bd354fb27568ffae97ca3f8eb72ee440f008e41828deb062e36a25147eab57"
+  },
+  "sneakers__jeans": {
+    "triangles": 400,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "b0069e417cd4a0ac67abc3a3df4f9f34b5f4315b8772c33b7d9900594c189797"
+  },
+  "jeans__boots": {
+    "triangles": 40,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "jeans",
+    "sha256": "f9b1f84c7f79a991a6a192e2a8d2bf4cf956c0d5788502259618897368ad1a1a"
+  },
+  "boots__jeans": {
+    "triangles": 672,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "7188bc60bfdf19dde890c27434b5856606913e84def209380d9e2ffd8806d23c"
+  },
+  "jeans__combat_boots": {
+    "triangles": 72,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "jeans",
+    "sha256": "d3914261284e9886de784c84dac5f7c7c3804e72ac9e09ca47fac33db2aec5b5"
+  },
+  "combat_boots__jeans": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "jeans__dress_shoes": {
+    "triangles": 40,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "jeans",
+    "sha256": "2b9902f3ba755783c3e941348a7551d2a9ae9352038f3f57c558db7a6adfbf76"
+  },
+  "dress_shoes__jeans": {
+    "triangles": 504,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "d07ee743e54cb90a80077b41c21f3868ba92f5976140dda578abfc3191021429"
+  },
+  "cargo__sneakers": {
+    "triangles": 88,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "cargo",
+    "sha256": "a0c7846cb7ecb9618ab6d0058b5570d4c7020d06e21c1d198bdb33619cda5b34"
+  },
+  "sneakers__cargo": {
+    "triangles": 400,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "d54b38125f7ff94754519d517c4b277b17756513b497206c4ab6a95e553ce04c"
+  },
+  "cargo__boots": {
+    "triangles": 96,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "cargo",
+    "sha256": "2e99c01b48b151b3c92bc50e23c7631a8479f4ef6fbd495a352e8a18d3b2f450"
+  },
+  "boots__cargo": {
+    "triangles": 672,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "d92bfd99830a82ff6d8fc9884a7ae5d5b07646954afdcc39405bc24576ce4e89"
+  },
+  "cargo__combat_boots": {
+    "triangles": 144,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "cargo",
+    "sha256": "6a3b53d5d6f65293fc88d18576946935835e4f91a1c0152ea1071c1c54fce180"
+  },
+  "combat_boots__cargo": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "cargo__dress_shoes": {
+    "triangles": 88,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "cargo",
+    "sha256": "2ec1b53cccc3fe586fb817aa727af1471c966f0fcef38094cac256474e2b2136"
+  },
+  "dress_shoes__cargo": {
+    "triangles": 504,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "040f5377cb84b309d5e3b30cfa25519776a959dd10b38f8ac5e15b0aec3c3e43"
+  },
+  "police_pants__sneakers": {
+    "triangles": 56,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "police_pants",
+    "sha256": "1e1c7e912121b5691ef14349165905ea4990937ccc427f89cfe7a4cc71d673fa"
+  },
+  "sneakers__police_pants": {
+    "triangles": 400,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "797c16c368f427dc1f56ab5a825f6da7ced1cc206dc0e17a594b852590539547"
+  },
+  "police_pants__boots": {
+    "triangles": 56,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "police_pants",
+    "sha256": "51debbe6fad58d9e13875316cf996a53e6b3e48d71737952494f2719899f4d4d"
+  },
+  "boots__police_pants": {
+    "triangles": 672,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "970594f37706d33e83d36a1511f7ae410769e43122b03206a54361110ddfcf51"
+  },
+  "police_pants__combat_boots": {
+    "triangles": 88,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "police_pants",
+    "sha256": "102f43edc63c2184e10ea1e756600507e7ca816186349baf3e69cc4723bf2f19"
+  },
+  "combat_boots__police_pants": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "police_pants__dress_shoes": {
+    "triangles": 56,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "police_pants",
+    "sha256": "e90df4878a3b3bee95601c78e3d64d95916c9bbcfc5ae12492860d94fe6915fa"
+  },
+  "dress_shoes__police_pants": {
+    "triangles": 504,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "cd8ad81f287fe13cbfc518992d5bd283d055a895ae8dae9d3aa73fd4fe2ced3f"
+  },
+  "tactical_pants__sneakers": {
+    "triangles": 144,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "tactical_pants",
+    "sha256": "3c771a1f63348c777c41beb2625684ddc9d099f1180611000ab00bd68050c1ff"
+  },
+  "sneakers__tactical_pants": {
+    "triangles": 400,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "749842fe4d820e21b83ac07cdd11162f3e0abd6fdead7d2e2cb624bfa62ef8bc"
+  },
+  "tactical_pants__boots": {
+    "triangles": 144,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "tactical_pants",
+    "sha256": "e29b2a247fa4471e91d9a6fc0d77de688b8af6fa4830392bebe5f0b25d29e741"
+  },
+  "boots__tactical_pants": {
+    "triangles": 672,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "5501cd1abe398957ab4874dec44709cbf4cc873d8669f9065ae32c49dca28716"
+  },
+  "tactical_pants__combat_boots": {
+    "triangles": 176,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "tactical_pants",
+    "sha256": "5e8987ec0f3930dd243d4dd9ea35ab95472c84454f55bb254915a1cb47090385"
+  },
+  "combat_boots__tactical_pants": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "tactical_pants__dress_shoes": {
+    "triangles": 144,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "tactical_pants",
+    "sha256": "f2cdff5af7001732aa9730f28cbe63b52ac4b43f6021151874868f2cf2d316dc"
+  },
+  "dress_shoes__tactical_pants": {
+    "triangles": 504,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "afcb078ae964fa6ba727dc75977fa6502a91b873f1ea7fe5394f05fb028716e5"
+  },
+  "hunting_pants__sneakers": {
+    "triangles": 160,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "hunting_pants",
+    "sha256": "5902dc3b94a39fa656870785620e1da063df45538c2d0d38e537f6926803d117"
+  },
+  "sneakers__hunting_pants": {
+    "triangles": 400,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "sneakers",
+    "sha256": "fb66e42008efba2a7ee5a12c138073bb190715c36571ce679f36a1dd155a119c"
+  },
+  "hunting_pants__boots": {
+    "triangles": 160,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "hunting_pants",
+    "sha256": "271f846965e4de5774e986e8db026f2cee139bbb27ca3b32216bde269fbcde77"
+  },
+  "boots__hunting_pants": {
+    "triangles": 672,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "boots",
+    "sha256": "4707ac1bf81b188810a6f2baec69b190c4318080f08f39d80afae6b236c513bc"
+  },
+  "hunting_pants__combat_boots": {
+    "triangles": 184,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "hunting_pants",
+    "sha256": "4fb0fd20dc938dc7e2e193198236bc321fd4c46c348671eac8563b4e4f0bf299"
+  },
+  "combat_boots__hunting_pants": {
+    "triangles": 664,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "combat_boots",
+    "sha256": "04b89f27cf934c6fdedd9355d8b45788bb3edcb59743a4cd4b03e5d6ca62156f"
+  },
+  "hunting_pants__dress_shoes": {
+    "triangles": 182,
+    "bones": [
+      4,
+      5
+    ],
+    "texture": "hunting_pants",
+    "sha256": "8aa2ebf480abf1feb615f4ba3d5c5d9668775294ca487bde054cc788355174ef"
+  },
+  "dress_shoes__hunting_pants": {
+    "triangles": 504,
+    "bones": [
+      6,
+      7
+    ],
+    "texture": "dress_shoes",
+    "sha256": "562853caaf6f298415361b378f9b1fca014e7664d479d5b789063f92dbecbec5"
+  }
+}

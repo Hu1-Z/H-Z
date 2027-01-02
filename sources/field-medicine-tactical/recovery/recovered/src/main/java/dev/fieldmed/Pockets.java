@@ -38,6 +38,10 @@ public final class Pockets {
       return FP && !var0.isEmpty() ? FractureGear.group(var0) : -1;
    }
 
+   public static int capacity(ItemStack stack) {
+      return FP && !stack.isEmpty() ? FractureGear.pocketCapacity(stack) : 0;
+   }
+
    public static boolean accepts(ItemStack var0) {
       return !gun(var0) && group(var0) < 0 && var0.getItem().canFitInsideContainerItems() && !var0.has(DataComponents.CONTAINER);
    }
@@ -119,10 +123,10 @@ public final class Pockets {
          if (accepts(var1)) {
             for (int var9 = 0; var9 < 3 && !var1.isEmpty(); var9++) {
                ItemStack var10 = var8[var9];
-               if (!var10.isEmpty()) {
+               if (capacity(var10)>0) {
                   NonNullList var11 = contents(var10);
                   int var7 = var1.getCount();
-                  insert(var11, var1);
+                  insert(var11.subList(0,capacity(var10)), var1);
                   if (var1.getCount() != var7) {
                      store(var10, var11);
                   }
@@ -140,3 +144,4 @@ public final class Pockets {
       }
    }
 }
+

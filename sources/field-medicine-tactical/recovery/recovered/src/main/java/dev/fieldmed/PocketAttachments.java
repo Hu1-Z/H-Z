@@ -28,7 +28,7 @@ public final class PocketAttachments {
         if(!PocketAmmo.active(inv.player))return ItemStack.EMPTY;
         int offset=index-inv.getContainerSize();
         ItemStack gear=Pockets.worn(inv.player)[offset/SLOTS];
-        return gear.isEmpty()?ItemStack.EMPTY:Pockets.contents(gear).get(offset%SLOTS);
+        return offset%SLOTS>=Pockets.capacity(gear)?ItemStack.EMPTY:Pockets.contents(gear).get(offset%SLOTS);
     }
     public static void install(ServerPlayer player,int index,int gunIndex,AttachmentType requested){
         Inventory inv=player.getInventory();
@@ -36,7 +36,7 @@ public final class PocketAttachments {
             ||player.containerMenu!=player.inventoryMenu)return;
         int offset=index-inv.getContainerSize();
         ItemStack gear=Pockets.worn(player)[offset/SLOTS];
-        if(gear.isEmpty())return;
+        if(offset%SLOTS>=Pockets.capacity(gear))return;
         var slots=Pockets.contents(gear);
         int slot=offset%SLOTS;
         ItemStack attachment=slots.get(slot);
@@ -52,7 +52,7 @@ public final class PocketAttachments {
         // Return the previous real attachment to the same clothing item. If no room
         // exists, refuse the swap without changing the gun or either inventory.
         if(!previous.isEmpty()){
-            Pockets.insert(slots,previous);
+            Pockets.insert(slots.subList(0,Pockets.capacity(gear)),previous);
             if(!previous.isEmpty())return;
         }
         ItemStack before=gun.copy();
@@ -66,3 +66,4 @@ public final class PocketAttachments {
         NetworkHandler.sendToClientPlayer(ServerMessageRefreshRefitScreen.INSTANCE,player);
     }
 }
+

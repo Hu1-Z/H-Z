@@ -27,7 +27,7 @@ public final class PocketAmmo {
         int count=0;
         for(int group:GROUPS){
             if(worn[group].isEmpty())continue;
-            for(ItemStack stack:Pockets.contents(worn[group])){
+            for(ItemStack stack:Pockets.contents(worn[group]).subList(0,Pockets.capacity(worn[group]))){
                 if(stack.getItem() instanceof IAmmo ammo&&ammo.isAmmoOfGun(gun,stack))
                     count+=Math.min(stack.getCount(),9999-count);
                 else if(stack.getItem() instanceof IAmmoBox box&&box.isAmmoBoxOfGun(gun,stack)){
@@ -48,7 +48,7 @@ public final class PocketAmmo {
             if(gear.isEmpty()||taken>=needed)continue;
             NonNullList<ItemStack> slots=Pockets.contents(gear);
             boolean changed=false;
-            for(int i=0;i<slots.size()&&taken<needed;i++){
+            for(int i=0;i<Pockets.capacity(gear)&&taken<needed;i++){
                 ItemStack stack=slots.get(i);
                 if(stack.getItem() instanceof IAmmo ammo&&ammo.isAmmoOfGun(gun,stack)){
                     int n=Math.min(stack.getCount(),needed-taken);
@@ -76,3 +76,4 @@ public final class PocketAmmo {
         return taken;
     }
 }
+

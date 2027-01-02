@@ -1,0 +1,19 @@
+{
+  "id": "dress_shoes",
+  "display_name": "Dress shoes",
+  "translation_key": "item.hzcloth.dress_shoes",
+  "icon": "hzcloth:textures/item/dress_shoes.png",
+  "slot": "feet",
+  "render_as": "feet",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/dress_shoes.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 120,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "boots"
+  }
+}

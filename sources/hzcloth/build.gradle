@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+group = 'dev.hz'
+version = '1.0.0-alpha.1'
+base { archivesName = 'hzcloth' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+neoForge { version = '21.1.268'; mods { hzcloth { sourceSet sourceSets.main } } }
+dependencies {
+    compileOnly files('../../modpack/mods/packengine-neoforge-1.21.1-1.3.0.jar')
+    compileOnly files("../../modpack/mods/fracturepoint-neoforge-1.21.1-4.0.0.jar")
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+// Generated binary meshes and textures stay separate from the hand-edited pack definitions.
+processResources { ['mesh','armor-1','armor-2','armor-3','armor-4','icons'].each { part -> from(zipTree(file("assets-r15-${part}.zip"))) } }
+// The NeoForge overload takes LivingEntity; checking the resolved compile classpath
+// prevents silently targeting only the deprecated ServerPlayer overload.
+tasks.register('verifyBreakTarget') {
+    doLast {
+        def output = new ByteArrayOutputStream()
+        exec {
+            commandLine 'javap', '-s', '-classpath', sourceSets.main.compileClasspath.asPath, 'net.minecraft.world.item.ItemStack'
+            standardOutput = output
+        }
+        assert output.toString('UTF-8').contains('(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V')
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyBreakTarget') }

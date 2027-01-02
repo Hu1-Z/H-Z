@@ -1,0 +1,19 @@
+{
+  "id": "combat_boots",
+  "display_name": "Combat boots",
+  "translation_key": "item.hzcloth.combat_boots",
+  "icon": "hzcloth:textures/item/combat_boots.png",
+  "slot": "feet",
+  "render_as": "feet",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/combat_boots.png",
+  "armor": 1,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 400,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "boots"
+  }
+}

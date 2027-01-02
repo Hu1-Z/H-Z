@@ -34,7 +34,7 @@ public final class CarriedLoad {
     private static final class Bridge {
         static ArmorLoad rating(ItemStack item){
             var def=Gear.of(item);
-            return def==null?null:ArmorLoad.classify(def.category().name(),def.info().id());
+            return def==null||ClothPocketCapacity.hzcloth(def.info().namespace())?null:ArmorLoad.classify(def.category().name(),def.info().id());
         }
         static double worn(ServerPlayer p,double stacks,int weapons){
             int armor=0;
@@ -57,5 +57,6 @@ public final class CarriedLoad {
         }
     }
 }
+
 
 

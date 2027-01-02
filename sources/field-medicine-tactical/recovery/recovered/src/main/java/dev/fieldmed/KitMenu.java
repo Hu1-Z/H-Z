@@ -50,17 +50,18 @@ public final class KitMenu extends AbstractContainerMenu {
 
       for (int var9 = 0; var9 < 27; var9++) {
          final int var8 = var9 / 9;
+         final int cell=var9%9;
          this.addSlot(new Slot(this.pockets, var9, 0, 0) {
             public boolean mayPlace(ItemStack var1) {
-               return KitMenu.this.available(var8) && Pockets.accepts(var1);
+               return KitMenu.this.available(var8,cell) && Pockets.accepts(var1);
             }
 
             public boolean mayPickup(Player var1) {
-               return KitMenu.this.available(var8);
+               return KitMenu.this.available(var8,cell);
             }
 
             public boolean isActive() {
-               return KitMenu.this.available(var8);
+               return KitMenu.this.available(var8,cell);
             }
          });
       }
@@ -100,8 +101,11 @@ public final class KitMenu extends AbstractContainerMenu {
    }
 
    public boolean available(int var1) {
-      return (this.mask.get() & 1 << var1) != 0;
+      return this.capacity(var1)>0;
    }
+
+   public int capacity(int group) { return ClothPocketCapacity.decode(this.mask.get(),group); }
+   public boolean available(int group,int cell) { return cell>=0 && cell<this.capacity(group); }
 
    public boolean looting() {
       return (this.mode.get() & 1) != 0;
@@ -122,9 +126,7 @@ public final class KitMenu extends AbstractContainerMenu {
 
             try {
                for (int var5 = 0; var5 < 3; var5++) {
-                  if (!var3[var5].isEmpty()) {
-                     var4 |= 1 << var5;
-                  }
+                  var4=ClothPocketCapacity.encode(var4,var5,Pockets.capacity(var3[var5]));
 
                   if (var5 == 2) {
                      Pockets.migrate(var1, var3[var5]);
@@ -188,6 +190,7 @@ public final class KitMenu extends AbstractContainerMenu {
       if (this.stillValid(var4)) {
          if (var1 >= KitAccessorySlots.MASK && var1 < this.slots.size() && !this.getSlot(var1).isActive()) return;
          this.refresh();
+         if(var1>=9 && var1<36 && !this.getSlot(var1).isActive())return;
          if (var1 < 0 || var1 >= this.slots.size() || var3 != ClickType.SWAP || !this.restricted() || Pockets.allows(var2, this.getSlot(var1).getItem())) {
             super.clicked(var1, var2, var3, var4);
             this.refresh();
@@ -260,3 +263,4 @@ public final class KitMenu extends AbstractContainerMenu {
       }
    }
 }
+

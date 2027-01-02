@@ -1,0 +1,30 @@
+{
+  "id": "school_backpack",
+  "display_name": "School backpack",
+  "translation_key": "item.hzcloth.school_backpack",
+  "icon": "hzcloth:textures/item/school_backpack.png",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/school_backpack.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 200,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "backpack",
+    "curios": [
+      "backpack"
+    ],
+    "storage": {
+      "style": "backpack",
+      "slots": [
+        9
+      ],
+      "max_stack": 64,
+      "ammo_source": false
+    }
+  }
+}
