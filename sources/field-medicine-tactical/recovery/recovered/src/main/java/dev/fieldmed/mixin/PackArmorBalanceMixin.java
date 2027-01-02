@@ -18,6 +18,7 @@ abstract class PackArmorBalanceMixin {
     @Unique private ArmorLoad.ArmorStats hzsurvival$stats(){
         if(!ModList.get().isLoaded("fracturepoint"))return null;
         ArmorDefinition definition=(ArmorDefinition)(Object)this;
+        if(dev.fieldmed.ClothPocketCapacity.hzcloth(definition.namespace()))return null;
         GearSpec spec=definition.extension("fracturepoint",GearSpec.class);
         return spec==null?null:ArmorLoad.balanced(spec.category().name(),definition.id());
     }
@@ -32,3 +33,4 @@ abstract class PackArmorBalanceMixin {
         if(stats!=null)ci.setReturnValue(stats.toughness());
     }
 }
+

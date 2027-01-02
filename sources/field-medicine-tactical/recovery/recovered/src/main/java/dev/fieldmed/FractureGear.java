@@ -32,6 +32,13 @@ final class FractureGear {
       }
    }
 
+   static int pocketCapacity(ItemStack stack) {
+      ArmorDefinition definition=Gear.of(stack);
+      if(definition==null || group(stack)<0 || group(stack)>2)return 0;
+      if(!ClothPocketCapacity.hzcloth(definition.info().namespace()))return 9;
+      return ClothPocketCapacity.slots(definition.info().id());
+   }
+
    static float headDamageMultiplier(Player player) {
       int tier = helmetTier(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
       for (ItemStack stack : worn(player)) tier = Math.max(tier, helmetTier(stack));
@@ -64,7 +71,7 @@ final class FractureGear {
 
          for (ItemStack var5 : var2.nonEmptyItemsCopy()) {
             if (Pockets.accepts(var5)) {
-               Pockets.insert(var3, var5);
+               Pockets.insert(var3.subList(0,Pockets.capacity(var1)), var5);
             }
 
             if (!var5.isEmpty()) {
@@ -101,3 +108,4 @@ final class FractureGear {
       }
    }
 }
+

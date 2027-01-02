@@ -1,0 +1,22 @@
+{
+  "id": "jeans",
+  "display_name": "Jeans",
+  "translation_key": "item.hzcloth.jeans",
+  "icon": "hzcloth:textures/item/jeans.png",
+  "slot": "legs",
+  "render_as": "legs",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/jeans.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 200,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "leggings"
+  },
+  "hide_skin_layer": [
+    "legs"
+  ]
+}

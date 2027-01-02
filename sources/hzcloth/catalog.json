@@ -1,0 +1,272 @@
+[
+  {
+    "id": "tshirt",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 80,
+    "ru": "Футболка",
+    "en": "T-shirt"
+  },
+  {
+    "id": "shirt",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 2,
+    "durability": 120,
+    "ru": "Рубашка",
+    "en": "Shirt"
+  },
+  {
+    "id": "hoodie",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 2,
+    "durability": 160,
+    "ru": "Худи",
+    "en": "Hoodie"
+  },
+  {
+    "id": "sweater",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 160,
+    "ru": "Свитер",
+    "en": "Sweater"
+  },
+  {
+    "id": "leather_jacket",
+    "category": "uniform",
+    "armor": 1,
+    "toughness": 0,
+    "capacity": 4,
+    "durability": 280,
+    "ru": "Кожаная куртка",
+    "en": "Leather jacket"
+  },
+  {
+    "id": "windbreaker",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 4,
+    "durability": 180,
+    "ru": "Ветровка",
+    "en": "Windbreaker"
+  },
+  {
+    "id": "puffer",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 4,
+    "durability": 200,
+    "ru": "Пуховик",
+    "en": "Puffer jacket"
+  },
+  {
+    "id": "parka",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 280,
+    "ru": "Парка",
+    "en": "Parka"
+  },
+  {
+    "id": "jeans",
+    "category": "leggings",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 2,
+    "durability": 200,
+    "ru": "Джинсы",
+    "en": "Jeans"
+  },
+  {
+    "id": "cargo",
+    "category": "leggings",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 260,
+    "ru": "Штаны карго",
+    "en": "Cargo pants"
+  },
+  {
+    "id": "sneakers",
+    "category": "boots",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 140,
+    "ru": "Кеды",
+    "en": "Sneakers"
+  },
+  {
+    "id": "boots",
+    "category": "boots",
+    "armor": 1,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 300,
+    "ru": "Рабочие ботинки",
+    "en": "Work boots"
+  },
+  {
+    "id": "cap",
+    "category": "headgear",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 100,
+    "ru": "Кепка",
+    "en": "Cap"
+  },
+  {
+    "id": "beanie",
+    "category": "headgear",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 120,
+    "ru": "Вязаная шапка",
+    "en": "Beanie"
+  },
+  {
+    "id": "police_top",
+    "category": "uniform",
+    "armor": 2,
+    "toughness": 0,
+    "capacity": 4,
+    "durability": 240,
+    "ru": "Полицейская форма",
+    "en": "Police uniform"
+  },
+  {
+    "id": "police_pants",
+    "category": "leggings",
+    "armor": 1,
+    "toughness": 0,
+    "capacity": 4,
+    "durability": 240,
+    "ru": "Полицейские штаны",
+    "en": "Police trousers"
+  },
+  {
+    "id": "tactical_top",
+    "category": "uniform",
+    "armor": 4,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 360,
+    "ru": "Форма спецназа",
+    "en": "Special forces uniform"
+  },
+  {
+    "id": "tactical_pants",
+    "category": "leggings",
+    "armor": 2,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 360,
+    "ru": "Штаны спецназа",
+    "en": "Special forces trousers"
+  },
+  {
+    "id": "combat_boots",
+    "category": "boots",
+    "armor": 1,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 400,
+    "ru": "Берцы",
+    "en": "Combat boots"
+  },
+  {
+    "id": "dress_shoes",
+    "category": "boots",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 0,
+    "durability": 120,
+    "ru": "Мужские туфли",
+    "en": "Dress shoes"
+  },
+  {
+    "id": "hunting_vest",
+    "category": "vest",
+    "armor": 2,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 200,
+    "ru": "Охотничий жилет",
+    "en": "Hunting vest"
+  },
+  {
+    "id": "police_rig",
+    "category": "vest",
+    "armor": 4,
+    "toughness": 0,
+    "capacity": 9,
+    "durability": 320,
+    "ru": "Полицейская разгрузка",
+    "en": "Police load-bearing vest"
+  },
+  {
+    "id": "police_armor",
+    "category": "chestplate",
+    "armor": 6,
+    "toughness": 1,
+    "capacity": 9,
+    "durability": 560,
+    "ru": "Бронежилет спецназа",
+    "en": "Special forces body armor"
+  },
+  {
+    "id": "school_backpack",
+    "category": "backpack",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 9,
+    "durability": 200,
+    "ru": "Школьный рюкзак",
+    "en": "School backpack"
+  },
+  {
+    "id": "hunting_backpack",
+    "category": "backpack",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 18,
+    "durability": 360,
+    "ru": "Охотничий рюкзак",
+    "en": "Hunting backpack"
+  },
+  {
+    "id": "hunting_top",
+    "category": "uniform",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 300,
+    "ru": "Охотничья куртка",
+    "en": "Hunting jacket"
+  },
+  {
+    "id": "hunting_pants",
+    "category": "leggings",
+    "armor": 0,
+    "toughness": 0,
+    "capacity": 6,
+    "durability": 300,
+    "ru": "Охотничьи штаны",
+    "en": "Hunting trousers"
+  }
+]

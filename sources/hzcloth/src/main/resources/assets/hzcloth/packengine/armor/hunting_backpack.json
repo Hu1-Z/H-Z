@@ -1,0 +1,30 @@
+{
+  "id": "hunting_backpack",
+  "display_name": "Hunting backpack",
+  "translation_key": "item.hzcloth.hunting_backpack",
+  "icon": "hzcloth:textures/item/hunting_backpack.png",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/hunting_backpack.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 360,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "backpack",
+    "curios": [
+      "backpack"
+    ],
+    "storage": {
+      "style": "backpack",
+      "slots": [
+        18
+      ],
+      "max_stack": 64,
+      "ammo_source": false
+    }
+  }
+}

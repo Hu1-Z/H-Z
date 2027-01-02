@@ -1,0 +1,19 @@
+{
+  "id": "boots",
+  "display_name": "Work boots",
+  "translation_key": "item.hzcloth.boots",
+  "icon": "hzcloth:textures/item/boots.png",
+  "slot": "feet",
+  "render_as": "feet",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/boots.png",
+  "armor": 1,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 300,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "boots"
+  }
+}

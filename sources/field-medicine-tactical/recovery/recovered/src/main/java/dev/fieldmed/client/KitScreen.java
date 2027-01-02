@@ -233,7 +233,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
             int id = TacticalLayout.pocketIndex(group, i);
             int x = TacticalLayout.pocketX(i);
             int yy = TacticalLayout.pocketY(group, i);
-            if (this.menu.available(2 - group)) {
+            if (this.menu.available(2 - group,i)) {
                this.cell(g, id, x, yy, 18, "", "");
             } else {
                TacticalUi.cell(g, x, yy, 18, 18, false, false, false);
@@ -276,7 +276,7 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
                int id = TacticalLayout.pocketIndex(group, i);
                int x = 238 + i % 5 * 24;
                int yy = y + 15 + i / 5 * 21;
-               if (this.menu.available(2 - group)) {
+               if (this.menu.available(2 - group,i)) {
                   this.cell(g, id, x, yy, 18, "", "");
                } else {
                   TacticalUi.cell(g, x, yy, 18, 18, false, false, false);
@@ -817,3 +817,4 @@ final class KitScreen extends Screen implements MenuAccess<KitMenu> {
    private static record Wheel(int x, int y, int source, ItemStack original, List<KitScreen.Option> options) {
    }
 }
+

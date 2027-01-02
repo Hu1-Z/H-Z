@@ -1,0 +1,25 @@
+{
+  "id": "sweater",
+  "display_name": "Sweater",
+  "translation_key": "item.hzcloth.sweater",
+  "icon": "hzcloth:textures/item/sweater.png",
+  "slot": "chest",
+  "render_as": "body",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/sweater.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 160,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "uniform",
+    "curios": [
+      "uniform"
+    ]
+  },
+  "hide_skin_layer": [
+    "chest"
+  ]
+}

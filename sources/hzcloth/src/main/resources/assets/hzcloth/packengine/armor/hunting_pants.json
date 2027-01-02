@@ -1,0 +1,22 @@
+{
+  "id": "hunting_pants",
+  "display_name": "Hunting trousers",
+  "translation_key": "item.hzcloth.hunting_pants",
+  "icon": "hzcloth:textures/item/hunting_pants.png",
+  "slot": "legs",
+  "render_as": "legs",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/hunting_pants.png",
+  "armor": 0,
+  "toughness": 0,
+  "knockback_resistance": 0,
+  "durability": 300,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "leggings"
+  },
+  "hide_skin_layer": [
+    "legs"
+  ]
+}

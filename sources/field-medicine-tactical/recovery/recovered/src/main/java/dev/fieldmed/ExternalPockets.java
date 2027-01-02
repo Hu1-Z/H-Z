@@ -27,6 +27,11 @@ public final class ExternalPockets {
    private final ItemContainerContents[] previous = new ItemContainerContents[3];
    private final Slot[] nativeSlots = new Slot[27];
    private int flags;
+   private int capacities;
+   private final DataSlot capacityState=new DataSlot(){
+      public int get(){return ExternalPockets.this.capacities;}
+      public void set(int value){ExternalPockets.this.capacities=value;}
+   };
    private boolean refreshing;
    private final DataSlot state = new DataSlot() {
       public int get() {
@@ -73,6 +78,8 @@ public final class ExternalPockets {
       return this.state;
    }
 
+   public DataSlot capacityData(){return this.capacityState;}
+
    public boolean ready() {
       return ExternalPocketLayout.ready(this.flags);
    }
@@ -82,8 +89,14 @@ public final class ExternalPockets {
    }
 
    public boolean available(int group) {
-      return ExternalPocketLayout.available(this.flags, group);
+      return this.capacity(group)>0;
    }
+
+   public int capacity(int group){
+      if(!this.ready())return 0;
+      return this.restricted()?ClothPocketCapacity.decode(this.capacities,group):9;
+   }
+   public boolean available(int group,int cell){return cell>=0&&cell<this.capacity(group);}
 
    public boolean validMode() {
       return !this.server || this.restrictedAtOpen == Kit.active(this.owner);
@@ -106,14 +119,15 @@ public final class ExternalPockets {
          } else {
             ItemStack[] worn = Pockets.worn(this.owner);
             int next = 24;
+            int nextCap=0;
             this.refreshing = true;
 
             try {
                for (int group = 0; group < 3; group++) {
                   ItemStack stack = worn[group];
-                  if (!stack.isEmpty()) {
-                     next |= 1 << group;
-                  }
+                  int capacity=Pockets.capacity(stack);
+                  nextCap=ClothPocketCapacity.encode(nextCap,group,capacity);
+                  if(capacity>0)next |= 1 << group;
 
                   ItemContainerContents content = (ItemContainerContents)stack.get(DataComponents.CONTAINER);
                   if (this.bound[group] != stack || this.previous[group] != content) {
@@ -130,6 +144,7 @@ public final class ExternalPockets {
                this.refreshing = false;
             }
 
+            this.capacities=nextCap;
             this.flags = next;
          }
       }
@@ -170,7 +185,7 @@ public final class ExternalPockets {
       }
 
       public boolean isActive() {
-         return ExternalPockets.this.available(this.group);
+         return ExternalPockets.this.available(this.group,this.index%9);
       }
 
       public boolean mayPlace(ItemStack stack) {
@@ -248,3 +263,4 @@ public final class ExternalPockets {
       }
    }
 }
+

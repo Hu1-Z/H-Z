@@ -1,0 +1,19 @@
+{
+  "id": "police_armor",
+  "display_name": "Special forces body armor",
+  "translation_key": "item.hzcloth.police_armor",
+  "icon": "hzcloth:textures/item/police_armor.png",
+  "slot": "chest",
+  "render_as": "chest",
+  "model": "hzcloth:geo/skeleton.geo.json",
+  "texture": "hzcloth:textures/armor/police_armor.png",
+  "armor": 6,
+  "toughness": 1,
+  "knockback_resistance": 0,
+  "durability": 560,
+  "enchantability": 0,
+  "equip_sound": "minecraft:item.armor.equip_leather",
+  "fracturepoint": {
+    "category": "chestplate"
+  }
+}
