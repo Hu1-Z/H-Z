@@ -337,14 +337,14 @@ jobs:
           mkdir -p /tmp/hzcloth-test
           javac -d /tmp/hzcloth-test sources/field-medicine-tactical/recovery/recovered/src/main/java/dev/fieldmed/ClothPocketCapacity.java sources/hzcloth/tools/PocketCapacityTest.java
           java -cp /tmp/hzcloth-test PocketCapacityTest
-      - name: Build HZCloth Alpha 1
+      - name: Build HZCloth Alpha 1.1
         working-directory: sources/hzcloth
         run: gradle --no-daemon clean build
       - name: Verify packaged R15 assets and compiled classes
         working-directory: sources/hzcloth
-        run: python3 tools/verify_assets.py build/libs/hzcloth-1.0.0-alpha.1.jar
+        run: python3 tools/verify_assets.py build/libs/hzcloth-1.0.0-alpha.1.1.jar
       - uses: actions/upload-artifact@v4
         with:
           name: hzcloth
-          path: sources/hzcloth/build/libs/hzcloth-1.0.0-alpha.1.jar
+          path: sources/hzcloth/build/libs/hzcloth-1.0.0-alpha.1.1.jar
           if-no-files-found: error

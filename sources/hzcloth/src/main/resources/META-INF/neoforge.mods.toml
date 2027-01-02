@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved — H-Z project original assets"
 [[mods]]
 modId="hzcloth"
-version="1.0.0-alpha.1"
+version="1.0.0-alpha.1.1"
 displayName="HZCloth"
 description='''Original H-Z clothing, protection and backpack equipment.'''
 [[dependencies.hzcloth]]

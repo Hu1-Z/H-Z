@@ -18,6 +18,9 @@ legs={i['id'] for i in catalog if i['category']=='leggings'};boots={i['id'] for 
 assert set(manifest)=={i['id'] for i in catalog}|{f'{p}__{s}' for p in legs for s in boots}|{f'{s}__{p}' for p in legs for s in boots}
 for i in catalog:
  k=i['id'];d=get('packengine/armor/'+k+'.json');assert d['id']==k and d['armor']==i['armor'] and d['toughness']==i['toughness'] and d['durability']==i['durability'];assert d['fracturepoint']['category']==i['category']
+ # Every actual garment has its explicit region; backpack straps also cover chest.
+ expected={'headgear':'head','uniform':'chest','vest':'chest','chestplate':'chest','backpack':'chest','leggings':'legs','boots':'legs'}
+ assert d.get('hide_skin_layer')==[expected[i['category']]],(k,'overlay coverage')
  if i['category']=='backpack':assert d['fracturepoint']['storage']['slots']==[i['capacity']] and d['fracturepoint']['curios']==['backpack']
  else:assert 'storage' not in d['fracturepoint']
  for locale in ('ru_ru','en_us'):assert get('lang/'+locale+'.json')[d['translation_key']]
@@ -30,5 +33,5 @@ for k,m in manifest.items():
   for v in struct.iter_unpack('>8f',data[offset:offset+count*96]):assert all(math.isfinite(x) for x in v) and all(0<=x<=1 for x in v[6:]),(k,v)
   offset+=count*96
  assert offset==len(data) and tri==m['triangles'] and bones==m['bones']
-assert get('packengine/pack.json')['version']=='1.0.0-alpha.1'
-print('Verified 27 definitions, 27 original atlases, 27 rendered icons, 67 exact mesh files (40 pair variants), locale coverage, hashes and native backpack sizes.')
+assert get('packengine/pack.json')['version']=='1.0.0-alpha.1.1'
+print('Verified 27 definitions, 27 original atlases, 27 rendered icons, 67 exact mesh files (40 pair variants), locale coverage, hashes, skin overlay regions and native backpack sizes.')

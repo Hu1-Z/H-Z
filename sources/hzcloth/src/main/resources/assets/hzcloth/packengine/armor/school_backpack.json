@@ -26,5 +26,8 @@
       "max_stack": 64,
       "ammo_source": false
     }
-  }
+  },
+  "hide_skin_layer": [
+    "chest"
+  ]
 }
