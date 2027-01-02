@@ -34,12 +34,12 @@
       "status": "H-Z Blood Compat 0.2.1: irregular distance-based pixel-grid trail marks with variable timing, density and severity; original droplets, pools and flight safeguards retained. CI regression and archive checks passed; visual and multiplayer QA pending."
     },
     {
-      "file": "hzcloth-1.0.0-alpha.1.jar",
-      "sha256": "36e516b87e632ee0a81e44625f5387ee6cf6b451e3e5f8c3fc4ff7a6c8498079",
-      "run_id": 53281946791,
-      "head_sha": "7ff22476355d90202af05194fa98fa08584142c3",
+      "file": "hzcloth-1.0.0-alpha.1.1.jar",
+      "sha256": "49813493680ff352e76da4ef24785f488b5c4e207350b9198319f0c8bc340c5a",
+      "run_id": 53287137924,
+      "head_sha": "8f2a61c9fc48a2d6aa22e6e6918931c6bf25adda",
       "artifact": "hzcloth",
-      "status": "HZCloth 1.0.0 Alpha 1: 27 approved R15 models and original texture atlases, 20 trouser/footwear pair variants, approved armor and capacities, doubled first-test durability, native 9/18-cell backpacks, H-Z creative tab, RU/EN. No temperature or additional load modifiers. Full integration CI 6/6 passed; gameplay QA pending."
+      "status": "HZCloth 1.0.0 Alpha 1.1: fix outer player skin overlay clipping via explicit worn armor/Curios rules for all 27 R15 clothing and equipment definitions. Native skin regions restore on removal; original models, atlases, icons, stats, pockets and backpacks unchanged. Full integration CI 6/6 passed; visual gameplay QA pending."
     }
   ]
 }
