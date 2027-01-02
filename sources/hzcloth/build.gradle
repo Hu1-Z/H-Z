@@ -14,3 +14,16 @@ dependencies {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // Generated binary meshes and textures stay separate from the hand-edited pack definitions.
 processResources { ['mesh','armor-1','armor-2','armor-3','armor-4','icons'].each { part -> from(zipTree(file("assets-r15-${part}.zip"))) } }
+// The NeoForge overload takes LivingEntity; checking the resolved compile classpath
+// prevents silently targeting only the deprecated ServerPlayer overload.
+tasks.register('verifyBreakTarget') {
+    doLast {
+        def output = new ByteArrayOutputStream()
+        exec {
+            commandLine 'javap', '-s', '-classpath', sourceSets.main.compileClasspath.asPath, 'net.minecraft.world.item.ItemStack'
+            standardOutput = output
+        }
+        assert output.toString('UTF-8').contains('(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V')
+    }
+}
+tasks.named('check') { dependsOn tasks.named('verifyBreakTarget') }

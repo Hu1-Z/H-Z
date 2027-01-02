@@ -5,6 +5,7 @@ import dev.hz.cloth.HZCloth;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -21,11 +22,11 @@ import java.util.function.Consumer;
 @Mixin(ItemStack.class)
 abstract class ClothBreakMixin {
     @Unique private List<ItemStack> hzcloth$contents;
-    @Inject(method="hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",at=@At("HEAD"))
-    private void hzcloth$before(int amount,ServerLevel level,ServerPlayer player,Consumer<Item> onBreak,CallbackInfo ci){
+    @Inject(method="hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",at=@At("HEAD"))
+    private void hzcloth$before(int amount,ServerLevel level,LivingEntity wearer,Consumer<Item> onBreak,CallbackInfo ci){
         this.hzcloth$contents=null;
         ItemStack self=(ItemStack)(Object)this;
-        if(player==null||amount<=0||HZCloth.key(self).isEmpty())return;
+        if(!(wearer instanceof ServerPlayer)||amount<=0||HZCloth.key(self).isEmpty())return;
         ItemContainerContents pockets=self.get(DataComponents.CONTAINER),pack=self.get(FPComponents.STORAGE.get());
         if(pockets==null&&pack==null)return;
         List<ItemStack> contents=new ArrayList<>();
@@ -33,10 +34,10 @@ abstract class ClothBreakMixin {
         if(pack!=null&&pack!=pockets)pack.nonEmptyItemsCopy().forEach(contents::add);
         this.hzcloth$contents=contents;
     }
-    @Inject(method="hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",at=@At("RETURN"))
-    private void hzcloth$after(int amount,ServerLevel level,ServerPlayer player,Consumer<Item> onBreak,CallbackInfo ci){
+    @Inject(method="hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",at=@At("RETURN"))
+    private void hzcloth$after(int amount,ServerLevel level,LivingEntity wearer,Consumer<Item> onBreak,CallbackInfo ci){
         List<ItemStack> contents=this.hzcloth$contents;this.hzcloth$contents=null;
-        if(contents==null||player==null||!((ItemStack)(Object)this).isEmpty())return;
+        if(contents==null||!(wearer instanceof ServerPlayer player)||!((ItemStack)(Object)this).isEmpty())return;
         for(ItemStack item:contents)player.drop(item,false);
     }
 }
