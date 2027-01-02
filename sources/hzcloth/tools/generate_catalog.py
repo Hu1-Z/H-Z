@@ -14,13 +14,14 @@ for i,ru,en,category,armor,tough,cap,dur in rows:
  # Clothing pockets are HZSurvival's canonical vanilla CONTAINER component,
  # NOT a second native Fracture Point pouch. Only backpacks use GearStorage.
  obj=dict(id=i,display_name=en,translation_key=key,icon=f'hzcloth:textures/item/{i}.png',slot=slot,render_as=render,model='hzcloth:geo/skeleton.geo.json',texture=f'hzcloth:textures/armor/{i}.png',armor=armor,toughness=tough,knockback_resistance=0,durability=dur,enchantability=0,equip_sound='minecraft:item.armor.equip_leather',fracturepoint=fp)
- # Hide the player's optional overlay where the main garment fully covers it.
- if category=='uniform':obj['hide_skin_layer']=['chest']
- elif category=='leggings':obj['hide_skin_layer']=['legs']
+ # The native player overlay has three regions, with sleeves grouped into
+ # chest and foot overlays grouped into legs. Include accessories/straps.
+ region={'headgear':'head','uniform':'chest','vest':'chest','chestplate':'chest','backpack':'chest','leggings':'legs','boots':'legs'}
+ obj['hide_skin_layer']=[region[category]]
  (a/'packengine/armor'/f'{i}.json').write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
  catalog.append(dict(id=i,category=category,armor=armor,toughness=tough,capacity=cap,durability=dur,ru=ru,en=en))
 for loc,l in langs.items():
  l.update({'item.hzcloth.pockets':'Карманы: %s' if loc=='ru_ru' else 'Pockets: %s','item.hzcloth.backpack':'Ячейки: %s' if loc=='ru_ru' else 'Slots: %s'})
  (a/'lang'/f'{loc}.json').write_text(json.dumps(l,ensure_ascii=False,indent=2)+'\n')
-(a/'packengine/pack.json').write_text(json.dumps(dict(format_version=1,name='HZCloth',description='Original H-Z R15 clothing and equipment',version='1.0.0-alpha.1'),indent=2)+'\n')
+(a/'packengine/pack.json').write_text(json.dumps(dict(format_version=1,name='HZCloth',description='Original H-Z R15 clothing and equipment',version='1.0.0-alpha.1.1'),indent=2)+'\n')
 (p/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

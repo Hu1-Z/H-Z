@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'dev.hz'
-version = '1.0.0-alpha.1'
+version = '1.0.0-alpha.1.1'
 base { archivesName = 'hzcloth' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge { version = '21.1.268'; mods { hzcloth { sourceSet sourceSets.main } } }

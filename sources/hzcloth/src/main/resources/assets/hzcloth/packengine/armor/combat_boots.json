@@ -15,5 +15,8 @@
   "equip_sound": "minecraft:item.armor.equip_leather",
   "fracturepoint": {
     "category": "boots"
-  }
+  },
+  "hide_skin_layer": [
+    "legs"
+  ]
 }
